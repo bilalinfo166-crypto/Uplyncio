@@ -38,6 +38,64 @@
 </head>
 <body>
 <script>
+/* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
+var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
+var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason'];
+function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
+function _sbSitesReq(path,opts){
+ opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
+ var u=new URL(path,'https://uplyncio.com'); var q=u.searchParams;
+ var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
+ var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
+ if(method==='GET'){
+  var qs=['select=*'];
+  if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
+  var st=q.get('status');
+  if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
+  qs.push('order=da.desc');
+  qs.push('limit='+(q.get('limit')||1000));
+  if(q.get('offset'))qs.push('offset='+q.get('offset'));
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+qs.join('&'),{headers:headers})
+   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});})
+   .catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
+ }
+ if(method==='DELETE'){
+  var dq=[];
+  if(q.get('domain'))dq.push('domain=eq.'+encodeURIComponent(q.get('domain')));
+  if(q.get('publisher_id'))dq.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(!dq.length)return Promise.resolve(_sbResp({success:false,error:'domain/publisher required'},false));
+  headers['Prefer']='return=representation';
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+dq.join('&'),{method:'DELETE',headers:headers})
+   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){var n=Array.isArray(d)?d.length:0;return _sbResp({success:r.ok&&n>0,deleted:n,error:(r.ok&&n===0)?'No row deleted (RLS or not found)':null},r.ok&&n>0);});})
+   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+ }
+ if(method==='POST'){
+  var body={}; try{body=JSON.parse(opts.body||'{}');}catch(e){}
+  if(body.action||body.mod)return Promise.resolve(_sbResp({success:false,error:'Site moderation requires backend (phase-2); not faked client-side'},false));
+  var rows=null;
+  if(Array.isArray(body.sites)){
+   if(body.sites.length&&typeof body.sites[0]==='string')return Promise.resolve(_sbResp({success:false,error:'Domain live-check requires backend (phase-2)'},false));
+   rows=body.sites;
+  } else if(body.domain||body.url){ rows=[body]; }
+  if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(!o.domain&&o.url)o.domain=String(o.url).replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return o;}).filter(function(o){return o.domain;});
+  headers['Prefer']='return=representation,resolution=merge-duplicates';
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+     if(r.ok)return _sbResp({success:true,sites:Array.isArray(d)?d:[],count:Array.isArray(d)?d.length:0},true);
+     /* No unique constraint on (domain,publisher_id): fall back to plain insert */
+     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+      .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){return _sbResp({success:r2.ok,sites:Array.isArray(d2)?d2:[],count:Array.isArray(d2)?d2.length:0,error:r2.ok?null:d2},r2.ok);});});
+   });})
+   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+ }
+ return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
+}
+</script>
+
+<script>
 // ── SUPABASE SYNC ──
 // ── Legacy sync stubs (real sync handled by saveSites/syncSitesToSupabase below) ──
 async function syncSitesToSupabaseOld(){ /* deprecated */ }
@@ -2361,7 +2419,7 @@ return;
 }
 var chunk = batch.slice(i, i+batchSize);
 i += batchSize;
-fetch('/api/sites?upsert=1&batch=1', {
+_sbSitesReq('/api/sites?upsert=1&batch=1', {
 method:'POST',
 headers:{'Content-Type':'application/json'},
 body: JSON.stringify({sites: chunk})
@@ -2380,7 +2438,7 @@ _modStats = { approved: 0, rejected: 0, duplicate: 0, reasons: [] };
 // Show moderation progress UI
 showModProgress(totalSites);
 // Call start
-fetch('/api/sites', {
+_sbSitesReq('/api/sites', {
 method:'POST', headers:{'Content-Type':'application/json'},
 body: JSON.stringify({ action:'start', mod:'start', publisher_id: publisherId })
 }).then(function(r){ return r.json(); }).then(function(res){
@@ -2390,7 +2448,7 @@ setTimeout(function(){ processModBatch(publisherId); }, 12000); // Wait 12s befo
 }).catch(function(e){ console.log('[Mod] Start error:', e); });
 }
 function processModBatch(publisherId){
-fetch('/api/sites', {
+_sbSitesReq('/api/sites', {
 method:'POST', headers:{'Content-Type':'application/json'},
 body: JSON.stringify({ action:'process', mod:'process', publisher_id: publisherId })
 }).then(function(r){ return r.json(); }).then(function(res){
@@ -2401,7 +2459,7 @@ if(res.reasons) _modStats.reasons = _modStats.reasons.concat(res.reasons);
 updateModProgress(_modStats.approved, _modStats.rejected, res.remaining||0);
 if(res.done){
 // All done — send summary email
-fetch('/api/sites', {
+_sbSitesReq('/api/sites', {
 method:'POST', headers:{'Content-Type':'application/json'},
 body: JSON.stringify({ action:'complete', mod:'complete', publisher_id: publisherId, totalApproved: _modStats.approved, totalRejected: _modStats.rejected, totalDuplicate: _modStats.duplicate, reasons: _modStats.reasons.slice(0,20) })
 }).then(function(){ console.log('[Mod] Complete email sent'); }).catch(function(){});
@@ -2474,7 +2532,7 @@ var done=0, failed=0;
 var userData = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 Promise.all(liveSites.map(function(s){
 var domain=(s.url||'').replace(/https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();
-return fetch('/api/sites?upsert=1',{
+return _sbSitesReq('/api/sites?upsert=1',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
 body: JSON.stringify({
@@ -2516,7 +2574,7 @@ _loadOffset = 0;
 _loadPage(uid);
 }
 function _loadPage(uid){
-fetch('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+_loadOffset)
+_sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+_loadOffset)
 .then(function(r){ return r.json(); })
 .then(function(res){
 if(!res.success || !Array.isArray(res.sites)) return;
@@ -3273,7 +3331,7 @@ if(s){
 var domain = (s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,'').toLowerCase();
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 if(domain && uid){
-fetch('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid), {
+_sbSitesReq('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid), {
 method:'DELETE'
 }).catch(function(){});
 }
@@ -3854,7 +3912,7 @@ if(!urls.length){
 _checkRunning = false;
 return;
 }
-fetch('/api/sites', {
+_sbSitesReq('/api/sites', {
 method:'POST',
 headers:{'Content-Type':'application/json'},
 body: JSON.stringify({ sites: urls.map(function(u){ return u.url; }) })
@@ -7771,7 +7829,7 @@ document.addEventListener('click', function(e){
       var domain = (s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,'').toLowerCase();
       var uid = localStorage.getItem('uplyncio_currentUid')||'';
       if(domain && uid){
-        fetch('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid), {method:'DELETE'}).catch(function(){});
+        _sbSitesReq('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid), {method:'DELETE'}).catch(function(){});
       }
     }
     mySites = mySites.filter(function(x){ return String(x.id) !== String(sid); });
@@ -7844,7 +7902,7 @@ function bulkDelete(){
     if(s){
       var domain = (s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,'').toLowerCase();
       if(domain && uid){
-        fetch('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid),{method:'DELETE'}).catch(function(){});
+        _sbSitesReq('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid),{method:'DELETE'}).catch(function(){});
       }
     }
   });
@@ -8113,7 +8171,7 @@ var uid = localStorage.getItem('uplyncio_currentUid')||'';
 mySites.forEach(function(s){
 var domain = (s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,'').toLowerCase();
 if(domain && uid){
-fetch('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid),{method:'DELETE'}).catch(function(){});
+_sbSitesReq('/api/sites?domain='+encodeURIComponent(domain)+'&publisher_id='+encodeURIComponent(uid),{method:'DELETE'}).catch(function(){});
 }
 });
 mySites = [];
