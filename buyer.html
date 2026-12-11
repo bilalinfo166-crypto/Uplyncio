@@ -1046,6 +1046,9 @@ return _localSitesCache;
 }
 // Fetch sites from API — fast, reliable
 var _sbFetching = false;
+var _SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
+var _SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=*&status=in.(Live,live,Approved,approved,Active,active)&order=da.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
 function fetchSitesFromSupabase(){
 if(_sbFetching) return;
 _sbFetching = true;
@@ -1056,7 +1059,7 @@ var loadEl = document.getElementById('sitesLoading');
 if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;font-size:13px">Fetching sites...</div>';
 
 function _fetchPage(){
-fetch('/api/sites?limit=1000&offset='+_sbOffset)
+_sbSitesFetch('limit=1000&offset='+_sbOffset)
 .then(function(r){ return r.json(); })
 .then(function(res){
 var sites = (res.success && Array.isArray(res.sites)) ? res.sites : [];
@@ -1356,7 +1359,7 @@ if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:40px;co
 // Track search activity
 var buyerUid = localStorage.getItem('uplyncio_currentUid')||'';
 if(buyerUid) fetch('/api/orders?resource=track&buyer_id='+encodeURIComponent(buyerUid)+'&query='+encodeURIComponent(search)).catch(function(){});
-fetch('/api/sites?search='+encodeURIComponent(search)+'&limit=100')
+_sbSitesFetch('domain=ilike.*'+encodeURIComponent(search)+'*&limit=100')
 .then(function(r){ return r.json(); })
 .then(function(res){
 if(!res.success || !Array.isArray(res.sites) || !res.sites.length){
