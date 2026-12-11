@@ -1,4 +1,4 @@
-// Uplyncio Client — All DB operations go through API routes (server-side)
+// Uplyncio Client — Auth goes direct to Supabase Auth (static hosting, no /api)
 // The anon key is intentionally public (read-only, RLS protected)
 // NEVER put service_role key here
 
@@ -11,65 +11,96 @@ const SB_HEADERS = {
   'Content-Type': 'application/json'
 };
 
-// ── AUTH (all through server-side API) ──
+// ── AUTH (direct Supabase Auth — no /api backend needed) ──
+// NOTE: Turnstile is client-side presence check only; server-side
+// verification needs a phase-2 backend.
+function _sbUser(u, fallbackRole, fallbackName){
+  var m=(u&&u.user_metadata)||{};
+  return {id:u&&u.id, email:(u&&u.email||'').toLowerCase(),
+    name:m.name||m.full_name||fallbackName||((u&&u.email||'').split('@')[0]),
+    role:m.role||fallbackRole||'buyer',
+    verified:!!(u&&u.email_confirmed_at), email_verified:!!(u&&u.email_confirmed_at)};
+}
+async function _sbAuth(path, body){
+  var r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',
+    headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body)});
+  var d={}; try{d=await r.json();}catch(e){}
+  return {ok:r.ok,status:r.status,data:d};
+}
+function _sbErr(d,fallback){
+  var msg=(d&&(d.msg||d.message||d.error_description||d.error))||fallback;
+  if(/already registered|already exists/i.test(msg)) return 'Email already registered. Please login instead.';
+  if(/invalid login credentials/i.test(msg)) return 'Invalid email or password';
+  if(/email not confirmed/i.test(msg)) return 'Please confirm your email first — check your inbox for the confirmation link, then login.';
+  if(/signups not allowed|signup.*disabled/i.test(msg)) return 'Signups are currently disabled. Please contact support.';
+  return msg;
+}
 const UplyncioAuth = {
   async signup(email, password, name, role) {
-    const r = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'signup', email, password, name, role })
-    });
-    return r.json();
+    var res=await _sbAuth('signup',{email:email,password:password,
+      data:{name:name,full_name:name,role:role}});
+    var d=res.data;
+    if(!res.ok) return {success:false,error:_sbErr(d,'Failed to create account')};
+    var user=d.user||d;
+    if(user && Array.isArray(user.identities) && user.identities.length===0)
+      return {success:false,error:'Email already registered. Please login instead.'};
+    var u=_sbUser(user,role,name);
+    if(d.access_token){
+      localStorage.setItem('uplyncio_access_token',d.access_token);
+      if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
+      return {success:true,user:u,session:true};
+    }
+    return {success:true,user:u,needsEmailConfirm:true};
   },
-
   async verify(email, code) {
-    const r = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'verify', email, code })
-    });
-    return r.json();
+    var res=await _sbAuth('verify',{type:'signup',email:email,token:code});
+    var d=res.data;
+    if(!res.ok) return {success:false,error:_sbErr(d,'Invalid code. Please try again.')};
+    if(d.access_token) localStorage.setItem('uplyncio_access_token',d.access_token);
+    return {success:true,user:_sbUser(d.user||d)};
   },
-
+  async resend(email){
+    var res=await _sbAuth('resend',{type:'signup',email:email});
+    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not resend')};
+  },
+  async recover(email){
+    var res=await _sbAuth('recover',{email:email});
+    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset email')};
+  },
   async login(email, password) {
-    const r = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', email, password })
-    });
-    return r.json();
+    var res=await _sbAuth('token?grant_type=password',{email:email,password:password});
+    var d=res.data;
+    if(!res.ok){
+      var msg=_sbErr(d,'Invalid email or password');
+      if(/confirm your email/i.test(msg)) return {success:false,needsEmailConfirm:true,error:msg};
+      return {success:false,error:msg};
+    }
+    localStorage.setItem('uplyncio_access_token',d.access_token);
+    if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
+    return {success:true,user:_sbUser(d.user)};
   },
-
   saveSession(user) {
-    // Only store non-sensitive data client-side
-    const safe = {
-      id: user.id, email: user.email, name: user.name,
-      role: user.role, verified: user.verified,
-      email_verified: user.email_verified,
-      publisher_verified: user.publisher_verified,
-      account_status: user.account_status || 'active'
-    };
+    const safe = {id:user.id,email:user.email,name:user.name,role:user.role,
+      verified:user.verified,email_verified:user.email_verified,
+      publisher_verified:user.publisher_verified,
+      account_status:user.account_status||'active'};
     localStorage.setItem('uplyncio_user', JSON.stringify(safe));
-    localStorage.setItem('uplyncio_loggedIn', '1');
+    localStorage.setItem('uplyncio_loggedIn','1');
     localStorage.setItem('uplyncio_currentUid', user.id);
   },
-
   logout() {
-    ['uplyncio_user','uplyncio_loggedIn','uplyncio_currentUid',
-     'uplyncio_data_','uplyncio_settings','uplyncio_last_email'].forEach(k => {
+    ['uplyncio_user','uplyncio_loggedIn','uplyncio_currentUid','uplyncio_access_token',
+     'uplyncio_refresh_token','uplyncio_data_','uplyncio_settings','uplyncio_last_email'].forEach(k => {
       if (k.endsWith('_')) {
         Object.keys(localStorage).filter(x => x.startsWith(k)).forEach(x => localStorage.removeItem(x));
-      } else {
-        localStorage.removeItem(k);
-      }
+      } else { localStorage.removeItem(k); }
     });
   },
-
   getUser() {
     try { return JSON.parse(localStorage.getItem('uplyncio_user') || 'null'); }
     catch { return null; }
   },
-
   isLoggedIn() {
     return localStorage.getItem('uplyncio_loggedIn') === '1' && !!this.getUser();
   }
