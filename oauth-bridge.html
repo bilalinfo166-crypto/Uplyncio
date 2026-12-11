@@ -17,45 +17,44 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
 <div class="box">
   <div class="logo">Uply<span>ncio</span></div>
   <div class="spinner"></div>
-  <p>Signing you in...</p>
+  <p id="msg">Signing you in...</p>
 </div>
 <script>
 (function(){
-  try{
-    var params = new URLSearchParams(window.location.search);
-    var raw = params.get('u') || '{}';
-    var dest = params.get('dest') || 'buyer.html';
-    var user = JSON.parse(decodeURIComponent(raw));
-
-    if(user && user.email){
-      var uid = user.id || ('g_'+Date.now());
-      var fullUser = {
-        uid: uid, id: uid,
-        name: user.name || '',
-        email: user.email,
-        role: user.role || 'buyer',
-        verified: true,
-        email_verified: true,
-        publisher_verified: user.publisher_verified || false,
-        google: true
-      };
-
-      localStorage.setItem('uplyncio_loggedIn', '1');
-      localStorage.setItem('uplyncio_currentUid', uid);
-      localStorage.setItem('uplyncio_user', JSON.stringify(fullUser));
-      localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(fullUser));
-      localStorage.setItem('uplyncio_settings', JSON.stringify({
-        settName: fullUser.name,
-        settEmail: fullUser.email
-      }));
-
-      window.location.replace(dest);
-    } else {
-      window.location.replace('uplyncio-full.html');
-    }
-  } catch(e){
-    window.location.replace('uplyncio-full.html');
+  var SUPABASE_URL='https://ridafwpazwqjhimecyyl.supabase.co';
+  var ANON='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+  function saveAndGo(user){
+    var role=user.role||'buyer';
+    var uid=user.id||('g_'+Date.now());
+    var full={uid:uid,id:uid,name:user.name||'',email:user.email,role:role,verified:true,email_verified:true,publisher_verified:user.publisher_verified||false,google:true};
+    localStorage.setItem('uplyncio_loggedIn','1');
+    localStorage.setItem('uplyncio_currentUid',uid);
+    localStorage.setItem('uplyncio_user',JSON.stringify(full));
+    localStorage.setItem('uplyncio_data_'+uid,JSON.stringify(full));
+    localStorage.setItem('uplyncio_settings',JSON.stringify({settName:full.name,settEmail:full.email}));
+    window.location.replace(role==='publisher'?'publisher.html':'buyer.html');
   }
+  function fail(m){document.getElementById('msg').textContent=m||'Sign-in failed. Redirecting...';setTimeout(function(){window.location.replace('index.html');},1800);}
+  try{
+    var params=new URLSearchParams(window.location.search);
+    var hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+    if(hash.get('error')||params.get('error')){fail('Google sign-in was cancelled or failed.');return;}
+    var token=hash.get('access_token');
+    if(token){
+      var role=localStorage.getItem('uplyncio_oauth_role')||'buyer';
+      fetch(SUPABASE_URL+'/auth/v1/user',{headers:{'apikey':ANON,'Authorization':'Bearer '+token}})
+      .then(function(r){return r.json();})
+      .then(function(u){
+        if(!u||!u.email){fail();return;}
+        var meta=u.user_metadata||{};
+        saveAndGo({id:u.id,email:u.email,name:meta.full_name||meta.name||u.email.split('@')[0],role:role});
+      }).catch(function(){fail();});
+      return;
+    }
+    var raw=params.get('u');
+    if(raw){var user=JSON.parse(decodeURIComponent(raw));if(user&&user.email){saveAndGo(user);return;}}
+    fail();
+  }catch(e){fail();}
 })();
 </script>
 </body>
