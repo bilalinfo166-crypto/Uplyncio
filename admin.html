@@ -77,6 +77,64 @@ tr:hover td{background:#fafbff}
 </style>
 </head>
 <body>
+<script>
+/* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
+var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
+var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason'];
+function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
+function _sbSitesReq(path,opts){
+ opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
+ var u=new URL(path,'https://uplyncio.com'); var q=u.searchParams;
+ var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
+ var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
+ if(method==='GET'){
+  var qs=['select=*'];
+  if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
+  var st=q.get('status');
+  if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
+  qs.push('order=da.desc');
+  qs.push('limit='+(q.get('limit')||1000));
+  if(q.get('offset'))qs.push('offset='+q.get('offset'));
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+qs.join('&'),{headers:headers})
+   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});})
+   .catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
+ }
+ if(method==='DELETE'){
+  var dq=[];
+  if(q.get('domain'))dq.push('domain=eq.'+encodeURIComponent(q.get('domain')));
+  if(q.get('publisher_id'))dq.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(!dq.length)return Promise.resolve(_sbResp({success:false,error:'domain/publisher required'},false));
+  headers['Prefer']='return=representation';
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+dq.join('&'),{method:'DELETE',headers:headers})
+   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){var n=Array.isArray(d)?d.length:0;return _sbResp({success:r.ok&&n>0,deleted:n,error:(r.ok&&n===0)?'No row deleted (RLS or not found)':null},r.ok&&n>0);});})
+   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+ }
+ if(method==='POST'){
+  var body={}; try{body=JSON.parse(opts.body||'{}');}catch(e){}
+  if(body.action||body.mod)return Promise.resolve(_sbResp({success:false,error:'Site moderation requires backend (phase-2); not faked client-side'},false));
+  var rows=null;
+  if(Array.isArray(body.sites)){
+   if(body.sites.length&&typeof body.sites[0]==='string')return Promise.resolve(_sbResp({success:false,error:'Domain live-check requires backend (phase-2)'},false));
+   rows=body.sites;
+  } else if(body.domain||body.url){ rows=[body]; }
+  if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(!o.domain&&o.url)o.domain=String(o.url).replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return o;}).filter(function(o){return o.domain;});
+  headers['Prefer']='return=representation,resolution=merge-duplicates';
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+     if(r.ok)return _sbResp({success:true,sites:Array.isArray(d)?d:[],count:Array.isArray(d)?d.length:0},true);
+     /* No unique constraint on (domain,publisher_id): fall back to plain insert */
+     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+      .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){return _sbResp({success:r2.ok,sites:Array.isArray(d2)?d2:[],count:Array.isArray(d2)?d2.length:0,error:r2.ok?null:d2},r2.ok);});});
+   });})
+   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+ }
+ return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
+}
+</script>
+
 
 <!-- Login Screen -->
 <div id="loginScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f1628,#1a2d5a)">
@@ -313,7 +371,7 @@ function api(path, opts){
   var token = localStorage.getItem('uplyncio_admin_token')||'';
   return fetch('/api/orders'+path, { headers:{'Content-Type':'application/json','x-admin-key':token}, ...opts }).then(r=>r.json());
 }
-function sitesApi(path, opts){ return fetch('/api/sites'+path, opts).then(r=>r.json()); }
+function sitesApi(path, opts){ return _sbSitesReq('/api/sites'+path, opts).then(r=>r.json()); }
 
 function toast(msg, color){
   var t=document.getElementById('adminToast');
@@ -522,7 +580,7 @@ async function loadSites(){
 }
 async function _loadAdminSitesPage(tbody){
   try {
-    const d = await fetch('/api/sites?limit=1000&offset='+(_adminSitesPage*1000)).then(function(r){return r.json();});
+    const d = await _sbSitesReq('/api/sites?limit=1000&offset='+(_adminSitesPage*1000)).then(function(r){return r.json();});
     var sites = Array.isArray(d.sites)?d.sites:[];
     _adminAllSites = _adminAllSites.concat(sites);
     var info = document.getElementById('sitesCount');
@@ -651,7 +709,7 @@ async function showPubDetail(id, nameEnc, emailEnc){
   try {
     var token = localStorage.getItem('uplyncio_admin_token');
     var [sitesRes, ordersRes] = await Promise.all([
-      fetch('/api/sites?publisher_id='+encodeURIComponent(id)+'&limit=1000').then(function(r){return r.json();}),
+      _sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(id)+'&limit=1000').then(function(r){return r.json();}),
       fetch('/api/orders?resource=admin&action=all_orders&limit=200', {headers:{'x-admin-key':token}}).then(function(r){return r.json();})
     ]);
     
