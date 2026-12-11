@@ -279,14 +279,12 @@ setInterval(function(){
 .proof-topic{color:#a8bde0;font-size:13px;flex:1}
 .live-badge{background:#16a34a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.8px;padding:3px 9px;border-radius:100px;white-space:nowrap}
 .proof-topic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.proof-row{min-height:44px;box-sizing:border-box;transition:opacity .45s ease,transform .45s ease}
-.proof-list .proof-row:nth-of-type(n+6){display:none}
-.proof-list.js-rot .proof-row{display:flex}
-.proof-list.js-rot .proof-row.is-hidden{display:none}
-.proof-row.rot-out{opacity:0;transform:translateX(-18px)}
-.proof-row.rot-in{animation:proofIn .5s ease}
-@keyframes proofIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.proof-row{transition:none}.proof-row.rot-in{animation:none}}
+.proof-row{min-height:44px;box-sizing:border-box}
+.proof-list{height:252px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent)}
+.proof-track{animation:proofUp 28s linear infinite;will-change:transform}
+.proof-card:hover .proof-track,.proof-card:focus-within .proof-track{animation-play-state:paused}
+@keyframes proofUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.proof-track{animation:none}}
 .calc-wrap{max-width:860px;margin:0 auto;background:linear-gradient(160deg,#0d2133,#0a1626);border:1px solid rgba(0,229,184,.3);border-radius:18px;padding:34px}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 @media(max-width:700px){.calc-grid{grid-template-columns:1fr}.proof-topic{display:none}}
@@ -298,6 +296,38 @@ setInterval(function(){
 .sticky-cta{position:fixed;left:50%;transform:translate(-50%,120%);bottom:16px;z-index:900;display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#063b33,#0a2a44);border:1px solid rgba(0,229,184,.5);color:#fff;padding:12px 18px;border-radius:100px;box-shadow:0 16px 44px rgba(0,0,0,.55);transition:transform .35s;max-width:94vw}
 .sticky-cta.show{transform:translate(-50%,0)}
 .sticky-cta span{font-size:14px;font-weight:600}
+/* spacing tighten 2026-12-11 */
+.hero{padding:104px 24px 52px}
+.hero-badge{margin-bottom:22px}
+.hero h1{margin-bottom:16px}
+.hero-sub{margin-bottom:30px}
+.hero-cta{margin-bottom:34px}
+.proof-card{margin:30px auto 4px;padding:18px 20px}
+.proof-head{margin-bottom:10px}
+.stats-wrap{padding:44px 48px 0}
+.stat-cell{padding:22px 16px}
+.sec{padding:64px 48px}
+.sec-header{margin-bottom:36px}
+.sec-title{margin-bottom:10px}
+.featured-outer{padding:40px 0}
+.featured-title{margin-bottom:30px}
+.more-svc-inner{padding:52px 48px}
+.slider-wrap{margin-top:32px}
+.how-step{padding:28px 24px}
+.step-n{margin-bottom:12px}
+.filter-block{padding:26px 30px;margin-bottom:18px}
+.filter-block-title{margin-bottom:20px}
+.testi-c{padding:22px}
+.price-c{padding:28px 24px}
+.plan-per{margin-bottom:18px}
+.plan-feats{margin-bottom:22px}
+.calc-wrap{padding:26px}
+.cta-in{padding:64px 40px}
+.cta-in p{margin-bottom:28px}
+footer{padding:44px 48px 0}
+.footer-g{gap:36px;padding-bottom:36px}
+@media(max-width:768px){.sec{padding:34px 16px !important}.stats-wrap{padding:26px 16px 0 !important}.hero{padding:66px 18px 30px !important}.cta-in{padding:44px 20px}.more-svc-inner{padding:40px 16px}}
+
 .sticky-cta a{background:#00c27a;color:#fff;font-weight:800;text-decoration:none;padding:9px 20px;border-radius:100px;white-space:nowrap}
 .sticky-x{background:none;border:none;color:#a8bde0;font-size:18px;cursor:pointer;line-height:1}
 @media(max-width:640px){.sticky-cta span{display:none}}
@@ -474,32 +504,18 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 (function(){
 var list=document.getElementById('proofList');
 if(!list)return;
-var rows=Array.prototype.slice.call(list.querySelectorAll('.proof-row'));
+var rows=list.querySelectorAll('.proof-row');
 if(rows.length<=5)return;
-list.classList.add('js-rot');
-rows.forEach(function(r,i){if(i>=5)r.classList.add('is-hidden');});
-var paused=false,busy=false;
-var card=list.closest('.proof-card')||list;
-card.addEventListener('mouseenter',function(){paused=true;});
-card.addEventListener('mouseleave',function(){paused=false;});
-card.addEventListener('focusin',function(){paused=true;});
-card.addEventListener('focusout',function(){paused=false;});
-function rotate(){
-  if(paused||busy||document.hidden)return;
-  var visible=rows.filter(function(r){return !r.classList.contains('is-hidden');});
-  var hidden=rows.filter(function(r){return r.classList.contains('is-hidden');});
-  if(!visible.length||!hidden.length)return;
-  busy=true;
-  var out=visible[0],inn=hidden[0];
-  out.classList.add('rot-out');
-  setTimeout(function(){
-    out.classList.add('is-hidden');out.classList.remove('rot-out');
-    list.appendChild(out);
-    inn.classList.remove('is-hidden');inn.classList.add('rot-in');
-    setTimeout(function(){inn.classList.remove('rot-in');busy=false;},520);
-  },460);
-}
-setInterval(rotate,4000);
+var track=document.createElement('div');
+track.className='proof-track';
+while(list.firstChild)track.appendChild(list.firstChild);
+list.appendChild(track);
+Array.prototype.forEach.call(rows,function(r){
+  var c=r.cloneNode(true);
+  c.setAttribute('aria-hidden','true');
+  c.setAttribute('tabindex','-1');
+  track.appendChild(c);
+});
 })();
 </script>
 <div style="display:flex;align-items:center;justify-content:center;gap:52px;margin-top:44px;margin-bottom:-20px;flex-wrap:wrap">
