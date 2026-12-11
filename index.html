@@ -278,6 +278,15 @@ setInterval(function(){
 .proof-dom{font-weight:700;color:#fff;font-size:14px;white-space:nowrap}
 .proof-topic{color:#a8bde0;font-size:13px;flex:1}
 .live-badge{background:#16a34a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.8px;padding:3px 9px;border-radius:100px;white-space:nowrap}
+.proof-topic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proof-row{min-height:44px;box-sizing:border-box;transition:opacity .45s ease,transform .45s ease}
+.proof-list .proof-row:nth-of-type(n+6){display:none}
+.proof-list.js-rot .proof-row{display:flex}
+.proof-list.js-rot .proof-row.is-hidden{display:none}
+.proof-row.rot-out{opacity:0;transform:translateX(-18px)}
+.proof-row.rot-in{animation:proofIn .5s ease}
+@keyframes proofIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.proof-row{transition:none}.proof-row.rot-in{animation:none}}
 .calc-wrap{max-width:860px;margin:0 auto;background:linear-gradient(160deg,#0d2133,#0a1626);border:1px solid rgba(0,229,184,.3);border-radius:18px;padding:34px}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 @media(max-width:700px){.calc-grid{grid-template-columns:1fr}.proof-topic{display:none}}
@@ -445,12 +454,54 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 </div>
 <div class="proof-card" aria-label="Recently live placements">
 <div class="proof-head"><b>🔗 Recently live placements</b><span class="proof-stat">5,000+ links delivered</span></div>
+<div class="proof-list" id="proofList">
 <a class="proof-row" href="https://www.thepinnaclelist.com/article/what-is-sd-wan-understanding-its-role-in-modern-business-network-management/" target="_blank" rel="noopener"><span class="proof-dom">thepinnaclelist.com</span><span class="proof-topic">What Is SD-WAN? Modern business network management</span><span class="live-badge">● LIVE</span></a>
 <a class="proof-row" href="https://dgmnews.com/how-does-sd-wan-work-exploring-its-role-in-secure-and-reliable-business-connectivity/" target="_blank" rel="noopener"><span class="proof-dom">dgmnews.com</span><span class="proof-topic">How SD-WAN works: secure business connectivity</span><span class="live-badge">● LIVE</span></a>
 <a class="proof-row" href="https://effectivelaws.com/5-ways-to-strengthen-security-across-cloud-services-and-distributed-workloads/" target="_blank" rel="noopener"><span class="proof-dom">effectivelaws.com</span><span class="proof-topic">5 ways to strengthen cloud security</span><span class="live-badge">● LIVE</span></a>
 <a class="proof-row" href="https://www.soup.io/how-cloud-data-security-helps-businesses-prevent-data-breaches" target="_blank" rel="noopener"><span class="proof-dom">soup.io</span><span class="proof-topic">How cloud data security prevents breaches</span><span class="live-badge">● LIVE</span></a>
 <a class="proof-row" href="https://expandmagazine.co.uk/irs-forgiveness-opportunity-many-taxpayers-never-ask-about/" target="_blank" rel="noopener"><span class="proof-dom">expandmagazine.co.uk</span><span class="proof-topic">IRS forgiveness opportunity taxpayers miss</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://linguaezone.com/how-cybersecurity-services-adapt-to-emerging-threats-and-changing-it-environments/" target="_blank" rel="noopener"><span class="proof-dom">linguaezone.com</span><span class="proof-topic">How cybersecurity services adapt to emerging threats</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://postplace.co.uk/understanding-the-role-of-cybersecurity-solutions-in-securing-modern-business-operations/" target="_blank" rel="noopener"><span class="proof-dom">postplace.co.uk</span><span class="proof-topic">Cybersecurity solutions for modern business operations</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://okayuj.co.uk/why-every-californian-must-get-an-irs-ip-pin/" target="_blank" rel="noopener"><span class="proof-dom">okayuj.co.uk</span><span class="proof-topic">Why every Californian must get an IRS IP PIN</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://tradrmom.com/importance-of-tracking-both-federal-and-california-assets/" target="_blank" rel="noopener"><span class="proof-dom">tradrmom.com</span><span class="proof-topic">Tracking federal and California assets</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://sebelles.com/freelancers-from-california-must-know-about-1099-and-payment-apps/" target="_blank" rel="noopener"><span class="proof-dom">sebelles.com</span><span class="proof-topic">California freelancers: 1099 and payment apps</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://lirunning.com/how-should-californians-claim-casualty-losses-after-disaster/" target="_blank" rel="noopener"><span class="proof-dom">lirunning.com</span><span class="proof-topic">Claiming casualty losses after a disaster</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://laughpuns.com/salt-cap-shift-must-know-for-high-income-people-in-2026/" target="_blank" rel="noopener"><span class="proof-dom">laughpuns.com</span><span class="proof-topic">SALT cap shift for high-income people in 2026</span><span class="live-badge">● LIVE</span></a>
+<a class="proof-row" href="https://blogmush.co.uk/deadlines-tax-savings-and-costly-traps-regarding-ptet-election/" target="_blank" rel="noopener"><span class="proof-dom">blogmush.co.uk</span><span class="proof-topic">PTET election: deadlines, savings and costly traps</span><span class="live-badge">● LIVE</span></a>
 </div>
+</div>
+<script>
+(function(){
+var list=document.getElementById('proofList');
+if(!list)return;
+var rows=Array.prototype.slice.call(list.querySelectorAll('.proof-row'));
+if(rows.length<=5)return;
+list.classList.add('js-rot');
+rows.forEach(function(r,i){if(i>=5)r.classList.add('is-hidden');});
+var paused=false,busy=false;
+var card=list.closest('.proof-card')||list;
+card.addEventListener('mouseenter',function(){paused=true;});
+card.addEventListener('mouseleave',function(){paused=false;});
+card.addEventListener('focusin',function(){paused=true;});
+card.addEventListener('focusout',function(){paused=false;});
+function rotate(){
+  if(paused||busy||document.hidden)return;
+  var visible=rows.filter(function(r){return !r.classList.contains('is-hidden');});
+  var hidden=rows.filter(function(r){return r.classList.contains('is-hidden');});
+  if(!visible.length||!hidden.length)return;
+  busy=true;
+  var out=visible[0],inn=hidden[0];
+  out.classList.add('rot-out');
+  setTimeout(function(){
+    out.classList.add('is-hidden');out.classList.remove('rot-out');
+    list.appendChild(out);
+    inn.classList.remove('is-hidden');inn.classList.add('rot-in');
+    setTimeout(function(){inn.classList.remove('rot-in');busy=false;},520);
+  },460);
+}
+setInterval(rotate,4000);
+})();
+</script>
 <div style="display:flex;align-items:center;justify-content:center;gap:52px;margin-top:44px;margin-bottom:-20px;flex-wrap:wrap">
 <div style="animation:toolFloat 3s ease-in-out infinite;animation-delay:0s;opacity:.9;transition:opacity .3s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.9'">
 <svg width="130" height="36" viewBox="0 0 130 36">
