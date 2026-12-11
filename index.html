@@ -626,7 +626,7 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 <div style="overflow:hidden;position:relative;margin-bottom:16px">
 <div style="position:absolute;left:0;top:0;bottom:0;width:100px;background:linear-gradient(90deg,var(--bg2),transparent);z-index:2;pointer-events:none"></div>
 <div style="position:absolute;right:0;top:0;bottom:0;width:100px;background:linear-gradient(-90deg,var(--bg2),transparent);z-index:2;pointer-events:none"></div>
-<div class="reviews-track-left" style="display:flex;gap:16px;overflow-x:auto;width:max-content;padding:8px 0">
+<div class="reviews-track-left" style="display:flex;gap:16px;animation:scrollLeft 50s linear infinite;width:max-content;padding:8px 0">
 <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;width:300px;flex-shrink:0">
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
 <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">JR</div>
@@ -680,7 +680,7 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 <div style="overflow:hidden;position:relative">
 <div style="position:absolute;left:0;top:0;bottom:0;width:100px;background:linear-gradient(90deg,var(--bg2),transparent);z-index:2;pointer-events:none"></div>
 <div style="position:absolute;right:0;top:0;bottom:0;width:100px;background:linear-gradient(-90deg,var(--bg2),transparent);z-index:2;pointer-events:none"></div>
-<div class="reviews-track-right" style="display:flex;gap:16px;overflow-x:auto;width:max-content;padding:8px 0">
+<div class="reviews-track-right" style="display:flex;gap:16px;animation:scrollRight 55s linear infinite;width:max-content;padding:8px 0">
 <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;width:300px;flex-shrink:0">
 <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
 <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">KB</div>
@@ -732,7 +732,8 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 </div>
 </div>
 </div>
-<style>@keyframes scrollLeft{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@keyframes scrollRight{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}.reviews-track-left:hover,.reviews-track-right:hover{animation-play-state:paused}</style>
+<style>@keyframes scrollLeft{0%{transform:translateX(0)}100%{transform:translateX(calc(-50% - 8px))}}@keyframes scrollRight{0%{transform:translateX(calc(-50% - 8px))}100%{transform:translateX(0)}}.reviews-track-left:hover,.reviews-track-right:hover{animation-play-state:paused}</style>
+<script>document.querySelectorAll(".reviews-track-left,.reviews-track-right").forEach(function(t){Array.prototype.slice.call(t.children).forEach(function(c){var d=c.cloneNode(true);d.setAttribute("aria-hidden","true");t.appendChild(d);});});</script>
 <div style="background:linear-gradient(135deg,#0a1628 0%,#0d1f3c 50%,#0a1628 100%);padding:80px 48px;position:relative;overflow:hidden;border-top:1px solid var(--border)">
 <div style="position:absolute;inset:0;pointer-events:none;opacity:.08">
 <svg width="100%" height="100%" viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
