@@ -534,7 +534,7 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 <style id="upl-footer-nospace-logo-fix">footer{padding-bottom:0!important}.content,.page-wrap{padding-bottom:48px}.nav-logo,.logo{gap:0!important}.nav-logo svg,.logo svg{margin-right:10px!important;flex-shrink:0}</style>
 <style id="upl-logo-nogap-fix">.nav-logo,.logo,footer .nav-logo,footer .logo,header .nav-logo,header .logo{gap:0!important;column-gap:0!important}.nav-logo em,.logo em{margin:0!important;padding:0!important}.nav-logo svg,.logo svg{margin-right:10px!important}</style>
 <style id="upl-pricing-border">/* Pricing cards border (Bilal 2026-12-12) */.pricing-grid .price-c{border:2px solid rgba(11,185,154,.75)!important;border-radius:20px!important}.pricing-grid .price-c.feat{border:3px solid #0bb99a!important;border-radius:20px!important;box-shadow:0 14px 38px rgba(11,185,154,.22),0 4px 14px rgba(11,27,46,.08)!important}.pricing-grid .price-c:hover{border-color:#0bb99a!important}</style>
-<style id="upl-pill-corner-clear">@media(max-width:640px){.sticky-cta{right:80px!important}}</style></head>
+<style id="upl-pill-corner-clear">@media(max-width:640px){.sticky-cta{right:80px!important}}</style><style id="upl-always-visible">.sticky-cta{opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483645!important}</style></head>
 <body>
 <script>
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
@@ -2585,13 +2585,13 @@ if(provider === 'google'){ googleLogin(window._selectedRole || 'buyer'); }
 else { alert('Facebook login is not available yet. Please use Google or Email/Password.'); }
 }
 </script>
-<div class="sticky-cta" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="#buyer-signup" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
+<div class="sticky-cta show" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="#buyer-signup" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
 <script>
-window.addEventListener('scroll',function(){var el=document.getElementById('stickyCta');if(el){el.classList.toggle('show',window.scrollY>650);}});
+window.addEventListener('scroll',function(){var el=document.getElementById('stickyCta');if(el){el.classList.add('show');}});
 document.getElementById('stickyStartFree').addEventListener('click',function(e){e.preventDefault();var bar=document.getElementById('stickyCta');if(bar)bar.style.display='none';if(typeof openBuyerSignup==='function'){openBuyerSignup();}var m=document.getElementById('buyerModal');if(m){m.style.display='flex';m.style.zIndex='100001';}document.body.style.overflow='hidden';});
 document.getElementById('stickyDismiss').addEventListener('click',function(){var bar=document.getElementById('stickyCta');if(bar)bar.remove();});
 </script>
-<script id="upl-sticky-footer-hide">(function(){function targets(){return Array.prototype.slice.call(document.querySelectorAll('footer,.cta-outer,.cta-sec,.cta-wrap,.cta-banner,.how-outer,.process-wrap,.process-sec'));}function check(){var vis=targets().some(function(el){var r=el.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>40;});['stickyCta','ace-btn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.style.opacity=vis?'0':'';el.style.pointerEvents=vis?'none':'';el.style.visibility=vis?'hidden':'';});}window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);setInterval(check,700);check();})();</script>
+
 <style id="upl-mobile">
 /* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
 .nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
