@@ -333,6 +333,22 @@ section[style*="background:#07090f"] a[style*="background:transparent"],section[
 /* any remaining dim rgba-white text on dark sections */
 section[style*="background:#07090f"] [style*="color:rgba(255,255,255,.55)"],section[style*="background:linear-gradient(135deg,#06080f"] [style*="color:rgba(255,255,255,.55)"],footer [style*="color:rgba(255,255,255,.55)"]{color:#c7d5ea!important}
 </style>
+<style id="upl-contrast-fix-5">
+/* Buttons + trust ticks polish (Bilal screenshot 2026-12-12) */
+.btn,.btn-primary,.btn-accent,.btn-hero,.btn-teal,.btn-green,.btn-marketplace,.btn-nav,.btn-xl,.btn-a,.btn-ord{font-weight:800!important;letter-spacing:.2px!important;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important}
+.btn-xl,.hero .btn{font-size:16px!important;padding:15px 30px!important}
+.btn:hover,.btn-primary:hover,.btn-accent:hover,.btn-hero:hover,.btn-xl:hover,.btn-a:hover{transform:translateY(-2px)!important;box-shadow:0 10px 26px rgba(0,212,170,.35)!important;filter:brightness(1.06)!important}
+.btn svg,.btn-xl svg,a svg.upl-ico{flex:none!important}
+.upl-ico-chip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#ffffff;box-shadow:0 2px 8px rgba(3,35,27,.35);flex:none}
+.upl-ico-chip svg{width:18px;height:18px;stroke:#063b2e;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* trust ticks: bigger, bolder, bright */
+.hero-trust{display:flex!important;flex-wrap:wrap;gap:14px 22px!important;align-items:center}
+.trust-item,.hero .trust-item{font-size:15.5px!important;font-weight:700!important;color:#ffffff!important;display:inline-flex;align-items:center;gap:8px}
+.trust-check,.hero .trust-check{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#00d4aa;color:#03231b!important;font-size:13px;font-weight:900;box-shadow:0 0 12px rgba(0,212,170,.55)}
+.trust-sep{display:none!important}
+/* service-page trust pills bigger/bolder */
+section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[style*="background:linear-gradient(135deg,#06080f"] span[style*="font-size:11.5px"]{font-size:13.5px!important;font-weight:700!important;color:#ffffff!important;padding:7px 16px!important}
+</style>
 </head>
 <body>
 <nav class="nav">
