@@ -3153,9 +3153,9 @@ UplyncioAuth.signup(email,pass,name,'publisher')
 if(result.success){
 if(result.needsEmailConfirm){
 errEl.textContent='✅ Account created! We sent a confirmation link to '+email+'. Click it, then login.';
-errEl.style.color='#16a34a'; return;
+errEl.style.color='#16a34a'; try{if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce)UplyncioEmail.welcomeOnce({id:result.user&&result.user.id,email:email,name:name,role:_selectedRole,created_at:(result.user&&result.user.created_at)||new Date().toISOString()});}catch(e){} return;
 }
-try{if(window.UplyncioEmail){UplyncioEmail.queue('welcome',email,{name:name,email:email,role:'publisher'});UplyncioEmail.queue('admin_new_user',UplyncioEmail.adminEmail,{name:name,email:email,role:'publisher'});}}catch(e){}
+try{if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce)UplyncioEmail.welcomeOnce({id:result.user&&result.user.id,email:email,name:name,role:'publisher',created_at:(result.user&&result.user.created_at)||new Date().toISOString()});}catch(e){}
 completeAuth('publisher',email.toLowerCase(),name,result.user.id,result.user);
 } else {
 if(result.error && result.error.toLowerCase().includes('buyer')){
@@ -3287,9 +3287,9 @@ UplyncioAuth.signup(email,pass,name,'buyer')
 if(result.success){
 if(result.needsEmailConfirm){
 errEl.textContent='✅ Account created! We sent a confirmation link to '+email+'. Click it, then login.';
-errEl.style.color='#16a34a'; return;
+errEl.style.color='#16a34a'; try{if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce)UplyncioEmail.welcomeOnce({id:result.user&&result.user.id,email:email,name:name,role:_selectedRole,created_at:(result.user&&result.user.created_at)||new Date().toISOString()});}catch(e){} return;
 }
-try{if(window.UplyncioEmail){UplyncioEmail.queue('welcome',email,{name:name,email:email,role:'buyer'});UplyncioEmail.queue('admin_new_user',UplyncioEmail.adminEmail,{name:name,email:email,role:'buyer'});}}catch(e){}
+try{if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce)UplyncioEmail.welcomeOnce({id:result.user&&result.user.id,email:email,name:name,role:'buyer',created_at:(result.user&&result.user.created_at)||new Date().toISOString()});}catch(e){}
 completeAuth('buyer',email.toLowerCase(),name,result.user.id,result.user);
 } else {
 // Check for role conflict from API
