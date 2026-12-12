@@ -117,6 +117,35 @@ tr:hover td{background:rgba(255,255,255,.025)}
  .topbar h1{font-size:22px}
  .stat .val{font-size:25px}
 }
+
+/* ---------- v4 people + detail ---------- */
+.navSec{font-size:10px;letter-spacing:2px;color:#5f7a99;text-transform:uppercase;font-weight:800;padding:14px 13px 6px}
+.clickRow{cursor:pointer}.clickRow:hover td{background:rgba(20,224,200,.06)}
+.personCell{display:flex;align-items:center;gap:11px}
+.avatar{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#04222b;background:linear-gradient(135deg,var(--teal),#38bdf8)}
+.avatar.pub{background:linear-gradient(135deg,#a78bfa,#f472b6);color:#2a0a2e}
+.miniKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.drawerWrap{position:fixed;inset:0;z-index:120;display:none}
+.drawerWrap.on{display:block}
+.drawerBg{position:absolute;inset:0;background:rgba(2,8,20,.72);backdrop-filter:blur(3px)}
+.drawer{position:absolute;top:0;right:0;height:100%;width:min(880px,96vw);overflow-y:auto;background:linear-gradient(180deg,#0a1d3a,#071527);border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);padding:26px;animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.drawerHead{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.drawerHead .avatar{width:58px;height:58px;font-size:20px}
+.drawerHead h2{font-size:24px;letter-spacing:-.3px}
+.drawerHead .em{color:var(--muted);font-size:14px;margin:3px 0 8px;word-break:break-all}
+.closeX{margin-left:auto;width:40px;height:40px;flex:none;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);font-size:17px}
+.dSec{margin:22px 0}
+.dSec>h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.kvGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kv{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}
+.kv .k{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.kv .v{font-size:19px;font-weight:800;margin-top:5px;word-break:break-all}
+.kv .v.small{font-size:14px}
+.spin{width:34px;height:34px;border:3px solid rgba(20,224,200,.25);border-top-color:var(--teal);border-radius:50%;animation:rot .8s linear infinite;margin:30px auto}
+@keyframes rot{to{transform:rotate(360deg)}}
+.btnTeal{padding:9px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--teal),#0ea5e9);color:#04222b;font-weight:800;font-size:13px}
+@media(max-width:640px){.drawer{padding:18px 14px}.drawerHead h2{font-size:20px}}
 </style>
 </head>
 <body>
@@ -134,7 +163,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <button class="btnMain" id="googleBtn" onclick="doGoogle()" style="margin-top:10px;background:#fff;color:#1f2937;border:1px solid #d1d5db">Continue with Google</button>
     <div id="loginStatus" style="margin-top:14px;color:#8fa8c4;font-size:13px;line-height:1.5"></div>
     <div id="loginErr"></div>
-    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in. <span style="opacity:.6">v3</span></div>
+    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in. <span style="opacity:.6">v4</span></div>
   </div>
 </div>
 
@@ -145,7 +174,11 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <div class="navItem on" data-page="overview" onclick="showPage('overview',this)">📊 Overview</div>
     <div class="navItem" data-page="orders" onclick="showPage('orders',this)">🛎️ Orders</div>
     <div class="navItem" data-page="sites" onclick="showPage('sites',this)">🌐 Sites <span class="bdg" id="bdgSites" style="display:none"></span></div>
-    <div class="navItem" data-page="users" onclick="showPage('users',this)">👥 Users</div>
+    <div class="navSec">People</div>
+    <div class="navItem" data-page="buyers" onclick="showPage('buyers',this)">🛒 Buyers</div>
+    <div class="navItem" data-page="publishers" onclick="showPage('publishers',this)">📰 Publishers</div>
+    <div class="navItem" data-page="users" onclick="showPage('users',this)">👥 All Users</div>
+    <div class="navSec">Manage</div>
     <div class="navItem" data-page="claims" onclick="showPage('claims',this)">🏷️ Ownership Claims</div>
     <div class="navItem" data-page="withdraw" onclick="showPage('withdraw',this)">💰 Withdrawals <span class="bdg" id="bdgWd" style="display:none"></span></div>
     <div class="navItem" data-page="emailq" onclick="showPage('emailq',this)">✉️ Email Queue</div>
@@ -219,6 +252,26 @@ tr:hover td{background:rgba(255,255,255,.025)}
       </div>
     </section>
 
+    <!-- BUYERS -->
+    <section class="page" id="page-buyers">
+      <div class="miniKpis" id="buyerKpis"></div>
+      <div class="panel"><h2>🛒 Buyers</h2><div class="psub">Har buyer par click karo — pura A-to-Z record khul jayega.</div>
+        <div class="searchRow"><input id="buyerSearch" placeholder="🔎 Search buyer name or email…" oninput="renderPeople('buyer')">
+        <select id="buyerSort" onchange="renderPeople('buyer')"><option value="new">Newest first</option><option value="balance">Highest balance</option><option value="orders">Most orders done</option><option value="name">Name A–Z</option></select></div>
+        <div class="tblWrap"><table><thead><tr><th>Buyer</th><th>Email</th><th>Balance</th><th>Orders done</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody id="buyerTbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- PUBLISHERS -->
+    <section class="page" id="page-publishers">
+      <div class="miniKpis" id="pubKpis"></div>
+      <div class="panel"><h2>📰 Publishers</h2><div class="psub">Har publisher par click karo — sites, orders, earning, withdrawals, balance sab record.</div>
+        <div class="searchRow"><input id="pubSearch" placeholder="🔎 Search publisher name or email…" oninput="renderPeople('publisher')">
+        <select id="pubSort" onchange="renderPeople('publisher')"><option value="new">Newest first</option><option value="earned">Highest earned</option><option value="balance">Highest balance</option><option value="orders">Most orders done</option><option value="name">Name A–Z</option></select></div>
+        <div class="tblWrap"><table><thead><tr><th>Publisher</th><th>Email</th><th>Balance</th><th>Total earned</th><th>Orders done</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody id="pubTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
     <!-- CLAIMS -->
     <section class="page" id="page-claims">
       <div class="panel"><h2>🏷️ Ownership claims</h2><div class="psub">Real site owners claiming their listings back.</div><div id="claimsBox"><div class="empty">Loading…</div></div></div>
@@ -240,6 +293,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
     </section>
   </main>
 </div>
+<div class="drawerWrap" id="drawerWrap"><div class="drawerBg" onclick="closeDetail()"></div><div class="drawer" id="drawer"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -296,7 +350,7 @@ function enterApp(){
  document.getElementById('whoEmail').textContent=session.email;
  loadAll();
 }
-var TITLES={overview:['📊 Overview','Everything on Uplyncio, live in one place.'],orders:['🛎️ Orders','Every order with its tracking ID.'],sites:['🌐 Sites','Moderate publisher site listings.'],users:['👥 Users','Buyers and publishers.'],claims:['🏷️ Ownership Claims','Real owners claiming their sites.'],withdraw:['💰 Withdrawals','Publisher payout requests.'],emailq:['✉️ Email Queue','Notification email status.'],activity:['⚡ Activity','Latest happenings across Uplyncio.']};
+var TITLES={overview:['📊 Overview','Everything on Uplyncio, live in one place.'],orders:['🛎️ Orders','Every order with its tracking ID.'],sites:['🌐 Sites','Moderate publisher site listings.'],users:['👥 All Users','Buyers and publishers together.'],buyers:['🛒 Buyers','Har buyer ka pura record — click karke kholo.'],publishers:['📰 Publishers','Har publisher ka pura record — click karke kholo.'],claims:['🏷️ Ownership Claims','Real owners claiming their sites.'],withdraw:['💰 Withdrawals','Publisher payout requests.'],emailq:['✉️ Email Queue','Notification email status.'],activity:['⚡ Activity','Latest happenings across Uplyncio.']};
 function showPage(p,el){
  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
  document.getElementById('page-'+p).classList.add('on');
@@ -369,7 +423,7 @@ function renderOrders(){
   if(!s)return true;
   return JSON.stringify(o).toLowerCase().indexOf(s)>=0});
  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their tracking ID.')+'</td></tr>';return}
- tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr>'+
+ tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr class="clickRow" onclick="openDetail(\''+esc(u.email)+'\')">'+
   '<td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td>'+
   '<td>'+esc(o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
   '<td>'+esc(o.buyer_email||o.buyer||'—')+'</td>'+
@@ -414,9 +468,9 @@ async function moderate(id,status,btn){
  }catch(e){toast('⚠️ Action failed: '+e.message);btn.disabled=false;btn.textContent='Retry'}
 }
 async function loadUsers(){
- try{D.users=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,created_at&order=created_at.desc&limit=500')}
+ try{D.users=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,orders_completed,balance,reserved,total_earned,account_status,badge,created_at&order=created_at.desc&limit=1000')}
  catch(e){D.users=[]}
- renderUsers();
+ renderUsers();renderPeople('buyer');renderPeople('publisher');
 }
 function renderUsers(){
  var tb=document.getElementById('userTbody');if(!tb)return;
@@ -496,6 +550,162 @@ async function renderActivity(){
  document.getElementById('actBox').innerHTML=html;
  document.getElementById('ovActivity').innerHTML=items.slice(0,6).map(function(i){return '<div class="actItem"><div class="actIc">'+i.ic+'</div><div><div class="t">'+i.t+'</div><div class="w">'+ago(i.w)+'</div></div></div>'}).join('')||'<div class="empty">No activity yet.</div>';
 }
+
+/* ---------- v4: buyers / publishers / full record ---------- */
+function initials(u){var n=(u.name||u.email||'?').trim();var p=n.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
+function personCell(u){return '<div class="personCell"><div class="avatar'+(u.role==='publisher'?' pub':'')+'">'+esc(initials(u))+'</div><b>'+esc(u.name||'—')+'</b>'+(u.publisher_verified?' 👑':'')+'</div>'}
+function acctPill(u){var st=u.account_status||'Active';return /restrict|suspend|ban/i.test(st)?pill(st):'<span class="pill p-live">'+esc(st)+'</span>'}
+function renderPeople(role){
+ var isPub=role==='publisher';
+ var tb=document.getElementById(isPub?'pubTbody':'buyerTbody');if(!tb)return;
+ var all=D.users.filter(function(u){return u.role===role});
+ var kpis=document.getElementById(isPub?'pubKpis':'buyerKpis');
+ if(kpis){var bal=all.reduce(function(a,u){return a+Number(u.balance||0)},0);
+  var earn=all.reduce(function(a,u){return a+Number(u.total_earned||0)},0);
+  var ver=all.filter(function(u){return u.publisher_verified}).length;
+  kpis.innerHTML=statCard(isPub?'📰':'🛒',fmt(all.length),isPub?'Publishers':'Buyers','Registered accounts')
+   +statCard('💰',money(bal),'Total balance','Sab accounts mein para hua')
+   +(isPub?statCard('💵',money(earn),'Total earned','Publishers ki kul earning')+statCard('👑',fmt(ver),'Verified','Verified publishers')
+          :statCard('🛎️',fmt(all.reduce(function(a,u){return a+Number(u.completed_orders||u.orders_completed||0)},0)),'Orders done','Buyers ke completed orders'))}
+ var q=(document.getElementById(isPub?'pubSearch':'buyerSearch').value||'').toLowerCase();
+ var sort=document.getElementById(isPub?'pubSort':'buyerSort').value;
+ var rows=all.filter(function(u){return !q||((u.name||'')+' '+(u.email||'')).toLowerCase().indexOf(q)>=0});
+ rows.sort(function(a,b){
+  if(sort==='balance')return Number(b.balance||0)-Number(a.balance||0);
+  if(sort==='earned')return Number(b.total_earned||0)-Number(a.total_earned||0);
+  if(sort==='orders')return Number(b.completed_orders||b.orders_completed||0)-Number(a.completed_orders||a.orders_completed||0);
+  if(sort==='name')return String(a.name||a.email).localeCompare(String(b.name||b.email));
+  return new Date(b.created_at)-new Date(a.created_at)});
+ if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty"><span class="big">'+(isPub?'📰':'🛒')+'</span>'+(all.length?'No match — search change karo.':'Abhi koi '+(isPub?'publisher':'buyer')+' nahi.')+'</td></tr>';return}
+ tb.innerHTML=rows.map(function(u){return '<tr class="clickRow" onclick="openDetail(\''+esc(u.email)+'\')">'
+  +'<td>'+personCell(u)+'</td><td>'+esc(u.email)+'</td><td><b>'+money(u.balance)+'</b></td>'
+  +(isPub?'<td>'+money(u.total_earned)+'</td>':'')
+  +'<td>'+fmt(u.completed_orders||u.orders_completed)+'</td><td>'+acctPill(u)+'</td><td>'+dstr(u.created_at)+'</td>'
+  +'<td><span class="pill p-blue">Record →</span></td></tr>'}).join('');
+}
+function closeDetail(){document.getElementById('drawerWrap').classList.remove('on')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail()});
+function kv(k,v,small){return '<div class="kv"><div class="k">'+k+'</div><div class="v'+(small?' small':'')+'">'+v+'</div></div>'}
+function ordDomain(o){return o.site_domain||o.domain||o.site||o.url||'—'}
+function statusCounts(orders){
+ var c={total:orders.length,completed:0,active:0,revision:0,cancelled:0};
+ orders.forEach(function(o){var s=String(o.status||'').toLowerCase();
+  if(/complete|delivered|approved/.test(s))c.completed++;
+  else if(/cancel|reject|refund|disput/.test(s))c.cancelled++;
+  else if(/revision/.test(s)){c.revision++;c.active++}
+  else c.active++});
+ return c}
+function topSites(orders){
+ var m={};orders.forEach(function(o){var d=ordDomain(o);if(!m[d])m[d]={d:d,n:0,sum:0};m[d].n++;m[d].sum+=Number(ordAmount(o)||0)});
+ return Object.values(m).sort(function(a,b){return b.n-a.n||b.sum-a.sum}).slice(0,8)}
+function ordersTable(orders,otherKey,otherLbl){
+ if(!orders.length)return '<div class="empty"><span class="big">🛎️</span>No orders yet — abhi koi order record nahi.</div>';
+ return '<div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>'+otherLbl+'</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'
+  +orders.slice(0,50).map(function(o){return '<tr><td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td><td>'+esc(ordDomain(o))+'</td><td>'+esc(o[otherKey]||'—')+'</td><td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('')
+  +'</tbody></table></div>'+(orders.length>50?'<div class="psub" style="margin-top:8px">Latest 50 of '+fmt(orders.length)+' orders dikh rahe hain.</div>':'')}
+async function openDetail(email){
+ var wrap=document.getElementById('drawerWrap'),dr=document.getElementById('drawer');
+ wrap.classList.add('on');dr.innerHTML='<div class="spin"></div><div class="empty">Record load ho raha hai…</div>';
+ var u=D.users.filter(function(x){return x.email===email})[0];
+ try{
+  if(!u){var r=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,orders_completed,balance,reserved,total_earned,account_status,badge,created_at&email=eq.'+encodeURIComponent(email));u=r[0]}
+  if(!u)throw new Error('User nahi mila');
+  var isPub=u.role==='publisher';
+  var em=encodeURIComponent(u.email),id=encodeURIComponent(u.id);
+  var jobs=[
+   q('orders?select=*&or=('+(isPub?'publisher_email':'buyer_email')+'.eq.'+em+','+(isPub?'publisher_id':'buyer_id')+'.eq.'+id+')&order=created_at.desc&limit=200').catch(function(){return[]}),
+   q('users?select=paypal_email,binance_id&email=eq.'+em).catch(function(){return null})
+  ];
+  if(isPub){
+   jobs.push(count('publisher_sites?select=id&publisher_email=eq.'+em+'&status=eq.Live').catch(function(){return 0}));
+   jobs.push(count('publisher_sites?select=id&publisher_email=eq.'+em+'&status=eq.Pending%20Review').catch(function(){return 0}));
+   jobs.push(count('publisher_sites?select=id&publisher_email=eq.'+em+'&status=eq.Rejected').catch(function(){return 0}));
+   jobs.push(count('publisher_sites?select=id&publisher_email=eq.'+em).catch(function(){return 0}));
+   jobs.push(q('publisher_sites?select=domain,url,da,dr,traffic,category,price,write_publish_price,link_insertion_price,status,created_at&publisher_email=eq.'+em+'&order=created_at.desc&limit=50').catch(function(){return[]}));
+   jobs.push(q('withdrawals?select=*&or=(publisher_id.eq.'+id+',publisher_id.eq.'+em+')&order=created_at.desc&limit=100').catch(function(){return null}));
+  }
+  var R=await Promise.all(jobs);
+  var orders=Array.isArray(R[0])?R[0]:[],pay=R[1]&&R[1][0]?R[1][0]:null;
+  var oc=statusCounts(orders),tops=topSites(orders);
+  var spent=orders.reduce(function(a,o){return a+Number(ordAmount(o)||0)},0);
+  var html='<div class="drawerHead"><div class="avatar'+(isPub?' pub':'')+'">'+esc(initials(u))+'</div><div>'
+   +'<h2>'+esc(u.name||'—')+(u.publisher_verified?' 👑':'')+'</h2><div class="em">'+esc(u.email)+'</div>'
+   +(isPub?'<span class="pill p-vio">📰 Publisher</span> ':'<span class="pill p-blue">🛒 Buyer</span> ')+acctPill(u)
+   +' '+((u.verified||u.email_verified)?'<span class="pill p-live">Email verified</span>':'<span class="pill p-pend">Email unverified</span>')
+   +'</div><button class="closeX" onclick="closeDetail()">✕</button></div>';
+  html+='<div class="kvGrid">'
+   +kv('💰 Current balance',money(u.balance))
+   +(isPub?kv('💵 Total earned',money(u.total_earned)):kv('🧾 Total spent (orders)',money(spent)))
+   +kv('🛎️ Total orders',fmt(oc.total))
+   +kv('✅ Completed',fmt(oc.completed))
+   +kv('🔄 In progress',fmt(oc.active)+(oc.revision?' <span style="font-size:12px;color:var(--amber)">('+fmt(oc.revision)+' revision)</span>':''))
+   +kv('🚫 Cancelled / rejected',fmt(oc.cancelled))
+   +kv('📅 Joined',dstr(u.created_at),1)
+   +(Number(u.reserved||0)?kv('🔒 Reserved',money(u.reserved)):'')
+   +'</div>';
+  if(isPub){
+   var live=R[2],pend=R[3],rej=R[4],tot=R[5],sites=R[6]||[],wds=R[7];
+   html+='<div class="dSec"><h3>🌐 Sites — '+fmt(tot)+' total</h3><div class="kvGrid" style="margin-bottom:14px">'
+    +kv('✅ Approved / Live',fmt(live))+kv('⏳ Pending review',fmt(pend))+kv('🚫 Rejected',fmt(rej))+kv('🌐 Total sites',fmt(tot))+'</div>';
+   html+=sites.length?'<div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic</th><th>Category</th><th>Price</th><th>Status</th><th>Added</th></tr></thead><tbody>'
+    +sites.map(function(x){return '<tr><td><b>'+esc(x.domain||x.url)+'</b></td><td>'+esc(x.da==null?'—':x.da)+' / '+esc(x.dr==null?'—':x.dr)+'</td><td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'</td><td><b>'+money(x.price)+'</b></td><td>'+pill(x.status)+'</td><td>'+dstr(x.created_at)+'</td></tr>'}).join('')
+    +'</tbody></table></div>'+(tot>50?'<div class="psub" style="margin-top:8px">Latest 50 of '+fmt(tot)+' sites — baqi Sites section mein search karo.</div>':'')
+    :'<div class="empty"><span class="big">🌐</span>Is publisher ki abhi koi site nahi.</div>';
+   html+='</div>';
+   /* withdrawals + payout */
+   var wdPaid=0,wdPend=0,lastAcct='';
+   if(Array.isArray(wds))wds.forEach(function(w){var a=Number(w.amount||0);
+    if(/paid|complete/i.test(w.status||''))wdPaid+=a;else if(/pend/i.test(w.status||''))wdPend+=a;
+    if(!lastAcct&&(w.account_details||w.account||w.wallet||w.paypal_email))lastAcct=(w.method?w.method+': ':'')+(w.account_details||w.account||w.wallet||w.paypal_email)});
+   html+='<div class="dSec"><h3>💸 Payment record</h3><div class="kvGrid" style="margin-bottom:14px">'
+    +kv('💵 Total earned',money(u.total_earned))
+    +kv('🏦 Total withdrawn (paid)',Array.isArray(wds)?money(wdPaid):'—')
+    +kv('⏳ Withdrawal pending',Array.isArray(wds)?money(wdPend):'—')
+    +kv('💰 Balance in account',money(u.balance))+'</div>';
+   if(wds===null)html+='<div class="notice">🔒 Withdrawal history abhi read nahi ho rahi — admin session permission check karo (Withdrawals section).</div>';
+   else if(!wds.length)html+='<div class="empty"><span class="big">💸</span>No withdrawals yet — abhi tak koi withdrawal nahi kiya.</div>';
+   else html+='<div class="tblWrap"><table><thead><tr><th>Date</th><th>Amount</th><th>Fee 10%</th><th>Net sent</th><th>Method</th><th>Account</th><th>Status</th></tr></thead><tbody>'
+    +wds.map(function(w){var a=Number(w.amount||0),fee=w.fee!=null?Number(w.fee):a*.1,net=w.net_amount!=null?Number(w.net_amount):a-fee;
+     return '<tr><td>'+dstr(w.paid_at||w.created_at)+'</td><td>'+money(a)+'</td><td>'+money(fee)+'</td><td><b>'+money(net)+'</b></td><td>'+esc(w.method||'—')+'</td><td>'+esc(w.account_details||w.account||w.wallet||w.paypal_email||'—')+'</td><td>'+pill(w.status)+'</td></tr>'}).join('')
+    +'</tbody></table></div>';
+   html+='</div>';
+   html+=payoutBox(u,pay,lastAcct);
+  }else{
+   html+='<div class="dSec"><h3>🧾 Payment record</h3><div class="kvGrid">'
+    +kv('🧾 Total spent',money(spent))+kv('💰 Wallet balance',money(u.balance))
+    +kv('🛎️ Orders',fmt(oc.total))+'</div>'
+    +'<div class="psub" style="margin-top:10px">Buyer fee 6% checkout par lagti hai. Top-up history ka alag record system mein abhi store nahi hota — balance aur order spending upar live hai.</div></div>';
+   html+=payoutBox(u,pay,'');
+  }
+  if(tops.length){
+   html+='<div class="dSec"><h3>🏆 '+(isPub?'Kin sites par zyada orders':'Kin sites se zyada orders')+'</h3>'
+    +tops.map(function(t){return bar(esc(t.d),t.n,tops[0].n)}).join('')
+    +'<div class="psub">'+tops.map(function(t){return esc(t.d)+' — '+fmt(t.n)+' orders · '+money(t.sum)}).join('<br>')+'</div></div>';
+  }
+  html+='<div class="dSec"><h3>🛎️ Order history</h3>'+ordersTable(orders,isPub?'buyer_email':'publisher_email',isPub?'Buyer':'Publisher')+'</div>';
+  dr.innerHTML=html;dr.scrollTop=0;
+ }catch(e){dr.innerHTML='<div class="drawerHead"><h2>⚠️ Record load nahi hua</h2><button class="closeX" onclick="closeDetail()">✕</button></div><div class="notice">'+esc(e.message||'Unknown error')+'</div>'}
+}
+function payoutBox(u,pay,lastAcct){
+ var pp=pay&&pay.paypal_email?pay.paypal_email:'',bn=pay&&pay.binance_id?pay.binance_id:'';
+ return '<div class="dSec"><h3>🏦 PayPal / Binance account</h3><div class="kvGrid">'
+  +kv('PayPal',pp?esc(pp):'<span style="color:var(--muted)">Not added</span>',1)
+  +kv('Binance / USDT',bn?esc(bn):'<span style="color:var(--muted)">Not added</span>',1)
+  +(lastAcct?kv('Last withdrawal account',esc(lastAcct),1):'')
+  +'</div><div style="margin-top:14px"><button class="btnTeal" onclick="editPayout(\''+esc(u.email)+'\',\''+esc(pp)+'\',\''+esc(bn)+'\')">✏️ Add / edit payout account</button></div>'
+  +(pay===null?'<div class="psub" style="margin-top:10px">Note: payout account save karne ke liye aik chhoti SQL (ADMIN_PAYOUT_DETAILS.sql) Supabase mein run karni hogi — us ke baad yahan se save hoga.</div>':'')
+  +'</div>';
+}
+async function editPayout(email,pp,bn){
+ var npp=prompt('PayPal email (khali chhoro agar nahi):',pp||'');if(npp===null)return;
+ var nbn=prompt('Binance ID / USDT wallet (khali chhoro agar nahi):',bn||'');if(nbn===null)return;
+ try{
+  var r=await fetch(SB+'/rest/v1/users?email=eq.'+encodeURIComponent(email),{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({paypal_email:npp.trim()||null,binance_id:nbn.trim()||null})});
+  if(!r.ok)throw new Error('HTTP '+r.status+' — ADMIN_PAYOUT_DETAILS.sql run karna hoga');
+  toast('✅ Payout account save ho gaya');openDetail(email);
+ }catch(e){toast('⚠️ Save nahi hua: '+e.message)}
+}
+
 /* Adopt an existing Uplyncio (publisher/buyer) login: same Supabase session,
    stored under uplyncio_access_token by supabase-client.js. Verify the token
    server-side and check the verified email against ADMINS before entering. */
