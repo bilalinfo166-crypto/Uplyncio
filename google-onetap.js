@@ -52,7 +52,14 @@
 
   function saveAndGo(session, user) {
     var meta = (user && user.user_metadata) || {};
-    var role = meta.role || pendingRole || pageRole();
+    var explicitRole = explicitClick ? (pendingRole || pageRole()) : null;
+    var ensureRole = window.UplyncioRole
+      ? UplyncioRole.ensure({ user: { id: user.id, email: user.email, name: meta.full_name || meta.name },
+          metadataRole: meta.role, explicitRole: explicitRole, token: session.access_token })
+      : Promise.resolve(meta.role || explicitRole || 'buyer');
+    ensureRole.then(function (role) { finishSave(session, user, meta, role); });
+  }
+  function finishSave(session, user, meta, role) {
     if (role !== 'publisher') role = 'buyer';
     var uid = user.id;
     var full = {
@@ -124,7 +131,7 @@
     window.googleLogin = function (role) {
       pendingRole = role || pageRole();
       explicitClick = true;
-      try { localStorage.setItem('uplyncio_oauth_role', pendingRole); } catch (e) {}
+      try { localStorage.setItem('uplyncio_oauth_role', pendingRole); localStorage.setItem('uplyncio_oauth_role_explicit', '1'); } catch (e) {}
       if (promptOneTap()) {
         // Safety net: if nothing displayed within 2.5s, classic flow.
         clearTimeout(fallbackTimer);
