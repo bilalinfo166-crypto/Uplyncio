@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://ridafwpazwqjhimecyyl.supabase.co">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -847,5 +848,11 @@ window.addEventListener('resize',function(){ if(window.innerWidth>768) closeMobN
 </script>
 
 <script src="/chatbot.js" defer></script>
+<script>
+function browseSites(){try{var u=JSON.parse(localStorage.getItem('uplyncio_user')||'null');var li=localStorage.getItem('uplyncio_loggedIn')==='1';if(u&&li){window.location.href='buyer.html';return;}}catch(e){}var m=document.getElementById('bpsModal');if(m){m.style.display='flex';document.body.style.overflow='hidden';}else{window.location.href='/?openBuyer=1';}}
+function browsePublisherSites(){browseSites();}
+function closeBps(){var m=document.getElementById('bpsModal');if(m)m.style.display='none';document.body.style.overflow='';}
+function closeBpsModal(){closeBps();}
+</script>
 </body>
 </html>
