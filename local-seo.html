@@ -1053,5 +1053,29 @@ figure img,.wrap figure img,article figure img{width:100%!important;height:min(4
 .hero-inner,.hero-content,.hero-wrap{padding-top:0!important}
 @media(max-width:768px){.hero,.page-hero{padding-top:84px!important;padding-bottom:36px!important}}
 </style>
+<style id="upl-dark-text2">
+.process-sec,.why-wrap,.marketplace-band,.stats-band{color:#eef2ff}
+.process-sec h2,.process-sec h3,.process-sec h4,.tl-step h4,.why-wrap h2,.why-wrap h3,.why-wrap h4,
+.marketplace-band h2,.marketplace-band h3,.stats-band h2,.stats-band h3{color:#ffffff!important}
+.process-sec p,.tl-step p,.why-wrap p,.why-wrap li,.marketplace-band p,.stats-band p{color:#dbe7f7!important}
+.tl-step p{font-size:13.5px!important;line-height:1.65!important}
+.tl-step h4{font-size:15px!important}
+</style>
+<script id="upl-contrast-js">
+(function(){function lum(r,g,b){r/=255;g/=255;b/=255;return .2126*r+.7152*g+.0722*b}
+function parse(c){var m=c.match(/[\d.]+/g);if(!m)return null;return[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]}
+function bg(el){var e=el;while(e&&e!==document.body){var c=parse(getComputedStyle(e).backgroundColor);if(c&&c[3]>0.15)return c;e=e.parentElement}var b=parse(getComputedStyle(document.body).backgroundColor);return b&&b[3]>0?b:[255,255,255,1]}
+function fix(){try{document.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,a,div,td,th,label').forEach(function(el){
+ if(!el.childNodes.length)return;var txt='';el.childNodes.forEach(function(n){if(n.nodeType===3)txt+=n.textContent});
+ if(!txt.trim())return;var cs=getComputedStyle(el);
+ if(cs.webkitTextFillColor==='rgba(0, 0, 0, 0)'||cs.backgroundClip==='text')return;
+ var fg=parse(cs.color);if(!fg||fg[3]<0.4)return;var b=bg(el);
+ var L1=lum(fg[0],fg[1],fg[2]),L2=lum(b[0],b[1],b[2]);
+ var ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+ if(ratio<3.2){el.style.setProperty('color',L2<0.35?'#f2f7ff':'#14213a','important')}
+})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+setTimeout(fix,900);setTimeout(fix,2500);})();
+</script>
 </body>
 </html>
