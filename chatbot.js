@@ -145,10 +145,45 @@
     }
     return false;
   }
+  // Fuzzy account-help detection: any spelling/typo/Roman-Urdu wording about
+  // password/login/account trouble starts the recovery flow — never fallback.
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function nearWord(tokens, targets) {
+    for (var i = 0; i < tokens.length; i++) {
+      for (var j = 0; j < targets.length; j++) {
+        var w = tokens[i], t = targets[j];
+        if (w === t) return true;
+        if (t.length >= 7 && lev(w, t) <= 2) return true;
+        if (t.length >= 5 && lev(w, t) <= 1) return true;
+      }
+    }
+    return false;
+  }
   function flowIntent(text) {
-    var t = text.toLowerCase();
-    if (/(restrict|reactivate|account band|account lock|locked|inactive|dobara active|active karo)/.test(t)) return 'reactivate';
-    if (/(forgot|bhool|reset).*(password|login)|password.*(bhool|forgot|reset|nahi mil|nh mil)|login.*(nahi|nh|problem|bhool)|can'?t (log|sign) in|cannot (log|sign) in/.test(t)) return 'password';
+    var t = ' ' + text.toLowerCase().replace(/[^a-z0-9@. ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var tokens = t.trim().split(' ');
+    // Reactivation / restriction — English + Roman Urdu + typos
+    if (/(restrict|reactivat|account band|account lock|locked|inactive|dobara active|active karo|active kr|band ho gaya|band hogya)/.test(t) ||
+        nearWord(tokens, ['reactivate', 'restricted', 'locked'])) return 'reactivate';
+    // Password / login trouble — exact, typo'd, or Roman Urdu
+    var pwWord = nearWord(tokens, ['password', 'pasword', 'passwrod', 'login', 'signin', 'forgot', 'bhool', 'reset']) ||
+      /(pass ?word|log ?in|sign ?in)/.test(t);
+    var trouble = /(lost|lose|forgot|bhool|bhul|yaad n|yad n|nahi|nhi|nh |not |cant|can t|cannot|galat|ghalat|wrong|problem|masla|issue|error|fail|change|reset|recover|help|kaise|kese|karwa|krwa|khul|open n|access)/.test(t);
+    if (pwWord && (trouble || tokens.length <= 4)) return 'password';
+    if (/(mera account|my account|account nahi|account nh|account khul|account recover|account wapas|wapas chahiye)/.test(t)) return 'password';
     return null;
   }
   function reply(text) {
@@ -170,7 +205,12 @@
   function ask(text) { if (!text) return; append('user', text); quick([]);
     if (FLOW && flowHandle(text)) return;
     var intent = flowIntent(text);
-    if (intent) { startFlow(intent); return; }
+    if (intent) {
+      startFlow(intent);
+      // Email already in the first message? Skip straight to role step.
+      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) flowHandle(text);
+      return;
+    }
     reply(text); }
 
   function init() {
