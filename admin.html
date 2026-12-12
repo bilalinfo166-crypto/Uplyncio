@@ -212,7 +212,7 @@ function _sbSitesReq(path,opts){
 
 <!-- ORDERS -->
 <div id="page-orders" class="page">
-<div class="header"><div class="page-title">📦 Order Management</div><input class="search" id="orderSearch" placeholder="Search orders..." oninput="filterOrders()"></div>
+<div class="header"><div class="page-title">📦 Order Management</div><input class="search" id="orderSearch" placeholder="Search Tracking ID (UPL-2026-…), site, buyer…" oninput="filterOrders()"></div>
 <div class="card">
 <div class="tab-bar">
 <div class="tab on" onclick="loadOrders(this,'')">All</div>
@@ -223,7 +223,7 @@ function _sbSitesReq(path,opts){
 <div class="tab" onclick="loadOrders(this,'Disputed')">Disputed</div>
 <div class="tab" onclick="loadOrders(this,'Cancelled')">Cancelled</div>
 </div>
-<div style="overflow-x:auto"><table id="ordersTable"><thead><tr><th>Order ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ordersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
+<div style="overflow-x:auto"><table id="ordersTable"><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ordersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
 </div>
 </div>
 
@@ -231,7 +231,7 @@ function _sbSitesReq(path,opts){
 <div id="page-disputes" class="page">
 <div class="header"><div class="page-title">⚖️ Dispute Management</div></div>
 <div class="card">
-<div style="overflow-x:auto"><table><thead><tr><th>Order ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Reason</th><th>Opened</th><th>Resolve</th></tr></thead><tbody id="disputesTbody"><tr><td colspan="8" class="empty">Loading disputes...</td></tr></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Reason</th><th>Opened</th><th>Resolve</th></tr></thead><tbody id="disputesTbody"><tr><td colspan="8" class="empty">Loading disputes...</td></tr></tbody></table></div>
 </div>
 </div>
 
@@ -413,7 +413,7 @@ async function loadRecentForDashboard(){
     var tbody = document.getElementById('recentOrdersList');
     if(!d.success||!d.orders.length){ tbody.innerHTML='<div class="empty">No orders yet</div>'; return; }
     tbody.innerHTML = '<table style="width:100%"><thead><tr><th>Order</th><th>Site</th><th>Price</th><th>Status</th></tr></thead><tbody>'+
-      d.orders.map(function(o){ return '<tr><td style="padding:10px 14px;font-size:12px">'+o.order_id+'</td><td style="padding:10px 14px;font-size:12px">'+o.site_url+'</td><td style="padding:10px 14px;font-size:12px">$'+o.price+'</td><td style="padding:10px 14px">'+statusBadge(o.status)+'</td></tr>'; }).join('')+'</tbody></table>';
+      d.orders.map(function(o){ return '<tr><td style="padding:10px 14px;font-size:12px">'+(o.tracking_id||o.order_id)+'</td><td style="padding:10px 14px;font-size:12px">'+o.site_url+'</td><td style="padding:10px 14px;font-size:12px">$'+o.price+'</td><td style="padding:10px 14px">'+statusBadge(o.status)+'</td></tr>'; }).join('')+'</tbody></table>';
   } catch(e){}
 }
 
@@ -437,14 +437,14 @@ function renderOrders(orders){
     if(o.status==='Pending') actions='<button onclick="cancelOrder(\''+o.order_id+'\')" class="btn btn-danger" style="padding:4px 10px;font-size:11px">Cancel</button>';
     if(o.status==='Disputed') actions='<button onclick="openDisputeModal(\''+o.order_id+'\',\''+o.site_url+'\',\''+o.buyer_name+'\',\''+o.publisher_name+'\')" class="btn btn-amber" style="padding:4px 10px;font-size:11px">Resolve</button>';
     if(o.status==='Delivered') actions='<button onclick="adminConfirm(\''+o.order_id+'\')" class="btn btn-success" style="padding:4px 10px;font-size:11px">Force Complete</button>';
-    return '<tr><td style="font-size:12px;font-weight:700">'+o.order_id+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td>'+statusBadge(o.status)+'</td><td style="font-size:12px">'+date(o.created_at)+'</td><td>'+actions+'</td></tr>';
+    return '<tr><td style="font-size:12px;font-weight:800;color:#0f766e">'+(o.tracking_id||o.order_id)+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td>'+statusBadge(o.status)+'</td><td style="font-size:12px">'+date(o.created_at)+'</td><td>'+actions+'</td></tr>';
   }).join('');
 }
 
 function filterOrders(){
   var q = document.getElementById('orderSearch').value.toLowerCase();
   if(!q){ renderOrders(_allOrders); return; }
-  renderOrders(_allOrders.filter(function(o){ return (o.order_id+o.site_url+o.buyer_name+o.publisher_name).toLowerCase().includes(q); }));
+  renderOrders(_allOrders.filter(function(o){ return ((o.tracking_id||'')+o.order_id+o.site_url+o.buyer_name+o.publisher_name).toLowerCase().includes(q); }));
 }
 
 async function loadDisputes(){
@@ -455,7 +455,7 @@ async function loadDisputes(){
     var orders = Array.isArray(d.orders)?d.orders:[];
     if(!orders.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No open disputes 🎉</td></tr>'; return; }
     tbody.innerHTML = orders.map(function(o){
-      return '<tr><td style="font-size:12px;font-weight:700">'+o.order_id+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td style="font-size:12px;max-width:200px">'+((o.dispute_reason||'').substring(0,80))+'</td><td style="font-size:12px">'+date(o.dispute_opened_at)+'</td><td><button onclick="openDisputeModal(\''+o.order_id+'\',\''+o.site_url+'\',\''+o.buyer_name+'\',\''+o.publisher_name+'\')" class="btn btn-amber" style="padding:5px 12px;font-size:12px">Resolve</button></td></tr>';
+      return '<tr><td style="font-size:12px;font-weight:800;color:#0f766e">'+(o.tracking_id||o.order_id)+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td style="font-size:12px;max-width:200px">'+((o.dispute_reason||'').substring(0,80))+'</td><td style="font-size:12px">'+date(o.dispute_opened_at)+'</td><td><button onclick="openDisputeModal(\''+o.order_id+'\',\''+o.site_url+'\',\''+o.buyer_name+'\',\''+o.publisher_name+'\')" class="btn btn-amber" style="padding:5px 12px;font-size:12px">Resolve</button></td></tr>';
     }).join('');
   } catch(e){}
 }
@@ -556,7 +556,7 @@ async function cancelOrder(orderId){
   if(!confirm('Cancel order '+orderId+'? Buyer will be refunded.')) return;
   try {
     const d = await fetch('/api/orders?action=cancel&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason:'Cancelled by admin'}) }).then(r=>r.json());
-    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_cancelled',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:orderId,site_url:_o.site_url||'',amount:'$'+(_o.price||''),reason:'Cancelled by admin'});}catch(e){} toast('✅ Order cancelled','#16a34a'); loadOrders(null,'Pending'); loadStats(); }
+    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_cancelled',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:(_o.tracking_id||orderId),site_url:_o.site_url||'',amount:'$'+(_o.price||''),reason:'Cancelled by admin'});}catch(e){} toast('✅ Order cancelled','#16a34a'); loadOrders(null,'Pending'); loadStats(); }
   } catch(e){ toast('Error','#ef4444'); }
 }
 
@@ -564,7 +564,7 @@ async function adminConfirm(orderId){
   if(!confirm('Force complete order '+orderId+'?')) return;
   try {
     const d = await fetch('/api/orders?action=confirm&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }).then(r=>r.json());
-    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_completed',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:orderId,site_url:_o.site_url||'',published_url:_o.published_url||_o.live_url||'',amount:'$'+(_o.price||'')});}catch(e){} toast('✅ Order completed','#16a34a'); loadOrders(null,'Delivered'); loadStats(); }
+    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_completed',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:(_o.tracking_id||orderId),site_url:_o.site_url||'',published_url:_o.published_url||_o.live_url||'',amount:'$'+(_o.price||'')});}catch(e){} toast('✅ Order completed','#16a34a'); loadOrders(null,'Delivered'); loadStats(); }
   } catch(e){ toast('Error','#ef4444'); }
 }
 
@@ -974,6 +974,6 @@ function fix(){try{document.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,a,div,td,
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 setTimeout(fix,900);setTimeout(fix,2500);})();
 </script>
-<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/emails/notifications.js"></script>
+<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/order-id.js"></script><script src="/emails/notifications.js"></script>
 </body>
 </html>
