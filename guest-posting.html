@@ -600,9 +600,6 @@ function closeForm(){document.getElementById('pgModal').style.display='none';doc
 function togSel(btn){btn.classList.toggle('sel');}
 function selBud(btn,val){document.querySelectorAll('.bud-g .bud').forEach(function(b){b.classList.remove('sel');});btn.classList.add('sel');document.getElementById('pg_budget').value=val;}
 
-  document.body.style.overflow='';
-}
-}
 function submitForm(){
   var name=(document.getElementById('pg_name').value||'').trim();
   var email=(document.getElementById('pg_email').value||'').trim();
