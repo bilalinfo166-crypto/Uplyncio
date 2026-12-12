@@ -2207,9 +2207,21 @@ if(taxNote) taxNote.textContent = method==='usdt' ? 'Network fee: 3%' : '';
 var payBtn = document.getElementById('afPayBtn');
 if(payBtn) payBtn.innerHTML = method==='usdt' ? '🪙 Pay $'+totalCharge.toFixed(2)+' USDT — Get $'+_afAmt.toFixed(2)+' credited' : '💳 Pay with PayPal — $'+totalCharge.toFixed(2);
 }
+function notifyPaymentEvent(ok,amount,method,reason,txn,status){
+try{
+var u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
+var bal=parseFloat(localStorage.getItem('uplyncio_balance')||'0');
+var d={name:u.name||'Buyer',buyer_email:u.email||'',amount:'$'+Number(amount||0).toFixed(2),balance:'$'+(ok?bal+Number(amount||0):bal).toFixed(2),method:method||'USDT TRC20',reason:reason||'—',transaction_id:txn||'—',date:new Date().toLocaleString('en-GB'),status:status||(ok?'Received — verification pending':'Failed')};
+if(window.UplyncioEmail){
+ if(u.email)UplyncioEmail.queue(ok?'payment_added_success':'payment_failed',u.email,d);
+ UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,d);
+}
+}catch(e){}
+}
 function submitAddFunds(){
-if(_afAmt < 10){ document.getElementById('afPayErr').innerHTML='<span style="color:#ef4444;font-size:12px;font-weight:600">⚠️ Minimum top-up is $10</span>'; return; }
+if(_afAmt < 10){ notifyPaymentEvent(false,_afAmt,_afMethod==='paypal'?'PayPal':'USDT TRC20','Amount is below the minimum top-up of $10. Please add $10 or more.','—','Failed'); document.getElementById('afPayErr').innerHTML='<span style="color:#ef4444;font-size:12px;font-weight:600">⚠️ Minimum top-up is $10</span>'; return; }
 if(_afMethod === 'paypal'){
+notifyPaymentEvent(false,_afAmt,'PayPal','PayPal is not available yet (coming soon). Please use USDT TRC20 to add funds.','—','Failed');
 document.getElementById('afPayErr').innerHTML='<span style="color:#ef4444;font-size:12px;font-weight:600">⚠️ PayPal is coming soon! Please select USDT TRC20 to proceed.</span>';
 return;
 }
@@ -2260,12 +2272,13 @@ m.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max-wid
 +'</div></div>';
 document.body.appendChild(m);
 } else {
+notifyPaymentEvent(false,_afAmt,_afMethod||'Selected method','This payment method is not available yet (coming soon). Please use USDT TRC20 to add funds.','—','Failed');
 document.getElementById('afPayErr').innerHTML='<span style="color:#ef4444;font-size:12px;font-weight:600">⚠️ This payment method is coming soon! Please use USDT TRC20.</span>';
 }
 }
 function submitUsdtPayment(amount){
 var txHash = document.getElementById('usdtTxHash').value.trim();
-if(!txHash || txHash.length < 10){ showToast('⚠️ Please enter a valid transaction hash'); return; }
+if(!txHash || txHash.length < 10){ notifyPaymentEvent(false,amount,'USDT TRC20','Invalid or missing transaction hash (TxID). Please paste the correct TxID from your wallet after sending USDT on TRC20.','—','Failed'); showToast('⚠️ Please enter a valid transaction hash'); return; }
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 // Send notification email to admin
 fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
@@ -2273,6 +2286,7 @@ action:'send_message_notif', to:'info@uplyncio.com', name:'Admin',
 from: user.name||'Buyer', role:'buyer',
 orderId:'USDT-'+Date.now(), siteUrl:'Payment: $'+amount+' USDT | TxID: '+txHash
 })}).catch(function(){});
+notifyPaymentEvent(true,_afAmt||amount,'USDT TRC20','—',txHash,'Received — verification pending (10-30 minutes)');
 document.getElementById('usdtPayModal').remove();
 showToast('✅ Payment submitted! Funds will be credited within 10-30 minutes after verification.');
 }
