@@ -1,6 +1,49 @@
-# Extensionless URLs: serve /foo from /foo.html when it exists (no redirect)
+# Uplyncio — Hostinger (LiteSpeed/Apache) rules
+
 RewriteEngine On
+
+# Canonical host: www -> apex (301, preserves path)
+RewriteCond %{HTTP_HOST} ^www\.uplyncio\.com$ [NC]
+RewriteRule ^(.*)$ https://uplyncio.com/$1 [R=301,L]
+
+# Extensionless URLs: serve /foo from /foo.html when it exists (no redirect)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
+
+# Branded 404 page (served with a real 404 status)
+ErrorDocument 404 /404.html
+
+# Correct MIME type for the web app manifest
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Cache headers: long-lived images/fonts, shorter JS/CSS (app code changes),
+# HTML always revalidated so deploys show immediately.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(jpg|jpeg|png|gif|svg|webp|ico|woff|woff2|ttf)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Compression for text assets
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain application/xml
+</IfModule>
