@@ -724,6 +724,8 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 <section class="hero" id="main-content" style="position:relative">
 <div class="hero-bg-glow"></div>
 <div class="hero-bg-glow2"></div>
+<canvas id="upl-hero-net" aria-hidden="true"></canvas><span class="upl-bg-ring upl-bg-ring-a" aria-hidden="true"></span><span class="upl-bg-ring upl-bg-ring-b" aria-hidden="true"></span><span class="upl-bg-float upl-bg-f1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg></span><span class="upl-bg-float upl-bg-f2" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="upl-bg-float upl-bg-f3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="upl-bg-float upl-bg-f4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg></span><span class="upl-bg-dot upl-bg-d1" aria-hidden="true"></span><span class="upl-bg-dot upl-bg-d2" aria-hidden="true"></span><span class="upl-bg-dot upl-bg-d3" aria-hidden="true"></span>
+
 <div class="hero-badge"><span class="live-dot"></span>Traffic-Checked Publisher Sites</div>
 <h1>Build Backlinks That<br><span class="grad">Actually Move Rankings</span></h1>
 <p class="hero-sub">The fastest way to buy guest posts on verified, high-authority sites. Filter by DA, niche, country, and price. Your link goes live within days.</p>
@@ -740,6 +742,7 @@ if(pm && ab && !ab.contains(e.target) && !pm.contains(e.target)) pm.style.displa
 <div class="trust-sep"></div>
 <div class="trust-item"><span class="trust-check">✓</span> White-label available</div>
 </div>
+<script id="upl-hero-net-js">(function(){var c=document.getElementById('upl-hero-net');if(!c)return;var hero=c.parentElement,x=c.getContext('2d'),pts=[],W=0,H=0,raf=0,last=0,visible=true;var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;function size(){var r=hero.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5);W=Math.max(1,r.width);H=Math.max(1,r.height);c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);var n=Math.min(W<640?32:68,Math.max(22,Math.round(W*H/28000)));pts=[];for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.26,vy:(Math.random()-.5)*.26,r:Math.random()*1.6+.7,teal:Math.random()>.42});draw()}function draw(){x.clearRect(0,0,W,H);for(var i=0;i<pts.length;i++){var p=pts[i];if(!reduced){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}for(var j=i+1;j<pts.length;j++){var q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2<13225){x.strokeStyle='rgba(56,189,248,'+(0.15*(1-d2/13225)).toFixed(3)+')';x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}x.fillStyle=p.teal?'rgba(46,230,200,.78)':'rgba(96,165,250,.78)';x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}}function loop(t){if(!visible||reduced)return;if(t-last>33){draw();last=t}raf=requestAnimationFrame(loop)}function start(){if(reduced){draw();return}cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}if('IntersectionObserver' in window){new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible)start();else cancelAnimationFrame(raf)},{threshold:.02}).observe(hero)}var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();start()},160)});size();start()})();</script>
 <div class="proof-card" aria-label="Recently live placements">
 <div class="proof-head"><b>🔗 Recently live placements</b><span class="proof-stat">5,000+ links delivered</span></div>
 <div class="proof-list" id="proofList">
@@ -2723,7 +2726,29 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 .hero,.page-hero{padding-top:40px!important}
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
-<style id="upl-pill-chat-offset">#ace-btn{bottom:92px!important;right:16px!important}@media(max-width:640px){#ace-btn{bottom:86px!important;right:12px!important;width:50px!important;height:50px!important}}</style><script src="/emails/notifications.js"></script>
+<style id="upl-pill-chat-offset">#ace-btn{bottom:92px!important;right:16px!important}@media(max-width:640px){#ace-btn{bottom:86px!important;right:12px!important;width:50px!important;height:50px!important}}</style><style id="upl-hero-bg-anim">
+/* Background-only live animation: no colour/layout/text/button changes */
+.hero{isolation:isolate}
+#upl-hero-net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero>*{position:relative;z-index:2}
+.hero>.hero-bg-glow,.hero>.hero-bg-glow2{position:absolute;z-index:0}
+.upl-bg-ring{position:absolute;left:50%;top:42%;border:1px solid rgba(46,230,200,.10);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.upl-bg-ring-a{width:min(980px,135vw);height:min(980px,135vw)}
+.upl-bg-ring-b{width:min(690px,98vw);height:min(690px,98vw);border-color:rgba(79,124,255,.12)}
+.upl-bg-float{position:absolute;z-index:0;pointer-events:none;color:rgba(94,234,212,.34);animation:uplBgFloat 7s ease-in-out infinite}
+.upl-bg-float svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.upl-bg-f1{left:5.5%;top:118px}.upl-bg-f1 svg{width:34px;height:34px}
+.upl-bg-f2{right:6%;top:150px;color:rgba(96,165,250,.30);animation-delay:1.4s}.upl-bg-f2 svg{width:40px;height:40px}
+.upl-bg-f3{left:10%;bottom:150px;color:rgba(96,165,250,.26);animation-delay:.7s}.upl-bg-f3 svg{width:26px;height:26px}
+.upl-bg-f4{right:11%;bottom:185px;animation-delay:2s}.upl-bg-f4 svg{width:28px;height:28px}
+.upl-bg-dot{position:absolute;z-index:0;width:9px;height:9px;border-radius:50%;background:rgba(46,230,200,.75);box-shadow:0 0 18px rgba(46,230,200,.65);pointer-events:none;animation:uplBgPulse 3.6s ease-in-out infinite}
+.upl-bg-d1{left:16%;top:210px}.upl-bg-d2{right:17%;top:270px;width:7px;height:7px;background:rgba(96,165,250,.8);animation-delay:1s}.upl-bg-d3{right:8%;bottom:120px;width:8px;height:8px;animation-delay:.5s}
+@keyframes uplBgFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-13px) rotate(4deg)}}
+@keyframes uplBgPulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.5);opacity:1}}
+@media(max-width:900px){.upl-bg-f2{right:4%;top:104px}.upl-bg-f4{display:none}.upl-bg-d2{right:8%}}
+@media(max-width:640px){.upl-bg-f1{left:4%;top:92px}.upl-bg-f1 svg{width:24px;height:24px}.upl-bg-f2 svg{width:28px;height:28px}.upl-bg-f3{display:none}.upl-bg-d1{left:7%;top:170px}}
+@media(prefers-reduced-motion:reduce){.upl-bg-float,.upl-bg-dot{animation:none!important}}
+</style><script src="/emails/notifications.js"></script>
 </body>
 </html>
 <div id="publisherModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="if(event.target===this)closePublisherModal()">
