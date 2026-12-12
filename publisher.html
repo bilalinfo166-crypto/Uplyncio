@@ -741,8 +741,8 @@ av.textContent = initials.toUpperCase();
 <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.65">Your earnings are credited to your Uplyncio wallet after each completed order. Minimum withdrawal: <strong style="color:var(--text)">$60 USD</strong>. Payments processed on 5th-10th and 20th-25th of each month.</p>
 </div>
 <div class="pay-grid">
-<div class="pay-card"><h4>💳 PayPal</h4><ul><li>7.5% Uplyncio commission</li><li>We cover PayPal fees</li><li>1-2 business days</li><li>Min: $60 USD</li></ul></div>
-<div class="pay-card"><h4>🪙 USDT (TRC20/ERC20)</h4><ul><li>9.5% total commission</li><li>Platform + network fee</li><li>Same day processing</li><li>Min: $60 USD</li></ul></div>
+<div class="pay-card"><h4>💳 PayPal</h4><ul><li>10% publisher withdrawal fee</li><li>We cover PayPal fees</li><li>1-2 business days</li><li>Min: $60 USD</li></ul></div>
+<div class="pay-card"><h4>🪙 USDT (TRC20/ERC20)</h4><ul><li>10% publisher withdrawal fee</li><li>Same fee for every method</li><li>Same day processing</li><li>Min: $60 USD</li></ul></div>
 </div>
 <div style="display:flex;gap:10px;margin-top:8px">
 <button class="btn bg" onclick="go(1)">&#8592; Back</button>
@@ -1223,7 +1223,7 @@ av.textContent = initials.toUpperCase();
 </div>
 <div style="display:flex;gap:10px;font-size:13px;color:var(--t2);line-height:1.65;padding:10px 14px;background:#f8faff;border-radius:8px;border:1px solid var(--br)">
 <span style="font-weight:800;color:var(--ac);flex-shrink:0">8.</span>
-<span>Referral rewards commission will be subject to the same <strong>platform commission rates</strong> (PayPal 7.5% / USDT 9.5%) when withdrawn.</span>
+<span>Referral rewards commission will be subject to the same <strong>10% publisher withdrawal fee</strong> when withdrawn.</span>
 </div>
 </div>
 </div>
@@ -1847,7 +1847,7 @@ av.textContent = initials.toUpperCase();
 <div style="background:#f8faff;border:1px solid var(--br);border-radius:10px;padding:14px">
 <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:8px">💳 PayPal</div>
 <ul style="list-style:none;display:flex;flex-direction:column;gap:5px">
-<li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>7.5% Uplyncio platform commission</li>
+<li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>10% publisher withdrawal fee</li>
 <li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>We cover PayPal's own transaction fees</li>
 <li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>Processed within 1–3 business days</li>
 </ul>
@@ -1855,7 +1855,7 @@ av.textContent = initials.toUpperCase();
 <div style="background:#f8faff;border:1px solid var(--br);border-radius:10px;padding:14px">
 <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:8px">🪙 USDT (TRC20 / ERC20)</div>
 <ul style="list-style:none;display:flex;flex-direction:column;gap:5px">
-<li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>9.5% total commission (platform + network fee)</li>
+<li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>10% publisher withdrawal fee</li>
 <li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>Fast processing — usually same day</li>
 <li style="font-size:12px;color:var(--t2);padding-left:12px;position:relative;line-height:1.5"><span style="position:absolute;left:0;color:var(--ac)">·</span>Ensure correct wallet address provided</li>
 </ul>
@@ -1894,7 +1894,7 @@ av.textContent = initials.toUpperCase();
 </div>
 <div style="display:flex;gap:8px;font-size:12px;color:var(--t2);line-height:1.6">
 <span style="color:var(--ac);font-weight:800;flex-shrink:0">5.</span>
-<span>Platform service commission of <strong>7.5%</strong> for PayPal and <strong>9.5%</strong> for USDT will be deducted from your withdrawal amount. We only support PayPal and USDT as payment methods. The final amount received will reflect these deductions.</span>
+<span>A <strong>10% publisher withdrawal fee</strong> will be deducted from your withdrawal amount, whichever method you choose (PayPal or USDT). We only support PayPal and USDT as payment methods. The final amount received will reflect these deductions.</span>
 </div>
 <div style="display:flex;gap:8px;font-size:12px;color:var(--t2);line-height:1.6">
 <span style="color:var(--ac);font-weight:800;flex-shrink:0">6.</span>
@@ -1985,8 +1985,8 @@ av.textContent = initials.toUpperCase();
 <label style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Payment Method *</label>
 <select id="wdMethod" class="fi fis" style="width:100%;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:13.5px;font-family:inherit;outline:none;-webkit-appearance:none">
 <option value="">Select payment method</option>
-<option value="paypal">💳 PayPal (7.5% commission)</option>
-<option value="usdt">🪙 USDT TRC20 (9.5% commission)</option>
+<option value="paypal">💳 PayPal (10% withdrawal fee)</option>
+<option value="usdt">🪙 USDT TRC20 (10% withdrawal fee)</option>
 </select>
 </div>
 <div style="margin-bottom:16px">
@@ -1994,7 +1994,7 @@ av.textContent = initials.toUpperCase();
 <input id="wdAddress" type="text" placeholder="e.g. your@paypal.com or wallet address" style="width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 </div>
 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:11px 14px;font-size:12px;color:#92400e;margin-bottom:20px;line-height:1.6">
-        ⚠️ Minimum withdrawal is <strong>$60 USD</strong>. Commission: PayPal <strong>7.5%</strong> | USDT <strong>9.5%</strong>. The net amount after commission will be sent within scheduled dates.
+        ⚠️ Minimum withdrawal is <strong>$60 USD</strong>. Publisher withdrawal fee: <strong>10%</strong> for every method. The net amount after the fee will be sent within scheduled dates.
       </div>
 <button onclick="submitWithdraw()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#6b8fff);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Submit Withdrawal Request</button>
 </div>
@@ -5187,13 +5187,13 @@ var bal=parseFloat(document.getElementById('mainBal')?.textContent?.replace('$',
 if(!method){toast('Please select a payment method','#ef4444');return;}
 if(!address){toast('Please enter your payment address','#ef4444');return;}
 if(bal<60){toast('Minimum withdrawal is $60. Current balance: $'+bal.toFixed(2),'#ef4444');return;}
-// Calculate net after commission
-var commRate = method==='paypal' ? 0.075 : 0.095; // 7.5% PayPal, 9.5% USDT
+// Calculate net after the 10% publisher withdrawal fee
+var commRate = 0.10; // 10% publisher withdrawal fee (all methods)
 var commission = bal * commRate;
 var netAmount = bal - commission;
 try{if(window.UplyncioEmail){var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');var _st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');var _em=_u.email||_st.settEmail||'';var _wd={name:_u.name||'Publisher',publisher_email:_em,amount:'$'+bal.toFixed(2),fee:'$'+commission.toFixed(2),net_amount:'$'+netAmount.toFixed(2),method:method,destination:address};UplyncioEmail.queue('withdraw_requested',_em,_wd);UplyncioEmail.queue('admin_withdraw_request',UplyncioEmail.adminEmail,_wd);}}catch(e){}
 closeWithdrawModal();
-toast('✅ Withdrawal requested! You will receive $'+netAmount.toFixed(2)+' after '+((commRate*100).toFixed(1))+'% commission. Processing in scheduled window.','#16a34a');
+toast('✅ Withdrawal requested! You will receive $'+netAmount.toFixed(2)+' after '+(commRate*100)+'% withdrawal fee. Processing in scheduled window.','#16a34a');
 }
 // ── ACCOUNT SETTINGS ──
 var twoFaOn = true;
