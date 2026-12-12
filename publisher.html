@@ -3278,7 +3278,7 @@ if(!myPrice) return;
 var mySiteDA = parseFloat(s.da)||0;
 var issues = [];
 // Only flag: price too HIGH vs market median (>20% above)
-// No floor/too-low check — tiered markup in buyer page guarantees minimum buyer price automatically
+// No floor/too-low check — buyer page pricing guarantees minimum buyer price automatically
 var comparablePrices = [];
 try{
 var reg = JSON.parse(localStorage.getItem('uplyncio_pub_registry')||'{}');
