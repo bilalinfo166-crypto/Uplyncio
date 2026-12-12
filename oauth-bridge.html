@@ -20,12 +20,19 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
   <p id="msg">Signing you in...</p>
 </div>
 <script src="emails/notifications.js"></script>
+<script src="/role-chooser.js"></script>
 <script>
 (function(){
   var SUPABASE_URL='https://ridafwpazwqjhimecyyl.supabase.co';
   var ANON='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
   function saveAndGo(user){
-    var role=user.role||'buyer';
+    var ensureRole = window.UplyncioRole
+      ? UplyncioRole.ensure({user:{id:user.id,email:user.email,name:user.name},
+          metadataRole:user.metadata_role, explicitRole:user.explicit_role, token:user.access_token})
+      : Promise.resolve(user.role||'buyer');
+    ensureRole.then(function(role){ finishSave(user, role); });
+  }
+  function finishSave(user, role){
     var uid=user.id||('g_'+Date.now());
     var full={uid:uid,id:uid,name:user.name||'',email:user.email,role:role,verified:true,email_verified:true,publisher_verified:user.publisher_verified||false,google:true};
     localStorage.setItem('uplyncio_loggedIn','1');
@@ -43,13 +50,15 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
     if(hash.get('error')||params.get('error')){fail('Google sign-in was cancelled or failed.');return;}
     var token=hash.get('access_token');
     if(token){
-      var role=localStorage.getItem('uplyncio_oauth_role')||'buyer';
+      var explicit=localStorage.getItem('uplyncio_oauth_role_explicit')==='1';
+      var role=explicit?(localStorage.getItem('uplyncio_oauth_role')||'buyer'):null;
+      try{localStorage.removeItem('uplyncio_oauth_role_explicit');localStorage.setItem('uplyncio_access_token',token);}catch(e){}
       fetch(SUPABASE_URL+'/auth/v1/user',{headers:{'apikey':ANON,'Authorization':'Bearer '+token}})
       .then(function(r){return r.json();})
       .then(function(u){
         if(!u||!u.email){fail();return;}
         var meta=u.user_metadata||{};
-        saveAndGo({id:u.id,email:u.email,name:meta.full_name||meta.name||u.email.split('@')[0],role:role,created_at:u.created_at});
+        saveAndGo({id:u.id,email:u.email,name:meta.full_name||meta.name||u.email.split('@')[0],role:role,explicit_role:role,metadata_role:meta.role,access_token:token,created_at:u.created_at});
       }).catch(function(){fail();});
       return;
     }
