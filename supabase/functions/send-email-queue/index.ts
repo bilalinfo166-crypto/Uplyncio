@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM, to: [row.to_email], subject: row.subject, html: row.html }),
+        body: JSON.stringify({ from: FROM, to: [row.to_email], subject: row.subject, html: row.html, text: row.summary?.text || undefined }),
       });
       const data = await r.json().catch(() => ({}));
       if (r.ok) {
