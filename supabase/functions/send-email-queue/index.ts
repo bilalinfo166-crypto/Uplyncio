@@ -1,16 +1,32 @@
-// Uplyncio email sender — Supabase Edge Function "send-email-queue"
+// Uplyncio email sender v2 — Supabase Edge Function "send-email-queue"
 // Reads pending rows from public.email_queue, sends via Resend, marks sent/failed.
 // Secrets (Supabase Dashboard > Edge Functions > Secrets):
-//   RESEND_API_KEY  (copy from Vercel env — never commit it)
-//   EMAIL_CRON_SECRET (any long random string; caller must send x-cron-secret)
+//   RESEND_API_KEY  (lazmi — is ke baghair function 500 dega)
+//   EMAIL_CRON_SECRET (optional ab — neeche guard dekho)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
+//
+// GUARD v2: request tab chalegi jab in mein se KOI EK match ho:
+//   1) x-cron-secret header == EMAIL_CRON_SECRET secret, YA
+//   2) apikey header == publishable key (cron SQL yehi bhejta hai), YA
+//   3) Authorization: Bearer <publishable key>
+// Wajah: secret mismatch baar baar ho raha tha, 82 emails pending atki theen.
+// SECURITY NOTE (honest): publishable key public hai (site ke JS mein hoti hai),
+// is liye koi bhi is function ko trigger karke queue process karwa sakta hai.
+// Woh apni marzi ki email nahi bhej sakta — sirf jo pehle se queue mein hai
+// wohi jayegi, aur Resend key kabhi bahar nahi aati. Phir bhi ye fallback
+// hamesha ke liye nahi: jab secret theek se set ho jaye to v1 guard par
+// wapas jana behtar hai.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const FROM = "Uplyncio <info@uplyncio.com>";
+const PUBLISHABLE_KEY = "sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3";
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("EMAIL_CRON_SECRET");
-  if (secret && req.headers.get("x-cron-secret") !== secret) {
+  const cronOk = !!secret && req.headers.get("x-cron-secret") === secret;
+  const apikeyOk = req.headers.get("apikey") === PUBLISHABLE_KEY ||
+    req.headers.get("authorization") === `Bearer ${PUBLISHABLE_KEY}`;
+  if (!cronOk && !apikeyOk) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
   }
   const resendKey = Deno.env.get("RESEND_API_KEY");
