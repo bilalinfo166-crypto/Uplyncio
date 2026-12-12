@@ -6,11 +6,21 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.uplyncio\.com$ [NC]
 RewriteRule ^(.*)$ https://uplyncio.com/$1 [R=301,L]
 
-# Extensionless URLs: serve /foo from /foo.html when it exists (no redirect)
+# Legacy spam URLs: gone (410) so Google drops them fast
+RewriteRule ^detail/ - [G,L]
+RewriteRule \.htm$ - [G,L]
+
+# Dead/duplicate URLs -> correct canonical page (301)
+RewriteRule ^blogger-outreach(\.html)?/?$ /blogger-outreach-service.html [R=301,L]
+RewriteRule ^privacy-policy(\.html)?/?$ /privacy.html [R=301,L]
+
+# Canonical URL format is .html (sitemap + canonical tags + internal links).
+# Clean/extensionless URLs 301 to the .html version so Google indexes one URL.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-RewriteRule ^(.+?)/?$ $1.html [L]
+RewriteRule ^(.+?)/?$ /$1.html [R=301,L]
 
 # Branded 404 page (served with a real 404 status)
 ErrorDocument 404 /404.html
