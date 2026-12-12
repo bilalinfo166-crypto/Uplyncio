@@ -439,6 +439,24 @@ nav .nav-logo em,footer .nav-logo em{color:#2ee6c8!important}
 [style*="background:linear-gradient(135deg,#0"] p,[style*="background:linear-gradient(135deg,#0"] li{color:#c7d5ea!important}
 [style*="background:linear-gradient(135deg,#0"] h2 .grad,[style*="background:linear-gradient(135deg,#0"] h2 .grad span,[style*="background:#0"] h2 .grad,[style*="background:#0"] h2 .grad span{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8!important;background:none!important}
 </style>
+<style id="upl-contrast-fix-4">
+/* Contrast round 4 (2026-12-12): hero trust ticks, final-CTA secondary buttons, stats labels on dark */
+/* 1) homepage hero trust ticks bright */
+.hero-trust,.hero .hero-trust,.trust-item,.hero .trust-item{color:#e6eefc!important}
+.trust-check,.hero .trust-check{color:#2ee6c8!important}
+/* dark containers: inline dark section/div, hero, cta, footer */
+section[style*="background:#07090f"] div[style*="color:#94a3b8"],section[style*="background:linear-gradient(135deg,#06080f"] div[style*="color:#94a3b8"],div[style*="background:linear-gradient(135deg,#0"] div[style*="color:#94a3b8"],div[style*="background:#0"] div[style*="color:#94a3b8"],.hero div[style*="color:#94a3b8"],.cta div[style*="color:#94a3b8"],[class*="cta-"] div[style*="color:#94a3b8"],footer div[style*="color:#94a3b8"]{color:#dbe7f7!important}
+section[style*="background:#07090f"] span[style*="color:#94a3b8"],section[style*="background:linear-gradient(135deg,#06080f"] span[style*="color:#94a3b8"],div[style*="background:linear-gradient(135deg,#0"] span[style*="color:#94a3b8"],.hero span[style*="color:#94a3b8"],.cta span[style*="color:#94a3b8"],footer span[style*="color:#94a3b8"]{color:#dbe7f7!important}
+section[style*="background:#07090f"] p[style*="color:#94a3b8"],section[style*="background:linear-gradient(135deg,#06080f"] p[style*="color:#94a3b8"],div[style*="background:linear-gradient(135deg,#0"] p[style*="color:#94a3b8"],.hero p[style*="color:#94a3b8"],.cta p[style*="color:#94a3b8"]{color:#dbe7f7!important}
+/* stats band labels (dark gradient div) */
+div[style*="background:linear-gradient(135deg,#0f1628"] div{color:#dbe7f7!important}
+div[style*="background:linear-gradient(135deg,#0f1628"] [style*="-webkit-text-fill-color:transparent"]{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8!important;background:none!important}
+/* 2) secondary/transparent buttons on dark: white text + light outline (beats dark-link rule) */
+section[style*="background:#07090f"] a[style*="background:transparent"],section[style*="background:linear-gradient(135deg,#06080f"] a[style*="background:transparent"],div[style*="background:linear-gradient(135deg,#0"] a[style*="background:transparent"],.hero a[style*="background:transparent"],.cta a[style*="background:transparent"],[class*="cta-"] a[style*="background:transparent"],section[style*="background:#07090f"] button[style*="background:transparent"],section[style*="background:linear-gradient(135deg,#06080f"] button[style*="background:transparent"]{color:#ffffff!important;border:1.5px solid rgba(94,234,212,.65)!important;background:rgba(255,255,255,.06)!important}
+.hero .btn-ghost,.cta .btn-ghost,[class*="cta-"] .btn-ghost,.hero .btn-sec,.cta .btn-sec,[class*="cta-"] .btn-sec{color:#ffffff!important;border-color:rgba(94,234,212,.65)!important}
+/* any remaining dim rgba-white text on dark sections */
+section[style*="background:#07090f"] [style*="color:rgba(255,255,255,.55)"],section[style*="background:linear-gradient(135deg,#06080f"] [style*="color:rgba(255,255,255,.55)"],footer [style*="color:rgba(255,255,255,.55)"]{color:#c7d5ea!important}
+</style>
 </head>
 <body>
 <nav>
