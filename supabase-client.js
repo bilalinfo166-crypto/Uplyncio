@@ -212,3 +212,71 @@ window.escapeHtml = escapeHtml;
 
 window.UplyncioAuth = UplyncioAuth;
 window.UplyncioDB = UplyncioDB;
+
+/* ---------- Password recovery link handler (type=recovery) ---------- */
+(function(){
+  var hash=(location.hash||'').replace(/^#/,'');
+  var p=new URLSearchParams(hash);
+  var isRecovery=p.get('type')==='recovery';
+  var token=p.get('access_token');
+  var errDesc=p.get('error_description');
+  if(!isRecovery && !(errDesc && /recovery|reset/i.test(errDesc))) return;
+  function show(){
+    if(document.getElementById('uplyncioRecovery')) return;
+    var wrap=document.createElement('div');
+    wrap.id='uplyncioRecovery';
+    wrap.setAttribute('style','position:fixed;inset:0;z-index:99999;background:radial-gradient(900px 500px at 85% -10%,rgba(20,224,200,.16),transparent 60%),#050d1d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif');
+    var inp='width:100%;padding:13px 15px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;color:#e8f1fb;font-size:15px;outline:none;box-sizing:border-box;margin-top:7px';
+    var lbl='display:block;font-size:12px;font-weight:700;color:#8fa8c4;letter-spacing:1px;text-transform:uppercase;margin-top:16px';
+    wrap.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(160deg,#0d2142,#0a1a33);border:1px solid rgba(45,212,191,.2);border-radius:22px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.55);color:#e8f1fb">'
+      +'<div style="text-align:center;font-size:30px;font-weight:800">Up<span style="color:#14e0c8">lyncio</span></div>'
+      +'<div style="text-align:center;color:#8fa8c4;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;margin:6px 0 8px">Set new password</div>'
+      +'<p style="text-align:center;color:#8fa8c4;font-size:14px;margin:0">Choose a new password for your account.</p>'
+      +'<label style="'+lbl+'">New password</label><input id="recPass1" type="password" placeholder="Min 8 characters" autocomplete="new-password" style="'+inp+'">'
+      +'<label style="'+lbl+'">Confirm password</label><input id="recPass2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="'+inp+'">'
+      +'<div id="recErr" style="display:none;margin-top:14px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#fda4af;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
+      +'<div id="recOk" style="display:none;margin-top:14px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
+      +'<button id="recBtn" style="width:100%;margin-top:24px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#14e0c8,#0ea5e9);color:#04222b;font-size:15px;font-weight:800;cursor:pointer">🔐 Set password &amp; login</button>'
+      +'</div>';
+    document.body.appendChild(wrap);
+    var err=document.getElementById('recErr'),ok=document.getElementById('recOk'),btn=document.getElementById('recBtn');
+    function fail(m){err.textContent='⚠️ '+m;err.style.display='block';btn.disabled=false;btn.textContent='🔐 Set password & login';}
+    if(!token){fail(errDesc?decodeURIComponent(errDesc.replace(/\+/g,' ')):'This reset link is invalid or expired. Please request a new one.');btn.disabled=true;return;}
+    btn.onclick=async function(){
+      var a=document.getElementById('recPass1').value,b=document.getElementById('recPass2').value;
+      err.style.display='none';
+      if(a.length<8)return fail('Password must be at least 8 characters.');
+      if(a!==b)return fail('Passwords do not match.');
+      btn.disabled=true;btn.textContent='Saving…';
+      try{
+        var SBURL=(typeof SUPABASE_URL!=='undefined')?SUPABASE_URL:SB;
+        var SBKEY=(typeof SUPABASE_ANON_KEY!=='undefined')?SUPABASE_ANON_KEY:KEY;
+        var r=await fetch(SBURL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SBKEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+        var j={};try{j=await r.json()}catch(e){}
+        if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'Could not set password — link may have expired.');
+        var user=j;
+        if(!user.email){
+          var r2=await fetch(SBURL+'/auth/v1/user',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+token}});
+          try{user=await r2.json()}catch(e){}
+        }
+        var email=(user.email||'').toLowerCase();
+        history.replaceState(null,'',location.pathname+location.search);
+        if(typeof ADMINS!=='undefined' && typeof enterApp==='function'){
+          if(ADMINS.indexOf(email)<0)return fail('Password set, but this email is not an Uplyncio admin.');
+          session={access_token:token,refresh_token:p.get('refresh_token')||'',email:email};
+          localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+          wrap.remove();enterApp();return;
+        }
+        localStorage.setItem('uplyncio_access_token',token);
+        if(p.get('refresh_token'))localStorage.setItem('uplyncio_refresh_token',p.get('refresh_token'));
+        var role=/publisher/.test(location.pathname)?'publisher':'buyer';
+        if(typeof UplyncioAuth!=='undefined'&&typeof _sbUser==='function'){UplyncioAuth.saveSession(_sbUser(user,role));}
+        if(typeof _sbMarkLogin==='function')_sbMarkLogin(email);
+        ok.textContent='✅ Password updated — logging you in…';ok.style.display='block';
+        setTimeout(function(){location.reload()},900);
+      }catch(e){fail(e.message)}
+    };
+    document.getElementById('recPass2').addEventListener('keydown',function(e){if(e.key==='Enter')btn.click()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
+})();
