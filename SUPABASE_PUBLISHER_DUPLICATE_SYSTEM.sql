@@ -76,3 +76,27 @@ GRANT EXECUTE ON FUNCTION public.claim_publisher_site(jsonb) TO anon, authentica
 -- publisher_sites rows (verified 2026-12-12 with a test row, cleaned up).
 -- After Step 1, tighten RLS so writes go through claim_publisher_site
 -- and owners can only modify their own rows.
+
+-- ── EMAIL SUMMARY QUEUE (publisher summary emails) ──
+-- Email sending is NOT live on static hosting (/api/email = 404,
+-- Resend key was in Vercel env). Frontend queues every summary here
+-- (once this table exists) + localStorage. To actually send:
+-- 1) Run this table SQL. 2) Create Resend account, verify uplyncio.com
+--    domain (SPF/DKIM DNS in Cloudflare — do NOT touch MX records).
+-- 3) Phase-2 backend (PHP on Hostinger or Supabase Edge Function) with
+--    RESEND_API_KEY server-side reads status='pending', sends, marks sent.
+CREATE TABLE IF NOT EXISTS public.email_queue (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  to_email TEXT NOT NULL,
+  publisher_id TEXT,
+  subject TEXT NOT NULL,
+  html TEXT NOT NULL,
+  summary JSONB,
+  status TEXT DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  sent_at TIMESTAMPTZ
+);
+ALTER TABLE public.email_queue ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS email_queue_insert ON public.email_queue;
+CREATE POLICY email_queue_insert ON public.email_queue
+  FOR INSERT TO anon, authenticated WITH CHECK (true);
