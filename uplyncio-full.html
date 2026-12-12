@@ -2300,6 +2300,7 @@ function renderTurnstile(key, containerId, errId){
     _turnstileWidgets[key] = turnstile.render(el, {
       sitekey: TURNSTILE_KEY,
       theme: 'light',
+      size: 'flexible',
       callback: function(token){
         _turnstileTokens[key] = token;
         console.log('[Turnstile] Token received for:', key);

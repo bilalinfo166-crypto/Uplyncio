@@ -2528,6 +2528,7 @@ function renderTurnstile(key, containerId, errId){
     _turnstileWidgets[key] = turnstile.render(el, {
       sitekey: TURNSTILE_KEY,
       theme: 'light',
+      size: 'flexible',
       callback: function(token){
         _turnstileTokens[key] = token;
         console.log('[Turnstile] Token received for:', key);
@@ -2910,7 +2911,7 @@ var nio=new IntersectionObserver(function(entries){
 nums.forEach(function(el){nio.observe(el)});
 })();
 </script>
-<link rel="stylesheet" href="/mobile.css?v=2"></body>
+<link rel="stylesheet" href="/mobile.css?v=3"></body>
 </html>
 <div id="publisherModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="if(event.target===this)closePublisherModal()">
 <div style="background:#0d1117;border:1px solid rgba(255,255,255,.1);border-radius:24px;width:880px;max-width:96vw;max-height:92vh;overflow:hidden;display:flex;box-shadow:0 40px 100px rgba(0,0,0,.5);position:relative">

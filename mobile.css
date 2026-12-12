@@ -142,3 +142,55 @@
 @media(max-width:768px){
  div[style*="grid-template-columns:2.5fr"],div[style*="grid-template-columns: 2.5fr"]{grid-template-columns:1fr!important;gap:26px!important}
 }
+
+/* ===== Mobile v3 — 12 Dec 2026 evening. Bilal phone screenshots fix:
+   header mix, lambe tang cards (inline grids), signup popup bahar, lamba footer.
+   Mobile only; desktop unchanged. ===== */
+@media(max-width:768px){
+ nav.nav,.nav{flex-wrap:nowrap!important;padding:0 12px!important;gap:8px!important;min-height:56px}
+ nav.nav>a:first-child{flex:0 1 auto;min-width:0;gap:7px!important}
+ nav.nav>a:first-child svg{width:28px!important;height:28px!important}
+ .nav-logo{font-size:19px!important;white-space:nowrap}
+ .nav-links{display:none!important}
+ .nav-right{margin-left:auto!important;gap:0!important;flex:none}
+ .nav-right .btn-ghost{display:none!important}
+ .nav-right .btn,.nav-right .btn-accent{padding:8px 13px!important;font-size:13px!important;min-height:38px!important;border-radius:9px!important;white-space:nowrap}
+ .upl-ham{margin-left:8px!important;width:40px!important;height:40px!important;min-width:40px!important;flex:none}
+ div[style*="grid-template-columns:repeat(3,1fr)"],
+ div[style*="grid-template-columns:repeat(4,1fr)"],
+ div[style*="grid-template-columns:repeat(5,1fr)"],
+ div[style*="grid-template-columns:1fr 1fr"],
+ div[style*="grid-template-columns:1fr 1fr 1fr"],
+ div[style*="grid-template-columns:repeat(auto-fit"]{grid-template-columns:1fr!important;gap:16px!important}
+ div[style*="padding:96px 48px"],div[style*="padding:80px 48px"],div[style*="padding:72px 48px"]{padding:44px 16px!important}
+ .hero{padding:30px 16px 28px!important}
+ .hero-cta{gap:10px!important;margin-top:18px!important}
+ .hero-cta a{min-height:50px!important}
+ .hero-trust{gap:8px 14px!important;margin-top:16px!important}
+ .trust-item{font-size:13.5px!important}
+ .proof-card{margin:26px auto 4px!important;padding:16px!important}
+ #loginModal,#signupModal,#publisherModal,#buyerModal,#forgotModal,#rolePickerModal,#verifyModal,#forgotPwdModal,#signupStep2Modal,.modal-ov{padding:10px!important;align-items:center!important;justify-content:center!important}
+ #loginModal>div,#signupModal>div,#publisherModal>div,#buyerModal>div,#forgotModal>div,#rolePickerModal>div,#verifyModal>div,#forgotPwdModal>div,#signupStep2Modal>div{width:calc(100vw - 20px)!important;max-width:440px!important;max-height:94dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;border-radius:18px!important}
+ #buyerModal>div>div:first-of-type,#publisherModal>div>div:first-of-type{display:none!important}
+ #buyerModal>div>div:last-of-type,#publisherModal>div>div:last-of-type{width:100%!important;flex:1 1 auto!important;padding:26px 20px 22px!important;min-width:0!important}
+ #loginModal>div,#signupModal>div,#forgotModal>div,#rolePickerModal>div{padding:28px 20px 22px!important}
+ #loginModal input,#signupModal input,#buyerModal input,#publisherModal input,#forgotModal input{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ [id$="Turnstile"]{max-width:100%!important;overflow:hidden!important;display:flex;justify-content:center}
+ [id$="Turnstile"] iframe{max-width:100%!important}
+ footer{padding:30px 16px 96px!important}
+ .footer-g{grid-template-columns:1fr 1fr!important;gap:20px 16px!important;padding-bottom:20px!important}
+ .f-brand{grid-column:1/-1!important}
+ .f-brand p{margin:8px 0 12px!important;line-height:1.55!important;font-size:13.5px!important}
+ .f-col h4{margin:0 0 8px!important;font-size:13px!important;letter-spacing:.6px}
+ .f-col ul{margin:0!important;padding:0!important;list-style:none}
+ .f-col li{margin:0!important;padding:0!important}
+ .f-col a,.f-col span{display:block;padding:5px 0!important;font-size:13.5px!important;line-height:1.4}
+ .f-socials{display:flex!important;gap:8px!important}
+ .soc-btn{width:38px!important;height:38px!important;font-size:12px!important}
+ .footer-bot{flex-direction:column!important;align-items:center!important;text-align:center;gap:10px!important;padding-top:16px!important}
+ .pay-badges{flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:420px){
+ .nav-right .btn,.nav-right .btn-accent{padding:8px 11px!important;font-size:12.5px!important}
+ .nav-logo{font-size:18px!important}
+}
