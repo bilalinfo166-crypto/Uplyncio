@@ -61,7 +61,7 @@ export function welcomeEmail({ name, role }) {
             <td style="padding:12px 14px 12px 0">
               <p style="font-family:Arial,sans-serif;font-size:13px;color:#475569;margin:0;line-height:1.5">
                 <strong style="color:#1a202c">
-                  ${role === 'publisher' ? 'List your sites' : 'Browse 20,000+ sites'}
+                  ${role === 'publisher' ? 'List your sites' : 'Browse 13,500+ sites'}
                 </strong> —
                 ${role === 'publisher'
                   ? 'Add your publisher sites, set your price, and start receiving guest post orders.'
