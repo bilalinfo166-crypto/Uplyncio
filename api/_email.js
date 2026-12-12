@@ -191,7 +191,7 @@ export async function sendWelcomeEmail({ to, name, role }) {
   const dash = role === 'publisher' ? `${SITE}/publisher.html` : `${SITE}/buyer.html`;
   const step3 = role === 'publisher'
     ? 'List your sites — Add your publisher sites, set your price, and start receiving guest post orders.'
-    : 'Browse 20,000+ sites — Filter by DA, niche, country and price. Place your first order in minutes.';
+    : 'Browse 13,500+ sites — Filter by DA, niche, country and price. Place your first order in minutes.';
 
   const steps = [
     'Verify your email — Check your inbox for the verification code we just sent and activate your account.',
@@ -748,7 +748,7 @@ export async function sendBuyerOrderRejected({ to, name, orderId, siteUrl, reaso
       ['Refund', `$${price} — Full refund within 3-5 days`, '#00c27a']
     ]) +
     alertBox('#f0f4ff','#c7d7ff','#1e40af',
-      '🔍 <strong>Alternative sites available:</strong> We have 20,000+ verified publisher sites. Browse similar sites in the same niche to find a replacement quickly.') +
+      '🔍 <strong>Alternative sites available:</strong> We have 13,500+ verified publisher sites. Browse similar sites in the same niche to find a replacement quickly.') +
     ctaBtn(`${SITE}/buyer.html`, 'Find Alternative Sites →', '#4f7cff') +
     sign() + footer()
   );
