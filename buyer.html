@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="shortcut icon" href="favicon.svg"> <meta name="description" content="Uplyncio Buyer Dashboard — Browse and order guest posts from verified publishers."> <meta name="robots" content="noindex, nofollow"> <meta property="og:title" content="Buyer Dashboard — Uplyncio"> <meta property="og:description" content="Uplyncio Buyer Dashboard — Browse and order guest posts from verified publishers."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com"> <meta name="twitter:card" content="summary_large_image"> <meta charset="UTF-8"> <link rel="canonical" href="https://uplyncio.com/buyer"> <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Browse Publisher Sites — Uplyncio</title>
-<script src="/supabase-client.js"></script>
+<script src="/supabase-client.js"></script><script src="/order-id.js"></script>
 <script>
 // ── STRICT ROLE GUARD — runs before page renders ──
 (function(){
@@ -1973,8 +1973,8 @@ var anchor=document.getElementById('oAnchor').value.trim();
 if(!url){ showToast('⚠️ Please enter your target URL'); return; }
 if(!anchor){ showToast('⚠️ Please enter anchor text'); return; }
 var orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
-var id='#OR'+Math.floor(1000+Math.random()*9000);
-orders.push({id,site:selectedSite.url,svc:selectedSvcType,price:selectedPrice,url,anchor,
+var id=window.UplOrderId?UplOrderId.localNext():('UPL-'+new Date().getFullYear()+'-10483');
+orders.push({id,order_id:id,tracking_id:id,site:selectedSite.url,svc:selectedSvcType,price:selectedPrice,url,anchor,
 kw:document.getElementById('oKeywords').value,
 note:document.getElementById('oInstructions').value,
 status:'Pending',date:new Date().toISOString()});
@@ -2361,7 +2361,7 @@ modal.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max
 + '<button class="ord-tab" onclick="filterOrders(this,\'In Progress\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">In Progress</button>'
 + '<button class="ord-tab" onclick="filterOrders(this,\'Completed\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">Completed</button>'
 + '</div>'
-+ '<div id="ordersList" style="padding:20px 24px;min-height:200px"></div>'
++ '<div style="padding:14px 24px 0"><input id="ordersSearch" type="text" placeholder="🔍 Search by Tracking ID (UPL-2026-…) or site" oninput="renderOrders()" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none"></div><div id="ordersList" style="padding:20px 24px;min-height:200px"></div>'
 + '</div>';
 document.body.appendChild(modal);
 }
@@ -2457,7 +2457,8 @@ if(uid && uid !== 'guest'){
 }
 if(!orders.length) orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 
-var filtered = _ordersFilter==='all' ? orders : orders.filter(function(o){ return (o.status||'').toLowerCase()===_ordersFilter.toLowerCase(); });
+var _oq=((document.getElementById('ordersSearch')||{}).value||'').toLowerCase();
+var filtered = orders.filter(function(o){ if(_ordersFilter!=='all'&&(o.status||'').toLowerCase()!==_ordersFilter.toLowerCase())return false; if(_oq&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.site_url||o.site||'')).toLowerCase().indexOf(_oq)<0)return false; return true; });
 
 if(!filtered.length){
 list.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#94a3b8"><div style="font-size:48px;margin-bottom:16px;opacity:.3">📦</div><div style="font-size:16px;font-weight:600;color:#374151;margin-bottom:8px">No orders yet</div><div style="font-size:13px">Browse sites and place your first order!</div><button onclick="closeOrdersPage()" style="margin-top:18px;padding:10px 24px;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Browse Sites</button></div>';
@@ -2470,7 +2471,7 @@ filtered.forEach(function(o){
 var sc = statusColors[o.status]||'#94a3b8';
 var displayDate = o.created_at||o.date ? new Date(o.created_at||o.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
 var prog = {Pending:10,Accepted:35,'In Progress':50,Delivered:75,Completed:100,Rejected:0,Cancelled:0,Disputed:50}[o.status]||10;
-var oid = o.order_id||o.id||'';
+var oid = o.tracking_id||o.order_id||o.id||'';
 var siteDisplay = o.site_url||o.site||o.domain||'Unknown Site';
 
 // Action buttons based on status
@@ -2496,7 +2497,8 @@ html += '<div style="background:#fff;border-radius:14px;padding:18px 20px;margin
 +'<div style="font-family:Manrope,sans-serif;font-size:15px;font-weight:800;color:#1a202c">'+siteDisplay+'</div>'
 +'<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:'+sc+'22;color:'+sc+'">'+o.status+'</span>'
 +'</div>'
-+'<div style="font-size:12.5px;color:#64748b;margin-bottom:4px">📋 '+(o.service_type||o.type||'Article Posting')+' &nbsp;🗓 '+displayDate+' &nbsp;🔖 '+(oid||'—')+'</div>'
++'<div style="font-size:12.5px;color:#64748b;margin-bottom:4px">📋 '+(o.service_type||o.type||'Article Posting')+' &nbsp;🗓 '+displayDate+'</div>'
++'<div style="display:inline-block;font-size:12px;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;border-radius:7px;padding:3px 9px;margin-bottom:6px">Tracking ID: '+(oid||'—')+'</div>'
 +(o.anchor_text?'<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">🎯 Anchor: <strong>'+o.anchor_text+'</strong></div>':'')
 +(o.target_url?'<div style="font-size:12px;color:#94a3b8">🔗 Target: '+o.target_url.substring(0,50)+'</div>':'')
 +'</div>'
@@ -2624,10 +2626,10 @@ var lang = document.getElementById('cpLang').value;
 var topic = document.getElementById('cpTopic').value.trim();
 var sample = document.getElementById('cpSample').value.trim();
 var price = _cpPrices[wc]||35;
-var orderId = '#OR'+Math.floor(10000+Math.random()*90000);
+var orderId = window.UplOrderId ? UplOrderId.localNext() : ('UPL-'+new Date().getFullYear()+'-10483');
 var orders = JSON.parse(localStorage.getItem('uplyncio_content_orders')||'[]');
 orders.push({
-id:orderId, category:_cpType, topic:topic, keywords:kw,
+id:orderId, order_id:orderId, tracking_id:orderId, category:_cpType, topic:topic, keywords:kw,
 brief:brief, goal:goal, audience:audience, wordCount:wc,
 language:lang, sample:sample, productUrl:productUrl,
 anchor:anchor, deadline:_cpDeadline, price:price,
@@ -3983,7 +3985,8 @@ var orderData = {
 };
 
 // Save to Supabase via API (real order)
-var orderId = '#ORD-' + Date.now().toString().slice(-6);
+var orderId = window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
+orderData.tracking_id = orderId; orderData.order_id = orderId;
 try {
   var r = await fetch('/api/orders?action=place', {
     method: 'POST',
@@ -3992,7 +3995,8 @@ try {
   });
   var res = await r.json();
   if(res.success && res.order){
-    orderId = res.order.order_id || orderId;
+    if(res.order.tracking_id) orderId = res.order.tracking_id; else if(/^UPL-\d{4}-\d+$/.test(res.order.order_id||'')) orderId = res.order.order_id;
+    orderData.tracking_id = orderId;
     orderData.order_id = orderId;
     orderData.id = orderId;
     // Deduct balance locally
@@ -4002,9 +4006,17 @@ try {
   }
 } catch(e){ console.warn('Order API:', e.message); }
 
+// Save to Supabase orders table (tracking_id column after ORDER_TRACKING_ID.sql)
+try{
+  if(typeof SUPABASE_URL!=='undefined'){
+    await fetch(SUPABASE_URL+'/rest/v1/orders',{method:'POST',
+      headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({order_id:orderId,tracking_id:orderId,buyer_id:orderData.buyer_id,publisher_id:orderData.publisher_id,site_url:orderData.site_url,price:orderData.price,status:orderData.status,created_at:orderData.created_at})});
+  }
+}catch(e){}
 // Save locally as backup
 var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
-orders.unshift({...orderData, order_id: orderId, domain: site.url||''});
+orders.unshift({...orderData, order_id: orderId, tracking_id: orderId, id: orderId, domain: site.url||''});
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders.slice(0,200)));
 
 try{if(window.UplyncioEmail){var _ed={name:userData.name||'Buyer',order_id:orderId,site_url:site.url||'',service_type:orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,target_url:orderData.target_url,anchor_text:orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);}}catch(e){}
