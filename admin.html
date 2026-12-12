@@ -131,8 +131,10 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <label>Password</label>
     <input type="password" id="admPwd" placeholder="Your admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="btnMain" id="loginBtn" onclick="doLogin()">🔐 Open Control Room</button>
+    <button class="btnMain" id="googleBtn" onclick="doGoogle()" style="margin-top:10px;background:#fff;color:#1f2937;border:1px solid #d1d5db">Continue with Google</button>
+    <div id="loginStatus" style="margin-top:14px;color:#8fa8c4;font-size:13px;line-height:1.5"></div>
     <div id="loginErr"></div>
-    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in.</div>
+    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in. <span style="opacity:.6">v3</span></div>
   </div>
 </div>
 
@@ -274,12 +276,18 @@ async function doLogin(){
  try{
   var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});
   var j=await r.json();
-  if(!r.ok||!j.access_token)throw new Error(/invalid login credentials/i.test(j.error_description||j.msg||'')?'Wrong password for '+email+' — use the same password as your publisher login, or reset it via the chatbot (forgot password).':(j.error_description||j.msg||'Login failed — check email & password.'));
+  if(!r.ok||!j.access_token)throw new Error(/invalid login credentials/i.test(j.error_description||j.msg||'')?'Wrong password for '+email+'. Ye wohi password hai jo site (buyer/publisher) login ka hai. Google se login kiya tha to neeche wala Google button dabao — code ki zaroorat nahi.':(j.error_description||j.msg||'Login failed — check email & password.'));
   session={access_token:j.access_token,email:email};
   localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
   enterApp();
  }catch(e){err.textContent='⚠️ '+e.message;err.style.display='block'}
  btn.disabled=false;btn.textContent='🔐 Open Control Room';
+}
+function loginStatus(m){var s=document.getElementById('loginStatus');if(s)s.textContent=m}
+function doGoogle(){
+ try{localStorage.setItem('uplyncio_admin_after_oauth','1')}catch(e){}
+ loginStatus('Google par le ja raha hoon… wapas aakar Control Room khud khul jayega.');
+ location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent('https://uplyncio.com/oauth-bridge.html');
 }
 function doLogout(){session=null;localStorage.removeItem('uplyncio_admin_session');location.reload()}
 function enterApp(){
@@ -535,13 +543,23 @@ async function adoptSiteSession(){
   return {access_token:tok,email:email};
  }
  try{
+  loginStatus('Site wala login check kar raha hoon…');
+  var hp=new URLSearchParams((location.hash||'').replace(/^#/,''));
+  var hashTok=hp.get('access_token');
+  if(hashTok&&hp.get('type')!=='recovery'){
+   var hh=await tryToken(hashTok);
+   if(hh){session=hh;localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+    localStorage.setItem('uplyncio_access_token',hashTok);
+    if(hp.get('refresh_token'))localStorage.setItem('uplyncio_refresh_token',hp.get('refresh_token'));
+    history.replaceState(null,'',location.pathname+location.search);enterApp();return true}
+  }
   var toks=candidates();
   for(var i=0;i<toks.length;i++){
    var hit=await tryToken(toks[i]);
    if(hit){session=hit;localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
     localStorage.setItem('uplyncio_access_token',hit.access_token);enterApp();return true}
   }
-  var rts=refreshTokens();
+  var rts=refreshTokens().filter(function(v,i,arr){return arr.indexOf(v)===i});
   for(var j=0;j<rts.length;j++){
    var rr=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rts[j]})});
    var jj=await rr.json().catch(function(){return{}});
@@ -552,10 +570,19 @@ async function adoptSiteSession(){
     if(jj.refresh_token)localStorage.setItem('uplyncio_refresh_token',jj.refresh_token);
     enterApp();return true}
   }
-  /* Prefill the login form with the stored site user if it is an admin. */
+  /* Prefill + clear status: admin site-login hai lekin token expire hai to
+     code ka chakkar nahi — Google button ya password, bas. */
   try{var su=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
-   if(su&&su.email&&ADMINS.indexOf(String(su.email).toLowerCase())>=0)
-    document.getElementById('admEmail').value=String(su.email).toLowerCase();}catch(e){}
+   var loggedIn=localStorage.getItem('uplyncio_loggedIn')==='1';
+   if(su&&su.email&&ADMINS.indexOf(String(su.email).toLowerCase())>=0){
+    document.getElementById('admEmail').value=String(su.email).toLowerCase();
+    loginStatus(loggedIn
+     ? 'Site par '+String(su.email).toLowerCase()+' login hai, lekin session expire ho gaya hai. Neeche Google button dabao (code nahi chahiye) ya apna site wala password daalo — Control Room khul jayega.'
+     : 'Admin email mil gaya: '+String(su.email).toLowerCase()+'. Google button dabao ya password daalo.');
+    document.getElementById('admPwd').focus();
+   }else{
+    loginStatus('Site par admin login nahi mila. Google button dabao ya admin email + password daalo — code ki zaroorat nahi.');
+   }}catch(e){}
   return false;
  }catch(e){return false}
 }
