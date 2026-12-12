@@ -8532,7 +8532,7 @@ function queueEmailSummary(kind,summary){
       +'<p style="color:#64748b;font-size:13px">Duplicate sites can be won by offering a lower price than the existing publisher. <a href="https://uplyncio.com/publisher.html">Open your dashboard</a></p></div></div>';
     var rec={to_email:user.email,publisher_id:uid(),subject:'Uplyncio — '+(kind==='bulk'?'Bulk upload':'Site submission')+' summary: '+(summary.added||[]).length+' added, '+(summary.notAdded||[]).length+' not added',html:html,summary:summary,status:'pending'};
     try{var q=JSON.parse(localStorage.getItem('uplyncio_email_queue')||'[]');q.push(Object.assign({queuedAt:new Date().toISOString()},rec));localStorage.setItem('uplyncio_email_queue',JSON.stringify(q.slice(-50)));}catch(e){}
-    fetch(SB+'/rest/v1/email_queue',{method:'POST',headers:headers(),body:JSON.stringify(rec)}).catch(function(){});
+    var eh=headers();eh['Prefer']='return=minimal';fetch(SB+'/rest/v1/email_queue',{method:'POST',headers:eh,body:JSON.stringify(rec)}).catch(function(){});
   }catch(e){}
 }
 window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther};
