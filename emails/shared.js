@@ -39,7 +39,7 @@ export function emailFooter() {
           <br>
           <span style="font-family:Arial,sans-serif;font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6">
             Premium guest posting &amp; link building marketplace.<br>
-            20,000+ verified publisher sites across 30+ niches.
+            13,500+ verified publisher sites across 30+ niches.
           </span>
         </td>
       </tr>
