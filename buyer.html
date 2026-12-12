@@ -1060,7 +1060,7 @@ if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:20px;color:
 
 function _fetchPage(){
 _sbSitesFetch('limit=1000&offset='+_sbOffset)
-.then(function(r){ return r.json(); })
+
 .then(function(res){
 var sites = (res.success && Array.isArray(res.sites)) ? res.sites : [];
 _sbAll = _sbAll.concat(sites);
@@ -1359,8 +1359,8 @@ if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:40px;co
 // Track search activity
 var buyerUid = localStorage.getItem('uplyncio_currentUid')||'';
 if(buyerUid) fetch('/api/orders?resource=track&buyer_id='+encodeURIComponent(buyerUid)+'&query='+encodeURIComponent(search)).catch(function(){});
-_sbSitesFetch('domain=ilike.*'+encodeURIComponent(search)+'*&limit=100')
-.then(function(r){ return r.json(); })
+_sbSitesFetch('url=ilike.*'+encodeURIComponent(search)+'*&limit=100')
+
 .then(function(res){
 if(!res.success || !Array.isArray(res.sites) || !res.sites.length){
 if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:60px"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-size:16px;font-weight:700;color:#1a202c">No sites found</div><div style="font-size:13px;color:#94a3b8;margin-top:4px">Try a different domain name</div></div>';
