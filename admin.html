@@ -2,980 +2,493 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Uplyncio Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uplyncio Admin — Control Room</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg">
 <style>
+:root{--bg:#050d1d;--bg2:#081426;--panel:#0a1a33;--panel2:#0d2142;--line:rgba(45,212,191,.16);--teal:#14e0c8;--teal2:#0bbfa8;--text:#e8f1fb;--muted:#8fa8c4;--amber:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Plus Jakarta Sans',sans-serif;background:#f0f2f7;color:#1a202c;min-height:100vh}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:#0f1628;display:flex;flex-direction:column;padding:0 0 20px;z-index:100}
-.logo{padding:20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
-.logo span{font-family:Manrope,sans-serif;font-size:16px;font-weight:800;color:#fff}
-.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,.55);transition:all .15s;border-left:3px solid transparent}
-.nav-item:hover,.nav-item.active{background:rgba(79,124,255,.12);color:#fff;border-left-color:#4f7cff}
-.nav-item .icon{font-size:16px;width:20px;text-align:center}
-.main{margin-left:220px;padding:28px 32px;min-height:100vh}
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-.page-title{font-family:Manrope,sans-serif;font-size:22px;font-weight:800;color:#0f172a}
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
-.stat-card{background:#fff;border-radius:14px;padding:20px;border:1px solid #e2e8f0}
-.stat-val{font-family:Manrope,sans-serif;font-size:28px;font-weight:900;color:#0f172a;margin-bottom:4px}
-.stat-label{font-size:12px;color:#94a3b8;font-weight:600}
-.stat-card.green .stat-val{color:#16a34a}
-.stat-card.blue .stat-val{color:#4f7cff}
-.stat-card.amber .stat-val{color:#f59e0b}
-.stat-card.red .stat-val{color:#ef4444}
-.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;overflow:hidden;margin-bottom:20px}
-.card-header{padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
-.card-title{font-size:14px;font-weight:800;color:#0f172a}
-.page{display:none}
-.page.active{display:block}
-table{width:100%;border-collapse:collapse}
-th{padding:10px 14px;font-size:11px;font-weight:700;color:#94a3b8;text-align:left;background:#f8faff;border-bottom:1px solid #e2e8f0;text-transform:uppercase;letter-spacing:.5px}
-td{padding:12px 14px;font-size:13px;color:#1a202c;border-bottom:1px solid #f8faff}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:#fafbff}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.badge.pending{background:#fef9c3;color:#92400e}
-.badge.accepted{background:#dbeafe;color:#1d4ed8}
-.badge.delivered{background:#ede9fe;color:#6d28d9}
-.badge.completed{background:#d1fae5;color:#065f46}
-.badge.disputed{background:#fee2e2;color:#991b1b}
-.badge.cancelled{background:#f1f5f9;color:#475569}
-.badge.rejected{background:#fee2e2;color:#991b1b}
-.badge.refunded{background:#fef9c3;color:#92400e}
-.badge.paid{background:#d1fae5;color:#065f46}
-.badge.live{background:#d1fae5;color:#065f46}
-.badge.down{background:#fee2e2;color:#991b1b}
-.btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;transition:all .15s}
-.btn-primary{background:#4f7cff;color:#fff}
-.btn-primary:hover{background:#3b6aee}
-.btn-success{background:#16a34a;color:#fff}
-.btn-danger{background:#ef4444;color:#fff}
-.btn-amber{background:#f59e0b;color:#fff}
-.btn-ghost{background:#f1f5f9;color:#475569}
-.search{padding:9px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13px;font-family:inherit;outline:none;width:250px}
-.search:focus{border-color:#4f7cff}
-.tab-bar{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid #e2e8f0;background:#f8faff}
-.tab{padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tab.on{color:#4f7cff;border-bottom-color:#4f7cff;background:#fff}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.modal-overlay.open{display:flex}
-.modal{background:#fff;border-radius:16px;padding:28px;width:480px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.25)}
-.form-group{margin-bottom:14px}
-.form-label{font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px}
-.form-input{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13px;font-family:inherit;outline:none}
-.form-input:focus{border-color:#4f7cff}
-.toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s}
-.toast.show{transform:translateY(0);opacity:1}
-.stat-change{font-size:11px;margin-top:4px}
-.stat-change.up{color:#16a34a}
-.stat-change.down{color:#ef4444}
-.empty{padding:40px;text-align:center;color:#94a3b8;font-size:13px}
+body{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,rgba(20,224,200,.14),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(37,99,235,.16),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--teal);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+/* ---------- login ---------- */
+#loginWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginCard{width:100%;max-width:420px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.logoRow{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+.logoRow img{width:44px;height:44px;border-radius:12px}
+.logoTxt{font-size:30px;font-weight:800;letter-spacing:-.5px}.logoTxt span{color:var(--teal)}
+.loginSub{text-align:center;color:var(--muted);font-size:13px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:26px}
+.loginCard label{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:16px 0 7px}
+.loginCard input{width:100%;padding:13px 15px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;color:var(--text);font-size:15px;outline:none}
+.loginCard input:focus{border-color:var(--teal)}
+.btnMain{width:100%;margin-top:24px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--teal),#0ea5e9);color:#04222b;font-size:15px;font-weight:800;box-shadow:0 10px 30px rgba(20,224,200,.3)}
+.btnMain:hover{filter:brightness(1.07)}
+#loginErr{display:none;margin-top:14px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#fda4af;padding:11px 14px;border-radius:10px;font-size:13px}
+.loginNote{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+/* ---------- layout ---------- */
+#app{display:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:linear-gradient(180deg,#071527,#050f20);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;z-index:50}
+.sideLogo{display:flex;align-items:center;gap:10px;padding:2px 8px 20px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:18px}
+.sideLogo img{width:38px;height:38px;border-radius:10px}
+.sideLogo .logoTxt{font-size:23px}
+.sideTag{font-size:10px;letter-spacing:2.5px;color:var(--teal);text-transform:uppercase;font-weight:700}
+.navItem{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:3px;border:1px solid transparent}
+.navItem:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.navItem.on{color:#04222b;background:linear-gradient(135deg,var(--teal),#2dd4bf);box-shadow:0 8px 22px rgba(20,224,200,.28)}
+.navItem .bdg{margin-left:auto;background:var(--amber);color:#3a2a00;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
+.navItem.on .bdg{background:#04222b;color:var(--teal)}
+.sideFoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.07);padding-top:16px}
+.adminWho{font-size:12px;color:var(--muted);padding:0 8px 10px;word-break:break-all}
+.adminWho b{color:var(--text);display:block;font-size:13px}
+.btnGhost{width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--muted);font-weight:700;font-size:13px}
+.btnGhost:hover{color:var(--text)}
+.main{margin-left:238px;padding:26px 30px 60px;max-width:1440px}
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h1{font-size:27px;letter-spacing:-.4px}
+.topbar .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.liveDot{display:inline-flex;align-items:center;gap:7px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:var(--green);font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px}
+.liveDot i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.btnRefresh{margin-left:auto;padding:10px 18px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--teal);font-weight:700;font-size:13px}
+.btnRefresh:hover{background:var(--panel2)}
+.page{display:none}.page.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* stats */
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:22px}
+.stat{background:linear-gradient(155deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--teal),transparent)}
+.stat .ic{font-size:22px}
+.stat .val{font-size:31px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px}
+.stat .lbl{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.stat .hint{color:var(--muted);font-size:12px;margin-top:7px}
+.stat.warn::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.stat.bad::before{background:linear-gradient(90deg,var(--red),transparent)}
+/* panels & tables */
+.panel{background:linear-gradient(160deg,rgba(13,33,66,.85),rgba(10,26,51,.9));border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
+.panel h2{font-size:17px;margin-bottom:4px}
+.panel .psub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tblWrap{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.09)}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.025)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.p-live{background:rgba(52,211,153,.15);color:var(--green)}
+.p-pend{background:rgba(251,191,36,.15);color:var(--amber)}
+.p-rej{background:rgba(251,113,133,.15);color:var(--red)}
+.p-blue{background:rgba(96,165,250,.15);color:var(--blue)}
+.p-vio{background:rgba(167,139,250,.16);color:var(--violet)}
+.p-grey{background:rgba(148,163,184,.16);color:#b6c4d8}
+.btnSm{padding:7px 14px;border-radius:9px;border:none;font-size:12px;font-weight:800}
+.btnOk{background:linear-gradient(135deg,var(--teal),#0ea5e9);color:#04222b}
+.btnNo{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.4)}
+.btnSm:disabled{opacity:.45;cursor:wait}
+.searchRow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.searchRow input,.searchRow select{padding:11px 15px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:11px;color:var(--text);font-size:14px;outline:none}
+.searchRow input{flex:1;min-width:220px}
+.searchRow input:focus,.searchRow select:focus{border-color:var(--teal)}
+.searchRow select option{background:var(--panel)}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14px}
+.empty .big{font-size:34px;display:block;margin-bottom:10px}
+.notice{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);color:#fcd34d;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6}
+.notice code{background:rgba(0,0,0,.4);padding:2px 7px;border-radius:6px;color:#fde68a;font-size:12px}
+.actItem{display:flex;gap:13px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.05);align-items:flex-start}
+.actItem:last-child{border-bottom:none}
+.actIc{width:36px;height:36px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(20,224,200,.1);border:1px solid var(--line)}
+.actItem .t{font-size:13.5px;line-height:1.5}
+.actItem .w{color:var(--muted);font-size:12px;margin-top:2px}
+.barRow{display:flex;align-items:center;gap:12px;margin:11px 0;font-size:13px}
+.barRow .bl{width:130px;color:var(--muted);font-weight:600}
+.barTrack{flex:1;height:10px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden}
+.barFill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--teal),#0ea5e9);transition:width .8s ease}
+.barRow .bv{width:76px;text-align:right;font-weight:800}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:#0b2a3a;border:1px solid var(--teal);color:var(--text);padding:13px 22px;border-radius:13px;font-size:14px;font-weight:600;z-index:200;transition:transform .35s ease;box-shadow:0 16px 44px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.hamb{display:none}
+@media(max-width:900px){
+ .sidebar{transform:translateX(-105%);transition:transform .3s ease;width:250px}
+ .sidebar.open{transform:none;box-shadow:30px 0 80px rgba(0,0,0,.6)}
+ .main{margin-left:0;padding:18px 15px 50px}
+ .grid2{grid-template-columns:1fr}
+ .hamb{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;background:var(--panel);border:1px solid var(--line);color:var(--teal);font-size:19px}
+ .topbar h1{font-size:22px}
+ .stat .val{font-size:25px}
+}
 </style>
 </head>
 <body>
-<script>
-/* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
-var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
-var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason'];
-function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
-function _sbSitesReq(path,opts){
- opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
- var u=new URL(path,'https://uplyncio.com'); var q=u.searchParams;
- var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
- var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
- if(method==='GET'){
-  var qs=['select=*'];
-  if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
-  if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
-  var st=q.get('status');
-  if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
-  qs.push('order=da.desc');
-  qs.push('limit='+(q.get('limit')||1000));
-  if(q.get('offset'))qs.push('offset='+q.get('offset'));
-  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+qs.join('&'),{headers:headers})
-   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});})
-   .catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
- }
- if(method==='DELETE'){
-  var dq=[];
-  if(q.get('domain'))dq.push('domain=eq.'+encodeURIComponent(q.get('domain')));
-  if(q.get('publisher_id'))dq.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
-  if(!dq.length)return Promise.resolve(_sbResp({success:false,error:'domain/publisher required'},false));
-  headers['Prefer']='return=representation';
-  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+dq.join('&'),{method:'DELETE',headers:headers})
-   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){var n=Array.isArray(d)?d.length:0;return _sbResp({success:r.ok&&n>0,deleted:n,error:(r.ok&&n===0)?'No row deleted (RLS or not found)':null},r.ok&&n>0);});})
-   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
- }
- if(method==='POST'){
-  var body={}; try{body=JSON.parse(opts.body||'{}');}catch(e){}
-  if(body.action||body.mod)return Promise.resolve(_sbResp({success:false,error:'Site moderation requires backend (phase-2); not faked client-side'},false));
-  var rows=null;
-  if(Array.isArray(body.sites)){
-   if(body.sites.length&&typeof body.sites[0]==='string')return Promise.resolve(_sbResp({success:false,error:'Domain live-check requires backend (phase-2)'},false));
-   rows=body.sites;
-  } else if(body.domain||body.url){ rows=[body]; }
-  if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
-  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(!o.domain&&o.url)o.domain=String(o.url).replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return o;}).filter(function(o){return o.domain;});
-  headers['Prefer']='return=representation,resolution=merge-duplicates';
-  return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rows)})
-   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
-     if(r.ok)return _sbResp({success:true,sites:Array.isArray(d)?d:[],count:Array.isArray(d)?d.length:0},true);
-     /* No unique constraint on (domain,publisher_id): fall back to plain insert */
-     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rows)})
-      .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){return _sbResp({success:r2.ok,sites:Array.isArray(d2)?d2:[],count:Array.isArray(d2)?d2.length:0,error:r2.ok?null:d2},r2.ok);});});
-   });})
-   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
- }
- return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
-}
-</script>
 
-
-<!-- Login Screen -->
-<div id="loginScreen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f1628,#1a2d5a)">
-<div style="background:#fff;border-radius:24px;padding:40px;width:400px;box-shadow:0 30px 80px rgba(0,0,0,.4)">
-<div style="text-align:center;margin-bottom:28px">
-<div style="width:56px;height:56px;background:#0f1628;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
-<svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg>
-</div>
-<div style="font-family:Manrope,sans-serif;font-size:22px;font-weight:800;color:#0f172a">Admin Panel</div>
-<div style="font-size:13px;color:#94a3b8;margin-top:4px">Sign in with your admin credentials</div>
-</div>
-<label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:4px">Email</label>
-<input type="email" id="adminEmail" placeholder="admin@uplyncio.com" value="info@uplyncio.com" style="width:100%;padding:12px 16px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;margin-bottom:14px;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-<label style="font-size:12px;font-weight:700;color:#374151;display:block;margin-bottom:4px">Password</label>
-<div style="position:relative">
-<input type="password" id="adminPwd" placeholder="Enter admin password" style="width:100%;padding:12px 50px 12px 16px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;margin-bottom:6px;box-sizing:border-box" onkeydown="if(event.key==='Enter')adminLogin()" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-<button type="button" onclick="var p=document.getElementById('adminPwd');if(p.type==='password'){p.type='text';this.textContent='Hide';}else{p.type='password';this.textContent='Show';}" style="position:absolute;right:12px;top:12px;background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
-</div>
-<div id="loginErr" style="color:#ef4444;font-size:12px;min-height:20px;margin-bottom:8px;text-align:center"></div>
-<button onclick="adminLogin()" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 8px 24px rgba(79,124,255,.3)'" onmouseout="this.style.transform='';this.style.boxShadow=''">Sign In →</button>
-<div style="text-align:center;margin-top:14px;font-size:12px;color:#94a3b8">🔒 This area is restricted to authorized administrators only</div>
-</div>
+<!-- LOGIN -->
+<div id="loginWrap">
+  <div class="loginCard">
+    <div class="logoRow"><img src="/logo128.png" alt="Uplyncio"><div class="logoTxt">Up<span>lync</span>io</div></div>
+    <div class="loginSub">Admin Control Room</div>
+    <label>Admin email</label>
+    <input type="email" id="admEmail" value="info@uplyncio.com" autocomplete="username">
+    <label>Password</label>
+    <input type="password" id="admPwd" placeholder="Your admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btnMain" id="loginBtn" onclick="doLogin()">🔐 Open Control Room</button>
+    <div id="loginErr"></div>
+    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in.</div>
+  </div>
 </div>
 
-<!-- Admin Panel -->
-<div id="adminPanel" style="display:none">
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sideLogo"><img src="/logo128.png" alt="Uplyncio"><div><div class="logoTxt">Up<span>lync</span>io</div><div class="sideTag">Control Room</div></div></div>
+    <div class="navItem on" data-page="overview" onclick="showPage('overview',this)">📊 Overview</div>
+    <div class="navItem" data-page="orders" onclick="showPage('orders',this)">🛎️ Orders</div>
+    <div class="navItem" data-page="sites" onclick="showPage('sites',this)">🌐 Sites <span class="bdg" id="bdgSites" style="display:none"></span></div>
+    <div class="navItem" data-page="users" onclick="showPage('users',this)">👥 Users</div>
+    <div class="navItem" data-page="claims" onclick="showPage('claims',this)">🏷️ Ownership Claims</div>
+    <div class="navItem" data-page="withdraw" onclick="showPage('withdraw',this)">💰 Withdrawals <span class="bdg" id="bdgWd" style="display:none"></span></div>
+    <div class="navItem" data-page="emailq" onclick="showPage('emailq',this)">✉️ Email Queue</div>
+    <div class="navItem" data-page="activity" onclick="showPage('activity',this)">⚡ Activity</div>
+    <div class="sideFoot">
+      <div class="adminWho"><b id="whoEmail">admin</b>Signed in as admin</div>
+      <button class="btnGhost" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </aside>
 
-<!-- Sidebar -->
-<div class="sidebar">
-<div class="logo">
-<div style="width:32px;height:32px;background:linear-gradient(135deg,#4f7cff,#00d4aa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🔗</div>
-<span>Uplyncio Admin</span>
-</div>
-<div style="flex:1;overflow-y:auto;padding:10px 0">
-<div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
-<div class="nav-item" onclick="showPage('orders',this)"><span class="icon">📦</span> Orders <span id="pendingOrdersBadge" style="background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;display:none">0</span></div>
-<div class="nav-item" onclick="showPage('disputes',this)"><span class="icon">⚖️</span> Disputes <span id="disputesBadge" style="background:#f59e0b;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;display:none">0</span></div>
-<div class="nav-item" onclick="showPage('withdrawals',this)"><span class="icon">💰</span> Withdrawals <span id="withdrawalsBadge" style="background:#16a34a;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;display:none">0</span></div>
-<div class="nav-item" onclick="showPage('publishers',this)"><span class="icon">🌐</span> Publishers</div>
-<div class="nav-item" onclick="showPage('buyers',this)"><span class="icon">🛒</span> Buyers</div>
-<div class="nav-item" onclick="showPage('sites',this)"><span class="icon">🔗</span> Sites</div>
-<div class="nav-item" onclick="showPage('reviews',this)"><span class="icon">⭐</span> Reviews</div>
-<div class="nav-item" onclick="showPage('links',this)"><span class="icon">🔍</span> Link Monitor</div>
-</div>
-<div style="padding:16px 20px;border-top:1px solid rgba(255,255,255,.08)">
-<div style="font-size:11px;color:rgba(255,255,255,.3);margin-bottom:6px">Logged in as Admin</div>
-<button onclick="adminLogout()" style="background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);font-size:12px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:7px;width:100%;font-family:inherit">🚪 Logout</button>
-</div>
-</div>
+  <main class="main">
+    <div class="topbar">
+      <button class="hamb" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div><h1 id="pageTitle">📊 Overview</h1><div class="sub" id="pageSub">Everything on Uplyncio, live in one place.</div></div>
+      <span class="liveDot"><i></i>LIVE DATA</span>
+      <button class="btnRefresh" onclick="loadAll(true)">↻ Refresh</button>
+    </div>
 
-<!-- Main -->
-<div class="main">
+    <!-- OVERVIEW -->
+    <section class="page on" id="page-overview">
+      <div class="statGrid" id="statGrid"></div>
+      <div class="grid2">
+        <div class="panel"><h2>🌐 Marketplace health</h2><div class="psub">Site listings by status</div><div id="siteBars"><div class="empty">Loading…</div></div></div>
+        <div class="panel"><h2>👥 Community</h2><div class="psub">Buyers vs publishers</div><div id="userBars"><div class="empty">Loading…</div></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>🛎️ Latest orders</h2><div class="psub">Newest first, with tracking IDs</div><div id="ovOrders"><div class="empty">Loading…</div></div></div>
+        <div class="panel"><h2>⚡ Recent activity</h2><div class="psub">Latest signups &amp; site submissions</div><div id="ovActivity"><div class="empty">Loading…</div></div></div>
+      </div>
+    </section>
 
-<!-- DASHBOARD -->
-<div id="page-dashboard" class="page active">
-<div class="header">
-<div class="page-title">📊 Dashboard Overview</div>
-<button onclick="loadStats();loadUsers();toast('✅ Dashboard refreshed','#16a34a')" class="btn btn-ghost">🔄 Refresh</button>
-</div>
-<div class="stat-grid" id="statGrid">
-<div class="stat-card"><div class="stat-val" id="st-orders">—</div><div class="stat-label">Total Orders</div></div>
-<div class="stat-card green"><div class="stat-val" id="st-revenue">—</div><div class="stat-label">Total Revenue</div></div>
-<div class="stat-card blue"><div class="stat-val" id="st-users">—</div><div class="stat-label">Total Users</div></div>
-<div class="stat-card amber"><div class="stat-val" id="st-sites">—</div><div class="stat-label">Live Sites</div></div>
-<div class="stat-card red"><div class="stat-val" id="st-pending">—</div><div class="stat-label">Pending Orders</div></div>
-<div class="stat-card amber"><div class="stat-val" id="st-disputes">—</div><div class="stat-label">Open Disputes</div></div>
-<div class="stat-card green"><div class="stat-val" id="st-withdrawals">—</div><div class="stat-label">Pending Payouts</div></div>
-<div class="stat-card blue"><div class="stat-val" id="st-rating">—</div><div class="stat-label">Avg Rating</div></div>
-</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-<div class="card"><div class="card-header"><span class="card-title">Recent Orders</span></div><div id="recentOrdersList"><div class="empty">Loading...</div></div></div>
-<div class="card"><div class="card-header"><span class="card-title">Pending Withdrawals</span></div><div id="pendingWithdrawalsList"><div class="empty">Loading...</div></div></div>
-</div>
-</div>
+    <!-- ORDERS -->
+    <section class="page" id="page-orders">
+      <div class="panel">
+        <h2>🛎️ All orders</h2><div class="psub">Search by tracking ID (UPL-2026-…), site, buyer or publisher email.</div>
+        <div class="searchRow">
+          <input id="ordSearch" placeholder="🔎 Search tracking ID, site or email…" oninput="renderOrders()">
+          <select id="ordStatus" onchange="renderOrders()"><option value="">All statuses</option></select>
+        </div>
+        <div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordTbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
 
-<!-- ORDERS -->
-<div id="page-orders" class="page">
-<div class="header"><div class="page-title">📦 Order Management</div><input class="search" id="orderSearch" placeholder="Search Tracking ID (UPL-2026-…), site, buyer…" oninput="filterOrders()"></div>
-<div class="card">
-<div class="tab-bar">
-<div class="tab on" onclick="loadOrders(this,'')">All</div>
-<div class="tab" onclick="loadOrders(this,'Pending')">Pending</div>
-<div class="tab" onclick="loadOrders(this,'Accepted')">Accepted</div>
-<div class="tab" onclick="loadOrders(this,'Delivered')">Delivered</div>
-<div class="tab" onclick="loadOrders(this,'Completed')">Completed</div>
-<div class="tab" onclick="loadOrders(this,'Disputed')">Disputed</div>
-<div class="tab" onclick="loadOrders(this,'Cancelled')">Cancelled</div>
-</div>
-<div style="overflow-x:auto"><table id="ordersTable"><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ordersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
-</div>
-</div>
+    <!-- SITES -->
+    <section class="page" id="page-sites">
+      <div class="panel">
+        <h2>🌐 Site moderation</h2><div class="psub">Approve or reject pending publisher sites. Buyers only see Live sites.</div>
+        <div class="searchRow">
+          <input id="siteSearch" placeholder="🔎 Search domain…" oninput="loadSites()">
+          <select id="siteStatus" onchange="loadSites()">
+            <option value="Pending Review">⏳ Pending Review</option>
+            <option value="Live">✅ Live</option>
+            <option value="Rejected">🚫 Rejected</option>
+            <option value="">All statuses</option>
+          </select>
+        </div>
+        <div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic</th><th>Category</th><th>Price</th><th>Publisher</th><th>Status</th><th>Action</th></tr></thead><tbody id="siteTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+        <div class="psub" style="margin-top:12px" id="siteCountNote"></div>
+      </div>
+    </section>
 
-<!-- DISPUTES -->
-<div id="page-disputes" class="page">
-<div class="header"><div class="page-title">⚖️ Dispute Management</div></div>
-<div class="card">
-<div style="overflow-x:auto"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Price</th><th>Reason</th><th>Opened</th><th>Resolve</th></tr></thead><tbody id="disputesTbody"><tr><td colspan="8" class="empty">Loading disputes...</td></tr></tbody></table></div>
-</div>
-</div>
+    <!-- USERS -->
+    <section class="page" id="page-users">
+      <div class="panel">
+        <h2>👥 Users</h2><div class="psub">Every buyer and publisher account.</div>
+        <div class="searchRow">
+          <input id="userSearch" placeholder="🔎 Search name or email…" oninput="renderUsers()">
+          <select id="userRole" onchange="renderUsers()"><option value="">All roles</option><option value="buyer">Buyers</option><option value="publisher">Publishers</option></select>
+        </div>
+        <div class="tblWrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verified</th><th>Orders done</th><th>Joined</th></tr></thead><tbody id="userTbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
 
-<!-- WITHDRAWALS -->
-<div id="page-withdrawals" class="page">
-<div class="header"><div class="page-title">💰 Withdrawal Requests</div></div>
-<div class="card">
-<div class="tab-bar">
-<div class="tab on" onclick="loadWithdrawals(this,'Pending')">Pending</div>
-<div class="tab" onclick="loadWithdrawals(this,'Paid')">Paid</div>
-</div>
-<div style="overflow-x:auto"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Fee</th><th>Net</th><th>Method</th><th>Account</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody id="withdrawalsTbody"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
-</div>
-</div>
+    <!-- CLAIMS -->
+    <section class="page" id="page-claims">
+      <div class="panel"><h2>🏷️ Ownership claims</h2><div class="psub">Real site owners claiming their listings back.</div><div id="claimsBox"><div class="empty">Loading…</div></div></div>
+    </section>
 
-<!-- PUBLISHERS -->
-<div id="page-publishers" class="page">
-<div class="header"><div class="page-title">🌐 Publishers</div><input class="search" id="pubSearch" placeholder="Search publishers..." oninput="filterUsers('publisher')"></div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Balance</th><th>Earned</th><th>Orders</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="publishersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div></div>
-</div>
+    <!-- WITHDRAWALS -->
+    <section class="page" id="page-withdraw">
+      <div class="panel"><h2>💰 Withdrawals</h2><div class="psub">Publisher payout requests. Fee 10% — net amount is what you send.</div><div id="wdBox"><div class="empty">Loading…</div></div></div>
+    </section>
 
-<!-- BUYERS -->
-<div id="page-buyers" class="page">
-<div class="header"><div class="page-title">🛒 Buyers</div><input class="search" id="buyerSearch" placeholder="Search buyers..." oninput="filterUsers('buyer')"></div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Reserved</th><th>Orders</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="buyersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div></div>
-</div>
+    <!-- EMAIL QUEUE -->
+    <section class="page" id="page-emailq">
+      <div class="panel"><h2>✉️ Email queue</h2><div class="psub">Notification emails waiting / sent / failed.</div><div id="eqBox"><div class="empty">Loading…</div></div></div>
+    </section>
 
-<!-- SITES -->
-<div id="page-sites" class="page">
-<div class="header"><div class="page-title">🔗 Publisher Sites</div></div>
-<div style="padding:12px 16px;font-size:13px;color:#64748b" id="sitesCount">Loading...</div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>URL</th><th>Publisher</th><th>DA</th><th>DR</th><th>Price</th><th>Status</th><th>Category</th><th>Actions</th></tr></thead><tbody id="sitesTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div><div id="sitesPagination"></div></div>
+    <!-- ACTIVITY -->
+    <section class="page" id="page-activity">
+      <div class="panel"><h2>⚡ Recent activity</h2><div class="psub">Latest signups, site submissions and orders across Uplyncio.</div><div id="actBox"><div class="empty">Loading…</div></div></div>
+    </section>
+  </main>
 </div>
-
-<!-- REVIEWS -->
-<div id="page-reviews" class="page">
-<div class="header"><div class="page-title">⭐ Reviews & Ratings</div></div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Order</th><th>Site</th><th>Buyer</th><th>Rating</th><th>Review</th><th>Date</th></tr></thead><tbody id="reviewsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div></div>
-</div>
-
-<!-- LINKS -->
-<div id="page-links" class="page">
-<div class="header"><div class="page-title">🔍 Link Monitor</div><button onclick="checkAllLinks()" class="btn btn-primary">🔄 Check All Links</button></div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Order</th><th>Site</th><th>Live URL</th><th>Status</th><th>Last Checked</th><th>Guarantee Until</th><th>Check</th></tr></thead><tbody id="linksTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div></div>
-</div>
-
-</div>
-</div>
-
-<!-- Dispute Resolve Modal -->
-<div id="disputeModal" class="modal-overlay">
-<div class="modal">
-<div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:20px">⚖️ Resolve Dispute</div>
-<div id="disputeOrderInfo" style="background:#f8faff;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:#475569"></div>
-<div class="form-group">
-<label class="form-label">Decision</label>
-<select id="disputeWinner" class="form-input">
-<option value="buyer">Refund Buyer (buyer wins)</option>
-<option value="publisher">Release to Publisher (publisher wins)</option>
-</select>
-</div>
-<div class="form-group">
-<label class="form-label">Resolution Note</label>
-<textarea id="disputeNote" class="form-input" rows="3" placeholder="Explain your decision..."></textarea>
-</div>
-<div style="display:flex;gap:10px;justify-content:flex-end">
-<button onclick="closeDisputeModal()" class="btn btn-ghost">Cancel</button>
-<button onclick="submitDisputeResolution()" class="btn btn-primary">Resolve</button>
-</div>
-</div>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="adminToast"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-var _currentDisputeId = null;
-var _allOrders = [], _allUsers = [], _allWithdrawals = [];
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var ADMINS=['info@uplyncio.com','links.uplyncio@gmail.com','ahmad.bradvertisers@gmail.com'];
+var session=null, D={orders:[],users:[],sites:[],activity:[]};
+try{session=JSON.parse(localStorage.getItem('uplyncio_admin_session')||'null')}catch(e){}
 
-async function adminLogin(){
-  var pwd = document.getElementById('adminPwd').value;
-  if(!pwd){ document.getElementById('loginErr').textContent='Enter password'; return; }
-  try {
-    var r = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'admin_login', password: pwd })
-    });
-    var d = await r.json();
-    if(d.success && d.token){
-      localStorage.setItem('uplyncio_admin_auth','1');
-      localStorage.setItem('uplyncio_admin_token', d.token);
-      document.getElementById('loginScreen').style.display='none';
-      document.getElementById('adminPanel').style.display='block';
-      loadStats();
-      loadOrders(document.querySelector('.tab.on'),'');
-      loadWithdrawals(null,'Pending');
-      loadDisputes();
-    } else {
-      document.getElementById('loginErr').textContent=d.error||'Invalid password';
-    }
-  } catch(e){
-    document.getElementById('loginErr').textContent='Connection error';
-  }
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dstr(d){if(!d)return'—';var x=new Date(d);return isNaN(x)?'—':x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function ago(d){if(!d)return'';var s=(Date.now()-new Date(d))/1e3;if(s<3600)return Math.max(1,Math.round(s/60))+'m ago';if(s<86400)return Math.round(s/3600)+'h ago';return Math.round(s/86400)+'d ago'}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3400)}
+function pill(st){var s=String(st||'').toLowerCase();
+ if(/live|complete|approved|paid|sent|verified|delivered/.test(s))return '<span class="pill p-live">'+esc(st)+'</span>';
+ if(/pending|review|progress|acceptance|waiting|queued/.test(s))return '<span class="pill p-pend">'+esc(st)+'</span>';
+ if(/reject|fail|cancel|disput|suspend/.test(s))return '<span class="pill p-rej">'+esc(st)+'</span>';
+ return '<span class="pill p-blue">'+esc(st||'—')+'</span>'}
+function hdrs(extra){var h={'apikey':KEY,'Authorization':'Bearer '+((session&&session.access_token)||KEY)};if(extra)for(var k in extra)h[k]=extra[k];return h}
+async function q(path){var r=await fetch(SB+'/rest/v1/'+path,{headers:hdrs()});var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}
+ if(!r.ok)throw{status:r.status,body:j};return j}
+async function count(path){var r=await fetch(SB+'/rest/v1/'+path,{method:'HEAD',headers:hdrs({'Prefer':'count=exact','Range':'0-0'})});
+ var cr=r.headers.get('content-range')||'';var m=cr.match(/\/(\d+)$/);if(!r.ok||!m)throw{status:r.status};return parseInt(m[1],10)}
+
+/* ---------- auth ---------- */
+async function doLogin(){
+ var email=document.getElementById('admEmail').value.trim().toLowerCase();
+ var pwd=document.getElementById('admPwd').value;
+ var err=document.getElementById('loginErr');err.style.display='none';
+ if(ADMINS.indexOf(email)<0){err.textContent='🚫 This email is not an Uplyncio admin.';err.style.display='block';return}
+ var btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Signing in…';
+ try{
+  var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});
+  var j=await r.json();
+  if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Login failed — check email & password.');
+  session={access_token:j.access_token,email:email};
+  localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+  enterApp();
+ }catch(e){err.textContent='⚠️ '+e.message;err.style.display='block'}
+ btn.disabled=false;btn.textContent='🔐 Open Control Room';
+}
+function doLogout(){session=null;localStorage.removeItem('uplyncio_admin_session');location.reload()}
+function enterApp(){
+ document.getElementById('loginWrap').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('whoEmail').textContent=session.email;
+ loadAll();
+}
+var TITLES={overview:['📊 Overview','Everything on Uplyncio, live in one place.'],orders:['🛎️ Orders','Every order with its tracking ID.'],sites:['🌐 Sites','Moderate publisher site listings.'],users:['👥 Users','Buyers and publishers.'],claims:['🏷️ Ownership Claims','Real owners claiming their sites.'],withdraw:['💰 Withdrawals','Publisher payout requests.'],emailq:['✉️ Email Queue','Notification email status.'],activity:['⚡ Activity','Latest happenings across Uplyncio.']};
+function showPage(p,el){
+ document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
+ document.getElementById('page-'+p).classList.add('on');
+ document.querySelectorAll('.navItem').forEach(function(x){x.classList.toggle('on',x.dataset.page===p)});
+ document.getElementById('pageTitle').textContent=TITLES[p][0];
+ document.getElementById('pageSub').textContent=TITLES[p][1];
+ document.getElementById('sidebar').classList.remove('open');
+ window.scrollTo(0,0);
 }
 
-function adminLogout(){
-  localStorage.removeItem('uplyncio_admin_auth');
-  localStorage.removeItem('uplyncio_admin_token');
-  location.reload();
+/* ---------- data ---------- */
+async function loadAll(manual){
+ if(manual)toast('↻ Refreshing live data…');
+ var jobs=[loadStats(),loadOrders(),loadSites(),loadUsers(),loadClaims(),loadWithdrawals(),loadEmailQ()];
+ await Promise.allSettled(jobs);
+ renderActivity();
+ if(manual)toast('✅ Data refreshed');
 }
-
-// Check if already logged in
-if(localStorage.getItem('uplyncio_admin_auth')==='1'){
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('adminPanel').style.display='block';
-  setTimeout(function(){ loadStats(); loadOrders(document.querySelector('.tab.on'),''); loadWithdrawals(null,'Pending'); loadDisputes(); }, 100);
-  // Auto-refresh stats every 30 seconds for live updates
-  setInterval(function(){ loadStats(); }, 300000);
-}
-
-function showPage(name, el){
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
-  document.getElementById('page-'+name).classList.add('active');
-  if(el) el.classList.add('active');
-  // Load data for page
-  if(name==='publishers') loadUsers('publisher');
-  if(name==='buyers') loadUsers('buyer');
-  if(name==='sites') loadSites();
-  if(name==='reviews') loadReviews();
-  if(name==='links') loadLinks();
-  if(name==='disputes') loadDisputes();
-}
-
-function api(path, opts){
-  var token = localStorage.getItem('uplyncio_admin_token')||'';
-  return fetch('/api/orders'+path, { headers:{'Content-Type':'application/json','x-admin-key':token}, ...opts }).then(r=>r.json());
-}
-function sitesApi(path, opts){ return _sbSitesReq('/api/sites'+path, opts).then(r=>r.json()); }
-
-function toast(msg, color){
-  var t=document.getElementById('adminToast');
-  t.textContent=msg; t.style.background=color||'#0f172a';
-  t.classList.add('show');
-  setTimeout(function(){ t.classList.remove('show'); }, 4000);
-}
-
-function statusBadge(s){ return '<span class="badge '+(s||'').toLowerCase().replace(' ','-')+'">'+s+'</span>'; }
-function stars(r){ return '★'.repeat(r)+'☆'.repeat(5-r); }
-function date(d){ return d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—'; }
-
+function statCard(ic,val,lbl,hint,cls){return '<div class="stat '+(cls||'')+'"><div class="ic">'+ic+'</div><div class="val">'+val+'</div><div class="lbl">'+lbl+'</div>'+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>'}
+function bar(lbl,val,max){var pct=max?Math.round(val/max*100):0;return '<div class="barRow"><div class="bl">'+lbl+'</div><div class="barTrack"><div class="barFill" style="width:'+pct+'%"></div></div><div class="bv">'+fmt(val)+'</div></div>'}
 async function loadStats(){
-  try {
-    const d = await api('?resource=admin&action=stats');
-    if(!d.success) return;
-    const s = d.stats;
-    document.getElementById('st-orders').textContent = s.totalOrders;
-    document.getElementById('st-revenue').textContent = '$'+s.totalRevenue.toLocaleString();
-    document.getElementById('st-users').textContent = s.totalUsers;
-    document.getElementById('st-sites').textContent = s.totalSites;
-    document.getElementById('st-pending').textContent = s.pendingOrders;
-    // Update sites label to show breakdown
-    var sitesCard = document.getElementById('st-sites');
-    if(sitesCard) sitesCard.innerHTML = s.totalSites + '<div style="font-size:11px;font-weight:600;color:#16a34a;margin-top:2px">' + s.liveSites + ' live</div>';
-    document.getElementById('st-disputes').textContent = s.disputedOrders;
-    document.getElementById('st-withdrawals').textContent = '$'+s.pendingWithdrawals;
-    document.getElementById('st-rating').textContent = s.avgRating+'⭐';
-    // Update badges
-    if(s.pendingOrders>0){ var b=document.getElementById('pendingOrdersBadge'); b.textContent=s.pendingOrders; b.style.display='inline'; }
-    if(s.disputedOrders>0){ var b=document.getElementById('disputesBadge'); b.textContent=s.disputedOrders; b.style.display='inline'; }
-  } catch(e){}
+ var r=await Promise.allSettled([
+  count('publisher_sites?select=id&status=eq.Live'),
+  count('publisher_sites?select=id&status=eq.Pending%20Review'),
+  count('publisher_sites?select=id'),
+  count('users?select=id&role=eq.buyer'),
+  count('users?select=id&role=eq.publisher'),
+  count('users?select=id&publisher_verified=eq.true'),
+  q('orders?select=*&order=created_at.desc&limit=500')
+ ]);
+ function v(i,d){return r[i].status==='fulfilled'?r[i].value:d}
+ var live=v(0,0),pend=v(1,0),total=v(2,0),buyers=v(3,0),pubs=v(4,0),verif=v(5,0),orders=v(6,[]);
+ D.orders=Array.isArray(orders)?orders:[];
+ var revenue=D.orders.reduce(function(s,o){return s+Number(o.amount||o.total||o.price||0)},0);
+ var active=D.orders.filter(function(o){return !/complete|cancel|reject/i.test(o.status||'')}).length;
+ document.getElementById('statGrid').innerHTML=
+  statCard('🌐',fmt(live),'Live sites',fmt(total)+' total listings')+
+  statCard('⏳',fmt(pend),'Pending review','Waiting for your approval','warn')+
+  statCard('🛎️',fmt(D.orders.length),'Orders',fmt(active)+' active right now')+
+  statCard('💵',money(revenue),'Order value','Across all orders shown')+
+  statCard('🛒',fmt(buyers),'Buyers','Registered buyer accounts')+
+  statCard('📰',fmt(pubs),'Publishers',fmt(verif)+' verified 👑');
+ var b=document.getElementById('bdgSites');b.textContent=fmt(pend);b.style.display=pend?'inline-block':'none';
+ document.getElementById('siteBars').innerHTML=bar('✅ Live',live,total)+bar('⏳ Pending',pend,total)+bar('🌐 Total',total,total);
+ var ut=buyers+pubs;
+ document.getElementById('userBars').innerHTML=bar('🛒 Buyers',buyers,ut)+bar('📰 Publishers',pubs,ut)+bar('👑 Verified',verif,Math.max(pubs,1));
+ renderOrders();renderOvOrders();
 }
-
-// Load recent orders for dashboard
-async function loadRecentForDashboard(){
-  try {
-    const d = await api('?resource=admin&action=all_orders&limit=5');
-    var tbody = document.getElementById('recentOrdersList');
-    if(!d.success||!d.orders.length){ tbody.innerHTML='<div class="empty">No orders yet</div>'; return; }
-    tbody.innerHTML = '<table style="width:100%"><thead><tr><th>Order</th><th>Site</th><th>Price</th><th>Status</th></tr></thead><tbody>'+
-      d.orders.map(function(o){ return '<tr><td style="padding:10px 14px;font-size:12px">'+(o.tracking_id||o.order_id)+'</td><td style="padding:10px 14px;font-size:12px">'+o.site_url+'</td><td style="padding:10px 14px;font-size:12px">$'+o.price+'</td><td style="padding:10px 14px">'+statusBadge(o.status)+'</td></tr>'; }).join('')+'</tbody></table>';
-  } catch(e){}
+function ordAmount(o){return o.amount!=null?o.amount:(o.total!=null?o.total:o.price)}
+function renderOvOrders(){
+ var box=document.getElementById('ovOrders');
+ if(!D.orders.length){box.innerHTML='<div class="empty"><span class="big">🛎️</span>No orders yet.<br>New orders will appear here the moment a buyer checks out.</div>';return}
+ box.innerHTML=D.orders.slice(0,6).map(function(o){
+  return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(o.tracking_id||o.order_id||'Order')+'</b> · '+esc(o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
 }
-
-async function loadOrders(el, status){
-  if(el){ document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); }); el.classList.add('on'); }
-  var tbody = document.getElementById('ordersTbody');
-  tbody.innerHTML = '<tr><td colspan="8" class="empty">Loading...</td></tr>';
-  try {
-    var path = status ? '?resource=admin&action=all_orders&status='+encodeURIComponent(status)+'&limit=100' : '?resource=admin&action=all_orders&limit=100';
-    const d = await api(path);
-    _allOrders = Array.isArray(d.orders)?d.orders:[];
-    renderOrders(_allOrders);
-  } catch(e){ tbody.innerHTML='<tr><td colspan="8" class="empty">Error loading orders</td></tr>'; }
+async function loadOrders(){
+ try{var o=await q('orders?select=*&order=created_at.desc&limit=500');D.orders=Array.isArray(o)?o:[]}
+ catch(e){D.orders=[]}
+ var sel=document.getElementById('ordStatus');var cur=sel.value;
+ var sts=[...new Set(D.orders.map(function(o){return o.status}).filter(Boolean))];
+ sel.innerHTML='<option value="">All statuses</option>'+sts.map(function(s){return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>'}).join('');
+ renderOrders();renderOvOrders();
 }
-
-function renderOrders(orders){
-  var tbody = document.getElementById('ordersTbody');
-  if(!orders.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No orders found</td></tr>'; return; }
-  tbody.innerHTML = orders.map(function(o){
-    var actions = '';
-    if(o.status==='Pending') actions='<button onclick="cancelOrder(\''+o.order_id+'\')" class="btn btn-danger" style="padding:4px 10px;font-size:11px">Cancel</button>';
-    if(o.status==='Disputed') actions='<button onclick="openDisputeModal(\''+o.order_id+'\',\''+o.site_url+'\',\''+o.buyer_name+'\',\''+o.publisher_name+'\')" class="btn btn-amber" style="padding:4px 10px;font-size:11px">Resolve</button>';
-    if(o.status==='Delivered') actions='<button onclick="adminConfirm(\''+o.order_id+'\')" class="btn btn-success" style="padding:4px 10px;font-size:11px">Force Complete</button>';
-    return '<tr><td style="font-size:12px;font-weight:800;color:#0f766e">'+(o.tracking_id||o.order_id)+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td>'+statusBadge(o.status)+'</td><td style="font-size:12px">'+date(o.created_at)+'</td><td>'+actions+'</td></tr>';
-  }).join('');
+function renderOrders(){
+ var tb=document.getElementById('ordTbody');if(!tb)return;
+ var s=(document.getElementById('ordSearch').value||'').toLowerCase();
+ var st=document.getElementById('ordStatus').value;
+ var rows=D.orders.filter(function(o){
+  if(st&&o.status!==st)return false;
+  if(!s)return true;
+  return JSON.stringify(o).toLowerCase().indexOf(s)>=0});
+ if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their tracking ID.')+'</td></tr>';return}
+ tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr>'+
+  '<td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td>'+
+  '<td>'+esc(o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
+  '<td>'+esc(o.buyer_email||o.buyer||'—')+'</td>'+
+  '<td>'+esc(o.publisher_email||o.publisher||'—')+'</td>'+
+  '<td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('');
 }
-
-function filterOrders(){
-  var q = document.getElementById('orderSearch').value.toLowerCase();
-  if(!q){ renderOrders(_allOrders); return; }
-  renderOrders(_allOrders.filter(function(o){ return ((o.tracking_id||'')+o.order_id+o.site_url+o.buyer_name+o.publisher_name).toLowerCase().includes(q); }));
+var siteTimer=null;
+function loadSites(){clearTimeout(siteTimer);siteTimer=setTimeout(loadSitesNow,250)}
+async function loadSitesNow(){
+ var tb=document.getElementById('siteTbody');
+ var st=document.getElementById('siteStatus').value;
+ var s=(document.getElementById('siteSearch').value||'').trim();
+ var path='publisher_sites?select=id,domain,url,da,dr,traffic,category,price,status,publisher_name,publisher_email,created_at&order=created_at.desc&limit=100';
+ if(st)path+='&status=eq.'+encodeURIComponent(st);
+ if(s)path+='&domain=ilike.*'+encodeURIComponent(s)+'*';
+ try{
+  var rows=await q(path);D.sites=rows;
+  document.getElementById('siteCountNote').textContent='Showing latest '+rows.length+' matching sites.';
+  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty"><span class="big">🌐</span>No sites in this list.</td></tr>';return}
+  tb.innerHTML=rows.map(function(x){return '<tr>'+
+   '<td><b>'+esc(x.domain||x.url)+'</b></td>'+
+   '<td>'+esc(x.da==null?'—':x.da)+' / '+esc(x.dr==null?'—':x.dr)+'</td>'+
+   '<td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'</td>'+
+   '<td><b>'+money(x.price)+'</b></td>'+
+   '<td>'+esc(x.publisher_name||x.publisher_email||'—')+'</td>'+
+   '<td>'+pill(x.status)+'</td>'+
+   '<td style="white-space:nowrap">'+(x.status==='Pending Review'
+     ?'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Approve</button> <button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Reject</button>'
+     :(x.status==='Live'?'<button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Unlist</button>'
+     :'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>'}).join('');
+ }catch(e){tb.innerHTML='<tr><td colspan="8" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
 }
-
-async function loadDisputes(){
-  var tbody = document.getElementById('disputesTbody');
-  if(!tbody) return;
-  try {
-    const d = await api('?resource=admin&action=all_orders&status=Disputed&limit=50');
-    var orders = Array.isArray(d.orders)?d.orders:[];
-    if(!orders.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No open disputes 🎉</td></tr>'; return; }
-    tbody.innerHTML = orders.map(function(o){
-      return '<tr><td style="font-size:12px;font-weight:800;color:#0f766e">'+(o.tracking_id||o.order_id)+'</td><td style="font-size:12px">'+o.site_url+'</td><td style="font-size:12px">'+o.buyer_name+'</td><td style="font-size:12px">'+o.publisher_name+'</td><td style="font-weight:700">$'+o.price+'</td><td style="font-size:12px;max-width:200px">'+((o.dispute_reason||'').substring(0,80))+'</td><td style="font-size:12px">'+date(o.dispute_opened_at)+'</td><td><button onclick="openDisputeModal(\''+o.order_id+'\',\''+o.site_url+'\',\''+o.buyer_name+'\',\''+o.publisher_name+'\')" class="btn btn-amber" style="padding:5px 12px;font-size:12px">Resolve</button></td></tr>';
-    }).join('');
-  } catch(e){}
+async function moderate(id,status,btn){
+ var body={status:status};
+ if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.rejection_reason=reason}
+ btn.disabled=true;btn.textContent='…';
+ try{
+  var r=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  toast(status==='Live'?'✅ Site is now LIVE':'🚫 Site rejected / unlisted');
+  loadSitesNow();loadStats();
+ }catch(e){toast('⚠️ Action failed: '+e.message);btn.disabled=false;btn.textContent='Retry'}
 }
-
-function openDisputeModal(orderId, site, buyer, publisher){
-  _currentDisputeId = orderId;
-  document.getElementById('disputeOrderInfo').innerHTML = '<strong>'+orderId+'</strong> — '+site+'<br>Buyer: '+buyer+' | Publisher: '+publisher;
-  document.getElementById('disputeNote').value='';
-  document.getElementById('disputeModal').classList.add('open');
+async function loadUsers(){
+ try{D.users=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,created_at&order=created_at.desc&limit=500')}
+ catch(e){D.users=[]}
+ renderUsers();
 }
-function closeDisputeModal(){ document.getElementById('disputeModal').classList.remove('open'); _currentDisputeId=null; }
-
-async function submitDisputeResolution(){
-  if(!_currentDisputeId) return;
-  var winner = document.getElementById('disputeWinner').value;
-  var note = document.getElementById('disputeNote').value;
-  try {
-    const d = await api('?resource=admin&action=resolve_dispute&order_id='+encodeURIComponent(_currentDisputeId), { method:'POST', body:JSON.stringify({winner,note}) });
-    if(d.success){ toast('✅ Dispute resolved — '+winner+' wins','#16a34a'); closeDisputeModal(); loadDisputes(); loadStats(); }
-    else toast('Error: '+(d.error||'Unknown'),'#ef4444');
-  } catch(e){ toast('Network error','#ef4444'); }
+function renderUsers(){
+ var tb=document.getElementById('userTbody');if(!tb)return;
+ var s=(document.getElementById('userSearch').value||'').toLowerCase();
+ var role=document.getElementById('userRole').value;
+ var rows=D.users.filter(function(u){
+  if(role&&u.role!==role)return false;
+  return !s||((u.name||'')+' '+(u.email||'')).toLowerCase().indexOf(s)>=0});
+ if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty"><span class="big">👥</span>No users match.</td></tr>';return}
+ tb.innerHTML=rows.slice(0,300).map(function(u){return '<tr>'+
+  '<td><b>'+esc(u.name||'—')+'</b>'+(u.publisher_verified?' 👑':'')+'</td>'+
+  '<td>'+esc(u.email)+'</td>'+
+  '<td>'+(u.role==='publisher'?'<span class="pill p-vio">Publisher</span>':'<span class="pill p-blue">Buyer</span>')+'</td>'+
+  '<td>'+((u.verified||u.email_verified)?'<span class="pill p-live">Verified</span>':'<span class="pill p-pend">Unverified</span>')+'</td>'+
+  '<td>'+fmt(u.completed_orders)+'</td><td>'+dstr(u.created_at)+'</td></tr>'}).join('');
 }
-
-async function loadWithdrawals(el, status){
-  if(el){ document.querySelectorAll('#page-withdrawals .tab').forEach(function(t){ t.classList.remove('on'); }); el.classList.add('on'); }
-  var tbody = document.getElementById('withdrawalsTbody');
-  if(!tbody) return;
-  tbody.innerHTML='<tr><td colspan="9" class="empty">Loading...</td></tr>';
-  try {
-    const d = await api('?resource=admin&action=all_withdrawals');
-    _allWithdrawals = Array.isArray(d.withdrawals)?d.withdrawals:[]; var wds = _allWithdrawals.filter(function(w){ return w.status===status; });
-    if(!wds.length){ tbody.innerHTML='<tr><td colspan="9" class="empty">No '+(status.toLowerCase())+' withdrawals</td></tr>'; return; }
-    tbody.innerHTML = wds.map(function(w){
-      var action = status==='Pending'?'<button onclick="approveWithdrawal(\''+w.id+'\')" class="btn btn-success" style="padding:5px 12px;font-size:12px">✅ Mark Paid</button>':'<span class="badge paid">Paid</span>';
-      return '<tr><td style="font-size:12px">'+w.publisher_id+'</td><td style="font-weight:700">$'+w.amount+'</td><td style="font-size:12px;color:#ef4444">-$'+w.fee+'</td><td style="font-weight:700;color:#16a34a">$'+w.net_amount+'</td><td style="font-size:12px">'+w.method+'</td><td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis">'+w.account_details+'</td><td>'+statusBadge(w.status)+'</td><td style="font-size:12px">'+date(w.created_at)+'</td><td>'+action+'</td></tr>';
-    }).join('');
-    if(status==='Pending'){ var b=document.getElementById('withdrawalsBadge'); b.textContent=wds.length; b.style.display=wds.length?'inline':'none'; }
-  } catch(e){ tbody.innerHTML='<tr><td colspan="9" class="empty">Error loading withdrawals</td></tr>'; }
+function lockedBox(what,sql){
+ return '<div class="notice">🔒 <b>'+what+'</b> table admin session ko abhi read permission nahi de rahi.<br>Supabase SQL Editor mein ye aik dafa run kar do, phir ye section live ho jayega:<br><br><code>'+sql+'</code></div>';
 }
-
-async function approveWithdrawal(id){
-  if(!confirm('Mark this withdrawal as Paid?')) return;
-  try {
-    const d = await api('?resource=admin&action=approve_withdrawal&withdrawal_id='+id, { method:'POST', body:'{}' });
-    if(d.success){ try{var _w=_allWithdrawals.find(function(x){return String(x.id)===String(id);})||{};if(window.UplyncioEmail&&(_w.publisher_email||_w.email))UplyncioEmail.queue('withdraw_paid',_w.publisher_email||_w.email,{name:_w.publisher_name||'Publisher',net_amount:'$'+(_w.net_amount||''),method:_w.method||'',destination:_w.account_details||'',reference:String(id)});}catch(e){} toast('✅ Withdrawal marked as Paid','#16a34a'); loadWithdrawals(null,'Pending'); }
-    else toast('Error: '+(d.error||'Unknown'),'#ef4444');
-  } catch(e){ toast('Network error','#ef4444'); }
+async function loadClaims(){
+ var box=document.getElementById('claimsBox');
+ try{
+  var rows=await q('ownership_claims?select=*&order=created_at.desc&limit=100');
+  if(!rows.length){box.innerHTML='<div class="empty"><span class="big">🏷️</span>No ownership claims yet.</div>';return}
+  box.innerHTML='<div class="tblWrap"><table><thead><tr><th>Domain</th><th>Claimant</th><th>Proof</th><th>Status</th><th>Date</th></tr></thead><tbody>'+
+   rows.map(function(c){return '<tr><td><b>'+esc(c.domain)+'</b></td><td>'+esc(c.claimant_email||c.email||'—')+'</td><td>'+esc(c.proof_method||c.method||'—')+'</td><td>'+pill(c.status)+'</td><td>'+dstr(c.created_at)+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }catch(e){
+  box.innerHTML='<div class="notice">🏷️ Ownership claims table abhi bani nahi hai — <code>OWNERSHIP_CLAIMS.sql</code> Supabase SQL Editor mein run karna baqi hai. Us ke baad claims yahan live nazar aayenge. Tab tak claim emails info@uplyncio.com par aati hain.</div>';
+ }
 }
-
-async function loadUsers(role){
-  var tbody = document.getElementById(role+'sTbody');
-  if(!tbody) return;
-  try {
-    const d = await api('?resource=admin&action=all_users');
-    _allUsers = Array.isArray(d.users)?d.users:[];
-    renderUsers(role, _allUsers.filter(function(u){ return u.role===role; }));
-  } catch(e){}
+async function loadWithdrawals(){
+ var box=document.getElementById('wdBox');
+ try{
+  var rows=await q('withdrawals?select=*&order=created_at.desc&limit=200');
+  var pend=rows.filter(function(w){return /pend/i.test(w.status||'')});
+  var b=document.getElementById('bdgWd');b.textContent=pend.length;b.style.display=pend.length?'inline-block':'none';
+  if(!rows.length){box.innerHTML='<div class="empty"><span class="big">💰</span>No withdrawal requests yet.</div>';return}
+  box.innerHTML='<div class="tblWrap"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Fee 10%</th><th>Net to send</th><th>Method</th><th>Account</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>'+
+   rows.map(function(w){var amt=Number(w.amount||0);return '<tr><td>'+esc(w.publisher_email||w.email||w.publisher_id||'—')+'</td><td>'+money(amt)+'</td><td>'+money(amt*.1)+'</td><td><b>'+money(amt*.9)+'</b></td><td>'+esc(w.method||'—')+'</td><td>'+esc(w.account||w.wallet||w.paypal_email||'—')+'</td><td>'+pill(w.status)+'</td><td>'+dstr(w.created_at)+'</td>'+
+   '<td style="white-space:nowrap">'+(/pend/i.test(w.status||'')?'<button class="btnSm btnOk" onclick="wdAction(\''+w.id+'\',\'Paid\',this)">✓ Mark paid</button> <button class="btnSm btnNo" onclick="wdAction(\''+w.id+'\',\'Rejected\',this)">✕ Reject</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ }catch(e){box.innerHTML=lockedBox('Withdrawals','GRANT SELECT, UPDATE ON public.withdrawals TO authenticated;')}
 }
-
-function renderUsers(role, users){
-  var tbody = document.getElementById(role+'sTbody');
-  if(!users.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No '+role+'s found</td></tr>'; return; }
-  tbody.innerHTML = users.map(function(u){
-    if(role==='publisher'){
-      return '<tr style="cursor:pointer;transition:background .15s" onmouseover="this.style.background=\'#f0f4ff\'" onmouseout="this.style.background=\'\'" onclick="showPubDetail(\''+u.id+'\',\''+encodeURIComponent(u.name||'')+'\',\''+encodeURIComponent(u.email||'')+'\')" title="Click for details"><td style="font-weight:700">'+u.name+'</td><td style="font-size:12px">'+u.email+'</td><td>'+(u.publisher_verified?'<span class="badge completed">✓ Verified</span>':'<span style="font-size:12px;color:#94a3b8">Unverified</span>')+'</td><td style="font-weight:700">$'+(u.balance||0)+'</td><td>$'+(u.total_earned||0)+'</td><td>'+(u.completed_orders||0)+'</td><td style="font-size:12px">'+date(u.created_at)+'</td><td><button onclick="verifyUser(\''+u.id+'\')" class="btn btn-amber" style="padding:4px 10px;font-size:11px">Verify</button></td></tr>';
-    } else {
-      return '<tr style="cursor:pointer" onmouseover="this.style.background=\'#f0f4ff\'" onmouseout="this.style.background=\'\'" onclick="showBuyerDetail(\''+u.id+'\',\''+encodeURIComponent(u.name||'')+'\',\''+encodeURIComponent(u.email||'')+'\',\''+date(u.created_at)+'\','+(u.balance||0)+','+(u.reserved||0)+')"><td style="font-weight:700">'+u.name+'</td><td style="font-size:12px">'+u.email+'</td><td style="font-weight:700">$'+(u.balance||0)+'</td><td>$'+(u.reserved||0)+'</td><td>—</td><td style="font-size:12px">'+date(u.created_at)+'</td><td><button onclick="addBalance(\''+u.id+'\')" class="btn btn-primary" style="padding:4px 10px;font-size:11px">+ Balance</button></td></tr>';
-    }
-  }).join('');
+async function wdAction(id,status,btn){
+ if(!confirm('Withdrawal ko "'+status+'" mark karun?'))return;
+ btn.disabled=true;
+ try{
+  var r=await fetch(SB+'/rest/v1/withdrawals?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({status:status})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  toast('✅ Withdrawal '+status);loadWithdrawals();
+ }catch(e){toast('⚠️ Failed: '+e.message);btn.disabled=false}
 }
-
-function filterUsers(role){
-  var q = document.getElementById(role+'Search').value.toLowerCase();
-  var filtered = _allUsers.filter(function(u){ return u.role===role && (u.name+u.email).toLowerCase().includes(q); });
-  renderUsers(role, filtered);
+async function loadEmailQ(){
+ var box=document.getElementById('eqBox');
+ try{
+  var rows=await q('email_queue?select=id,to_email,subject,status,attempts,last_error,created_at,sent_at&order=created_at.desc&limit=100');
+  var c={pending:0,sent:0,failed:0};rows.forEach(function(x){if(c[x.status]!=null)c[x.status]++});
+  box.innerHTML='<div class="statGrid" style="margin-bottom:16px">'+
+   statCard('⏳',fmt(c.pending),'Pending','In latest 100','warn')+
+   statCard('✅',fmt(c.sent),'Sent','In latest 100')+
+   statCard('🚫',fmt(c.failed),'Failed','In latest 100',c.failed?'bad':'')+'</div>'+
+   (rows.length?'<div class="tblWrap"><table><thead><tr><th>To</th><th>Subject</th><th>Status</th><th>Tries</th><th>When</th></tr></thead><tbody>'+
+   rows.map(function(x){return '<tr><td>'+esc(x.to_email)+'</td><td>'+esc(x.subject)+'</td><td>'+pill(x.status)+'</td><td>'+fmt(x.attempts)+'</td><td>'+ago(x.created_at)+'</td></tr>'}).join('')+'</tbody></table></div>'
+   :'<div class="empty"><span class="big">✉️</span>Queue is empty.</div>');
+ }catch(e){box.innerHTML=lockedBox('Email queue','GRANT SELECT ON public.email_queue TO authenticated;')}
 }
-
-async function verifyUser(id){
-  if(!confirm('Mark this publisher as Verified?')) return;
-  try {
-    await fetch('/api/auth',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'update_user', id, publisher_verified:true, badge:'verified' }) });
-    toast('✅ Publisher verified','#16a34a'); loadUsers('publisher');
-  } catch(e){ toast('Error','#ef4444'); }
+async function renderActivity(){
+ var items=[];
+ D.users.slice(0,15).forEach(function(u){items.push({ic:u.role==='publisher'?'📰':'🛒',t:'<b>'+esc(u.name||u.email)+'</b> joined as '+esc(u.role),w:u.created_at})});
+ D.orders.slice(0,15).forEach(function(o){items.push({ic:'🛎️',t:'Order <b>'+esc(o.tracking_id||o.order_id||'')+'</b> · '+esc(o.site_domain||o.domain||'')+' · '+money(ordAmount(o)),w:o.created_at})});
+ try{
+  var sites=await q('publisher_sites?select=domain,status,price,created_at&order=created_at.desc&limit=15');
+  sites.forEach(function(s){items.push({ic:'🌐',t:'Site <b>'+esc(s.domain)+'</b> submitted · '+money(s.price)+' · '+esc(s.status),w:s.created_at})});
+ }catch(e){}
+ items.sort(function(a,b){return new Date(b.w)-new Date(a.w)});
+ var html=items.slice(0,25).map(function(i){return '<div class="actItem"><div class="actIc">'+i.ic+'</div><div><div class="t">'+i.t+'</div><div class="w">'+ago(i.w)+' · '+dstr(i.w)+'</div></div></div>'}).join('')
+  ||'<div class="empty">No activity yet.</div>';
+ document.getElementById('actBox').innerHTML=html;
+ document.getElementById('ovActivity').innerHTML=items.slice(0,6).map(function(i){return '<div class="actItem"><div class="actIc">'+i.ic+'</div><div><div class="t">'+i.t+'</div><div class="w">'+ago(i.w)+'</div></div></div>'}).join('')||'<div class="empty">No activity yet.</div>';
 }
-
-async function addBalance(id){
-  var amt = prompt('Add balance amount ($):');
-  if(!amt||isNaN(amt)) return;
-  try {
-    const userRes = await fetch('/api/auth?action=get_user&id='+id).then(r=>r.json()).catch(()=>({}));
-    const curBal = parseFloat(userRes.balance||0);
-    await fetch('/api/auth',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'update_user', id, balance:curBal+parseFloat(amt) }) });
-    try{if(window.UplyncioEmail&&userRes.email){var _pd={name:userRes.name||'Buyer',buyer_email:userRes.email,amount:'$'+parseFloat(amt).toFixed(2),balance:'$'+(curBal+parseFloat(amt)).toFixed(2),method:'Manual credit by admin',transaction_id:'ADM-'+Date.now(),date:new Date().toLocaleString('en-GB'),status:'Credited to balance',reason:'—'};UplyncioEmail.queue('payment_added_success',userRes.email,_pd);UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,_pd);}}catch(e){}
-    toast('✅ Added $'+amt+' to balance','#16a34a'); loadUsers('buyer');
-  } catch(e){ toast('Error','#ef4444'); }
-}
-
-async function cancelOrder(orderId){
-  if(!confirm('Cancel order '+orderId+'? Buyer will be refunded.')) return;
-  try {
-    const d = await fetch('/api/orders?action=cancel&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason:'Cancelled by admin'}) }).then(r=>r.json());
-    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_cancelled',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:(_o.tracking_id||orderId),site_url:_o.site_url||'',amount:'$'+(_o.price||''),reason:'Cancelled by admin'});}catch(e){} toast('✅ Order cancelled','#16a34a'); loadOrders(null,'Pending'); loadStats(); }
-  } catch(e){ toast('Error','#ef4444'); }
-}
-
-async function adminConfirm(orderId){
-  if(!confirm('Force complete order '+orderId+'?')) return;
-  try {
-    const d = await fetch('/api/orders?action=confirm&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }).then(r=>r.json());
-    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_completed',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:(_o.tracking_id||orderId),site_url:_o.site_url||'',published_url:_o.published_url||_o.live_url||'',amount:'$'+(_o.price||'')});}catch(e){} toast('✅ Order completed','#16a34a'); loadOrders(null,'Delivered'); loadStats(); }
-  } catch(e){ toast('Error','#ef4444'); }
-}
-
-var _adminSitesPage = 0;
-var _adminAllSites = [];
-var _adminSitesViewPage = 1;
-async function loadSites(){
-  var tbody = document.getElementById('sitesTbody');
-  tbody.innerHTML='<tr><td colspan="8" class="empty">Loading sites...</td></tr>';
-  _adminSitesPage = 0;
-  _adminAllSites = [];
-  await _loadAdminSitesPage(tbody);
-}
-async function _loadAdminSitesPage(tbody){
-  try {
-    const d = await _sbSitesReq('/api/sites?limit=1000&offset='+(_adminSitesPage*1000)).then(function(r){return r.json();});
-    var sites = Array.isArray(d.sites)?d.sites:[];
-    _adminAllSites = _adminAllSites.concat(sites);
-    var info = document.getElementById('sitesCount');
-    if(info) info.textContent = _adminAllSites.length + ' sites loaded...';
-    if(sites.length >= 1000){
-      _adminSitesPage++;
-      setTimeout(function(){ _loadAdminSitesPage(tbody); }, 50);
-    } else {
-      _adminSitesViewPage = 1;
-      _renderAdminSites();
-    }
-  } catch(e){ tbody.innerHTML='<tr><td colspan="8" class="empty">Error loading</td></tr>'; }
-}
-function _renderAdminSites(){
-  var sites = _adminAllSites;
-  var info = document.getElementById('sitesCount');
-  var live = sites.filter(function(s){return s.status==='Live';}).length;
-  var pending = sites.filter(function(s){return s.status==='Pending Review';}).length;
-  var rejected = sites.filter(function(s){return s.status==='Rejected';}).length;
-  if(info) info.innerHTML = '<strong style="font-size:18px;color:#0f172a">'+sites.length+'</strong> total sites · <span style="color:#16a34a;font-weight:700">'+live+' live</span> · <span style="color:#f59e0b;font-weight:700">'+pending+' pending</span> · <span style="color:#ef4444;font-weight:700">'+rejected+' rejected</span>';
-  
-  var perPage = 100;
-  var totalPages = Math.ceil(sites.length / perPage);
-  var start = (_adminSitesViewPage - 1) * perPage;
-  var show = sites.slice(start, start + perPage);
-  
-  var tbody = document.getElementById('sitesTbody');
-  tbody.innerHTML = show.map(function(s,i){
-    var gi=start+i, acts='';
-    if(s.status!=='Live')acts+='<button onclick="moderateSite('+gi+',\'approve\')" class="btn btn-success" style="padding:4px 10px;font-size:11px;margin-right:4px">✅ Approve</button>';
-    if(s.status!=='Rejected')acts+='<button onclick="moderateSite('+gi+',\'reject\')" class="btn btn-danger" style="padding:4px 10px;font-size:11px;background:#fee2e2;color:#991b1b;border:none;border-radius:6px;cursor:pointer;font-weight:700">Reject</button>';
-    return '<tr><td><a href="https://'+s.domain+'" target="_blank" style="color:#4f7cff;font-size:12px;font-weight:700">'+s.domain+'</a></td><td style="font-size:12px">'+(s.publisher_email||s.publisher_name||'—')+'</td><td style="font-weight:700">'+s.da+'</td><td>'+s.dr+'</td><td>$'+s.price+'</td><td>'+statusBadge(s.status)+'</td><td style="font-size:12px">'+(s.category||'—')+'</td><td style="white-space:nowrap">'+acts+'</td></tr>';
-  }).join('');
-  
-  var pag = document.getElementById('sitesPagination');
-  if(pag){
-    pag.innerHTML = '<div style="display:flex;align-items:center;gap:8px;justify-content:center;padding:14px">'
-      +'<button onclick="_adminSitesViewPage=1;_renderAdminSites()" style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px" '+(1===_adminSitesViewPage?'disabled':'')+'">First</button>'
-      +'<button onclick="_adminSitesViewPage=Math.max(1,_adminSitesViewPage-1);_renderAdminSites()" style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px" '+(_adminSitesViewPage<=1?'disabled':'')+'">‹ Prev</button>'
-      +'<span style="font-size:13px;font-weight:700;color:#0f172a">Page '+_adminSitesViewPage+' of '+totalPages+'</span>'
-      +'<button onclick="_adminSitesViewPage=Math.min('+totalPages+',_adminSitesViewPage+1);_renderAdminSites()" style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px" '+(_adminSitesViewPage>=totalPages?'disabled':'')+'">Next ›</button>'
-      +'<button onclick="_adminSitesViewPage='+totalPages+';_renderAdminSites()" style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;cursor:pointer;font-size:12px" '+(_adminSitesViewPage>=totalPages?'disabled':'')+'">Last</button>'
-      +'<span style="font-size:12px;color:#94a3b8;margin-left:8px">Showing '+(start+1)+'-'+Math.min(start+perPage,sites.length)+' of '+sites.length+'</span>'
-    +'</div>';
-  }
-}
-
-
-async function moderateSite(idx,action){
-  var s=_adminAllSites[idx]; if(!s)return;
-  var reason='';
-  if(action==='reject'){ reason=prompt('Reason for rejecting '+s.domain+' (sent to the publisher):','Does not meet Uplyncio quality guidelines'); if(reason===null)return; }
-  else if(!confirm('Approve '+s.domain+' and make it Live?'))return;
-  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
-  var body={status:action==='approve'?'Live':'Rejected'};
-  if(action==='reject')body.rejection_reason=reason;
-  try{
-    var r=await fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(s.id),{method:'PATCH',headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(body)});
-    var d=await r.json().catch(function(){return[];});
-    if(!r.ok||!Array.isArray(d)||!d.length){toast('❌ Could not update site (RLS or not found)','#ef4444');return;}
-    s.status=body.status; if(reason)s.rejection_reason=reason;
-    try{
-      if(window.UplyncioEmail&&s.publisher_email){
-        if(action==='approve')UplyncioEmail.queue('site_approved',s.publisher_email,{name:s.publisher_name||'Publisher',site_url:s.domain,price:'$'+(s.price||'')});
-        else UplyncioEmail.queue('site_rejected',s.publisher_email,{name:s.publisher_name||'Publisher',site_url:s.domain,reason:reason});
-      }
-    }catch(e){}
-    toast(action==='approve'?'✅ '+s.domain+' approved & Live':'🚫 '+s.domain+' rejected',action==='approve'?'#16a34a':'#ef4444');
-    _renderAdminSites();
-  }catch(e){toast('❌ Error: '+e.message,'#ef4444');}
-}
-
-async function loadReviews(){
-  var tbody = document.getElementById('reviewsTbody');
-  try {
-    const d = await fetch('/api/orders?resource=reviews').then(r=>r.json());
-    var revs = Array.isArray(d.reviews)?d.reviews:[];
-    if(!revs.length){ tbody.innerHTML='<tr><td colspan="6" class="empty">No reviews yet</td></tr>'; return; }
-    tbody.innerHTML = revs.map(function(r){ return '<tr><td style="font-size:12px">'+r.order_id+'</td><td style="font-size:12px">'+r.site_url+'</td><td style="font-size:12px">'+r.buyer_id+'</td><td style="color:#f59e0b">'+stars(r.rating||5)+' ('+r.rating+')</td><td style="font-size:12px">'+((r.review||'').substring(0,80))+'</td><td style="font-size:12px">'+date(r.created_at)+'</td></tr>'; }).join('');
-  } catch(e){}
-}
-
-async function loadLinks(){
-  var tbody = document.getElementById('linksTbody');
-  try {
-    const d = await fetch('/api/orders?resource=links&buyer_id=all').then(r=>r.json());
-    var links = Array.isArray(d.links)?d.links:[];
-    if(!links.length){ tbody.innerHTML='<tr><td colspan="7" class="empty">No completed orders to monitor</td></tr>'; return; }
-    tbody.innerHTML = links.map(function(l){
-      var st = l.link_status||'Pending';
-      return '<tr><td style="font-size:12px">'+l.order_id+'</td><td style="font-size:12px">'+l.site_url+'</td><td><a href="'+l.live_url+'" target="_blank" style="color:#4f7cff;font-size:12px">'+((l.live_url||'').substring(0,40))+'</a></td><td>'+statusBadge(st)+'</td><td style="font-size:12px">'+date(l.link_last_checked)+'</td><td style="font-size:12px">'+date(l.link_guarantee_until)+'</td><td><button onclick="checkLink(\''+l.order_id+'\',\''+l.live_url+'\')" class="btn btn-ghost" style="padding:4px 10px;font-size:11px">Check</button></td></tr>';
-    }).join('');
-  } catch(e){}
-}
-
-async function checkLink(orderId, liveUrl){
-  try {
-    const d = await fetch('/api/orders?resource=links',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({order_id:orderId, live_url:liveUrl}) }).then(r=>r.json());
-    if(d.success) toast(d.alive?'✅ Link is Live!':'❌ Link is Down!', d.alive?'#16a34a':'#ef4444');
-    loadLinks();
-  } catch(e){ toast('Error checking link','#ef4444'); }
-}
-
-async function checkAllLinks(){
-  toast('🔍 Checking all links...','#4f7cff');
-  try {
-    const d = await fetch('/api/orders?resource=links&buyer_id=all').then(r=>r.json());
-    var links = Array.isArray(d.links)?d.links:[];
-    for(var l of links){
-      if(l.live_url) await checkLink(l.order_id, l.live_url);
-      await new Promise(r=>setTimeout(r,500));
-    }
-    toast('✅ All links checked','#16a34a');
-  } catch(e){ toast('Error','#ef4444'); }
-}
-
-// Init
-loadStats();
-setTimeout(loadRecentForDashboard, 500);
-setTimeout(function(){ loadWithdrawals(null,'Pending'); }, 800);
-
-// ── PUBLISHER DETAIL MODAL ──
-async function showPubDetail(id, nameEnc, emailEnc){
-  var name = decodeURIComponent(nameEnc);
-  var email = decodeURIComponent(emailEnc);
-  var old = document.getElementById('pubDetailModal');
-  if(old) old.remove();
-  
-  var modal = document.createElement('div');
-  modal.id = 'pubDetailModal';
-  modal.onclick = function(e){ if(e.target===modal) modal.remove(); };
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:20px;overflow-y:auto';
-  
-  modal.innerHTML = '<div style="background:#fff;border-radius:20px;width:900px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.3);position:relative">'
-    +'<button onclick="document.getElementById(\'pubDetailModal\').remove()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:16px;color:#64748b;display:flex;align-items:center;justify-content:center;z-index:5">✕</button>'
-    +'<div style="padding:28px;border-bottom:1px solid #e2e8f0">'
-    +'<div style="display:flex;align-items:center;gap:14px">'
-    +'<div style="width:48px;height:48px;background:linear-gradient(135deg,#4f7cff,#6366f1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:800">'+name.charAt(0).toUpperCase()+'</div>'
-    +'<div><div style="font-family:Manrope,sans-serif;font-size:18px;font-weight:800;color:#0f172a">'+name+'</div>'
-    +'<div style="font-size:13px;color:#64748b">'+email+'</div></div></div></div>'
-    +'<div style="padding:20px 28px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px" id="pubStats">'
-    +'<div style="background:#f0f4ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#4f7cff" id="pdSites">...</div><div style="font-size:11px;color:#64748b">Total Sites</div></div>'
-    +'<div style="background:#f0fdf4;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#16a34a" id="pdLive">...</div><div style="font-size:11px;color:#64748b">Live Sites</div></div>'
-    +'<div style="background:#eff6ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#2563eb" id="pdOrders">...</div><div style="font-size:11px;color:#64748b">Orders</div></div>'
-    +'<div style="background:#fef3c7;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706" id="pdEarning">...</div><div style="font-size:11px;color:#64748b">Earnings</div></div>'
-    +'</div>'
-    +'<div style="font-family:Manrope,sans-serif;font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px">📋 Sites Added</div>'
-    +'<div style="max-height:350px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px" id="pdSitesList"><div style="padding:20px;text-align:center;color:#94a3b8">Loading sites...</div></div>'
-    +'</div></div>';
-  
-  document.body.appendChild(modal);
-  
-  // Load publisher data
-  try {
-    var token = localStorage.getItem('uplyncio_admin_token');
-    var [sitesRes, ordersRes] = await Promise.all([
-      _sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(id)+'&limit=1000').then(function(r){return r.json();}),
-      fetch('/api/orders?resource=admin&action=all_orders&limit=200', {headers:{'x-admin-key':token}}).then(function(r){return r.json();})
-    ]);
-    
-    var sites = (sitesRes.success && Array.isArray(sitesRes.sites)) ? sitesRes.sites : [];
-    var allOrders = (ordersRes.success && Array.isArray(ordersRes.orders)) ? ordersRes.orders : [];
-    var pubOrders = allOrders.filter(function(o){ return o.publisher_id === id; });
-    var earnings = pubOrders.filter(function(o){ return o.status==='Completed'; }).reduce(function(s,o){ return s+parseFloat(o.price||0); },0);
-    var liveSites = sites.filter(function(s){ return s.status==='Live'; });
-    
-    document.getElementById('pdSites').textContent = sites.length;
-    document.getElementById('pdLive').textContent = liveSites.length;
-    document.getElementById('pdOrders').textContent = pubOrders.length;
-    document.getElementById('pdEarning').textContent = '$'+earnings.toFixed(0);
-    
-    if(sites.length === 0){
-      document.getElementById('pdSitesList').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">No sites added yet</div>';
-    } else {
-      document.getElementById('pdSitesList').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12px">'
-        +'<thead><tr style="background:#f8faff"><th style="padding:8px 12px;text-align:left;color:#64748b;font-weight:700">Domain</th><th style="padding:8px 12px;text-align:left;color:#64748b">DA</th><th style="padding:8px 12px;text-align:left;color:#64748b">DR</th><th style="padding:8px 12px;text-align:left;color:#64748b">Price</th><th style="padding:8px 12px;text-align:left;color:#64748b">Status</th></tr></thead>'
-        +'<tbody>'+sites.slice(0,100).map(function(s){
-          var stColor = s.status==='Live'?'#16a34a':s.status==='Rejected'?'#ef4444':'#f59e0b';
-          return '<tr style="border-top:1px solid #f1f5f9"><td style="padding:7px 12px;font-weight:600;color:#0f172a">'+s.domain+'</td><td style="padding:7px 12px"><span style="background:#e0e7ff;color:#4f7cff;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px">'+s.da+'</span></td><td style="padding:7px 12px"><span style="background:#ccfbf1;color:#0d9488;padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px">'+s.dr+'</span></td><td style="padding:7px 12px;font-weight:700">$'+s.price+'</td><td style="padding:7px 12px"><span style="color:'+stColor+';font-weight:700">'+s.status+'</span></td></tr>';
-        }).join('')+(sites.length>100?'<tr><td colspan="5" style="padding:10px;text-align:center;color:#94a3b8">...and '+(sites.length-100)+' more sites</td></tr>':'')+'</tbody></table>';
-    }
-  } catch(e){
-    document.getElementById('pdSitesList').innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading data: '+e.message+'</div>';
-  }
-}
-
-
-// ── BUYER DETAIL MODAL ──
-async function showBuyerDetail(id, nameEnc, emailEnc, joined, balance, reserved){
-  var name = decodeURIComponent(nameEnc);
-  var email = decodeURIComponent(emailEnc);
-  var old = document.getElementById('buyerDetailModal');
-  if(old) old.remove();
-  
-  var modal = document.createElement('div');
-  modal.id = 'buyerDetailModal';
-  modal.onclick = function(e){ if(e.target===modal) modal.remove(); };
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:20px;overflow-y:auto';
-  
-  modal.innerHTML = '<div style="background:#fff;border-radius:20px;width:900px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.3);position:relative">'
-    +'<button onclick="document.getElementById(\'buyerDetailModal\').remove()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:16px;color:#64748b;display:flex;align-items:center;justify-content:center;z-index:5">✕</button>'
-    +'<div style="padding:28px;border-bottom:1px solid #e2e8f0">'
-    +'<div style="display:flex;align-items:center;gap:14px">'
-    +'<div style="width:48px;height:48px;background:linear-gradient(135deg,#10b981,#00d4aa);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:800">'+name.charAt(0).toUpperCase()+'</div>'
-    +'<div><div style="font-family:Manrope,sans-serif;font-size:18px;font-weight:800;color:#0f172a">'+name+'</div>'
-    +'<div style="font-size:13px;color:#64748b">'+email+' · Joined: '+joined+'</div></div></div></div>'
-    +'<div style="padding:20px 28px">'
-    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">'
-    +'<div style="background:#f0fdf4;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#16a34a">$'+balance+'</div><div style="font-size:11px;color:#64748b">Balance</div></div>'
-    +'<div style="background:#fef3c7;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#d97706">$'+reserved+'</div><div style="font-size:11px;color:#64748b">Reserved</div></div>'
-    +'<div style="background:#eff6ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#2563eb" id="bdOrders">...</div><div style="font-size:11px;color:#64748b">Total Orders</div></div>'
-    +'<div style="background:#f0f4ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:800;color:#4f7cff" id="bdSpent">...</div><div style="font-size:11px;color:#64748b">Total Spent</div></div>'
-    +'</div>'
-    +'<div style="font-family:Manrope,sans-serif;font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px">📦 Order History</div>'
-    +'<div style="max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:20px" id="bdOrdersList"><div style="padding:20px;text-align:center;color:#94a3b8">Loading orders...</div></div>'
-    +'<div style="font-family:Manrope,sans-serif;font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px">🔍 Recent Searches</div>'
-    +'<div style="max-height:150px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px" id="bdSearches"><div style="padding:20px;text-align:center;color:#94a3b8">Loading activity...</div></div>'
-    +'</div></div>';
-  
-  document.body.appendChild(modal);
-  
-  // Load buyer data
-  try {
-    var token = localStorage.getItem('uplyncio_admin_token');
-    var ordersRes = await fetch('/api/orders?resource=admin&action=all_orders&limit=500', {headers:{'x-admin-key':token}}).then(function(r){return r.json();});
-    var allOrders = (ordersRes.success && Array.isArray(ordersRes.orders)) ? ordersRes.orders : [];
-    var buyerOrders = allOrders.filter(function(o){ return o.buyer_id === id; });
-    var totalSpent = buyerOrders.reduce(function(s,o){ return s+parseFloat(o.price||0); },0);
-    
-    document.getElementById('bdOrders').textContent = buyerOrders.length;
-    document.getElementById('bdSpent').textContent = '$'+totalSpent.toFixed(0);
-    
-    if(buyerOrders.length === 0){
-      document.getElementById('bdOrdersList').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">No orders yet</div>';
-    } else {
-      document.getElementById('bdOrdersList').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12px">'
-        +'<thead><tr style="background:#f8faff"><th style="padding:8px 12px;text-align:left;color:#64748b">Site</th><th style="padding:8px 12px;text-align:left;color:#64748b">Price</th><th style="padding:8px 12px;text-align:left;color:#64748b">Status</th><th style="padding:8px 12px;text-align:left;color:#64748b">Date</th></tr></thead>'
-        +'<tbody>'+buyerOrders.map(function(o){
-          var stColor = o.status==='Completed'?'#16a34a':o.status==='Pending'?'#f59e0b':'#64748b';
-          return '<tr style="border-top:1px solid #f1f5f9"><td style="padding:7px 12px;font-weight:600">'+o.site_url+'</td><td style="padding:7px 12px;font-weight:700">$'+o.price+'</td><td style="padding:7px 12px"><span style="color:'+stColor+';font-weight:700">'+o.status+'</span></td><td style="padding:7px 12px;color:#94a3b8">'+(o.created_at||'').substring(0,10)+'</td></tr>';
-        }).join('')+'</tbody></table>';
-    }
-    
-    // Load search activity
-    var actRes = await fetch('/api/orders?resource=admin&action=buyer_activity&buyer_id='+encodeURIComponent(id), {headers:{'x-admin-key':token}}).then(function(r){return r.json();}).catch(function(){return {};});
-    var activity = actRes.activity || [];
-    if(activity.length === 0){
-      document.getElementById('bdSearches').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8">No search activity recorded yet</div>';
-    } else {
-      document.getElementById('bdSearches').innerHTML = activity.map(function(a){
-        return '<div style="padding:8px 14px;border-bottom:1px solid #f1f5f9;font-size:12px;display:flex;justify-content:space-between"><span style="font-weight:600;color:#0f172a">🔍 '+a.query+'</span><span style="color:#94a3b8">'+a.time+'</span></div>';
-      }).join('');
-    }
-  } catch(e){
-    document.getElementById('bdOrdersList').innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error: '+e.message+'</div>';
-  }
-}
-
+if(session&&session.access_token&&ADMINS.indexOf(session.email)>=0)enterApp();
 </script>
-<style id="upl-mobile">
-/* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
-.nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
-.nav-logo em,.logo em{margin:0!important;padding:0!important;font-style:normal!important}
-.upl-ham{display:none}
-@media(max-width:900px){
- html,body{overflow-x:hidden!important;max-width:100vw}
- img,video,iframe,svg{max-width:100%}
- img,video{height:auto}
- .footer-g,.fg{grid-template-columns:1fr 1fr!important;gap:28px!important}
- .svc-grid,.pricing-grid,.testi-grid,.how-grid,.calc-grid,.join-grid,.more-svc-grid,.rel-grid,.blog-grid,.cards-grid{grid-template-columns:1fr 1fr!important}
- .stats-bar,.stats-grid,.stat-grid{grid-template-columns:repeat(2,1fr)!important}
- .niche-grid{grid-template-columns:repeat(3,1fr)!important}
- table{display:block!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%}
- .mp-table-wrap,.table-wrap,.tbl-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
- .mp-table-wrap table,.table-wrap table{display:table!important;min-width:620px}
-}
-@media(max-width:768px){
- body{font-size:16px}
- .sec,section{padding-left:16px!important;padding-right:16px!important}
- .sec{padding-top:36px!important;padding-bottom:36px!important}
- h1{font-size:clamp(26px,7.5vw,34px)!important;line-height:1.15!important}
- h2,.sec-title{font-size:clamp(22px,6vw,28px)!important;line-height:1.2!important}
- h3{font-size:19px!important}
- p,.sec-sub,.hero-sub{font-size:16px!important;line-height:1.6!important}
- /* header + hamburger */
- nav,.nav{padding:0 14px!important;min-height:58px!important;gap:10px!important}
- .nav-logo,.logo{font-size:20px!important}
- .nav-right .btn-ghost,.nr .btn-g{display:none!important}
- .nav-right .btn,.nav-right button,.nr .btn-a{padding:9px 13px!important;font-size:13.5px!important;min-height:44px}
- .upl-ham{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border:1px solid rgba(148,184,230,.45);border-radius:10px;background:transparent;color:#fff;font-size:20px;cursor:pointer;margin-left:auto}
- nav .nav-links,nav .nl{display:none!important}
- nav.upl-open .nav-links,nav.upl-open .nl{display:flex!important;flex-direction:column!important;position:absolute;top:100%;left:0;right:0;background:#0b1220;padding:10px 16px 16px;gap:2px!important;z-index:999;box-shadow:0 18px 30px rgba(0,0,0,.35);list-style:none;margin:0}
- nav{position:relative}
- nav.upl-open .nav-links a,nav.upl-open .nl a{display:block;padding:13px 6px!important;font-size:16px!important;color:#e6eefc!important;border-bottom:1px solid rgba(148,184,230,.15)}
- nav.upl-open .drop{position:static!important;box-shadow:none!important;background:transparent!important}
- /* hero + buttons + trust */
- .hero{padding:44px 16px 34px!important;min-height:0!important}
- .hero-cta,.cta-btns,.hero-btns{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
- .hero-cta a,.hero-cta button,.btn-xl{width:100%!important;justify-content:center!important;text-align:center}
- .btn,button,a.btn,.btn-a,.btn-g{min-height:44px}
- .hero-trust{flex-wrap:wrap!important;justify-content:center!important;gap:8px 14px!important}
- .trust-sep{display:none!important}
- .trust-item{font-size:14px!important}
- /* grids/cards */
- .svc-grid,.pricing-grid,.testi-grid,.how-grid,.calc-grid,.join-grid,.more-svc-grid,.rel-grid,.blog-grid,.cards-grid,.fg2,.tog-g,.bud-g,.price-cols,.expand-grid,.eg-col{grid-template-columns:1fr!important}
- .niche-grid{grid-template-columns:repeat(2,1fr)!important}
- .footer-g,.fg{grid-template-columns:1fr!important;gap:26px!important}
- .footer-bot,.fbot{flex-direction:column!important;align-items:center!important;text-align:center;gap:14px!important}
- .pay-row,.footer-pay{flex-wrap:wrap!important;justify-content:center!important}
- .proof-row{flex-wrap:wrap!important;gap:6px 10px!important}
- .proof-topic{display:none!important}
- /* forms + modals */
- input,select,textarea{font-size:16px!important;min-height:44px;max-width:100%}
- .f-group,.fg,.fgroup{width:100%}
- .modal,.modal-card,[class*="modal-box"]{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:92dvh!important;overflow-y:auto!important;margin:12px auto!important}
- .otp-row{gap:6px!important}.otp-box{width:42px!important;height:50px!important}
- /* sticky + chat */
- .sticky-cta{left:8px!important;right:8px!important;bottom:8px!important;padding:10px 12px!important;font-size:13.5px!important;border-radius:14px!important}
- .sticky-cta span{display:none!important}
- .chat-bubble,#chatBubble,.chat-widget{bottom:86px!important;right:12px!important;width:52px!important;height:52px!important}
- /* buyer/publisher/admin */
- .main,main,.content,.page-wrap{margin-left:0!important;padding:16px!important;width:100%!important}
- .filter-bar{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
- .filter-bar>*{flex:1 1 44%!important;min-width:0!important}
- .filter-bar input[type="search"],.filter-bar .search{flex:1 1 100%!important}
- .card-stats,.stats-row{grid-template-columns:repeat(2,1fr)!important}
- .stab,.utab,.ord-tab,.tx-filter{min-height:44px}
- .tabs,.tab-bar,.utabs,.svc-tabs{display:flex!important;overflow-x:auto!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;padding-bottom:4px}
- .tabs>*,.tab-bar>*,.utabs>*{flex:0 0 auto!important}
- .cart-drawer,.drawer,[class*="cart-panel"]{width:min(100vw,400px)!important;max-width:100vw!important}
- .site-card,.card{padding:16px!important}
- .card-actions{flex-wrap:wrap!important;gap:10px!important}
- .card-actions>*{flex:1 1 40%}
- .sidebar{max-width:82vw!important}
- .main{max-width:100vw!important}
- .content,.main-wrap{padding:14px!important;width:100%!important;max-width:100vw!important;box-sizing:border-box}
- /* admin: sidebar -> top scroll bar */
- .sidebar .nav-item{white-space:nowrap}
- body:has(.sidebar .nav-item) .sidebar{position:static!important;width:100%!important;max-width:100vw!important;flex-direction:row!important;align-items:center;overflow-x:auto!important;padding:8px 10px!important}
- body:has(.sidebar .nav-item) .main{margin-left:0!important;padding:16px!important}
- .stat-grid{grid-template-columns:repeat(2,1fr)!important}
- .header{flex-wrap:wrap!important;gap:10px!important}
- .search{width:100%!important}
- .wrap{padding-left:16px!important;padding-right:16px!important}
- article,.article-body{font-size:16.5px!important;line-height:1.7!important}
- .answer,.cta{padding:18px!important}
-}
-@media(max-width:480px){
- .stats-bar,.stats-grid,.stat-grid,.card-stats{grid-template-columns:repeat(2,1fr)!important}
- .niche-grid{grid-template-columns:repeat(2,1fr)!important}
- .nav-right .btn,.nr .btn-a{padding:8px 10px!important;font-size:12.5px!important}
- .hero-badge{font-size:12.5px!important}
- .sticky-cta a{padding:10px 14px!important}
- .filter-bar>*{flex:1 1 100%!important}
- .otp-box{width:38px!important}
-}
-</style>
-<script id="upl-mobile-js">
-(function(){try{
- var nav=document.querySelector('nav,.nav');if(!nav)return;
- if(nav.querySelector('.mob-ham,.upl-ham'))return;
- if(!nav.querySelector('.nav-links,.nl'))return;
- var b=document.createElement('button');b.className='upl-ham';b.type='button';
- b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
- b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
- nav.appendChild(b);
- nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
-}catch(e){}})();
-</script>
-<style id="upl-dark-text2">
-.process-sec,.why-wrap,.marketplace-band,.stats-band{color:#eef2ff}
-.process-sec h2,.process-sec h3,.process-sec h4,.tl-step h4,.why-wrap h2,.why-wrap h3,.why-wrap h4,
-.marketplace-band h2,.marketplace-band h3,.stats-band h2,.stats-band h3{color:#ffffff!important}
-.process-sec p,.tl-step p,.why-wrap p,.why-wrap li,.marketplace-band p,.stats-band p{color:#dbe7f7!important}
-.tl-step p{font-size:13.5px!important;line-height:1.65!important}
-.tl-step h4{font-size:15px!important}
-</style>
-<script id="upl-contrast-js">
-(function(){function lum(r,g,b){r/=255;g/=255;b/=255;return .2126*r+.7152*g+.0722*b}
-function parse(c){var m=c.match(/[\d.]+/g);if(!m)return null;return[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]}
-function bg(el){var e=el;while(e&&e!==document.body){var cs=getComputedStyle(e);var c=parse(cs.backgroundColor);if(c&&c[3]>0.15)return c;var img=cs.backgroundImage||'';if(img.indexOf('gradient')>-1){var cols=img.match(/rgba?\([\d.,\s]+\)|#[0-9a-fA-F]{6}/g)||[];for(var i=0;i<cols.length;i++){var cc=cols[i][0]==='#'?[parseInt(cols[i].slice(1,3),16),parseInt(cols[i].slice(3,5),16),parseInt(cols[i].slice(5,7),16),1]:parse(cols[i]);if(cc&&lum(cc[0],cc[1],cc[2])<0.35)return cc}if(cols.length){var f=cols[0][0]==='#'?[parseInt(cols[0].slice(1,3),16),parseInt(cols[0].slice(3,5),16),parseInt(cols[0].slice(5,7),16),1]:parse(cols[0]);if(f)return f}}e=e.parentElement}var b=parse(getComputedStyle(document.body).backgroundColor);return b&&b[3]>0?b:[255,255,255,1]}
-function fix(){try{document.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,a,div,td,th,label').forEach(function(el){
- if(!el.childNodes.length)return;var txt='';el.childNodes.forEach(function(n){if(n.nodeType===3)txt+=n.textContent});
- if(!txt.trim())return;var cs=getComputedStyle(el);
- if(cs.webkitTextFillColor==='rgba(0, 0, 0, 0)'||cs.backgroundClip==='text')return;
- var fg=parse(cs.color);if(!fg||fg[3]<0.4)return;var b=bg(el);
- var L1=lum(fg[0],fg[1],fg[2]),L2=lum(b[0],b[1],b[2]);
- var ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
- if(ratio<3.2){el.style.setProperty('color',L2<0.35?'#f2f7ff':'#14213a','important')}
-})}catch(e){}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
-setTimeout(fix,900);setTimeout(fix,2500);})();
-</script>
-<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/order-id.js"></script><script src="/emails/notifications.js"></script>
-<script src="/ownership-claim.js"></script>
 </body>
 </html>
