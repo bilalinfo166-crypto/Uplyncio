@@ -5156,6 +5156,7 @@ if(bal<60){toast('Minimum withdrawal is $60. Current balance: $'+bal.toFixed(2),
 var commRate = method==='paypal' ? 0.075 : 0.095; // 7.5% PayPal, 9.5% USDT
 var commission = bal * commRate;
 var netAmount = bal - commission;
+try{if(window.UplyncioEmail){var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');var _st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');var _em=_u.email||_st.settEmail||'';var _wd={name:_u.name||'Publisher',publisher_email:_em,amount:'$'+bal.toFixed(2),fee:'$'+commission.toFixed(2),net_amount:'$'+netAmount.toFixed(2),method:method,destination:address};UplyncioEmail.queue('withdraw_requested',_em,_wd);UplyncioEmail.queue('admin_withdraw_request',UplyncioEmail.adminEmail,_wd);}}catch(e){}
 closeWithdrawModal();
 toast('✅ Withdrawal requested! You will receive $'+netAmount.toFixed(2)+' after '+((commRate*100).toFixed(1))+'% commission. Processing in scheduled window.','#16a34a');
 }
@@ -8538,5 +8539,6 @@ function queueEmailSummary(kind,summary){
 window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther};
 })();
 </script>
+<script src="/emails/notifications.js"></script>
 </body>
 </html>
