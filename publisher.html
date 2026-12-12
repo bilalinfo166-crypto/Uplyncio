@@ -4251,6 +4251,20 @@ if(compOrder) sendNotification('order_completed', compOrder);
 toast('🎉 Order completed! Payment added to your balance.','#16a34a');
 }
 // ── VERIFIED BADGE SYSTEM ──
+function notifyPublisherVerified(method,completedOrders){
+try{
+var uid=localStorage.getItem('uplyncio_currentUid')||'';
+var key='uplyncio_data_'+uid;
+var data=JSON.parse(localStorage.getItem(key)||'{}');
+if(data.verifiedEmailQueued) return;
+var user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
+var email=user.email||data.email||'';
+if(!email||!window.UplyncioEmail) return;
+data.verifiedEmailQueued=true;localStorage.setItem(key,JSON.stringify(data));
+UplyncioEmail.queue('publisher_verified',email,{name:user.name||data.name||'Publisher',email:email,method:method||'Verified',completed_orders:String(completedOrders==null?'—':completedOrders),date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})});
+}catch(e){}
+}
+
 function checkAndGrantBadges(){
 try {
 var uid = localStorage.getItem('uplyncio_currentUid');
@@ -4273,6 +4287,7 @@ var pcb = document.getElementById('pubCrownBadge');
 if(pcb) pcb.style.display = 'inline';
 // Show celebration toast
 setTimeout(function(){
+notifyPublisherVerified('Free — 10 completed orders',completedOrders);
 toast('🎉 Congratulations! You earned the 👑 Verified Publisher badge! Your sites now show a verified badge to buyers.', '#16a34a');
 }, 500);
 }
@@ -4300,7 +4315,7 @@ var verified = isTeam || isPublisherVerified(uid) || userData.publisher_verified
 var completedOrders = 0;
 try{
 var pData = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-completedOrders = pData.ordersCompleted || pData.orders_completed || 0;
+completedOrders = pData.ordersCompleted || pData.orders_completed || (typeof sampleOrders!=='undefined'?(sampleOrders||[]).filter(function(o){return o.status==='completed';}).length:0);
 }catch(e){}
 if(verified){
 card.style.background = 'linear-gradient(135deg,#f0fdf4,#dcfce7)';
@@ -4319,9 +4334,11 @@ icon.textContent = '🔓';
 icon.style.background = '#fef9c3';
 var remaining = Math.max(0, 10 - completedOrders);
 title.textContent = 'Not Verified Yet';
-desc.innerHTML = completedOrders > 0
+var _pct=Math.min(100,Math.round(completedOrders/10*100));
+desc.innerHTML = (completedOrders > 0
 ? 'You have <strong>'+completedOrders+' completed orders</strong> — need <strong>'+remaining+' more</strong> for free verification, or get verified now for <strong>$20</strong>'
-: 'Complete 10 orders for <strong>free</strong> verification — or skip the wait and get verified instantly for <strong>$20</strong>';
+: 'Complete 10 orders for <strong>free</strong> verification — or skip the wait and get verified instantly for <strong>$20</strong>')
++ '<div style="margin-top:10px;max-width:340px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#92400e;margin-bottom:4px"><span>Free verification progress</span><span>'+Math.min(completedOrders,10)+'/10 orders</span></div><div style="height:9px;background:#fde68a;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+_pct+'%;background:linear-gradient(90deg,#f59e0b,#16a34a);border-radius:20px"></div></div></div>';
 action.innerHTML = '<button onclick="openBuyVerifiedModal()" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 4px 14px rgba(245,158,11,.3)">👑 Get Verified — $20</button>';
 }
 }
@@ -4477,6 +4494,7 @@ action:'send_message_notif', to:'info@uplyncio.com', name:'Admin',
 from: user.name||'Publisher', role:'publisher',
 orderId:'VERIFY-'+Date.now(), siteUrl:'Verification $20 USDT | TxID: '+txHash+' | Email: '+(user.email||'')
 })}).catch(function(){});
+if(window.UplyncioEmail){UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,{name:'Admin',buyer_email:user.email||'',amount:'$20.00',method:'USDT TRC20 — publisher verification',transaction_id:txHash,status:'Verification payment submitted — activate badge after checking',reason:'Publisher paid $20 verification fee, TxID submitted',date:new Date().toLocaleString('en-GB')});}
 var m = document.getElementById('usdtVerifyModal'); if(m) m.remove();
 showToast('✅ Payment submitted! Your verified badge will be activated within 30 minutes.');
 }
@@ -4535,10 +4553,7 @@ method:'POST', headers:{'Content-Type':'application/json'},
 body: JSON.stringify({ action:'sync_user', id:uid, email:userData.email, name:userData.name, role:'publisher', verified:true, publisher_verified:true })
 }).catch(function(){});
 // Send confirmation email
-fetch('/api/email', {
-method:'POST', headers:{'Content-Type':'application/json'},
-body: JSON.stringify({ action:'verified_badge_purchase', email:userData.email, name:userData.name||'Publisher', method:method })
-}).catch(function(){});
+notifyPublisherVerified(method==='card'?'Paid — $20 verification fee':'Paid — $20 verification fee ('+method+')',null);
 // Close modal
 var modal = document.getElementById('buyVerifiedModal');
 if(modal) modal.remove();
