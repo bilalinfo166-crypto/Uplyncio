@@ -274,7 +274,7 @@ async function doLogin(){
  try{
   var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});
   var j=await r.json();
-  if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||'Login failed — check email & password.');
+  if(!r.ok||!j.access_token)throw new Error(/invalid login credentials/i.test(j.error_description||j.msg||'')?'Wrong password for '+email+' — use the same password as your publisher login, or reset it via the chatbot (forgot password).':(j.error_description||j.msg||'Login failed — check email & password.'));
   session={access_token:j.access_token,email:email};
   localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
   enterApp();
@@ -488,7 +488,34 @@ async function renderActivity(){
  document.getElementById('actBox').innerHTML=html;
  document.getElementById('ovActivity').innerHTML=items.slice(0,6).map(function(i){return '<div class="actItem"><div class="actIc">'+i.ic+'</div><div><div class="t">'+i.t+'</div><div class="w">'+ago(i.w)+'</div></div></div>'}).join('')||'<div class="empty">No activity yet.</div>';
 }
+/* Adopt an existing Uplyncio (publisher/buyer) login: same Supabase session,
+   stored under uplyncio_access_token by supabase-client.js. Verify the token
+   server-side and check the verified email against ADMINS before entering. */
+async function adoptSiteSession(){
+ try{
+  var tok=localStorage.getItem('uplyncio_access_token')||'';
+  if(!tok)return false;
+  var r=await fetch(SB+'/auth/v1/user',{headers:{'apikey':KEY,'Authorization':'Bearer '+tok}});
+  if(!r.ok){
+   var rt=localStorage.getItem('uplyncio_refresh_token')||'';
+   if(!rt)return false;
+   var rr=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+   var jj=await rr.json(); if(!rr.ok||!jj.access_token)return false;
+   tok=jj.access_token;
+   localStorage.setItem('uplyncio_access_token',tok);
+   if(jj.refresh_token)localStorage.setItem('uplyncio_refresh_token',jj.refresh_token);
+   r=await fetch(SB+'/auth/v1/user',{headers:{'apikey':KEY,'Authorization':'Bearer '+tok}});
+   if(!r.ok)return false;
+  }
+  var u=await r.json(); var email=(u.email||'').toLowerCase();
+  if(ADMINS.indexOf(email)<0)return false;
+  session={access_token:tok,email:email};
+  localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+  enterApp(); return true;
+ }catch(e){return false}
+}
 if(session&&session.access_token&&ADMINS.indexOf(session.email)>=0)enterApp();
+else adoptSiteSession();
 </script>
 <script>
 /* ---------- Password recovery link handler (type=recovery) ---------- */
