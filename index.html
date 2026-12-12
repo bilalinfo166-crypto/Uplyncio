@@ -534,7 +534,7 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 <style id="upl-footer-nospace-logo-fix">footer{padding-bottom:0!important}.content,.page-wrap{padding-bottom:48px}.nav-logo,.logo{gap:0!important}.nav-logo svg,.logo svg{margin-right:10px!important;flex-shrink:0}</style>
 <style id="upl-logo-nogap-fix">.nav-logo,.logo,footer .nav-logo,footer .logo,header .nav-logo,header .logo{gap:0!important;column-gap:0!important}.nav-logo em,.logo em{margin:0!important;padding:0!important}.nav-logo svg,.logo svg{margin-right:10px!important}</style>
 <style id="upl-pricing-border">/* Pricing cards border (Bilal 2026-12-12) */.pricing-grid .price-c{border:2px solid rgba(11,185,154,.75)!important;border-radius:20px!important}.pricing-grid .price-c.feat{border:3px solid #0bb99a!important;border-radius:20px!important;box-shadow:0 14px 38px rgba(11,185,154,.22),0 4px 14px rgba(11,27,46,.08)!important}.pricing-grid .price-c:hover{border-color:#0bb99a!important}</style>
-<style id="upl-pill-corner-clear">@media(max-width:640px){.sticky-cta{right:80px!important}}</style><style id="upl-always-visible">.sticky-cta{opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483645!important}</style></head>
+<style id="upl-pill-corner-clear">@media(max-width:640px){.sticky-cta{right:80px!important}}</style></head>
 <body>
 <script>
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
@@ -2585,11 +2585,11 @@ if(provider === 'google'){ googleLogin(window._selectedRole || 'buyer'); }
 else { alert('Facebook login is not available yet. Please use Google or Email/Password.'); }
 }
 </script>
-<div class="sticky-cta show" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="#buyer-signup" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
+<div class="sticky-cta" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="#buyer-signup" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
 <script>
-window.addEventListener('scroll',function(){var el=document.getElementById('stickyCta');if(el){el.classList.add('show');}});
+(function(){var el=document.getElementById('stickyCta');if(!el)return;function upd(){var hdr=document.querySelector('nav,.nav,header');var hh=hdr?hdr.offsetHeight:66;var dismissed=false;try{dismissed=sessionStorage.getItem('uplStickyDismissed')==='1'}catch(e){}if(dismissed){el.classList.remove('show');return}if(window.scrollY>hh){el.classList.add('show')}else{el.classList.remove('show')}}window.addEventListener('scroll',upd,{passive:true});upd();})();
 document.getElementById('stickyStartFree').addEventListener('click',function(e){e.preventDefault();var bar=document.getElementById('stickyCta');if(bar)bar.style.display='none';if(typeof openBuyerSignup==='function'){openBuyerSignup();}var m=document.getElementById('buyerModal');if(m){m.style.display='flex';m.style.zIndex='100001';}document.body.style.overflow='hidden';});
-document.getElementById('stickyDismiss').addEventListener('click',function(){var bar=document.getElementById('stickyCta');if(bar)bar.remove();});
+document.getElementById('stickyDismiss').addEventListener('click',function(){try{sessionStorage.setItem('uplStickyDismissed','1')}catch(e){}var bar=document.getElementById('stickyCta');if(bar)bar.remove();});
 </script>
 
 <style id="upl-mobile">
@@ -2910,7 +2910,7 @@ var nio=new IntersectionObserver(function(entries){
 nums.forEach(function(el){nio.observe(el)});
 })();
 </script>
-</body>
+<link rel="stylesheet" href="/mobile.css?v=2"></body>
 </html>
 <div id="publisherModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="if(event.target===this)closePublisherModal()">
 <div style="background:#0d1117;border:1px solid rgba(255,255,255,.1);border-radius:24px;width:880px;max-width:96vw;max-height:92vh;overflow:hidden;display:flex;box-shadow:0 40px 100px rgba(0,0,0,.5);position:relative">
