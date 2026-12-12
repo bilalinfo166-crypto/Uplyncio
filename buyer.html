@@ -2550,8 +2550,10 @@ try{
   await fetch('/api/orders?action=revision&order_id='+encodeURIComponent(orderId),{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({note:note}) });
 }catch(e){}
 var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
-orders = orders.map(function(o){ if((o.order_id||o.id)===orderId) o.status='Revision Requested'; return o; });
+var _ro=orders.find(function(o){return (o.tracking_id||o.order_id||o.id)===orderId;})||{};
+orders = orders.map(function(o){ if((o.tracking_id||o.order_id||o.id)===orderId) o.status='Revision Requested'; return o; });
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders));
+try{if(window.UplyncioEmail){var _rd={name:_ro.publisher_name||'Publisher',order_id:orderId,site_url:_ro.site_url||_ro.site||_ro.domain||'',revision_notes:note,deadline:_ro.deadline||'',buyer_email:_ro.buyer_email||'',publisher_email:_ro.publisher_email||''};if(_ro.publisher_email)UplyncioEmail.queue('order_revision_requested',_ro.publisher_email,_rd);UplyncioEmail.queue('admin_revision_requested',UplyncioEmail.adminEmail,_rd);}}catch(e){}
 toast('🔄 Revision requested. Publisher will be notified.','#8b5cf6');
 renderOrders();
 }
