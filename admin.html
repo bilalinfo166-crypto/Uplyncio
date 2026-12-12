@@ -263,7 +263,7 @@ function _sbSitesReq(path,opts){
 <div id="page-sites" class="page">
 <div class="header"><div class="page-title">🔗 Publisher Sites</div></div>
 <div style="padding:12px 16px;font-size:13px;color:#64748b" id="sitesCount">Loading...</div>
-<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>URL</th><th>Publisher</th><th>DA</th><th>DR</th><th>Price</th><th>Status</th><th>Category</th></tr></thead><tbody id="sitesTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div><div id="sitesPagination"></div></div>
+<div class="card"><div style="overflow-x:auto"><table><thead><tr><th>URL</th><th>Publisher</th><th>DA</th><th>DR</th><th>Price</th><th>Status</th><th>Category</th><th>Actions</th></tr></thead><tbody id="sitesTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div><div id="sitesPagination"></div></div>
 </div>
 
 <!-- REVIEWS -->
@@ -573,7 +573,7 @@ var _adminAllSites = [];
 var _adminSitesViewPage = 1;
 async function loadSites(){
   var tbody = document.getElementById('sitesTbody');
-  tbody.innerHTML='<tr><td colspan="7" class="empty">Loading sites...</td></tr>';
+  tbody.innerHTML='<tr><td colspan="8" class="empty">Loading sites...</td></tr>';
   _adminSitesPage = 0;
   _adminAllSites = [];
   await _loadAdminSitesPage(tbody);
@@ -592,7 +592,7 @@ async function _loadAdminSitesPage(tbody){
       _adminSitesViewPage = 1;
       _renderAdminSites();
     }
-  } catch(e){ tbody.innerHTML='<tr><td colspan="7" class="empty">Error loading</td></tr>'; }
+  } catch(e){ tbody.innerHTML='<tr><td colspan="8" class="empty">Error loading</td></tr>'; }
 }
 function _renderAdminSites(){
   var sites = _adminAllSites;
@@ -608,8 +608,11 @@ function _renderAdminSites(){
   var show = sites.slice(start, start + perPage);
   
   var tbody = document.getElementById('sitesTbody');
-  tbody.innerHTML = show.map(function(s){ 
-    return '<tr><td><a href="https://'+s.domain+'" target="_blank" style="color:#4f7cff;font-size:12px;font-weight:700">'+s.domain+'</a></td><td style="font-size:12px">'+(s.publisher_email||s.publisher_name||'—')+'</td><td style="font-weight:700">'+s.da+'</td><td>'+s.dr+'</td><td>$'+s.price+'</td><td>'+statusBadge(s.status)+'</td><td style="font-size:12px">'+(s.category||'—')+'</td></tr>'; 
+  tbody.innerHTML = show.map(function(s,i){
+    var gi=start+i, acts='';
+    if(s.status!=='Live')acts+='<button onclick="moderateSite('+gi+',\'approve\')" class="btn btn-success" style="padding:4px 10px;font-size:11px;margin-right:4px">✅ Approve</button>';
+    if(s.status!=='Rejected')acts+='<button onclick="moderateSite('+gi+',\'reject\')" class="btn btn-danger" style="padding:4px 10px;font-size:11px;background:#fee2e2;color:#991b1b;border:none;border-radius:6px;cursor:pointer;font-weight:700">Reject</button>';
+    return '<tr><td><a href="https://'+s.domain+'" target="_blank" style="color:#4f7cff;font-size:12px;font-weight:700">'+s.domain+'</a></td><td style="font-size:12px">'+(s.publisher_email||s.publisher_name||'—')+'</td><td style="font-weight:700">'+s.da+'</td><td>'+s.dr+'</td><td>$'+s.price+'</td><td>'+statusBadge(s.status)+'</td><td style="font-size:12px">'+(s.category||'—')+'</td><td style="white-space:nowrap">'+acts+'</td></tr>';
   }).join('');
   
   var pag = document.getElementById('sitesPagination');
@@ -623,6 +626,31 @@ function _renderAdminSites(){
       +'<span style="font-size:12px;color:#94a3b8;margin-left:8px">Showing '+(start+1)+'-'+Math.min(start+perPage,sites.length)+' of '+sites.length+'</span>'
     +'</div>';
   }
+}
+
+
+async function moderateSite(idx,action){
+  var s=_adminAllSites[idx]; if(!s)return;
+  var reason='';
+  if(action==='reject'){ reason=prompt('Reason for rejecting '+s.domain+' (sent to the publisher):','Does not meet Uplyncio quality guidelines'); if(reason===null)return; }
+  else if(!confirm('Approve '+s.domain+' and make it Live?'))return;
+  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
+  var body={status:action==='approve'?'Live':'Rejected'};
+  if(action==='reject')body.rejection_reason=reason;
+  try{
+    var r=await fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(s.id),{method:'PATCH',headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(body)});
+    var d=await r.json().catch(function(){return[];});
+    if(!r.ok||!Array.isArray(d)||!d.length){toast('❌ Could not update site (RLS or not found)','#ef4444');return;}
+    s.status=body.status; if(reason)s.rejection_reason=reason;
+    try{
+      if(window.UplyncioEmail&&s.publisher_email){
+        if(action==='approve')UplyncioEmail.queue('site_approved',s.publisher_email,{name:s.publisher_name||'Publisher',site_url:s.domain,price:'$'+(s.price||'')});
+        else UplyncioEmail.queue('site_rejected',s.publisher_email,{name:s.publisher_name||'Publisher',site_url:s.domain,reason:reason});
+      }
+    }catch(e){}
+    toast(action==='approve'?'✅ '+s.domain+' approved & Live':'🚫 '+s.domain+' rejected',action==='approve'?'#16a34a':'#ef4444');
+    _renderAdminSites();
+  }catch(e){toast('❌ Error: '+e.message,'#ef4444');}
 }
 
 async function loadReviews(){
