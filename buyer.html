@@ -920,9 +920,9 @@ var selectedSite = null;
 var selectedSvcType = '';
 var selectedPrice = 0;
 // ═══════════════════════════════════
-// UPLYNCIO MARGIN SYSTEM (Internal Only)
+// UPLYNCIO PRICING (Internal Only)
 // ═══════════════════════════════════
-var _MARGIN = 0.30; // 30% markup for prices above $20
+var _MARGIN = 0.30;
 function _parseTraffic(t){
 if(!t) return 0;
 var s = t.toString().trim().toUpperCase().replace(/,/g,'');
@@ -935,7 +935,7 @@ if(!publisherPrice || publisherPrice <= 0) return 0;
 var p = parseFloat(publisherPrice);
 if(p <= 5) return 10;   // $1–$5 publisher → $10 buyer
 if(p <= 10) return 20;  // $6–$10 publisher → $20 buyer
-return Math.ceil(p * (1 + _MARGIN)); // $11+ → 30% markup
+return Math.ceil(p * (1 + _MARGIN));
 }
 // ═══════════════════════════════════
 // LIVE SITE INVENTORY SYSTEM
@@ -6013,7 +6013,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 <span>Subtotal</span><span id="invSubtotal" style="font-weight:600;color:#1a202c"></span>
 </div>
 <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#64748b;margin-bottom:8px">
-<span>Platform Fee</span><span style="font-weight:600;color:#16a34a">Included</span>
+<span>Additional charges</span><span style="font-weight:600;color:#16a34a">None</span>
 </div>
 <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:#1a202c;font-family:Manrope,sans-serif;padding-top:10px;border-top:1.5px solid #e2e8f0">
 <span>Total Due</span><span id="invTotal" style="color:#4f7cff"></span>
