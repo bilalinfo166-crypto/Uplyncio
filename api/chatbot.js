@@ -108,7 +108,7 @@ HOW TO WITHDRAW (PUBLISHER)
    • Wise / Bank: add bank details
 4. Choose amount → submit withdrawal request
 5. Processed within 1–3 business days
-Withdrawal fees: PayPal 7.5% | USDT 9.5%
+Publisher withdrawal fee: 10% (all methods). Buyer payment fee: 6% when adding funds.
 Minimum withdrawal: $20
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -200,7 +200,7 @@ const FALLBACKS = {
   pricing: "Great question! 💰 Here's a quick overview of our pricing:\n\n• DA 20–30 sites: $20 – $50\n• DA 30–50 sites: $50 – $150\n• DA 50–70 sites: $100 – $300\n• DA 70–90+ sites: $300 – $800+\n\nFor exact live prices, log in as a buyer and browse the marketplace. Want help with a specific DA range? 😊",
   publisher: "Great choice! Becoming a publisher on Uplyncio is free and easy 🎉\n\n1️⃣ Sign up with a publisher account (use a different email than your buyer account)\n2️⃣ Go to your dashboard and add your website\n3️⃣ Set your price, niche, and turnaround time\n4️⃣ Your site gets reviewed — approved in about 2–3 minutes\n5️⃣ Start receiving orders and earning! 💸\n\nYou need DA 20+ to get approved. Any other questions? 😊",
   order: "Placing an order is super easy! Here's how:\n\n1️⃣ Add funds to your wallet (PayPal, USDT, Wise, or Bank Transfer)\n2️⃣ Browse 20,000+ publisher sites — filter by DA, niche, price, country\n3️⃣ Click **Buy Post** on the site you like\n4️⃣ Enter your Target URL and Anchor Text\n5️⃣ Publisher accepts within 3 days and delivers in 3–10 days\n6️⃣ 12-month link guarantee — if removed, we replace it free! ✅\n\nAnything else you'd like to know? 😊",
-  withdraw: "Withdrawing your earnings is straightforward! 💰\n\n1️⃣ Go to your Publisher Dashboard → Balance section\n2️⃣ First, add your payment method in Account Settings:\n   • PayPal (7.5% fee)\n   • USDT TRC20 (9.5% fee)\n   • Wise or Bank Transfer\n3️⃣ Click Withdraw, enter amount, and submit\n4️⃣ Processed within 1–3 business days\n\nMinimum withdrawal is $20. Need more help? 😊",
+  withdraw: "Withdrawing your earnings is straightforward! 💰\n\n1️⃣ Go to your Publisher Dashboard → Balance section\n2️⃣ First, add your payment method in Account Settings:\n   • PayPal (10% withdrawal fee)\n   • USDT TRC20 (10% withdrawal fee)\n   • Wise or Bank Transfer\n3️⃣ Click Withdraw, enter amount, and submit\n4️⃣ Processed within 1–3 business days\n\nMinimum withdrawal is $20. Need more help? 😊",
   default: "I'm here to help! Could you give me a bit more detail about what you need? I can help with:\n\n• **Account issues** — password reset, verification, login problems\n• **Buying guest posts** — browsing, ordering, payments\n• **Publishing** — adding sites, managing orders, withdrawals\n• **Pricing** — cost breakdown for different DA ranges\n• **SEO questions** — DA, DR, link types explained\n\nJust ask anything! 😊"
 };
 
