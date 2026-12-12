@@ -29,4 +29,12 @@ Disallow: /*?sort=
 Disallow: /*?openBuyer=
 Disallow: /*?openPublisher=
 
+
+# Explicit .html forms of private/utility pages (extensionless rules above
+# already prefix-match these; listed for clarity) and the error page
+Disallow: /oauth-bridge.html
+Disallow: /signup.html
+Disallow: /publisher-admin.html
+Disallow: /404.html
+
 Sitemap: https://uplyncio.com/sitemap.xml
