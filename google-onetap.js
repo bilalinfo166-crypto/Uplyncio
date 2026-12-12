@@ -71,7 +71,12 @@
       localStorage.setItem('uplyncio_data_' + uid, JSON.stringify(full));
       localStorage.setItem('uplyncio_settings', JSON.stringify({ settName: full.name, settEmail: full.email }));
     } catch (e) {}
-    location.replace(role === 'publisher' ? '/publisher.html' : '/buyer.html');
+    var go = function () { location.replace(role === 'publisher' ? '/publisher.html' : '/buyer.html'); };
+    // First-ever Google sign-in = new account: queue the welcome email once.
+    if (window.UplyncioEmail && UplyncioEmail.welcomeOnce) {
+      var wu = { id: uid, email: user.email, name: full.name, role: role, created_at: user.created_at };
+      Promise.race([UplyncioEmail.welcomeOnce(wu), new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go);
+    } else { go(); }
   }
 
   function onCredential(response) {
