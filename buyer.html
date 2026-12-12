@@ -3,34 +3,38 @@
 <head> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://ridafwpazwqjhimecyyl.supabase.co">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="shortcut icon" href="favicon.svg"> <meta name="description" content="Browse publisher sites by DA, DR, organic traffic, niche, country and price. Compare placements, order guest posts and track delivery with Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Buy Guest Posts | Browse Publisher Sites – Uplyncio"> <meta property="og:description" content="Browse publisher sites by DA, DR, organic traffic, niche, country and price. Compare placements, order guest posts and track delivery with Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"> <meta charset="UTF-8"> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buy Guest Posts | Browse Publisher Sites – Uplyncio</title>
+<link rel="shortcut icon" href="favicon.svg"> <meta name="description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"><meta name="twitter:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta charset="UTF-8"> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio</title>
 <script src="/supabase-client.js"></script><script src="/role-chooser.js" defer></script><script src="/google-onetap.js" defer></script><script src="/order-id.js"></script>
 <script>
-// ── STRICT ROLE GUARD — runs before page renders ──
+// ── ROLE GUARD — signed-out visitors get a public marketplace preview ──
+// Listings preview + SEO content are visible without login (identical for
+// Googlebot — no cloaking). Order / add-to-cart / checkout ask for login on
+// click via requireBuyerLogin(). Only a signed-in publisher is redirected
+// away, to publisher.html. Banned/restricted buyers still see their notice.
 (function(){
 try{
 var loggedIn = localStorage.getItem('uplyncio_loggedIn');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var uid = localStorage.getItem('uplyncio_currentUid');
-var isBot=/googlebot|bingbot|duckduckbot|slurp|baiduspider|yandexbot/i.test(navigator.userAgent);
-if(!isBot&&(!loggedIn||loggedIn!=='1'||!user||!uid)){
-window.location.replace('/?openBuyer=1'); return;
-}
-if(!user.verified&&!user.email_verified){
-window.location.replace('/?openBuyer=1'); return;
-}
+var signedIn = loggedIn==='1' && !!user && !!uid;
+window.__uplyncioSignedOut = !signedIn;
+if(!signedIn) return; // public preview — no redirect
 if(user.role==='publisher'){
 window.location.replace('publisher.html'); return;
 }
-if(user.account_status==='banned'){
-document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#07090f;font-family:Arial"><div style="text-align:center;color:#fff"><div style="font-size:48px;margin-bottom:16px">🚫</div><h2 style="color:#ef4444;margin:0 0 8px">Account Banned</h2><p style="color:rgba(255,255,255,.5);margin:0 0 16px">'+(user.ban_reason||'Policy violations')+'</p><p style="color:rgba(255,255,255,.3);font-size:13px">Contact support@uplyncio.com</p></div></div>'; return;
-}
-if(user.account_status==='restricted'){
-document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#07090f;font-family:Arial"><div style="text-align:center;color:#fff"><div style="font-size:48px;margin-bottom:16px">⚠️</div><h2 style="color:#f59e0b;margin:0 0 8px">Account Restricted</h2><p style="color:rgba(255,255,255,.5);margin:0 0 16px">Your account is under review due to policy violations.</p><p style="color:rgba(255,255,255,.3);font-size:13px">Contact support@uplyncio.com to appeal</p></div></div>'; return;
+if(user.account_status==='banned' || user.account_status==='restricted'){
+var banned = user.account_status==='banned';
+var showBlock = function(){
+document.body.innerHTML = banned
+? '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#07090f;font-family:Arial"><div style="text-align:center;color:#fff"><div style="font-size:48px;margin-bottom:16px">🚫</div><h2 style="color:#ef4444;margin:0 0 8px">Account Banned</h2><p style="color:rgba(255,255,255,.5);margin:0 0 16px">'+(user.ban_reason||'Policy violations')+'</p><p style="color:rgba(255,255,255,.3);font-size:13px">Contact support@uplyncio.com</p></div></div>'
+: '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#07090f;font-family:Arial"><div style="text-align:center;color:#fff"><div style="font-size:48px;margin-bottom:16px">⚠️</div><h2 style="color:#f59e0b;margin:0 0 8px">Account Restricted</h2><p style="color:rgba(255,255,255,.5);margin:0 0 16px">Your account is under review due to policy violations.</p><p style="color:rgba(255,255,255,.3);font-size:13px">Contact support@uplyncio.com to appeal</p></div></div>';
+};
+if(document.body) showBlock(); else document.addEventListener('DOMContentLoaded', showBlock);
+return;
 }
 }catch(e){
-window.location.replace('/?openBuyer=1');
+window.__uplyncioSignedOut = true; // never bounce a visitor on a storage error
 }
 })();
 </script>
@@ -485,6 +489,7 @@ localStorage.setItem('uplyncio_settings', JSON.stringify(s));
 localStorage.setItem('uplyncio_loggedIn', '1');
 localStorage.setItem('uplyncio_currentUid', user.uid||'');
 localStorage.setItem('uplyncio_user', JSON.stringify(user));
+if(user.role==='publisher'){ window.location.replace('publisher.html'); return; }
 // Load user's personal data
 var userData = getUserData(user.uid);
 localStorage.setItem('uplyncio_orders', JSON.stringify(userData.orders||[]));
@@ -500,7 +505,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Uplyncio Buyer Marketplace",
-  "url": "https://uplyncio.com/buyer",
+  "url": "https://uplyncio.com/buyer.html",
   "description": "Browse 20,000+ verified publisher sites for guest posts, link insertions and niche edits. Filter by DA, DR, niche, country and price.",
   "applicationCategory": "SEO & Marketing",
   "offers": {
@@ -550,8 +555,8 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <span class="logo-txt">Uply<em>ncio</em></span>
 </a>
 <div class="nav-right">
-<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none">🛒 Cart<span id="navCartCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
-<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="localStorage.setItem('cartTab','saved')">❤️ Saved<span id="navSavedCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
+<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="return requireBuyerLogin()">🛒 Cart<span id="navCartCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
+<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="localStorage.setItem('cartTab','saved');return requireBuyerLogin()">❤️ Saved<span id="navSavedCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
 <div id="guestNav" style="display:flex;gap:7px">
 <button class="nav-btn btn-ghost" onclick="openLogin()">Sign In</button>
 <button class="nav-btn btn-accent" onclick="openBuyerSignup()">Get Started</button>
@@ -628,7 +633,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <button class="sb-link" onclick="openOrdersPage()">
 <div class="sb-icon">📦</div> My Orders
       </button>
-<button class="sb-link" onclick="window.location.href='cart.html#saved'">
+<button class="sb-link" onclick="if(requireBuyerLogin())window.location.href='cart.html#saved'">
 <div class="sb-icon">❤️</div> Saved Sites
       </button>
 <button class="sb-link" onclick="openContentPurchase()">
@@ -787,6 +792,38 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <div class="content">
 <div class="sites-list" id="sitesList"><div id="sitesLoading" style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div></div>
 <div class="pagination" id="pagination"></div>
+<!-- SEO content: guest posting sites (static + crawlable; live listings load from Supabase above) -->
+<section id="guest-posting-sites-intro" style="background:#ffffff;padding:56px 20px;color:#0b1c2c;font-family:inherit;border:1px solid #e2e8f0;border-radius:16px;margin-top:24px">
+<div style="max-width:1100px;margin:0 auto">
+<p style="color:#0a7c6c;font-weight:700;letter-spacing:2px;font-size:13px;margin:0 0 8px">GUEST POSTING MARKETPLACE</p>
+<h1 style="color:#06121f;font-size:34px;line-height:1.2;margin:0 0 14px">Browse Guest Posting Sites</h1>
+<p style="color:#33475c;font-size:17px;line-height:1.65;max-width:860px;margin:0 0 18px">Browse guest posting sites on Uplyncio's guest posting marketplace and compare real publisher opportunities before you spend anything. You can preview the listings, filters and per-post prices without an account — sign in only when you are ready to buy guest posts and place an order on the exact site you approve, with no blind outreach and no surprise placements.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin:26px 0 30px">
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Compare Guest Post Sites by DA, DR, Traffic and Price</h2>
+<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every listing shows its Moz domain authority (DA), Ahrefs domain rating (DR), monthly organic traffic, turnaround time (TAT), link type and the per-post price before you order. Use the filters above to narrow the marketplace down by minimum DA or DR, traffic range, price range and sponsored-tag preference, then compare your shortlist side by side. Among guest posting websites, topical relevance and real organic traffic matter as much as authority, so check all three before you buy.</p>
+</div>
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Guest Posting Sites by Niche, Country and Language</h2>
+<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Publisher sites cover categories such as business and marketing, technology, finance, health and fitness, travel, home and garden, fashion and beauty, food, sports, education, real estate and pets. Filter by niche to keep placements topically relevant to your site, and by country and language when you are targeting a specific market — for example UK, US or other English-language sites, or a local-language publication for a regional campaign.</p>
+</div>
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">How Ordering Works</h2>
+<ol style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0;padding-left:20px">
+<li>Browse and compare listings freely — no account needed to preview the marketplace.</li>
+<li>Create a free buyer account (or sign in) and add funds when you are ready to order.</li>
+<li>Pick a publisher site and approve it before paying for the placement.</li>
+<li>Add your target URL and anchor text, and choose whether you supply the article or the publisher writes it.</li>
+<li>The publisher accepts the order, publishes the guest post with your dofollow link, and sends the live URL.</li>
+</ol>
+</div>
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Tracking, Guarantee and Fees</h2>
+<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every order gets one tracking ID, and you are notified by email when the publisher accepts, when the post goes live, and if anything needs your attention. Links are dofollow by default and covered by a 12-month replacement guarantee — if a published link is removed within 12 months, it is replaced free. Listing prices are shown per post up front; a 6% buyer payment fee applies when you add funds.</p>
+</div>
+</div>
+<p style="color:#33475c;font-size:15.5px;line-height:1.8;max-width:860px;margin:0">Prefer a managed option instead of picking sites yourself in the guest posts marketplace? Compare our <a href="guest-posting-packages.html" style="color:#0a7c6c;font-weight:600">guest posting packages</a>, read about the <a href="guest-posting.html" style="color:#0a7c6c;font-weight:600">guest posting service</a> and <a href="link-building.html" style="color:#0a7c6c;font-weight:600">link building service</a>, see <a href="high-authority-guest-posts.html" style="color:#0a7c6c;font-weight:600">high-authority guest posts</a>, or go back to the <a href="/" style="color:#0a7c6c;font-weight:600">Uplyncio homepage</a>. Running a site of your own? <a href="publisher.html" style="color:#0a7c6c;font-weight:600">Become a publisher</a> and earn from guest post orders.</p>
+</div></section>
 </div>
 </div>
 </div>
@@ -1307,6 +1344,7 @@ el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 }
 function toggleCart(idx, isLI){
+if(!requireBuyerLogin()) return;
 var site = filteredSites[idx];
 if(!site) return;
 var key = (isLI?'li_':'')+site.url;
@@ -1770,6 +1808,7 @@ applyFilters();
 // ORDER MODAL
 // ═══════════════════════════════════
 function openModal(idx, type){
+if(!requireBuyerLogin()) return;
 try{
 selectedSite=filteredSites[idx];
 if(!selectedSite) return;
@@ -1999,6 +2038,23 @@ setTimeout(function(){ t.classList.remove('show'); t.style.background=''; },4000
 // ═══════════════════════════════════
 // AUTH HELPERS
 // ═══════════════════════════════════
+// Signed-in buyer check used by the public-preview gates below.
+function isBuyerSignedIn(){
+try{
+var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
+return localStorage.getItem('uplyncio_loggedIn')==='1'
+&& !!localStorage.getItem('uplyncio_currentUid')
+&& !!user && user.role!=='publisher'
+&& !!(user.verified || user.email_verified);
+}catch(e){ return false; }
+}
+// Order / cart / checkout / private pages call this first: signed-out
+// visitors get the login modal on this page (no homepage bounce).
+function requireBuyerLogin(){
+if(isBuyerSignedIn()) return true;
+openLogin();
+return false;
+}
 function openBuyerSignup(){ window._selectedRole='buyer'; openSignup(); }
 function openSignup(){
 var rm=document.getElementById('roleModal');
@@ -2047,36 +2103,31 @@ if(av) av.textContent=(user.name||'B').charAt(0).toUpperCase();
 var em=document.getElementById('buyerMenuEmail');
 if(em) em.textContent=user.email||'—';
 }
-// ── STRICT ROLE GUARD: Buyers only ──
+// ── ROLE GUARD: signed-in buyers get their dashboard; everyone else
+// (signed out or unverified) gets the public marketplace preview ──
 (function(){
 try{
 var loggedIn = localStorage.getItem('uplyncio_loggedIn');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var uid = localStorage.getItem('uplyncio_currentUid');
-// NOT logged in → redirect to login
-if(!loggedIn || loggedIn !== '1' || !user || !uid){
-window.location.replace('/?openBuyer=1');
-return;
-}
-// Not verified → redirect
-if(!user.verified && !user.email_verified){
-window.location.replace('/?openBuyer=1');
-return;
-}
-// Publisher trying to access buyer page
-if(user.role === 'publisher'){
+if(loggedIn==='1' && user && uid && user.role==='publisher'){
 window.location.replace('publisher.html');
 return;
 }
-// All good - load buyer dashboard
+if(isBuyerSignedIn()){
 onBuyerLogin(user);
-}catch(e){
-window.location.replace('/?openBuyer=1');
+} else {
+// Public preview: guest nav only — balance, profile, notifications
+// and orders stay hidden until the visitor signs in.
+var gn = document.getElementById('guestNav'); if(gn) gn.style.display='flex';
+var un = document.getElementById('userNav'); if(un) un.style.display='none';
 }
+}catch(e){ /* preview stays visible on storage errors */ }
 })();
 // ── BALANCE PAGE ──
 var _txFilter = 'all';
 function openBalancePage(){
+if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 saveBuyerState('balance');
 document.getElementById('balanceModal').style.display='flex';
@@ -2152,6 +2203,7 @@ return '<div class="tx-row">'
 var _afMethod = 'usdt';
 var _afAmt = 100;
 function openAddFunds(){
+if(!requireBuyerLogin()) return;
 saveBuyerState('addFunds');
 document.getElementById('addFundsModal').style.display='flex';
 document.body.style.overflow='hidden';
@@ -2328,6 +2380,7 @@ localStorage.removeItem('uplyncio_user');
 window.location.href='/';
 }
 function toggleSave(idx,btn){
+if(!requireBuyerLogin()) return;
 var site=filteredSites[idx]; if(!site) return;
 var key='saved_'+site.url;
 if(localStorage.getItem(key)==='1'){
@@ -2355,6 +2408,7 @@ var _cpPrices = {'500 words':20,'750 words':28,'1,000 words':35,'1,500 words':48
 // ── MY ORDERS ──
 var _ordersFilter = 'all';
 function openOrdersPage(){
+if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 saveBuyerState('orders');
 // Create modal if not exists
@@ -2581,6 +2635,7 @@ renderOrders();
 
 function cancelOrder(id){ buyerCancelOrder(id); }
 function openContentPurchase(){
+if(!requireBuyerLogin()) return;
 document.getElementById('cpWarningModal').style.display='flex';
 document.body.style.overflow='hidden';
 }
@@ -2747,6 +2802,7 @@ var sampleOrders = [];
 var mySites = [];
 function applyFilters_pub(){ /* stub */ }
 function showBuyerSettings(){
+if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 saveBuyerState('settings');
 setTimeout(load2FAState, 100);
@@ -3569,7 +3625,7 @@ var uid=localStorage.getItem('uplyncio_currentUid');
 var user=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var gn=document.getElementById('guestNav');
 var un=document.getElementById('userNav');
-if(uid&&user&&gn&&un&&gn.style.display!=='none'&&un.style.display==='none'){
+if(isBuyerSignedIn()&&gn&&un&&gn.style.display!=='none'&&un.style.display==='none'){
 onBuyerLogin(user);
 }
 }catch(e){}
@@ -3613,6 +3669,7 @@ sessionStorage.setItem('buyer_page_state', JSON.stringify(state));
 }catch(e){}
 }
 function restoreBuyerState(){
+if(!isBuyerSignedIn()) return;
 try{
 var raw = sessionStorage.getItem('buyer_page_state');
 if(!raw) return;
@@ -3636,6 +3693,7 @@ setTimeout(function(){ showMyOrders(); }, 300);
 // ── PAYMENT MODAL ──
 var _selectedPayMethod = 'balance';
 function openPaymentModal(){
+if(!requireBuyerLogin()) return;
 try{
 var site = selectedSite;
 if(!site) return;
@@ -4120,6 +4178,7 @@ content.style.display=isOpen?'none':'block';
 icon.style.transform=isOpen?'rotate(0deg)':'rotate(45deg)';
 }
 function openCampaigns(){
+if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 ensureCampaignsModal();
 document.getElementById('campaignsModal').style.display='flex';
@@ -6094,6 +6153,7 @@ if(m){ m.style.display='flex'; m.onclick=function(e){if(e.target===m)m.style.dis
 
 <script>
 function openBulkOrder(){
+if(!requireBuyerLogin()) return;
   var old = document.getElementById('bulkOrderModal');
   if(old) old.remove();
   
@@ -6426,33 +6486,7 @@ setTimeout(fix,900);setTimeout(fix,2500);})();
 </script>
 <style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/emails/notifications.js"></script>
 <link rel="stylesheet" href="/mobile.css?v=3">
-<!-- SEO intro: buy guest posts (crawlable content; listings stay behind login) -->
-<section id="buy-guest-posts-intro" style="background:#ffffff;padding:56px 20px;color:#0b1c2c;font-family:inherit;border-top:1px solid #e2e8f0">
-<div style="max-width:1100px;margin:0 auto">
-<p style="color:#0a7c6c;font-weight:700;letter-spacing:2px;font-size:13px;margin:0 0 8px">BUY GUEST POSTS</p>
-<h1 style="color:#06121f;font-size:34px;line-height:1.2;margin:0 0 14px">Buy Guest Posts from Verified Publisher Sites</h1>
-<p style="color:#33475c;font-size:17px;line-height:1.65;max-width:860px;margin:0 0 18px">This is where you buy guest posts on Uplyncio. Create a free buyer account to see the full marketplace listings, compare publisher sites by their real metrics, and order a guest post on the exact site you approve — no blind outreach and no surprise placements.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin:26px 0 30px">
-<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
-<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Filter Sites by DA, DR, Traffic, Niche and Price</h2>
-<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every listing shows domain authority (DA), domain rating (DR), monthly organic traffic, niche, country, language and the per-post price before you order. Use the filters to narrow thousands of publisher sites down to the ones that match your topic and budget, then compare a shortlist side by side. Relevance and real traffic matter as much as authority, so check all three before you buy.</p>
-</div>
-<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
-<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">How Ordering Works</h2>
-<ol style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0;padding-left:20px">
-<li>Sign up free and add funds to your buyer account.</li>
-<li>Pick a publisher site and approve it before paying for the placement.</li>
-<li>Add your target URL and anchor text, and choose whether you supply the article or the publisher writes it.</li>
-<li>The publisher accepts the order, publishes the guest post with your dofollow link, and sends the live URL.</li>
-</ol>
-</div>
-<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
-<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Tracking, Guarantee and Fees</h2>
-<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every order gets one tracking ID, and you are notified by email when the publisher accepts, when the post goes live, and if anything needs your attention. Links are dofollow by default and covered by a 12-month replacement guarantee — if a published link is removed within 12 months, it is replaced free. Listing prices are shown per post up front; a 6% buyer payment fee applies when you add funds.</p>
-</div>
-</div>
-<p style="color:#33475c;font-size:15.5px;line-height:1.8;max-width:860px;margin:0">Prefer a managed option instead of picking sites yourself? Compare our <a href="guest-posting-packages.html" style="color:#0a7c6c;font-weight:600">guest posting packages</a>, read about the <a href="guest-posting.html" style="color:#0a7c6c;font-weight:600">guest posting service</a> and <a href="link-building.html" style="color:#0a7c6c;font-weight:600">link building service</a>, see <a href="high-authority-guest-posts.html" style="color:#0a7c6c;font-weight:600">high-authority guest posts</a>, or go back to the <a href="/" style="color:#0a7c6c;font-weight:600">Uplyncio guest post marketplace</a>. Running a site of your own? <a href="publisher.html" style="color:#0a7c6c;font-weight:600">Become a publisher</a> and earn from guest post orders.</p>
-</div></section>
+
 
 </body>
 </html>
