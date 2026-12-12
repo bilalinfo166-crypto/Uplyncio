@@ -10,11 +10,10 @@
 
   var STYLE = [
     '#ace-btn{position:fixed!important;bottom:max(16px,env(safe-area-inset-bottom))!important;right:max(16px,env(safe-area-inset-right))!important;top:auto!important;left:auto!important;margin:0!important;width:auto;height:auto;border-radius:0;background:transparent;border:none;cursor:pointer;z-index:99998;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;padding:0;opacity:1!important;visibility:visible!important;pointer-events:auto!important}',
-    '#ace-label{background:#062a3a;color:#fff;font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;line-height:1;padding:5px 10px;border-radius:999px;border:2px solid #fff;box-shadow:0 4px 14px rgba(6,42,58,.45),0 0 0 1px rgba(6,42,58,.55);white-space:nowrap}',
-    '#ace-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#00d9b5,#0ea5a4 55%,#0b7c86);border:3px solid #062a3a;box-shadow:0 0 0 2px #fff,0 10px 28px rgba(6,42,58,.5),0 8px 26px rgba(0,201,167,.45)}',
+    '#ace-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:3px solid #062a3a;box-shadow:0 0 0 2px #fff,0 10px 28px rgba(6,42,58,.5),0 6px 24px rgba(59,130,246,.55)}',
     '#ace-btn:hover{transform:scale(1.07)}#ace-icon{display:flex;align-items:center;justify-content:center;line-height:0}#ace-icon svg{width:27px;height:27px;display:block}',
         '#ace-badge{position:absolute;bottom:44px;right:-2px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;width:18px;height:18px;border-radius:50%;display:none;align-items:center;justify-content:center;border:2px solid #fff;font-family:Arial,sans-serif}',
-    '#ace-box{position:fixed!important;bottom:100px!important;right:16px!important;top:auto!important;left:auto!important;width:min(400px,calc(100vw - 24px));height:min(580px,calc(100dvh - 112px));background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25);z-index:99999;display:none;flex-direction:column;overflow:hidden;font-family:"Plus Jakarta Sans",Arial,sans-serif}',
+    '#ace-box{position:fixed!important;bottom:84px!important;right:16px!important;top:auto!important;left:auto!important;width:min(400px,calc(100vw - 24px));height:min(580px,calc(100dvh - 96px));background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25);z-index:99999;display:none;flex-direction:column;overflow:hidden;font-family:"Plus Jakarta Sans",Arial,sans-serif}',
     '#ace-box.open{display:flex;animation:aceUp .3s cubic-bezier(.34,1.56,.64,1)}',
     '@keyframes aceUp{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}',
     '#ace-head{background:linear-gradient(135deg,#0a2a44,#0b7c86);padding:15px 18px;display:flex;align-items:center;gap:12px}',
@@ -38,10 +37,10 @@
     '.ace-typing{display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid #e5e9f0;border-radius:16px;border-bottom-left-radius:4px}',
     '.ace-tdot{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:ab 1.2s infinite}.ace-tdot:nth-child(2){animation-delay:.2s}.ace-tdot:nth-child(3){animation-delay:.4s}',
     '@keyframes ab{0%,60%,100%{transform:none}30%{transform:translateY(-6px)}}',
-    '@media(max-width:480px){#ace-box{right:12px!important;bottom:96px!important}#ace-icon{width:52px;height:52px}#ace-btn{bottom:max(14px,env(safe-area-inset-bottom))!important;right:max(14px,env(safe-area-inset-right))!important}}'
+    '@media(max-width:480px){#ace-box{right:12px!important;bottom:80px!important}#ace-icon{width:52px;height:52px}#ace-btn{bottom:max(14px,env(safe-area-inset-bottom))!important;right:max(14px,env(safe-area-inset-right))!important}}'
   ].join('\n');
 
-  var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.52 1.46 4.75 3.74 6.17-.12 1.02-.52 2.35-1.24 3.33 1.9-.18 3.62-.92 4.83-1.83.83.22 1.72.33 2.67.33 5.52 0 10-3.58 10-8S17.52 3 12 3Z" fill="#fff"/><circle cx="8" cy="11" r="1.35" fill="#0b7c86"/><circle cx="12" cy="11" r="1.35" fill="#0b7c86"/><circle cx="16" cy="11" r="1.35" fill="#0b7c86"/></svg>';
+  var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.52 1.46 4.75 3.74 6.17-.12 1.02-.52 2.35-1.24 3.33 1.9-.18 3.62-.92 4.83-1.83.83.22 1.72.33 2.67.33 5.52 0 10-3.58 10-8S17.52 3 12 3Z" fill="#fff"/><circle cx="8" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="12" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="16" cy="11" r="1.35" fill="#1d4ed8"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function fmt(s) {
@@ -178,7 +177,7 @@
     var s = document.createElement('style'); s.textContent = STYLE; document.head.appendChild(s);
     var btn = document.createElement('button');
     btn.id = 'ace-btn'; btn.title = 'Chat with Max'; btn.setAttribute('aria-label', 'Open chat');
-    btn.innerHTML = '<span id="ace-label">Chat Us</span><span id="ace-icon">' + ICON_CHAT + '</span><span id="ace-badge">1</span>';
+    btn.innerHTML = '<span id="ace-icon">' + ICON_CHAT + '</span><span id="ace-badge">1</span>';
     var box = document.createElement('div');
     box.id = 'ace-box';
     box.innerHTML =
