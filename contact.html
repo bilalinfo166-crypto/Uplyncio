@@ -712,6 +712,7 @@ function submitContact() {
     return;
   }
 
+  try{if(window.UplyncioEmail){var _ct={name:name,email:email,inquiry_type:(document.getElementById('sf_type')||{}).value||'Contact form',message:message};UplyncioEmail.queue('inquiry_received',email,_ct);UplyncioEmail.queue('admin_inquiry',UplyncioEmail.adminEmail,_ct);}}catch(e){}
   // Show success
   suc.style.display = 'flex';
   document.getElementById('cName').value = '';
@@ -944,5 +945,6 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 .hero,.page-hero{padding-top:40px!important}
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
+<script src="/emails/notifications.js"></script>
 </body>
 </html>
