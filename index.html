@@ -593,7 +593,7 @@ function _sbSitesReq(path,opts){
 </script>
 
 <nav class="nav" role="navigation" aria-label="Main navigation">
-<a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+<a href="/?home" style="display:flex;align-items:center;gap:10px;text-decoration:none">
 <svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg>
 <rect x="31" y="26" width="6" height="8" fill="#0f1628"/>
 </svg>
@@ -1338,7 +1338,7 @@ uplCalc();
 <footer role="contentinfo">
 <div class="footer-g">
 <div class="f-brand">
-<a href="/" class="nav-logo" style="font-size:24px"><svg width="30" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg> Up<em>lyncio</em></a>
+<a href="/?home" class="nav-logo" style="font-size:24px"><svg width="30" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg> Up<em>lyncio</em></a>
 <p>Premium guest posting and link building marketplace. traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
 <div class="f-socials">
 <a class="soc-btn" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank">in</a>
@@ -2545,7 +2545,7 @@ window.addEventListener('scroll',function(){var el=document.getElementById('stic
 document.getElementById('stickyStartFree').addEventListener('click',function(e){e.preventDefault();var bar=document.getElementById('stickyCta');if(bar)bar.style.display='none';if(typeof openBuyerSignup==='function'){openBuyerSignup();}var m=document.getElementById('buyerModal');if(m){m.style.display='flex';m.style.zIndex='100001';}document.body.style.overflow='hidden';});
 document.getElementById('stickyDismiss').addEventListener('click',function(){var bar=document.getElementById('stickyCta');if(bar)bar.remove();});
 </script>
-<script id="upl-sticky-footer-hide">(function(){var bar=document.getElementById('stickyCta');var foot=document.querySelector('footer');if(!bar||!foot||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){var vis=e[0].isIntersecting;bar.style.opacity=vis?'0':'';bar.style.pointerEvents=vis?'none':'';bar.style.visibility=vis?'hidden':'';},{threshold:0.05}).observe(foot);})();</script>
+<script id="upl-sticky-footer-hide">(function(){function targets(){return Array.prototype.slice.call(document.querySelectorAll('footer,.cta-outer,.cta-sec,.cta-wrap,.cta-banner,.how-outer,.process-wrap,.process-sec'));}function check(){var vis=targets().some(function(el){var r=el.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>40;});['stickyCta','ace-btn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.style.opacity=vis?'0':'';el.style.pointerEvents=vis?'none':'';el.style.visibility=vis?'hidden':'';});}window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);setInterval(check,700);check();})();</script>
 <style id="upl-mobile">
 /* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
 .nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
@@ -2723,7 +2723,7 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 .hero,.page-hero{padding-top:40px!important}
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
-</body>
+<style id="upl-pill-chat-offset">#ace-btn{bottom:92px!important;right:16px!important}@media(max-width:640px){#ace-btn{bottom:86px!important;right:12px!important;width:50px!important;height:50px!important}}</style></body>
 </html>
 <div id="publisherModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="if(event.target===this)closePublisherModal()">
 <div style="background:#0d1117;border:1px solid rgba(255,255,255,.1);border-radius:24px;width:880px;max-width:96vw;max-height:92vh;overflow:hidden;display:flex;box-shadow:0 40px 100px rgba(0,0,0,.5);position:relative">
