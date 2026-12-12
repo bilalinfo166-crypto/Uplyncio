@@ -24,6 +24,10 @@ function queue(key,to,data,meta){if(!to||String(to).indexOf('@')<1)return Promis
  var key2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
  return fetch('https://ridafwpazwqjhimecyyl.supabase.co/rest/v1/email_queue',{method:'POST',headers:{apikey:key2,Authorization:'Bearer '+(token||key2),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(rec)}).then(function(r){return r.ok;}).catch(function(){return false;});
 }
-var api={templates:TEMPLATES,render:render,queue:queue,adminEmail:ADMIN};
+function welcomeOnce(u){try{if(!u||!u.email)return Promise.resolve(false);var guard='uplyncio_welcome_sent_'+(u.id||u.email);try{if(localStorage.getItem(guard))return Promise.resolve(false);}catch(e){}
+var created=u.created_at?Date.parse(u.created_at):NaN;var fresh=isNaN(created)||(Date.now()-created<7*24*3600*1000);if(!fresh)return Promise.resolve(false);
+var name=u.name||(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||String(u.email).split('@')[0];var role=u.role||(u.user_metadata&&u.user_metadata.role)||'buyer';
+return queue('welcome',u.email,{name:name,email:u.email,role:role}).then(function(ok){if(ok){try{localStorage.setItem(guard,'1');}catch(e){}queue('admin_new_user',ADMIN,{name:name,email:u.email,role:role});}return ok;});}catch(e){return Promise.resolve(false);}}
+var api={templates:TEMPLATES,render:render,queue:queue,welcomeOnce:welcomeOnce,adminEmail:ADMIN};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.UplyncioEmail=api;
 })(typeof window!=='undefined'?window:globalThis);
