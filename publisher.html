@@ -4025,6 +4025,24 @@ var r = document.getElementById('reservedAmt');
 if(b) b.textContent = '$'+balance.toFixed(2);
 if(r) r.textContent = '$'+reserved.toFixed(2);
 }
+
+// ── BUYER ORDER EVENT EMAILS (accepted / link live) ──
+function _uplOrderEmailData(o,extra){
+  var dl=o.deadline||o.expected_live_date||'';
+  if(!dl&&o.date){var d=new Date(o.date);if(!isNaN(d)){d.setDate(d.getDate()+(parseInt(o.tat||o.turnaround||7,10)||7));dl=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}}
+  var data={name:o.buyerName||o.buyer_name||'there',order_id:o.tracking_id||o.order_id||o.id||'',site_url:o.siteUrl||o.site||o.site_url||'',service_type:o.serviceType||o.service_type||o.type||'Guest post',target_url:o.targetUrl||o.target_url||'',anchor_text:o.anchorText||o.anchor_text||'',deadline:dl,published_url:(extra&&extra.published_url)||o.publishedUrl||o.published_url||'',buyer_email:o.buyerEmail||o.buyer_email||'',publisher_email:''};
+  try{var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');var _st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');data.publisher_email=_u.email||_st.settEmail||'';}catch(e){}
+  return data;
+}
+function notifyBuyerOrderEvent(template,order,extra){
+  try{
+    if(!window.UplyncioEmail||!order)return;
+    var data=_uplOrderEmailData(order,extra||{});
+    if(data.buyer_email)UplyncioEmail.queue(template,data.buyer_email,data);
+    var adminData=Object.assign({},data,{name:'Admin'});
+    UplyncioEmail.queue(template,UplyncioEmail.adminEmail,adminData);
+  }catch(e){}
+}
 // ── SEND FOR APPROVAL ──
 function sendForApproval(){
 if(!currentOrderId) return;
@@ -4032,6 +4050,7 @@ var url = document.getElementById('odPublishedUrl').value.trim();
 if(!url){ alert('Please enter the published article URL first!'); return; }
 sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, document.getElementById('odArticleBox').innerHTML, url);
 sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Article published at: '+url+' — Sent for client approval');
+notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:url});
 closeOrderDetail();
 renderOrders();
 updateBalance();
@@ -6746,6 +6765,7 @@ function odAccept(){
 if(!currentOrderId) return;
 saveArticleContent();
 sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'progress', 'Order accepted by publisher');
+notifyBuyerOrderEvent('publisher_order_accepted',sampleOrders.find(function(x){return x.id===currentOrderId;}));
 closeOrderDetail();
 renderOrders();
 toast('✅ Order accepted! Now In Progress.','#16a34a');
@@ -6765,6 +6785,7 @@ var pubUrl = document.getElementById('odPublishedUrl').value.trim();
 if(!pubUrl){ alert('Please enter the published URL first!'); return; }
 sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, null, pubUrl);
 sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Content published at: '+pubUrl);
+notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:pubUrl});
 var oid = currentOrderId;
 closeOrderDetail();
 renderOrders();
@@ -6776,6 +6797,7 @@ function odResubmit(){
 if(!currentOrderId) return;
 saveArticleContent();
 sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Improvement done, resubmitted for approval');
+notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:(document.getElementById('odPublishedUrl')||{}).value||''});
 closeOrderDetail();
 renderOrders();
 toast('↻ Resubmitted for approval!','#d97706');
@@ -6830,6 +6852,7 @@ function resubmit(id){
 var o=sampleOrders.find(function(x){return x.id===id;});
 if(!o)return;
 o.status='approval';renderOrders();
+notifyBuyerOrderEvent('link_live',o,{published_url:o.publishedUrl||o.published_url||''});
 toast('↻ Resubmitted for approval!','#d97706');
 }
 function toast(msg,bg){
