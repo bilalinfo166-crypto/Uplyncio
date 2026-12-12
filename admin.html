@@ -492,26 +492,71 @@ async function renderActivity(){
    stored under uplyncio_access_token by supabase-client.js. Verify the token
    server-side and check the verified email against ADMINS before entering. */
 async function adoptSiteSession(){
- try{
-  var tok=localStorage.getItem('uplyncio_access_token')||'';
-  if(!tok)return false;
-  var r=await fetch(SB+'/auth/v1/user',{headers:{'apikey':KEY,'Authorization':'Bearer '+tok}});
-  if(!r.ok){
-   var rt=localStorage.getItem('uplyncio_refresh_token')||'';
-   if(!rt)return false;
-   var rr=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
-   var jj=await rr.json(); if(!rr.ok||!jj.access_token)return false;
-   tok=jj.access_token;
-   localStorage.setItem('uplyncio_access_token',tok);
-   if(jj.refresh_token)localStorage.setItem('uplyncio_refresh_token',jj.refresh_token);
-   r=await fetch(SB+'/auth/v1/user',{headers:{'apikey':KEY,'Authorization':'Bearer '+tok}});
-   if(!r.ok)return false;
+ /* Scan EVERY storage key for a usable Supabase token: site login
+    (uplyncio_access_token), Supabase SDK session (sb-*-auth-token JSON),
+    admin session, sessionStorage, and any JWT-looking value. Each candidate
+    is verified server-side; only an ADMINS email enters. */
+ function candidates(){
+  var out=[],seen={};
+  function add(t){if(t&&typeof t==='string'&&t.split('.').length===3&&!seen[t]){seen[t]=1;out.push(t)}}
+  function scan(store){
+   try{
+    for(var i=0;i<store.length;i++){
+     var k=store.key(i),v=store.getItem(k)||'';
+     add(v);
+     try{var j=JSON.parse(v);
+      if(j){add(j.access_token);add(j.currentSession&&j.currentSession.access_token);
+       if(Array.isArray(j))j.forEach(add);}
+     }catch(e){}
+     var m=v.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g);
+     if(m)m.forEach(add);
+    }
+   }catch(e){}
   }
-  var u=await r.json(); var email=(u.email||'').toLowerCase();
-  if(ADMINS.indexOf(email)<0)return false;
-  session={access_token:tok,email:email};
-  localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
-  enterApp(); return true;
+  scan(localStorage);scan(sessionStorage);
+  return out;
+ }
+ function refreshTokens(){
+  var out=[];
+  [localStorage,sessionStorage].forEach(function(store){
+   try{for(var i=0;i<store.length;i++){var k=store.key(i),v=store.getItem(k)||'';
+    if(/refresh/i.test(k)&&v)out.push(v);
+    try{var j=JSON.parse(v);if(j&&j.refresh_token)out.push(j.refresh_token);
+     if(j&&j.currentSession&&j.currentSession.refresh_token)out.push(j.currentSession.refresh_token);}catch(e){}
+   }}catch(e){}
+  });
+  return out;
+ }
+ async function tryToken(tok){
+  var r=await fetch(SB+'/auth/v1/user',{headers:{'apikey':KEY,'Authorization':'Bearer '+tok}});
+  if(!r.ok)return null;
+  var u=await r.json();var email=(u.email||'').toLowerCase();
+  if(ADMINS.indexOf(email)<0)return null;
+  return {access_token:tok,email:email};
+ }
+ try{
+  var toks=candidates();
+  for(var i=0;i<toks.length;i++){
+   var hit=await tryToken(toks[i]);
+   if(hit){session=hit;localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+    localStorage.setItem('uplyncio_access_token',hit.access_token);enterApp();return true}
+  }
+  var rts=refreshTokens();
+  for(var j=0;j<rts.length;j++){
+   var rr=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rts[j]})});
+   var jj=await rr.json().catch(function(){return{}});
+   if(!rr.ok||!jj.access_token)continue;
+   var hit2=await tryToken(jj.access_token);
+   if(hit2){session=hit2;localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+    localStorage.setItem('uplyncio_access_token',hit2.access_token);
+    if(jj.refresh_token)localStorage.setItem('uplyncio_refresh_token',jj.refresh_token);
+    enterApp();return true}
+  }
+  /* Prefill the login form with the stored site user if it is an admin. */
+  try{var su=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
+   if(su&&su.email&&ADMINS.indexOf(String(su.email).toLowerCase())>=0)
+    document.getElementById('admEmail').value=String(su.email).toLowerCase();}catch(e){}
+  return false;
  }catch(e){return false}
 }
 if(session&&session.access_token&&ADMINS.indexOf(session.email)>=0)enterApp();
