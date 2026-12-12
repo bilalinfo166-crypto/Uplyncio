@@ -421,9 +421,9 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 </head>
 <body>
 <nav class="nav">
-<a href="/" class="nav-logo"><svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg><span>Up<em>lyncio</em></span></a>
+<a href="/?home" class="nav-logo"><svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg><span>Up<em>lyncio</em></span></a>
 <ul class="nav-links">
-<li><a href="/">Home</a></li>
+<li><a href="/?home">Home</a></li>
 <li><a href="#" onclick="browsePublisherSites();return false">Browse Sites</a></li>
 <li><a href="about.html">About</a></li>
 <li><a href="contact.html">Contact</a></li>
@@ -612,7 +612,7 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 <footer>
 <div class="footer-g">
 <div class="f-brand">
-<a href="/" class="nav-logo" style="font-size:24px;color:#fff"><svg width="30" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg><span>Up<em>lyncio</em></span></a>
+<a href="/?home" class="nav-logo" style="font-size:24px;color:#fff"><svg width="30" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg><span>Up<em>lyncio</em></span></a>
 <p>Premium guest posting and link building marketplace. 20,000+ verified publisher sites across 30+ niches.</p>
 <div class="f-socials">
 <a class="soc-btn" href="https://www.linkedin.com/company/uplyncio" target="_blank">in</a>
@@ -1046,7 +1046,7 @@ function browsePublisherSites(){browseSites();}
 function closeBps(){var m=document.getElementById('bpsModal');if(m)m.style.display='none';document.body.style.overflow='';}
 function closeBpsModal(){closeBps();}
 </script>
-<script id="upl-sticky-footer-hide">(function(){var bar=document.getElementById('stickyCta');var foot=document.querySelector('footer');if(!bar||!foot||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){var vis=e[0].isIntersecting;bar.style.opacity=vis?'0':'';bar.style.pointerEvents=vis?'none':'';bar.style.visibility=vis?'hidden':'';},{threshold:0.05}).observe(foot);})();</script>
+<script id="upl-sticky-footer-hide">(function(){function targets(){return Array.prototype.slice.call(document.querySelectorAll('footer,.cta-outer,.cta-sec,.cta-wrap,.cta-banner,.how-outer,.process-wrap,.process-sec'));}function check(){var vis=targets().some(function(el){var r=el.getBoundingClientRect();return r.top<window.innerHeight&&r.bottom>40;});['stickyCta','ace-btn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.style.opacity=vis?'0':'';el.style.pointerEvents=vis?'none':'';el.style.visibility=vis?'hidden':'';});}window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);setInterval(check,700);check();})();</script>
 <style id="upl-mobile">
 /* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
 .nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
