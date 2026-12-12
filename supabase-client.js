@@ -36,6 +36,18 @@ function _sbErr(d,fallback){
   if(/signups not allowed|signup.*disabled/i.test(msg)) return 'Signups are currently disabled. Please contact support.';
   return msg;
 }
+function _sbMarkLogin(email){
+  try{
+    var now=Date.now();
+    localStorage.setItem('uplyncio_last_login_at',String(now));
+    localStorage.setItem('uplyncio_session_started_at',String(now));
+    localStorage.removeItem('uplyncio_restricted');
+    // Server-side activity record (activates once ACCOUNT_RECOVERY.sql is run)
+    fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_activity',{method:'POST',
+      headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+(localStorage.getItem('uplyncio_access_token')||SUPABASE_ANON_KEY),'Content-Type':'application/json'},
+      body:JSON.stringify({})}).catch(function(){});
+  }catch(e){}
+}
 const UplyncioAuth = {
   async signup(email, password, name, role) {
     var res=await _sbAuth('signup',{email:email,password:password,
@@ -78,9 +90,11 @@ const UplyncioAuth = {
     }
     localStorage.setItem('uplyncio_access_token',d.access_token);
     if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
+    _sbMarkLogin(d.user && d.user.email);
     return {success:true,user:_sbUser(d.user)};
   },
   saveSession(user) {
+    try{ if(!localStorage.getItem('uplyncio_last_login_at')) _sbMarkLogin(user && user.email); }catch(e){}
     const safe = {id:user.id,email:user.email,name:user.name,role:user.role,
       verified:user.verified,email_verified:user.email_verified,
       publisher_verified:user.publisher_verified,
@@ -102,7 +116,18 @@ const UplyncioAuth = {
     catch { return null; }
   },
   isLoggedIn() {
-    return localStorage.getItem('uplyncio_loggedIn') === '1' && !!this.getUser();
+    if(!(localStorage.getItem('uplyncio_loggedIn') === '1' && !!this.getUser())) return false;
+    // Inactivity rules: 15 days without login -> must log in again.
+    // 30 days without login -> account temporarily restricted (reactivate via chatbot email code).
+    try{
+      var last=parseInt(localStorage.getItem('uplyncio_last_login_at')||'0',10);
+      if(last){
+        var days=(Date.now()-last)/86400000;
+        if(days>=30){ localStorage.setItem('uplyncio_restricted','1'); this.logout(); return false; }
+        if(days>=15){ this.logout(); return false; }
+      }
+    }catch(e){}
+    return true;
   }
 };
 
