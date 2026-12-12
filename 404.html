@@ -2,59 +2,90 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page Not Found (404) — Uplyncio</title>
-  <meta name="description" content="The page you are looking for does not exist or has been moved. Return to Uplyncio homepage or browse our guest posting marketplace.">
-  <meta name="keywords" content="page not found, 404, Uplyncio">
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <link rel="canonical" href="https://uplyncio.com/404.html">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Page Not Found (404) — Uplyncio">
-  <meta property="og:description" content="The page you are looking for does not exist or has been moved. Return to Uplyncio homepage or browse our guest posting marketplace.">
-  <meta property="og:url" content="https://uplyncio.com/404.html">
-  <meta property="og:site_name" content="Uplyncio">
-  <meta property="og:image" content="https://uplyncio.com/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@uplyncio">
-  <meta name="twitter:title" content="Page Not Found (404) — Uplyncio">
-  <meta name="twitter:description" content="The page you are looking for does not exist or has been moved. Return to Uplyncio homepage or browse our guest posting marketplace.">
-  <meta name="twitter:image" content="https://uplyncio.com/og-image.png">
-  <meta name="viewport" content="width=1280">
-  <link rel="stylesheet" href="/shared.css">
+  <meta name="description" content="The page you are looking for does not exist or has been moved. Return to the Uplyncio homepage or browse our guest posting and link building services.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
-    body{margin:0;background:#f0f2f5;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:Arial,sans-serif}
-    .box{text-align:center;padding:40px;background:#fff;border-radius:16px;max-width:480px;width:90%;box-shadow:0 4px 24px rgba(0,0,0,.08)}
-    .code{font-size:72px;font-weight:900;color:#4f7cff;line-height:1;margin-bottom:8px}
-    h1{font-size:22px;color:#0f172a;margin:0 0 12px}
-    p{color:#64748b;font-size:14px;line-height:1.6;margin:0 0 24px}
-    .btn{display:inline-block;background:#4f7cff;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;margin:0 6px}
-    .btn-sec{background:#f0f4ff;color:#4f7cff}
-    .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-    .link{font-size:13px;color:#4f7cff;text-decoration:none}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(135deg,#07090f,#0f1628 55%,#1a2d5a);color:#e6edf3;min-height:100vh;display:flex;flex-direction:column}
+    a{text-decoration:none;color:inherit}
+    .nav{height:66px;display:flex;align-items:center;padding:0 48px;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+    .nav-logo{font-family:Manrope,sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:-.8px}
+    .nav-logo em{font-style:normal;color:#00d4aa}
+    .nav-links{display:flex;gap:28px;list-style:none}
+    .nav-links a{font-size:13.5px;font-weight:600;color:#8892a4}
+    .nav-links a:hover{color:#fff}
+    main{flex:1;display:flex;align-items:center;justify-content:center;padding:56px 24px}
+    .box{text-align:center;max-width:640px;width:100%}
+    .code{font-family:Manrope,sans-serif;font-size:110px;font-weight:800;line-height:1;background:linear-gradient(135deg,#4f7cff,#00d4aa);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+    h1{font-family:Manrope,sans-serif;font-size:30px;font-weight:800;color:#fff;margin-bottom:14px}
+    p{color:#a9b4c6;font-size:15.5px;line-height:1.75;margin-bottom:28px}
+    .btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;padding:13px 30px;border-radius:10px;font-weight:700;font-size:14.5px;margin:0 5px 10px}
+    .btn-sec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff}
+    .search{margin:26px auto 8px;max-width:480px;display:flex;gap:8px}
+    .search input{flex:1;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:14px;outline:none}
+    .search input::placeholder{color:#8892a4}
+    .search button{padding:12px 20px;border-radius:10px;border:none;background:#00d4aa;color:#04241c;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer}
+    .hint{font-size:12.5px;color:#8892a4;margin-bottom:30px}
+    .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    .links a{font-size:13.5px;font-weight:600;color:#7ba7ff;border:1px solid rgba(79,124,255,.35);background:rgba(79,124,255,.1);padding:9px 18px;border-radius:100px}
+    .links a:hover{color:#fff;border-color:#4f7cff}
+    footer{padding:22px 48px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    footer p{font-size:12.5px;color:#8892a4;margin:0}
+    footer a{color:#8892a4}
+    footer a:hover{color:#fff}
+    @media(max-width:640px){.nav{padding:0 20px}.nav-links{display:none}.code{font-size:80px}footer{padding:20px}}
   </style>
 </head>
 <body>
-<div class="box">
-  <div class="code">404</div>
-  <h1>Page Not Found</h1>
-  <p>The page you are looking for does not exist or has been moved. Let us help you find what you need.</p>
-  <a href="/" class="btn">Go Home</a>
-  <a href="/uplyncio-full.html" class="btn btn-sec">Browse Sites</a>
-  <div class="links">
-    <a href="/guest-posting.html" class="link">Guest Posting</a>
-    <a href="/link-building.html" class="link">Link Building</a>
-    <a href="/local-seo.html" class="link">Local SEO</a>
-    <a href="/contact.html" class="link">Contact Us</a>
-    <a href="/faq.html" class="link">FAQ</a>
-  </div>
-</div>
-<script>
-  // Log 404 for monitoring
-  console.log('404:', window.location.pathname);
-</script>
-
-<script src="/chatbot.js" defer></script>
+  <nav class="nav">
+    <a class="nav-logo" href="/">Uply<em>ncio</em></a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/guest-posting.html">Guest Posting</a></li>
+      <li><a href="/link-building.html">Link Building</a></li>
+      <li><a href="/blog.html">Blog</a></li>
+      <li><a href="/contact.html">Contact</a></li>
+    </ul>
+  </nav>
+  <main>
+    <div class="box">
+      <div class="code">404</div>
+      <h1>This page could not be found</h1>
+      <p>The page you are looking for does not exist, has been moved, or the address was typed incorrectly. Check the URL for typos, search Uplyncio below, or jump to one of our popular pages.</p>
+      <a href="/" class="btn">Go to Homepage</a>
+      <a href="/contact.html" class="btn btn-sec">Contact Us</a>
+      <form class="search" id="site-search">
+        <input type="search" id="site-search-q" placeholder="Search Uplyncio — e.g. guest posting prices" aria-label="Search Uplyncio">
+        <button type="submit">Search</button>
+      </form>
+      <p class="hint">Search runs on Google, limited to uplyncio.com.</p>
+      <div class="links">
+        <a href="/">Home</a>
+        <a href="/guest-posting.html">Guest Posting</a>
+        <a href="/link-building.html">Link Building</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <p>© Uplyncio. All rights reserved.</p>
+    <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms &amp; Conditions</a> · <a href="/dmca.html">DMCA</a></p>
+  </footer>
+  <script>
+    document.getElementById('site-search').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = document.getElementById('site-search-q').value.trim();
+      if (q) window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent('site:uplyncio.com ' + q);
+    });
+  </script>
+  <script src="/chatbot.js" defer></script>
 </body>
 </html>
