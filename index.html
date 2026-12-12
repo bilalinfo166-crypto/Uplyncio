@@ -1105,7 +1105,7 @@ Array.prototype.forEach.call(rows,function(r){
 <ellipse cx="850" cy="200" rx="450" ry="250" fill="none" stroke="#00d4aa" stroke-width="1"/>
 </svg>
 </div>
-<div style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;z-index:1">
+<div class="gift-grid" style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;z-index:1">
 <div>
 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--teal);margin-bottom:20px">🎁 Free Resource</div>
 <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;color:#fff;margin-bottom:16px">We have<br><span class="grad">a <span style="background:linear-gradient(135deg,#4f7cff,#00d4aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Free Gift</span> for you</h2>
@@ -1123,7 +1123,7 @@ Array.prototype.forEach.call(rows,function(r){
 .gift-lines circle{filter:drop-shadow(0 0 7px rgba(46,230,200,.95));animation:giftPulse 2s ease-in-out infinite}
 @keyframes giftFlow{to{stroke-dashoffset:-28}}
 @keyframes giftPulse{0%,100%{opacity:.65}50%{opacity:1}}
-@media(max-width:760px){.gift-lines{display:none}}
+@media(max-width:760px){.gift-lines{display:none}.gift-grid{grid-template-columns:1fr!important;gap:40px!important}.gift-stage{width:100%;max-width:420px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){.gift-lines path,.gift-lines circle{animation:none}}
 </style>
 <svg class="gift-lines" viewBox="0 0 550 340" preserveAspectRatio="none" aria-hidden="true">
