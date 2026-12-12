@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 
+# Public marketplace landing pages must stay crawlable
+Allow: /buyer.html
+Allow: /become-publisher.html
+
 # Block private/dashboard pages
 Disallow: /publisher
 Disallow: /admin
@@ -11,6 +15,9 @@ Disallow: /signup
 Disallow: /api/
 
 # Block old dynamic URLs that caused spam indexing
+# Buyer page itself is allowed above; only its filter/sort/search
+# query-parameter versions are blocked to avoid duplicate indexing
+Disallow: /buyer.html?*
 Disallow: /buyer?*
 Disallow: /publisher?*
 Disallow: /publisher.html
