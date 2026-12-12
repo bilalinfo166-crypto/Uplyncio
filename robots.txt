@@ -3,7 +3,6 @@ Allow: /
 
 # Block private/dashboard pages
 Disallow: /publisher
-Disallow: /buyer
 Disallow: /admin
 Disallow: /cart
 Disallow: /publisher-admin
@@ -14,7 +13,6 @@ Disallow: /api/
 # Block old dynamic URLs that caused spam indexing
 Disallow: /buyer?*
 Disallow: /publisher?*
-Disallow: /buyer.html
 Disallow: /publisher.html
 Disallow: /admin.html
 Disallow: /cart.html
