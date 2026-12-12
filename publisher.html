@@ -8341,7 +8341,7 @@ async function fetchExisting(domains){
   for(var i=0;i<uniq.length;i+=80){
     var chunk=uniq.slice(i,i+80), variants=[];
     chunk.forEach(function(d){variants.push(d);variants.push('www.'+d);});
-    var url=SB+'/rest/v1/publisher_sites?select=id,domain,publisher_id,price,status&domain=in.('+variants.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')&limit=1000';
+    var url=SB+'/rest/v1/publisher_sites?select=id,domain,publisher_id,publisher_email,publisher_name,price,status&domain=in.('+variants.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')&limit=1000';
     try{var r=await fetch(url,{headers:headers()});var d=await r.json();if(Array.isArray(d))out=out.concat(d);}catch(e){}
   }
   return out;
@@ -8352,11 +8352,25 @@ function lowestOther(rows,domain,myUid){
   others.sort(function(a,b){return (parseFloat(a.price)||0)-(parseFloat(b.price)||0);});
   return {price:parseFloat(others[0].price)||0,rows:others};
 }
+function notifyCompeteLost(row,existing){
+  /* Email the previous publisher(s) that a lower price took their listing */
+  try{
+    if(!window.UplyncioEmail)return;
+    var myEmail='';try{myEmail=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+    var seen={};
+    (existing.rows||[]).forEach(function(old){
+      var em=String(old.publisher_email||'').trim();
+      if(!em||em.toLowerCase()===myEmail||seen[em.toLowerCase()])return;
+      seen[em.toLowerCase()]=1;
+      UplyncioEmail.queue('compete_lost',em,{name:old.publisher_name||'Publisher',site_url:norm(row.domain||row.url),your_price:money(old.price),winning_price:money(row.price)});
+    });
+  }catch(e){}
+}
 async function transfer(row,existing){
   /* 1) Preferred: DB RPC (atomic, security definer) once Bilal runs the SQL */
   try{
     var r=await fetch(SB+'/rest/v1/rpc/claim_publisher_site',{method:'POST',headers:headers(),body:JSON.stringify({p_site:row})});
-    if(r.ok)return true;
+    if(r.ok){notifyCompeteLost(row,existing);return true;}
   }catch(e){}
   /* 2) Fallback (verified live 2026-12-12): PATCH lowest existing row to new publisher, delete other duplicate rows */
   var target=existing.rows[0];
@@ -8369,6 +8383,7 @@ async function transfer(row,existing){
   for(var i=1;i<existing.rows.length;i++){
     try{await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(existing.rows[i].id),{method:'DELETE',headers:headers()});}catch(e){}
   }
+  notifyCompeteLost(row,existing);
   return true;
 }
 /* ── Central guard on every site write (single add, bulk, background sync) ── */
