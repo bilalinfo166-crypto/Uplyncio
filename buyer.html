@@ -3,8 +3,8 @@
 <head> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://ridafwpazwqjhimecyyl.supabase.co">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="shortcut icon" href="favicon.svg"> <meta name="description" content="Uplyncio Buyer Dashboard — Browse and order guest posts from verified publishers."> <meta name="robots" content="noindex, nofollow"> <meta property="og:title" content="Buyer Dashboard — Uplyncio"> <meta property="og:description" content="Uplyncio Buyer Dashboard — Browse and order guest posts from verified publishers."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com"> <meta name="twitter:card" content="summary_large_image"> <meta charset="UTF-8"> <link rel="canonical" href="https://uplyncio.com/buyer"> <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Browse Publisher Sites — Uplyncio</title>
+<link rel="shortcut icon" href="favicon.svg"> <meta name="description" content="Browse publisher sites by DA, DR, organic traffic, niche, country and price. Compare placements, order guest posts and track delivery with Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Buy Guest Posts | Browse Publisher Sites – Uplyncio"> <meta property="og:description" content="Browse publisher sites by DA, DR, organic traffic, niche, country and price. Compare placements, order guest posts and track delivery with Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"> <meta charset="UTF-8"> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy Guest Posts | Browse Publisher Sites – Uplyncio</title>
 <script src="/supabase-client.js"></script><script src="/role-chooser.js" defer></script><script src="/google-onetap.js" defer></script><script src="/order-id.js"></script>
 <script>
 // ── STRICT ROLE GUARD — runs before page renders ──
@@ -13,7 +13,8 @@ try{
 var loggedIn = localStorage.getItem('uplyncio_loggedIn');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var uid = localStorage.getItem('uplyncio_currentUid');
-if(!loggedIn||loggedIn!=='1'||!user||!uid){
+var isBot=/googlebot|bingbot|duckduckbot|slurp|baiduspider|yandexbot/i.test(navigator.userAgent);
+if(!isBot&&(!loggedIn||loggedIn!=='1'||!user||!uid)){
 window.location.replace('/?openBuyer=1'); return;
 }
 if(!user.verified&&!user.email_verified){
@@ -494,8 +495,6 @@ function googleLogin(){ alert('Google login requires backend setup. Please use E
 function facebookLogin(){ alert('Facebook login requires backend setup. Please use Email/Password.'); }
 function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else facebookLogin(); }
 </script> <link rel="stylesheet" href="/shared.css">
-
-<meta name="keywords" content="buy guest posts, guest posting marketplace, buy backlinks, link building service, DA sites, DR sites, dofollow backlinks, niche edits, link insertion, SEO link building, high DA guest posts, affordable guest posts">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -5568,7 +5567,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 <div id="settingsPage" style="display:none;position:fixed;inset:0;z-index:10000;overflow-y:auto;background:#f0f2f7;padding:20px">
 <div class="bc"><a onclick="closeBuyerSettings()" style="cursor:pointer">← Back</a><span>›</span><span class="cu">Account Settings</span></div>
-<h1 style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--tx);margin-bottom:16px">My Profile</h1>
+<h2 style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--tx);margin-bottom:16px">My Profile</h2>
 <div style="display:flex;gap:0;border-bottom:2px solid var(--br);margin-bottom:24px;overflow-x:auto">
 <div class="stab" onclick="switchSettTab(this,'account')" id="stab-account" style="padding:11px 18px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ac);border-bottom:2px solid var(--ac);margin-bottom:-2px;white-space:nowrap">Account settings</div>
 <div class="stab" onclick="switchSettTab(this,'contact')" id="stab-contact" style="padding:11px 18px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap">Contact info</div>
@@ -6426,5 +6425,34 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setTimeout(fix,900);setTimeout(fix,2500);})();
 </script>
 <style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/emails/notifications.js"></script>
-<link rel="stylesheet" href="/mobile.css?v=3"></body>
+<link rel="stylesheet" href="/mobile.css?v=3">
+<!-- SEO intro: buy guest posts (crawlable content; listings stay behind login) -->
+<section id="buy-guest-posts-intro" style="background:#ffffff;padding:56px 20px;color:#0b1c2c;font-family:inherit;border-top:1px solid #e2e8f0">
+<div style="max-width:1100px;margin:0 auto">
+<p style="color:#0a7c6c;font-weight:700;letter-spacing:2px;font-size:13px;margin:0 0 8px">BUY GUEST POSTS</p>
+<h1 style="color:#06121f;font-size:34px;line-height:1.2;margin:0 0 14px">Buy Guest Posts from Verified Publisher Sites</h1>
+<p style="color:#33475c;font-size:17px;line-height:1.65;max-width:860px;margin:0 0 18px">This is where you buy guest posts on Uplyncio. Create a free buyer account to see the full marketplace listings, compare publisher sites by their real metrics, and order a guest post on the exact site you approve — no blind outreach and no surprise placements.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin:26px 0 30px">
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Filter Sites by DA, DR, Traffic, Niche and Price</h2>
+<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every listing shows domain authority (DA), domain rating (DR), monthly organic traffic, niche, country, language and the per-post price before you order. Use the filters to narrow thousands of publisher sites down to the ones that match your topic and budget, then compare a shortlist side by side. Relevance and real traffic matter as much as authority, so check all three before you buy.</p>
+</div>
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">How Ordering Works</h2>
+<ol style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0;padding-left:20px">
+<li>Sign up free and add funds to your buyer account.</li>
+<li>Pick a publisher site and approve it before paying for the placement.</li>
+<li>Add your target URL and anchor text, and choose whether you supply the article or the publisher writes it.</li>
+<li>The publisher accepts the order, publishes the guest post with your dofollow link, and sends the live URL.</li>
+</ol>
+</div>
+<div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:20px;padding:28px">
+<h2 style="color:#06121f;font-size:21px;margin:0 0 12px">Tracking, Guarantee and Fees</h2>
+<p style="color:#33475c;font-size:15.5px;line-height:1.7;margin:0">Every order gets one tracking ID, and you are notified by email when the publisher accepts, when the post goes live, and if anything needs your attention. Links are dofollow by default and covered by a 12-month replacement guarantee — if a published link is removed within 12 months, it is replaced free. Listing prices are shown per post up front; a 6% buyer payment fee applies when you add funds.</p>
+</div>
+</div>
+<p style="color:#33475c;font-size:15.5px;line-height:1.8;max-width:860px;margin:0">Prefer a managed option instead of picking sites yourself? Compare our <a href="guest-posting-packages.html" style="color:#0a7c6c;font-weight:600">guest posting packages</a>, read about the <a href="guest-posting.html" style="color:#0a7c6c;font-weight:600">guest posting service</a> and <a href="link-building.html" style="color:#0a7c6c;font-weight:600">link building service</a>, see <a href="high-authority-guest-posts.html" style="color:#0a7c6c;font-weight:600">high-authority guest posts</a>, or go back to the <a href="/" style="color:#0a7c6c;font-weight:600">Uplyncio guest post marketplace</a>. Running a site of your own? <a href="publisher.html" style="color:#0a7c6c;font-weight:600">Become a publisher</a> and earn from guest post orders.</p>
+</div></section>
+
+</body>
 </html>
