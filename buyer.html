@@ -2638,6 +2638,7 @@ localStorage.setItem('uplyncio_content_orders', JSON.stringify(orders));
 try{
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var buyerEmail = user ? user.email : '';
+try{if(window.UplyncioEmail){var _iq={name:buyerEmail||'Buyer',email:buyerEmail,inquiry_type:'Content order '+orderId,message:topic+' | '+brief};UplyncioEmail.queue('inquiry_received',buyerEmail,_iq);UplyncioEmail.queue('admin_inquiry',UplyncioEmail.adminEmail,_iq);}}catch(e){}
 fetch('/api/inquiry', {
 method:'POST',
 headers:{'Content-Type':'application/json'},
@@ -4006,6 +4007,7 @@ var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 orders.unshift({...orderData, order_id: orderId, domain: site.url||''});
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders.slice(0,200)));
 
+try{if(window.UplyncioEmail){var _ed={name:userData.name||'Buyer',order_id:orderId,site_url:site.url||'',service_type:orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,target_url:orderData.target_url,anchor_text:orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);}}catch(e){}
 addBuyerNotification('order_placed', '✅ Order Placed! ' + orderId,
 'Your order on ' + (site.url||'') + ' is pending publisher acceptance. We\'ll notify you when they respond.', 'orders');
 closePaymentModal();
@@ -6395,5 +6397,6 @@ function fix(){try{document.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,a,div,td,
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 setTimeout(fix,900);setTimeout(fix,2500);})();
 </script>
-<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style></body>
+<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/emails/notifications.js"></script>
+</body>
 </html>
