@@ -1097,41 +1097,51 @@ Array.prototype.forEach.call(rows,function(r){
 <div>
 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--teal);margin-bottom:20px">🎁 Free Resource</div>
 <h2 style="font-family:'Manrope',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;color:#fff;margin-bottom:16px">We have<br><span class="grad">a <span style="background:linear-gradient(135deg,#4f7cff,#00d4aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Free Gift</span> for you</h2>
-<p style="font-size:16px;color:rgba(255,255,255,.65);margin-bottom:36px;line-height:1.7">Sign up to receive our in-depth SEO Checklist — covering Technical, On-Page, and Off-Page SEO strategies that actually move rankings.</p>
+<p style="font-size:16px;color:rgba(255,255,255,.65);margin-bottom:36px;line-height:1.7">Sign up to receive our in-depth SEO Checklist — starting with SEO &amp; Link Building and covering Technical, On-Page, and Off-Page SEO strategies that actually move rankings.</p>
 <div style="display:flex;background:var(--teal);border-radius:100px;overflow:hidden;align-items:center;width:fit-content">
 <input type="email" placeholder="Enter your email" style="background:transparent;border:none;outline:none;padding:14px 20px;font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;color:#07090f;font-weight:600;width:220px">
 <button style="background:#07090f;color:var(--teal);border:none;width:44px;height:44px;border-radius:50%;margin:4px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0" onmouseover="this.style.background='#1a1a2e'" onmouseout="this.style.background='#07090f'">↗</button>
 </div>
 <p style="font-size:12px;color:rgba(255,255,255,.35);margin-top:12px">No spam. Unsubscribe anytime. 100% free.</p>
 </div>
-<div class="gift-stage" style="position:relative;height:340px;min-width:280px">
+<div class="gift-stage" style="position:relative;height:500px;min-width:280px">
 <style>
 .gift-stage{background:transparent!important;box-shadow:none!important;border:none!important}.gift-lines{position:absolute;background:transparent;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
 .gift-lines path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:7 7;filter:drop-shadow(0 0 6px rgba(46,230,200,.75));animation:giftFlow 1.6s linear infinite}
 .gift-lines circle{filter:drop-shadow(0 0 7px rgba(46,230,200,.95));animation:giftPulse 2s ease-in-out infinite}
+.gift-node{position:absolute;left:0;top:50%;transform:translateY(-50%);width:168px;box-sizing:border-box;text-align:center;background:linear-gradient(145deg,#0d2b45,#073b3a);border:2px solid rgba(46,230,200,.85);border-radius:24px;padding:24px 16px;box-shadow:0 0 0 6px rgba(46,230,200,.08),0 18px 48px rgba(0,0,0,.35),0 0 34px rgba(46,230,200,.28);z-index:3}
+.gift-node-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f7cff,#2ee6c8);font-size:25px;box-shadow:0 0 24px rgba(46,230,200,.55)}
+.gift-node-title{font-family:'Manrope',sans-serif;font-size:19px;font-weight:800;line-height:1.25;color:#fff}
+.gift-node-sub{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#2ee6c8}
+.gift-card{position:absolute;right:0;width:205px;box-sizing:border-box;background:#fff;border-radius:18px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:2}
 @keyframes giftFlow{to{stroke-dashoffset:-28}}
 @keyframes giftPulse{0%,100%{opacity:.65}50%{opacity:1}}
-@media(max-width:760px){.gift-lines{display:none}.gift-wrap{padding:56px 20px!important}.gift-grid{grid-template-columns:1fr!important;gap:40px!important}.gift-stage{width:100%;max-width:420px;margin:0 auto}}
+@media(max-width:760px){.gift-lines{display:none}.gift-wrap{padding:56px 20px!important}.gift-grid{grid-template-columns:1fr!important;gap:40px!important}.gift-stage{width:100%;max-width:420px;height:auto!important;margin:0 auto;display:flex;flex-direction:column;gap:16px}.gift-node,.gift-card{position:static!important;transform:none!important;width:100%!important;max-width:360px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){.gift-lines path,.gift-lines circle{animation:none}}
 </style>
-<svg class="gift-lines" viewBox="0 0 550 340" preserveAspectRatio="none" aria-hidden="true">
+<svg class="gift-lines" viewBox="0 0 550 500" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="giftGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset=".55" stop-color="#2ee6c8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
-<path d="M182 142 C258 142 288 68 368 68" stroke="url(#giftGrad)"/>
-<path d="M182 202 C258 202 288 276 368 276" stroke="url(#giftGrad)"/>
-<path d="M458 142 C430 170 430 176 458 204" stroke="url(#giftGrad)" opacity=".8"/>
-<circle cx="182" cy="142" r="5" fill="#4f7cff"/><circle cx="368" cy="68" r="5" fill="#2ee6c8"/>
-<circle cx="182" cy="202" r="5" fill="#4f7cff"/><circle cx="368" cy="276" r="5" fill="#a78bfa"/>
-<circle cx="458" cy="142" r="4" fill="#2ee6c8"/><circle cx="458" cy="204" r="4" fill="#a78bfa"/>
+<path d="M168 225 C250 205 270 82 345 72" stroke="url(#giftGrad)"/>
+<path d="M168 250 C240 238 275 262 345 250" stroke="url(#giftGrad)"/>
+<path d="M168 275 C250 295 270 418 345 428" stroke="url(#giftGrad)"/>
+<circle cx="168" cy="225" r="5" fill="#4f7cff"/><circle cx="345" cy="72" r="5" fill="#2ee6c8"/>
+<circle cx="168" cy="250" r="5" fill="#2ee6c8"/><circle cx="345" cy="250" r="5" fill="#2ee6c8"/>
+<circle cx="168" cy="275" r="5" fill="#a78bfa"/><circle cx="345" cy="428" r="5" fill="#a78bfa"/>
 </svg>
-<div style="position:absolute;left:0;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:1">
+<div class="gift-node">
+<div class="gift-node-icon" aria-hidden="true">🔗</div>
+<div class="gift-node-title">SEO &amp;<br>Link Building</div>
+<div class="gift-node-sub">Start here</div>
+</div>
+<div class="gift-card" style="top:0">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">Technical<br><span style="color:var(--accent)">SEO:</span></div>
 <div style="font-size:12.5px;color:#4b5563;line-height:1.6">To make sure your site is properly indexed by search engines</div>
 </div>
-<div style="position:absolute;right:0;top:0;background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:2">
+<div class="gift-card" style="top:50%;transform:translateY(-50%)">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">On-Page<br><span style="color:var(--teal)">SEO:</span></div>
 <div style="font-size:12.5px;color:#4b5563;line-height:1.6">To drive relevant traffic to your site through optimized content</div>
 </div>
-<div style="position:absolute;right:0;bottom:0;background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:2">
+<div class="gift-card" style="bottom:0">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">Off-Page<br><span style="color:#7c3aed">SEO:</span></div>
 <div style="font-size:12.5px;color:#4b5563;line-height:1.6">To prove your site's authority and trustworthiness to search engines</div>
 </div>
