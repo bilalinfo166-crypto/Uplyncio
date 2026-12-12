@@ -1,0 +1,24 @@
+# Uplyncio Email Templates A–Z
+
+Canonical templates: `emails/notifications.js` (21 templates, logo header/footer, dark navy + teal, mobile table HTML, plain-text in `summary.text`).
+Queue helper: `UplyncioEmail.queue(template, to, data)` → Supabase `email_queue` (return=minimal) + localStorage backup.
+Sender: Supabase Edge Function `send-email-queue` via Resend. **Not sending until Bilal completes Resend key + Edge Function deploy + cron SQL** (see EMAIL_SYSTEM_GUIDE). No fake sent claims.
+
+## Templates
+welcome, signup_otp, email_verified, login_alert, forgot_password, password_reset_success, password_changed, email_changed, publisher_site_report, publisher_new_order, buyer_order_placed, order_completed, order_cancelled, withdraw_requested, withdraw_paid, withdraw_rejected, inquiry_received, admin_new_order, admin_new_user, admin_withdraw_request, admin_inquiry.
+Variables use `{{name}}`, `{{email}}`, `{{order_id}}`, `{{site_url}}`, `{{amount}}`, etc. Missing values render `—`.
+
+## Wiring status
+- Publisher site-add report: already queued by duplicate system.
+- Buyer order placed: buyer confirmation + publisher new order + admin alert queued in buyer.html.
+- Content-order inquiry: buyer + admin queued.
+- Withdraw requested: publisher + admin queued in publisher.html. NOTE current withdraw action itself is toast/local only, no withdrawals DB insert yet.
+- Withdraw paid / order completed / order cancelled: admin.html queues when action succeeds AND recipient email exists in loaded record. Current admin order/withdrawal API is phase-2 backend dependent; no reject-withdraw UI exists yet (template ready).
+- Welcome + admin new user: queued on homepage publisher/buyer signup success. Login alert: queued on publisher login success path.
+- Contact inquiry: visitor confirmation + admin alert queued.
+- Auth OTP/confirm/recovery/email-change/invite/reauthentication: Supabase sends these itself. Paste ready HTML from `emails/supabase-auth/*.html` into Supabase Dashboard → Authentication → Email Templates (Confirm signup, Magic Link/OTP, Reset Password, Change Email, Invite, Reauthentication). Subject lines are in each file `<title>`.
+
+## Bilal paste steps (auth templates)
+1. Supabase project → Authentication → Email Templates.
+2. Open each template, replace body with matching file in `emails/supabase-auth/`, set subject from file title, Save.
+3. Complete Resend sender steps so queued notifications actually send.
