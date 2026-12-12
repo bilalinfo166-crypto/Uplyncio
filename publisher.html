@@ -4040,7 +4040,8 @@ function notifyBuyerOrderEvent(template,order,extra){
     var data=_uplOrderEmailData(order,extra||{});
     if(data.buyer_email)UplyncioEmail.queue(template,data.buyer_email,data);
     var adminData=Object.assign({},data,{name:'Admin'});
-    UplyncioEmail.queue(template,UplyncioEmail.adminEmail,adminData);
+    var adminTemplate=(template==='link_live'&&UplyncioEmail.templates&&UplyncioEmail.templates.admin_link_live)?'admin_link_live':template;
+    UplyncioEmail.queue(adminTemplate,UplyncioEmail.adminEmail,adminData);
   }catch(e){}
 }
 // ── SEND FOR APPROVAL ──
