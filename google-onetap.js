@@ -1,0 +1,167 @@
+// Uplyncio Google One Tap — sign in on uplyncio.com without leaving the site.
+// Flow: Google Identity Services prompt -> ID token -> Supabase Auth
+// signInWithIdToken equivalent (POST /auth/v1/token?grant_type=id_token).
+// Fallback: the existing Supabase OAuth redirect (googleLogin) is kept intact
+// and used whenever One Tap is unavailable, blocked, or in cooldown.
+// The Google client ID is public by design (it appears in every OAuth URL).
+(function () {
+  'use strict';
+  var GOOGLE_CLIENT_ID = '371948125554-033b1d8f92id1a1k8t0qrb3r1309la3h.apps.googleusercontent.com';
+  var SUPABASE_URL = 'https://ridafwpazwqjhimecyyl.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+
+  // Only run on the real site (Google requires an authorized JS origin).
+  if (!/(^|\.)uplyncio\.com$/i.test(location.hostname)) return;
+  // Already signed in — no prompt.
+  try { if (localStorage.getItem('uplyncio_loggedIn') === '1') return; } catch (e) {}
+
+  function pageRole() {
+    if (/publisher/i.test(location.pathname)) return 'publisher';
+    if (/buyer/i.test(location.pathname)) return 'buyer';
+    return window._selectedRole || localStorage.getItem('uplyncio_oauth_role') || 'buyer';
+  }
+
+  // ---- Nonce (Supabase pattern): raw nonce stays here, its SHA-256 hex
+  // hash goes to Google, raw nonce goes to Supabase for verification. ----
+  function makeNonce() {
+    var bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    var raw = btoa(String.fromCharCode.apply(null, bytes))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (buf) {
+      var hashed = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+      return { raw: raw, hashed: hashed };
+    });
+  }
+
+  var rawNonce = null;
+  var gisReady = false;
+  var explicitClick = false;   // user pressed a Continue with Google button
+  var pendingRole = null;
+  var fallbackTimer = null;
+
+  function fallbackRedirect(role) {
+    role = role || pendingRole || pageRole();
+    try { localStorage.setItem('uplyncio_oauth_role', role); } catch (e) {}
+    var redirect = 'https://uplyncio.com/oauth-bridge.html';
+    location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' +
+      encodeURIComponent(redirect);
+  }
+
+  function saveAndGo(session, user) {
+    var meta = (user && user.user_metadata) || {};
+    var role = meta.role || pendingRole || pageRole();
+    if (role !== 'publisher') role = 'buyer';
+    var uid = user.id;
+    var full = {
+      uid: uid, id: uid,
+      name: meta.full_name || meta.name || (user.email || '').split('@')[0],
+      email: user.email, role: role,
+      verified: true, email_verified: true,
+      publisher_verified: meta.publisher_verified || false, google: true
+    };
+    try {
+      if (session.access_token) localStorage.setItem('uplyncio_access_token', session.access_token);
+      if (session.refresh_token) localStorage.setItem('uplyncio_refresh_token', session.refresh_token);
+      localStorage.setItem('uplyncio_loggedIn', '1');
+      localStorage.setItem('uplyncio_currentUid', uid);
+      localStorage.setItem('uplyncio_user', JSON.stringify(full));
+      localStorage.setItem('uplyncio_data_' + uid, JSON.stringify(full));
+      localStorage.setItem('uplyncio_settings', JSON.stringify({ settName: full.name, settEmail: full.email }));
+    } catch (e) {}
+    location.replace(role === 'publisher' ? '/publisher.html' : '/buyer.html');
+  }
+
+  function onCredential(response) {
+    if (!response || !response.credential) return;
+    fetch(SUPABASE_URL + '/auth/v1/token?grant_type=id_token', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'google', id_token: response.credential, nonce: rawNonce })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.d && res.d.access_token && res.d.user) {
+          saveAndGo(res.d, res.d.user);
+        } else if (explicitClick) {
+          // One Tap token exchange failed on an explicit click — use the
+          // classic OAuth redirect so the user can still sign in.
+          fallbackRedirect();
+        }
+      }).catch(function () { if (explicitClick) fallbackRedirect(); });
+  }
+
+  function promptOneTap() {
+    if (!gisReady || !window.google || !google.accounts || !google.accounts.id) return false;
+    try {
+      google.accounts.id.prompt(function (notification) {
+        if (!explicitClick) return;
+        // Explicit button click but prompt could not show (cooldown,
+        // origin not authorized yet, FedCM blocked...) -> classic flow.
+        if (notification.isNotDisplayed && notification.isNotDisplayed()) {
+          clearTimeout(fallbackTimer); fallbackRedirect();
+        } else if (notification.isSkippedMoment && notification.isSkippedMoment()) {
+          var reason = notification.getSkippedReason && notification.getSkippedReason();
+          if (reason !== 'user_cancel') { clearTimeout(fallbackTimer); fallbackRedirect(); }
+        } else if (notification.isDisplayed && notification.isDisplayed()) {
+          clearTimeout(fallbackTimer);
+        }
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Wrap the existing Continue with Google buttons: try One Tap first,
+  // fall back to the old OAuth redirect if it does not appear.
+  function wrapGoogleLogin() {
+    var original = window.googleLogin;
+    window.googleLogin = function (role) {
+      pendingRole = role || pageRole();
+      explicitClick = true;
+      try { localStorage.setItem('uplyncio_oauth_role', pendingRole); } catch (e) {}
+      if (promptOneTap()) {
+        // Safety net: if nothing displayed within 2.5s, classic flow.
+        clearTimeout(fallbackTimer);
+        fallbackTimer = setTimeout(function () { fallbackRedirect(); }, 2500);
+      } else if (typeof original === 'function' &&
+                 !/requires backend setup/.test(String(original))) {
+        original(pendingRole);
+      } else {
+        fallbackRedirect(pendingRole);
+      }
+    };
+  }
+
+  function init() {
+    makeNonce().then(function (n) {
+      rawNonce = n.raw;
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onCredential,
+        nonce: n.hashed,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        itp_support: true,
+        use_fedcm_for_prompt: true,
+        context: 'signin'
+      });
+      gisReady = true;
+      // Gentle auto-prompt shortly after load (Google controls frequency).
+      setTimeout(function () { if (!explicitClick) promptOneTap(); }, 900);
+    }).catch(function () { /* One Tap unavailable — classic flow remains */ });
+  }
+
+  function boot() {
+    wrapGoogleLogin();
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true; s.defer = true;
+    s.onload = init;
+    document.head.appendChild(s);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else { boot(); }
+})();
