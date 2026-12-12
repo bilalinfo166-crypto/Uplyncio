@@ -548,6 +548,7 @@ async function addBalance(id){
     const userRes = await fetch('/api/auth?action=get_user&id='+id).then(r=>r.json()).catch(()=>({}));
     const curBal = parseFloat(userRes.balance||0);
     await fetch('/api/auth',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ action:'update_user', id, balance:curBal+parseFloat(amt) }) });
+    try{if(window.UplyncioEmail&&userRes.email){var _pd={name:userRes.name||'Buyer',buyer_email:userRes.email,amount:'$'+parseFloat(amt).toFixed(2),balance:'$'+(curBal+parseFloat(amt)).toFixed(2),method:'Manual credit by admin',transaction_id:'ADM-'+Date.now(),date:new Date().toLocaleString('en-GB'),status:'Credited to balance',reason:'—'};UplyncioEmail.queue('payment_added_success',userRes.email,_pd);UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,_pd);}}catch(e){}
     toast('✅ Added $'+amt+' to balance','#16a34a'); loadUsers('buyer');
   } catch(e){ toast('Error','#ef4444'); }
 }
