@@ -3,7 +3,10 @@
   if (window.__uplyncioChatbot) return;
   window.__uplyncioChatbot = true;
   var OPEN = false, MSGS = [];
-  var QUICK = ['💰 Pricing', '📝 How to order', '🌐 Become a publisher', '👤 Talk to a human'];
+  var QUICK = ['💰 Pricing', '📝 How to order', '🌐 Become a publisher', '🔑 Forgot password', '👤 Talk to a human'];
+  var FLOW = null; // account recovery / reactivation state machine
+  var SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
+  var SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 
   var STYLE = [
     '#ace-btn{position:fixed!important;bottom:max(16px,env(safe-area-inset-bottom))!important;right:max(16px,env(safe-area-inset-right))!important;top:auto!important;left:auto!important;margin:0!important;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#00d9b5,#0ea5a4 55%,#0b7c86);border:2px solid rgba(255,255,255,.85);cursor:pointer;z-index:99998;box-shadow:0 8px 26px rgba(0,201,167,.45);display:flex;align-items:center;justify-content:center;transition:opacity .25s,transform .25s;color:#fff;padding:0}',
@@ -67,6 +70,87 @@
     });
     qw.style.display = list && list.length ? 'flex' : 'none';
   }
+
+  function rpc(name, body) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body) }).then(function (r) {
+        return r.text().then(function (t) { var d=null; try{d=JSON.parse(t);}catch(e){}
+          return { ok: r.ok, status: r.status, data: d }; });
+      }).catch(function(){ return { ok:false, status:0, data:null }; });
+  }
+  function botSay(text, q) { append('bot', text); quick(q || QUICK); }
+  function startFlow(purpose) {
+    FLOW = { step: 'email', purpose: purpose };
+    botSay(purpose === 'reactivate'
+      ? "🔒 No problem — I can reactivate your account. Please type your **registered email address** (the one you signed up with)."
+      : "🔑 No problem — I'll help you recover your account. Please type your **registered email address** (the one you signed up with). Never share your password with anyone, including me.", []);
+  }
+  function flowHandle(text) {
+    var t = text.trim();
+    if (/^(cancel|stop|band karo|rehne do)$/i.test(t)) { FLOW = null; botSay('Okay, cancelled. Anything else I can help with?'); return true; }
+    if (FLOW.step === 'email') {
+      var m = t.match(/[^\s@]+@[^\s@]+\.[^\s@]+/);
+      if (!m) { botSay("That doesn't look like an email address. Please type your registered email, e.g. **you@example.com**", []); return true; }
+      FLOW.email = m[0].toLowerCase(); FLOW.step = 'role';
+      botSay('Thanks. Is this a **Buyer** account or a **Publisher** account?', ['🛒 Buyer', '🌐 Publisher']);
+      return true;
+    }
+    if (FLOW.step === 'role') {
+      if (/buyer/i.test(t)) FLOW.role = 'buyer';
+      else if (/publisher/i.test(t)) FLOW.role = 'publisher';
+      else { botSay('Please choose: **Buyer** or **Publisher**?', ['🛒 Buyer', '🌐 Publisher']); return true; }
+      FLOW.step = 'sending'; quick([]);
+      append('bot', '📧 Sending a 6-digit code to **' + FLOW.email + '**…');
+      rpc('request_account_code', { p_email: FLOW.email, p_role: FLOW.role, p_purpose: FLOW.purpose }).then(function (r) {
+        if (r.ok) {
+          FLOW.step = 'code';
+          botSay('✅ If that email is registered as a ' + FLOW.role + ', a **6-digit code** is on its way to **' + FLOW.email + '** (check spam too). It expires in **10 minutes**. Paste the code here.', []);
+        } else {
+          // Backend code system not installed yet — secure fallback: Supabase reset email.
+          var em = FLOW.email; FLOW = null;
+          fetch(SB_URL + '/auth/v1/recover', { method: 'POST',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: em }) }).catch(function(){});
+          botSay('📧 I have sent a **secure password-reset link** to that email instead. Open it to set a new password — never type your password in chat. If nothing arrives in a few minutes, check spam or email **info@uplyncio.com**.');
+        }
+      });
+      return true;
+    }
+    if (FLOW.step === 'code') {
+      var code = t.replace(/\D/g, '');
+      if (!/^\d{6}$/.test(code)) { botSay('Please paste the **6-digit code** from your email (numbers only).', []); return true; }
+      var f = FLOW; FLOW = null; quick([]);
+      append('bot', '🔎 Checking your code…');
+      rpc('verify_account_code', { p_email: f.email, p_code: code, p_purpose: f.purpose }).then(function (r) {
+        var ok = r.ok && r.data && (r.data === true || r.data.ok === true);
+        if (!ok) {
+          FLOW = { step: 'code', email: f.email, role: f.role, purpose: f.purpose };
+          botSay('❌ That code is incorrect or expired. Check the latest email and paste the code again — or type **cancel** to stop. After 5 wrong tries the code stops working and you must request a new one.', []);
+          return;
+        }
+        if (f.purpose === 'reactivate') {
+          botSay('🎉 **Your account is active again!** Please log in now with your email and password. Remember: if you stay logged out for 15 days you will need to log in again, and after 1 month of no login the account is temporarily restricted until reactivated here.');
+        } else {
+          fetch(SB_URL + '/auth/v1/recover', { method: 'POST',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: f.email }) }).then(function () {
+            botSay('✅ **Identity confirmed.** I have emailed you a **secure link to set a new password** — open it, choose your new password there, then log in. For your safety, passwords are never set inside chat.');
+          }).catch(function () {
+            botSay('✅ Identity confirmed, but the reset email could not be sent just now. Please use **Forgot Password** on the login screen, or email **info@uplyncio.com**.');
+          });
+        }
+      });
+      return true;
+    }
+    return false;
+  }
+  function flowIntent(text) {
+    var t = text.toLowerCase();
+    if (/(restrict|reactivate|account band|account lock|locked|inactive|dobara active|active karo)/.test(t)) return 'reactivate';
+    if (/(forgot|bhool|reset).*(password|login)|password.*(bhool|forgot|reset|nahi mil|nh mil)|login.*(nahi|nh|problem|bhool)|can'?t (log|sign) in|cannot (log|sign) in/.test(t)) return 'password';
+    return null;
+  }
   function reply(text) {
     var msgs = document.getElementById('ace-msgs');
     var t = document.createElement('div');
@@ -83,7 +167,11 @@
       }
     }, 450);
   }
-  function ask(text) { if (!text) return; append('user', text); quick([]); reply(text); }
+  function ask(text) { if (!text) return; append('user', text); quick([]);
+    if (FLOW && flowHandle(text)) return;
+    var intent = flowIntent(text);
+    if (intent) { startFlow(intent); return; }
+    reply(text); }
 
   function init() {
     var s = document.createElement('style'); s.textContent = STYLE; document.head.appendChild(s);
