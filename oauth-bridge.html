@@ -40,7 +40,7 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
     localStorage.setItem('uplyncio_user',JSON.stringify(full));
     localStorage.setItem('uplyncio_data_'+uid,JSON.stringify(full));
     localStorage.setItem('uplyncio_settings',JSON.stringify({settName:full.name,settEmail:full.email}));
-    var go=function(){window.location.replace(role==='publisher'?'publisher.html':'buyer.html');};
+    var go=function(){try{if(localStorage.getItem('uplyncio_admin_after_oauth')==='1'){localStorage.removeItem('uplyncio_admin_after_oauth');window.location.replace('admin.html?v=3');return;}}catch(e){}window.location.replace(role==='publisher'?'publisher.html':'buyer.html');};
     if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce){Promise.race([UplyncioEmail.welcomeOnce({id:uid,email:user.email,name:full.name,role:role,created_at:user.created_at}),new Promise(function(r){setTimeout(r,1500);})]).then(go,go);}else{go();}
   }
   function fail(m){document.getElementById('msg').textContent=m||'Sign-in failed. Redirecting...';setTimeout(function(){window.location.replace('index.html');},1800);}
@@ -52,7 +52,7 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
     if(token){
       var explicit=localStorage.getItem('uplyncio_oauth_role_explicit')==='1';
       var role=explicit?(localStorage.getItem('uplyncio_oauth_role')||'buyer'):null;
-      try{localStorage.removeItem('uplyncio_oauth_role_explicit');localStorage.setItem('uplyncio_access_token',token);}catch(e){}
+      try{localStorage.removeItem('uplyncio_oauth_role_explicit');localStorage.setItem('uplyncio_access_token',token);var rt=hash.get('refresh_token');if(rt)localStorage.setItem('uplyncio_refresh_token',rt);}catch(e){}
       fetch(SUPABASE_URL+'/auth/v1/user',{headers:{'apikey':ANON,'Authorization':'Bearer '+token}})
       .then(function(r){return r.json();})
       .then(function(u){
