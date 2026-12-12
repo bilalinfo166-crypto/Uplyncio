@@ -1115,18 +1115,36 @@ Array.prototype.forEach.call(rows,function(r){
 </div>
 <p style="font-size:12px;color:rgba(255,255,255,.35);margin-top:12px">No spam. Unsubscribe anytime. 100% free.</p>
 </div>
-<div style="position:relative;height:340px;min-width:280px">
+<div class="gift-cards" style="position:relative;height:340px;min-width:280px">
+<style>
+.gift-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.gift-lines path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:7 7;filter:drop-shadow(0 0 6px rgba(46,230,200,.75));animation:giftFlow 1.6s linear infinite}
+.gift-lines circle{filter:drop-shadow(0 0 7px rgba(46,230,200,.95));animation:giftPulse 2s ease-in-out infinite}
+@keyframes giftFlow{to{stroke-dashoffset:-28}}
+@keyframes giftPulse{0%,100%{opacity:.65}50%{opacity:1}}
+@media(max-width:760px){.gift-lines{display:none}}
+@media(prefers-reduced-motion:reduce){.gift-lines path,.gift-lines circle{animation:none}}
+</style>
+<svg class="gift-lines" viewBox="0 0 550 340" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="giftGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset=".55" stop-color="#2ee6c8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+<path d="M182 142 C258 142 288 68 368 68" stroke="url(#giftGrad)"/>
+<path d="M182 202 C258 202 288 276 368 276" stroke="url(#giftGrad)"/>
+<path d="M458 142 C430 170 430 176 458 204" stroke="url(#giftGrad)" opacity=".8"/>
+<circle cx="182" cy="142" r="5" fill="#4f7cff"/><circle cx="368" cy="68" r="5" fill="#2ee6c8"/>
+<circle cx="182" cy="202" r="5" fill="#4f7cff"/><circle cx="368" cy="276" r="5" fill="#a78bfa"/>
+<circle cx="458" cy="142" r="4" fill="#2ee6c8"/><circle cx="458" cy="204" r="4" fill="#a78bfa"/>
+</svg>
 <div style="position:absolute;left:0;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:1">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">Technical<br><span style="color:var(--accent)">SEO:</span></div>
-<div style="font-size:12.5px;color:#4b5563;line-height:1.6">to make sure your site is properly indexed by search engines</div>
+<div style="font-size:12.5px;color:#4b5563;line-height:1.6">To make sure your site is properly indexed by search engines</div>
 </div>
 <div style="position:absolute;right:0;top:0;background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:2">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">On-Page<br><span style="color:var(--teal)">SEO:</span></div>
-<div style="font-size:12.5px;color:#4b5563;line-height:1.6">to drive relevant traffic to your site through optimized content</div>
+<div style="font-size:12.5px;color:#4b5563;line-height:1.6">To drive relevant traffic to your site through optimized content</div>
 </div>
 <div style="position:absolute;right:0;bottom:0;background:#fff;border-radius:18px;padding:22px 20px;width:190px;box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:2">
 <div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:#0a1628;line-height:1.2;margin-bottom:8px">Off-Page<br><span style="color:#7c3aed">SEO:</span></div>
-<div style="font-size:12.5px;color:#4b5563;line-height:1.6">to prove your site's authority and trustworthiness to search engines</div>
+<div style="font-size:12.5px;color:#4b5563;line-height:1.6">To prove your site's authority and trustworthiness to search engines</div>
 </div>
 </div>
 </div>
