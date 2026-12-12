@@ -309,7 +309,7 @@ function _sbSitesReq(path,opts){
 
 <script>
 var _currentDisputeId = null;
-var _allOrders = [], _allUsers = [];
+var _allOrders = [], _allUsers = [], _allWithdrawals = [];
 
 async function adminLogin(){
   var pwd = document.getElementById('adminPwd').value;
@@ -486,7 +486,7 @@ async function loadWithdrawals(el, status){
   tbody.innerHTML='<tr><td colspan="9" class="empty">Loading...</td></tr>';
   try {
     const d = await api('?resource=admin&action=all_withdrawals');
-    var wds = Array.isArray(d.withdrawals)?d.withdrawals.filter(function(w){ return w.status===status; }):[];
+    _allWithdrawals = Array.isArray(d.withdrawals)?d.withdrawals:[]; var wds = _allWithdrawals.filter(function(w){ return w.status===status; });
     if(!wds.length){ tbody.innerHTML='<tr><td colspan="9" class="empty">No '+(status.toLowerCase())+' withdrawals</td></tr>'; return; }
     tbody.innerHTML = wds.map(function(w){
       var action = status==='Pending'?'<button onclick="approveWithdrawal(\''+w.id+'\')" class="btn btn-success" style="padding:5px 12px;font-size:12px">✅ Mark Paid</button>':'<span class="badge paid">Paid</span>';
@@ -500,7 +500,7 @@ async function approveWithdrawal(id){
   if(!confirm('Mark this withdrawal as Paid?')) return;
   try {
     const d = await api('?resource=admin&action=approve_withdrawal&withdrawal_id='+id, { method:'POST', body:'{}' });
-    if(d.success){ toast('✅ Withdrawal marked as Paid','#16a34a'); loadWithdrawals(null,'Pending'); }
+    if(d.success){ try{var _w=_allWithdrawals.find(function(x){return String(x.id)===String(id);})||{};if(window.UplyncioEmail&&(_w.publisher_email||_w.email))UplyncioEmail.queue('withdraw_paid',_w.publisher_email||_w.email,{name:_w.publisher_name||'Publisher',net_amount:'$'+(_w.net_amount||''),method:_w.method||'',destination:_w.account_details||'',reference:String(id)});}catch(e){} toast('✅ Withdrawal marked as Paid','#16a34a'); loadWithdrawals(null,'Pending'); }
     else toast('Error: '+(d.error||'Unknown'),'#ef4444');
   } catch(e){ toast('Network error','#ef4444'); }
 }
@@ -556,7 +556,7 @@ async function cancelOrder(orderId){
   if(!confirm('Cancel order '+orderId+'? Buyer will be refunded.')) return;
   try {
     const d = await fetch('/api/orders?action=cancel&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason:'Cancelled by admin'}) }).then(r=>r.json());
-    if(d.success){ toast('✅ Order cancelled','#16a34a'); loadOrders(null,'Pending'); loadStats(); }
+    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_cancelled',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:orderId,site_url:_o.site_url||'',amount:'$'+(_o.price||''),reason:'Cancelled by admin'});}catch(e){} toast('✅ Order cancelled','#16a34a'); loadOrders(null,'Pending'); loadStats(); }
   } catch(e){ toast('Error','#ef4444'); }
 }
 
@@ -564,7 +564,7 @@ async function adminConfirm(orderId){
   if(!confirm('Force complete order '+orderId+'?')) return;
   try {
     const d = await fetch('/api/orders?action=confirm&order_id='+orderId,{ method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }).then(r=>r.json());
-    if(d.success){ toast('✅ Order completed','#16a34a'); loadOrders(null,'Delivered'); loadStats(); }
+    if(d.success){ try{var _o=_allOrders.find(function(x){return x.order_id===orderId;})||{};if(window.UplyncioEmail&&_o.buyer_email)UplyncioEmail.queue('order_completed',_o.buyer_email,{name:_o.buyer_name||'Buyer',order_id:orderId,site_url:_o.site_url||'',published_url:_o.published_url||_o.live_url||'',amount:'$'+(_o.price||'')});}catch(e){} toast('✅ Order completed','#16a34a'); loadOrders(null,'Delivered'); loadStats(); }
   } catch(e){ toast('Error','#ef4444'); }
 }
 
@@ -946,5 +946,6 @@ function fix(){try{document.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,a,div,td,
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
 setTimeout(fix,900);setTimeout(fix,2500);})();
 </script>
-<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style></body>
+<style id="upl-hero-text">.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}</style><script src="/emails/notifications.js"></script>
+</body>
 </html>
