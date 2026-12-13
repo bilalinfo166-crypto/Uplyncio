@@ -444,7 +444,7 @@ av.textContent = initials.toUpperCase();
 <div style="display:flex;align-items:center;gap:10px">
 <div class="tb-ic" onclick="openInbox()" style="cursor:pointer;position:relative" title="Messages">
       &#128172;
-      <span id="inboxDot" style="display:none;position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:2px solid #fff"></span>
+      <span id="inboxDot" style="display:none;position:absolute;top:2px;right:2px;min-width:17px;height:17px;border-radius:50%;background:#ef4444;border:2px solid #fff;font-family:Arial,sans-serif;font-size:9px;font-weight:700;color:#fff;text-align:center;line-height:13px;padding:0 3px"></span>
 </div>
 <div class="tb-ic" style="position:relative;cursor:pointer" title="Notifications" onclick="toggleNotifPanel()" id="notifBellBtn">
       &#128276;
@@ -4707,9 +4707,8 @@ return sampleOrders.filter(function(o){ return o.unreadChat; }).length;
 function updateInboxDot(){
 var n = getTotalUnread();
 var dot = document.getElementById('inboxDot');
-var ndot = document.getElementById('notifDot');
-if(dot) dot.style.display = n>0?'block':'none';
-if(ndot) ndot.style.display = n>0?'block':'none';
+if(dot){ dot.style.display = n>0?'block':'none'; dot.textContent = n>9?'9+':n; }
+if(typeof renderNotifDot==='function') renderNotifDot();
 }
 function openInbox(){
 renderInboxList();
@@ -4837,6 +4836,7 @@ renderInboxList();
 var m=document.getElementById('inboxChatMessages');
 if(m) m.scrollTop=m.scrollHeight;
 sendNotification('new_message', o2, clientReply);
+addNotification('new_message','New Message from Client','Order '+(o2.taskId||o2.id)+': '+clientReply,'inbox:'+(o2.taskId||o2.id));
 },1800);
 }
 function chatAttachFile(inp){
@@ -5034,6 +5034,7 @@ var reply=replies[Math.floor(Math.random()*replies.length)];
 o2.chat.push({sender:'client',text:reply,timestamp:new Date().toISOString(),read:false});
 o2.unreadChat=true;
 OrderManager.save(sampleOrders);
+addNotification('new_message','New Message from Client','Order '+(o2.taskId||o2.id)+': '+reply,'inbox:'+(o2.taskId||o2.id));
 renderChatMessages(o2);
 updateInboxDot();
 var msgs2=document.getElementById('chatMessages');
@@ -6606,9 +6607,7 @@ sampleOrders = localOrders;
 OrderManager.save(sampleOrders);
 // Notify for new pending orders
 var newPending = supaOrders.filter(function(o){ return o.status==='acceptance'; });
-if(newPending.length > 0) {
-notifyNewOrder(newPending[0].id, newPending[0].site, newPending[0].publisherPrice);
-}
+newPending.slice(0,5).forEach(function(o){ notifyNewOrder(o.id, o.site, o.publisherPrice); });
 }
 } catch(e) {
 console.log('Orders sync error:', e.message);
@@ -7724,9 +7723,11 @@ const icons = {
 };
 return icons[type] || '🔔';
 }
-function addNotification(type, title, body, link) {
+function addNotification(type, title, body, link, key) {
+if(key && _notifs.some(function(n){ return n.key === key; })) return;
 var notif = {
-id: 'n_' + Date.now(),
+id: 'n_' + Date.now() + '_' + Math.floor(Math.random()*100000),
+key: key || null,
 type: type,
 title: title,
 body: body,
@@ -7774,8 +7775,8 @@ var timeAgo = getTimeAgo(n.time);
 return '<div onclick="clickNotif(\'' + n.id + '\')" style="padding:12px 16px;border-bottom:1px solid #f8faff;cursor:pointer;background:' + (n.read ? '#fff' : '#f0f4ff') + ';display:flex;gap:12px;align-items:flex-start" onmouseover="this.style.background=\'#f8faff\'" onmouseout="this.style.background=\'' + (n.read ? '#fff' : '#f0f4ff') + '\'">'
 + '<div style="font-size:20px;flex-shrink:0;line-height:1.3">' + getNotifIcon(n.type) + '</div>'
 + '<div style="flex:1;min-width:0">'
-+ '<div style="font-size:13px;font-weight:' + (n.read ? '600' : '700') + ';color:#0f172a;margin-bottom:2px">' + n.title + '</div>'
-+ '<div style="font-size:12px;color:#64748b;line-height:1.5">' + n.body + '</div>'
++ '<div style="font-size:13px;font-weight:' + (n.read ? '600' : '700') + ';color:#0f172a;margin-bottom:2px">' + bellEsc(n.title) + '</div>'
++ '<div style="font-size:12px;color:#64748b;line-height:1.5">' + bellEsc(n.body) + '</div>'
 + '<div style="font-size:11px;color:#94a3b8;margin-top:4px">' + timeAgo + '</div>'
 + '</div>'
 + (!n.read ? '<div style="width:8px;height:8px;border-radius:50%;background:#4f7cff;flex-shrink:0;margin-top:4px"></div>' : '')
@@ -7793,6 +7794,7 @@ function clickNotif(id) {
 var n = _notifs.find(function(x){ return x.id === id; });
 if (!n) return;
 n.read = true;
+if(n.key && n.key.indexOf('db:')===0 && typeof bellDbMarkRead==='function') bellDbMarkRead(n.key.slice(3));
 saveNotifs();
 renderNotifDot();
 renderNotifList();
@@ -7801,6 +7803,9 @@ closeNotifPanel();
 if (n.link === 'orders') showOrders();
 else if (n.link === 'settings') showSettings();
 else if (n.link === 'balance') showBalance();
+else if (n.link === 'sites') showMain();
+else if (n.link === 'inbox') openInbox();
+else if (n.link.indexOf('inbox:')===0){ openInbox(); var _oid=n.link.slice(6); setTimeout(function(){ try{ openInboxChat(_oid); }catch(e){} },150); }
 }
 }
 function toggleNotifPanel() {
@@ -7812,6 +7817,7 @@ closeNotifPanel();
 panel.style.display = 'flex';
 panel.style.flexDirection = 'column';
 renderNotifList();
+if(typeof bellPoll==='function') bellPoll();
 }
 }
 function closeNotifPanel() {
@@ -7819,7 +7825,7 @@ var panel = document.getElementById('notifPanel');
 if (panel) panel.style.display = 'none';
 }
 function markAllNotifsRead() {
-_notifs.forEach(function(n){ n.read = true; });
+_notifs.forEach(function(n){ if(!n.read && n.key && n.key.indexOf('db:')===0 && typeof bellDbMarkRead==='function') bellDbMarkRead(n.key.slice(3)); n.read = true; });
 saveNotifs();
 renderNotifDot();
 renderNotifList();
@@ -7834,8 +7840,8 @@ closeNotifPanel();
 });
 // Auto-add notifications when key events happen
 function notifyNewOrder(orderId, siteUrl, price) {
-addNotification('new_order', 'New Order Received!', 
-'Order ' + orderId + ' for ' + siteUrl + ' — $' + price, 'orders');
+addNotification('new_order', 'New Order Received!',
+'Order ' + orderId + ' for ' + siteUrl + ' — $' + price, 'orders', 'order:' + orderId + ':new');
 }
 function notifyOrderCancelled(orderId) {
 addNotification('order_cancelled', 'Order Cancelled', 
@@ -7843,7 +7849,7 @@ addNotification('order_cancelled', 'Order Cancelled',
 }
 function notifyNewMessage(buyerName, orderId) {
 addNotification('new_message', 'New Message from ' + buyerName,
-'You have an unread message on order ' + orderId + '. Tap to reply.', 'orders');
+'You have an unread message on order ' + orderId + '. Tap to reply.', 'inbox:' + orderId);
 }
 function notifyPayment(amount) {
 addNotification('payment', 'Payment Received!',
@@ -7851,11 +7857,11 @@ addNotification('payment', 'Payment Received!',
 }
 function notifySiteApproved(siteUrl) {
 addNotification('site_approved', 'Site Approved!',
-siteUrl + ' is now live on the marketplace.', null);
+siteUrl + ' is now live on the marketplace.', 'sites');
 }
 function notifySiteRejected(siteUrl, reason) {
 addNotification('site_rejected', 'Site Needs Review',
-siteUrl + ' — ' + (reason || 'Please check requirements.'), null);
+siteUrl + ' — ' + (reason || 'Please check requirements.'), 'sites');
 }
 function notifyBadge(badge) {
 addNotification('badge', 'Badge Earned! ' + badge,
@@ -7863,6 +7869,154 @@ addNotification('badge', 'Badge Earned! ' + badge,
 }
 // Load on startup
 loadNotifs();
+
+// ── BELL POLLING ENGINE (13 Dec 2026) ──
+// Har publisher account: site approve/reject, new order, order update aur
+// client message bell par show hota hai. Sources: publisher_sites + orders
+// (status change snapshot se) aur notifications table (buyer/admin insert).
+var _bellBusy = false, _bellUuid = null;
+function bellEsc(s){ return window.escapeHtml ? escapeHtml(String(s==null?'':s)) : String(s==null?'':s); }
+function bellIdentity(){
+  var uid = localStorage.getItem('uplyncio_currentUid') || '';
+  var user = {}; try{ user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}'); }catch(e){}
+  return { uid: uid, email: (user.email||'').toLowerCase(), name: user.name||'Publisher' };
+}
+function bellHeaders(){
+  var token=''; try{ token = localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
+  return {'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
+}
+function bellIsUuid(v){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||'')); }
+async function bellResolveUuid(idn){
+  if(_bellUuid) return _bellUuid;
+  if(bellIsUuid(idn.uid)){ _bellUuid = idn.uid; return _bellUuid; }
+  if(!idn.email) return null;
+  try{
+    var r = await fetch(_SB_URL2+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(idn.email)+'&limit=1',{headers:bellHeaders()});
+    var d = await r.json();
+    if(Array.isArray(d) && d[0] && bellIsUuid(d[0].id)) _bellUuid = d[0].id;
+  }catch(e){}
+  return _bellUuid;
+}
+function bellDbMarkRead(dbId){
+  if(!dbId) return;
+  var h = bellHeaders(); h['Prefer']='return=minimal';
+  fetch(_SB_URL2+'/rest/v1/notifications?id=eq.'+encodeURIComponent(dbId),{method:'PATCH',headers:h,body:JSON.stringify({read:true})}).catch(function(){});
+}
+function bellSnapKey(idn){ return 'uplyncio_bell_snap_' + (idn.uid || idn.email || 'guest'); }
+function bellRecent(iso, days){
+  if(!iso) return false;
+  var t = Date.parse(iso); if(isNaN(t)) return false;
+  return (Date.now()-t) < days*86400000;
+}
+async function bellPoll(){
+  if(_bellBusy) return;
+  var idn = bellIdentity();
+  if((!idn.uid || idn.uid==='guest') && !idn.email) return;
+  _bellBusy = true;
+  try{
+    var snap = null;
+    try{ snap = JSON.parse(localStorage.getItem(bellSnapKey(idn))||'null'); }catch(e){}
+    var firstRun = !snap;
+    if(firstRun) snap = {sites:{}, orders:{}};
+    snap.sites = snap.sites||{}; snap.orders = snap.orders||{};
+    var ors = [];
+    if(idn.uid && idn.uid!=='guest') ors.push('publisher_id.eq.'+idn.uid);
+    if(idn.email) ors.push('publisher_email.eq.'+idn.email);
+    var orParam = encodeURIComponent('('+ors.join(',')+')');
+    // 1) Sites: approve / reject
+    try{
+      var rs = await fetch(_SB_URL2+'/rest/v1/publisher_sites?select=domain,status,review_reason,rejection_reason,reviewed_at,price&or='+orParam+'&order=reviewed_at.desc.nullslast&limit=300',{headers:bellHeaders()});
+      var sites = await rs.json();
+      if(Array.isArray(sites)){
+        sites.forEach(function(s){
+          var d = String(s.domain||'').toLowerCase(); if(!d) return;
+          var st = String(s.status||'');
+          var prev = snap.sites[d];
+          var changed = prev !== undefined && prev !== st;
+          var recentFirst = firstRun && bellRecent(s.reviewed_at, 7);
+          if((changed || recentFirst) && /^live$/i.test(st)){
+            addNotification('site_approved','Site Approved! 🎉', d+' is now live on the marketplace. Buyers can place orders.','sites','site:'+d+':Live:'+(s.reviewed_at||''));
+          } else if((changed || recentFirst) && /^rejected$/i.test(st)){
+            addNotification('site_rejected','Site Not Approved', d+' — '+((s.review_reason||s.rejection_reason)||'Please check the requirements and resubmit.'),'sites','site:'+d+':Rejected:'+(s.reviewed_at||''));
+          }
+          snap.sites[d] = st;
+        });
+      }
+    }catch(e){}
+    // 2) Orders: new order + status update
+    try{
+      var ro = await fetch(_SB_URL2+'/rest/v1/orders?select=*&or='+orParam+'&order=created_at.desc&limit=100',{headers:bellHeaders()});
+      var orders = await ro.json();
+      if(Array.isArray(orders)){
+        orders.forEach(function(o){
+          var oid = o.tracking_id || o.order_id || o.id; if(!oid) return;
+          var st = String(o.status||'');
+          var prev = snap.orders[oid];
+          var isNew = prev === undefined;
+          if(isNew && (!firstRun || bellRecent(o.created_at,7))){
+            addNotification('new_order','New Order Received! 🛒','Order '+oid+' for '+(o.site_url||'your site')+(o.publisher_price!=null?' — your earnings $'+o.publisher_price:''),'orders','order:'+oid+':new');
+          } else if(!isNew && prev !== st){
+            var t = /cancel/i.test(st) ? 'order_cancelled' : /complet/i.test(st) ? 'order_completed' : 'new_message';
+            addNotification(t,'Order Update — '+st,'Order '+oid+' for '+(o.site_url||'')+' is now '+st+'.','orders','order:'+oid+':'+st);
+          }
+          snap.orders[oid] = st;
+        });
+      }
+    }catch(e){}
+    // 3) notifications table: buyer/admin ki taraf se bell + client message chat mein
+    try{
+      var uuid = await bellResolveUuid(idn);
+      if(uuid){
+        var rn = await fetch(_SB_URL2+'/rest/v1/notifications?select=id,title,message,icon,read,created_at&user_id=eq.'+encodeURIComponent(uuid)+'&order=created_at.desc&limit=50',{headers:bellHeaders()});
+        var rows = await rn.json();
+        if(Array.isArray(rows)){
+          rows.slice().reverse().forEach(function(n){
+            var key = 'db:'+n.id;
+            if(_notifs.some(function(x){ return x.key===key; })) return;
+            var title = String(n.title||'Notification');
+            var msg = String(n.message||'');
+            var oidM = (title+' '+msg).match(/UPL-\d{4}-\d+/);
+            var isMsg = /message|revision/i.test(title);
+            var type = /order/i.test(title) ? 'new_order' : isMsg ? 'new_message' : /approved/i.test(title) ? 'site_approved' : /not approved|rejected/i.test(title) ? 'site_rejected' : 'system';
+            var link = isMsg && oidM ? 'inbox:'+oidM[0] : type==='new_order' ? 'orders' : (type==='site_approved'||type==='site_rejected') ? 'sites' : null;
+            var notif = {id:'n_db_'+n.id, key:key, type:type, title:title, body:msg, link:link, time:n.created_at||new Date().toISOString(), read:!!n.read};
+            _notifs.unshift(notif);
+            if(isMsg && oidM) bellInjectChat(oidM[0], msg, n.created_at);
+          });
+          _notifs.sort(function(a,b){ return String(b.time).localeCompare(String(a.time)); });
+          if(_notifs.length>50) _notifs = _notifs.slice(0,50);
+          saveNotifs(); renderNotifDot(); renderNotifList();
+        }
+      }
+    }catch(e){}
+    try{ localStorage.setItem(bellSnapKey(idn), JSON.stringify(snap)); }catch(e){}
+  } finally { _bellBusy = false; }
+}
+function bellInjectChat(orderId, msg, iso){
+  try{
+    if(!Array.isArray(sampleOrders)) return;
+    var text = String(msg||'');
+    var parts = text.split(/\n\s*\n/);
+    if(parts.length>1) text = parts.slice(1).join('\n\n').trim();
+    if(!text) return;
+    var o = sampleOrders.find(function(x){ return x.id===orderId || x.taskId===orderId || x.tracking_id===orderId; });
+    if(!o){
+      o = {id:orderId, taskId:orderId, tracking_id:orderId, siteUrl:'', site:'', type:'Guest Post', status:'acceptance', chat:[], createdAt:iso||new Date().toISOString()};
+      sampleOrders.unshift(o);
+    }
+    if(!o.chat) o.chat = [];
+    if(o.chat.some(function(m){ return m.sender==='client' && m.text===text; })) return;
+    o.chat.push({sender:'client', text:text, timestamp:iso||new Date().toISOString(), read:false});
+    o.unreadChat = true;
+    if(window.OrderManager) OrderManager.save(sampleOrders);
+    if(typeof updateInboxDot==='function') updateInboxDot();
+    if(typeof renderInboxList==='function') renderInboxList();
+  }catch(e){}
+}
+setTimeout(function(){ bellPoll(); }, 2500);
+setInterval(function(){ if(!document.hidden) bellPoll(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) bellPoll(); });
+
 // Demo: add welcome notif if first time
 (function(){
 var uid = localStorage.getItem('uplyncio_currentUid') || '';
