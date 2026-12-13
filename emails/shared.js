@@ -73,10 +73,16 @@ export function emailFooter() {
           <a href="https://www.instagram.com/uplyncio" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">ig</a>
         </td>
         <td style="padding-right:8px">
-          <a href="https://wa.me/923001234567" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">wa</a>
+          <a href="https://www.youtube.com/@uplyncio" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">yt</a>
         </td>
         <td>
-          <a href="https://twitter.com/uplyncio" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">𝕏</a>
+          <a href="https://x.com/uplyncio" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">𝕏</a>
+        </td>
+        <td style="padding-right:8px">
+          <a href="https://www.pinterest.com/uplyncio/" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">pin</a>
+        </td>
+        <td>
+          <a href="https://www.tiktok.com/@uplyncio1" style="display:inline-block;width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);text-align:center;line-height:30px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none">tt</a>
         </td>
       </tr>
     </table>
