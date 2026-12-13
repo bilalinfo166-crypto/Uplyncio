@@ -436,4 +436,16 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
 <script src="/chatbot.js?v=13" defer></script>
-<link rel="stylesheet" href="/mobile.css?v=3"></body></html>
+<link rel="stylesheet" href="/mobile.css?v=3"><style id="upl-blog-cards-compact">
+/* Blog cards compact, 4 per row desktop (Bilal 2026-12-13) */
+main .wrap{max-width:1240px!important}
+main .grid{grid-template-columns:repeat(4,1fr)!important;gap:16px!important;margin:18px 0!important;align-items:stretch}
+main .grid .card{padding:14px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important}
+main .grid .card .meta{font-size:12px!important;margin:0 0 8px!important;line-height:1.4!important}
+main .grid .card h3{font-size:16px!important;line-height:1.35!important;margin:0 0 8px!important}
+main .grid .card h3 img{height:130px!important;object-fit:cover!important;border-radius:10px!important;margin-bottom:10px!important}
+main .grid .card h3 a{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+main .grid .card>p:not(.meta){font-size:13.5px!important;line-height:1.55!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1024px){main .grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:640px){main .grid{grid-template-columns:1fr!important}main .grid .card h3 img{height:170px!important}}
+</style></body></html>
