@@ -195,5 +195,5 @@
  .nav-logo{font-size:18px!important}
 }
 /* Blog article images: contained, not corner-to-corner (2026-12-13) */
-.wrap figure{max-width:720px!important;margin:28px auto!important}
-.wrap figure img,article figure img{width:100%!important;max-width:720px!important;height:auto!important;max-height:none!important;object-fit:cover!important;border-radius:16px!important;display:block!important;margin:0 auto!important}
+body>figure,.wrap figure{max-width:720px!important;margin:28px auto!important}
+body>figure img,.wrap figure img,article figure img{width:100%!important;max-width:720px!important;height:auto!important;max-height:none!important;object-fit:cover!important;border-radius:16px!important;display:block!important;margin:0 auto!important}
