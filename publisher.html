@@ -676,7 +676,7 @@ av.textContent = initials.toUpperCase();
 <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;margin-bottom:12px;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:var(--wh);border:1.5px solid var(--br);border-radius:9px;padding:8px 14px;transition:border-color .2s" onfocusin="this.style.borderColor='var(--ac)'" onfocusout="this.style.borderColor='var(--br)'">
 <span style="color:var(--mu);font-size:15px">🔍</span>
-<input id="siteSearch" type="text" placeholder="Search your site by URL — result appears instantly..." oninput="clearTimeout(window._pubSrchT);window._pubSrchT=setTimeout(applyFilters,30)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="border:none;outline:none;font-size:13px;font-family:inherit;color:var(--tx);background:transparent;flex:1">
+<input id="siteSearch" type="text" placeholder="Search your site by URL — result appears instantly..." oninput="clearTimeout(window._pubSrchT);window._pubSrchT=setTimeout(applyFilters,30)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="border:none;outline:none;font-size:13px;font-family:inherit;color:var(--tx);background:transparent;flex:1" name="uplyncio-site-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
 <button onclick="applyFilters()" style="padding:5px 14px;background:var(--ac);color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">Search</button>
 </div>
 <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);white-space:nowrap">
@@ -2100,10 +2100,10 @@ av.textContent = initials.toUpperCase();
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
 <h1 style="font-family:'Manrope',sans-serif;font-size:26px;font-weight:800;color:var(--tx)">Orders</h1>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<input id="oFilterTracking" type="text" placeholder="🔍 Tracking ID" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:170px">
-<input id="oFilterUrl" type="text" placeholder="🔍 Site URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-<input id="oFilterPromoted" type="text" placeholder="🔍 Promoted URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:160px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-<input id="oFilterAnchor" type="text" placeholder="🔍 Anchor text" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
+<input id="oFilterTracking" type="text" placeholder="🔍 Tracking ID" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:170px" name="uplyncio-order-tracking" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
+<input id="oFilterUrl" type="text" placeholder="🔍 Site URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-site" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
+<input id="oFilterPromoted" type="text" placeholder="🔍 Promoted URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:160px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-promoted" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
+<input id="oFilterAnchor" type="text" placeholder="🔍 Anchor text" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-anchor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
 </div>
 </div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">
@@ -6981,7 +6981,7 @@ setTimeout(function(){el.remove();},3000);
 <div style="padding:10px 14px;border-bottom:1px solid #f1f5f9;flex-shrink:0">
 <div style="display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px">
 <span style="color:#94a3b8;font-size:14px">🔍</span>
-<input id="inboxSearch" type="text" placeholder="Search conversations..." oninput="renderInboxList()" style="border:none;outline:none;font-size:13px;font-family:inherit;color:#0f172a;background:transparent;width:100%">
+<input id="inboxSearch" type="text" placeholder="Search conversations..." oninput="renderInboxList()" style="border:none;outline:none;font-size:13px;font-family:inherit;color:#0f172a;background:transparent;width:100%" name="uplyncio-inbox-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
 </div>
 </div>
 <div id="inboxList" style="flex:1;overflow-y:auto"></div>
@@ -8887,7 +8887,7 @@ window._renderCompeteOpp=function(){
   el.style.display='block';
   el.innerHTML='<div style="font-size:15px;font-weight:800;color:#9a3412;margin-bottom:4px">⚔️ Sites you can compete for</div>'
     +'<div style="font-size:12.5px;color:#7c2d12;margin-bottom:12px">These sites are listed by other publishers. Click a site to see its current price — list it at a lower price to win it. Your competing price can be edited before you submit.</div>'
-    +'<input id="oppSearch" type="text" placeholder="Search a site to compete for…" oninput="window._oppFilter(this.value)" style="width:100%;max-width:420px;padding:9px 12px;border:1.5px solid #fed7aa;border-radius:9px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:12px">'
+    +'<input id="oppSearch" type="text" placeholder="Search a site to compete for…" oninput="window._oppFilter(this.value)" style="width:100%;max-width:420px;padding:9px 12px;border:1.5px solid #fed7aa;border-radius:9px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:12px" name="uplyncio-compete-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">'
     +'<div id="oppList"><div style="font-size:13px;color:#9a3412">Loading compete opportunities…</div></div>';
   loadOpp().then(function(){window._oppFilter('');});
 };
@@ -8954,6 +8954,20 @@ window._oppSubmit=async function(i,btn){
     alert('Could not compete right now — please try again.');
   }
 };
+})();
+</script>
+<script>
+/* Stop browser autofill putting saved email/name into publisher search boxes on refresh */
+(function(){
+  var ids=['siteSearch','inboxSearch','oppSearch','oFilterTracking','oFilterUrl','oFilterPromoted','oFilterAnchor'];
+  function clearSearch(){
+    ids.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && document.activeElement!==el){ el.value=''; }
+    });
+  }
+  document.addEventListener('DOMContentLoaded',function(){ clearSearch(); setTimeout(clearSearch,300); setTimeout(clearSearch,1000); });
+  window.addEventListener('pageshow',function(){ clearSearch(); setTimeout(clearSearch,300); });
 })();
 </script>
 </body>
