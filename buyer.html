@@ -1090,7 +1090,7 @@ return _localSitesCache;
 var _sbFetching = false;
 var _SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role&status=in.(Live,live,Approved,approved,Active,active)&order=da.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
+function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
 function fetchSitesFromSupabase(){
 if(_sbFetching) return;
 _sbFetching = true;
@@ -1158,7 +1158,7 @@ var aT=a.isTeamSite?1:0, bT=b.isTeamSite?1:0;
 if(aT!==bT) return bT-aT;
 var aV=a._vf?1:0, bV=b._vf?1:0;
 if(aV!==bV) return bV-aV;
-return (a.gP||0)-(b.gP||0);
+return ((b.traffic||0)-(a.traffic||0))||((a.gP||0)-(b.gP||0));
 });
 applyFilters();
 updateLiveSiteCount();
