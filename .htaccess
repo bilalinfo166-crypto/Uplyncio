@@ -14,6 +14,16 @@ RewriteRule \.htm$ - [G,L]
 RewriteRule ^blogger-outreach(\.html)?/?$ /blogger-outreach-service.html [R=301,L]
 RewriteRule ^privacy-policy(\.html)?/?$ /privacy.html [R=301,L]
 
+
+# Full-title slug migration 2026-12-13 (301 old article URLs)
+RewriteRule ^blog\-backlink\-sites(\.html)?/?$ /blog-backlink-sites-how-to-find-quality-websites-for-backlinks.html [R=301,L]
+RewriteRule ^blog\-best\-guest\-post\-marketplaces(\.html)?/?$ /blog-best-guest-post-marketplaces-compared.html [R=301,L]
+RewriteRule ^blog\-free\-guest\-posting\-sites(\.html)?/?$ /blog-free-guest-posting-sites-for-backlinks-how-to-judge-them.html [R=301,L]
+RewriteRule ^blog\-guest\-post\-outreach(\.html)?/?$ /blog-guest-post-outreach-how-to-pitch-editors-and-earn-links.html [R=301,L]
+RewriteRule ^blog\-high\-authority\-backlinks(\.html)?/?$ /blog-high-authority-backlinks-how-to-judge-real-quality.html [R=301,L]
+RewriteRule ^blog\-online\-presence\-management(\.html)?/?$ /blog-online-presence-management-a-complete-guide-for-brands.html [R=301,L]
+RewriteRule ^blog\-outreach\-seo(\.html)?/?$ /blog-outreach-seo-how-blogger-guest-post-outreach-earn-links.html [R=301,L]
+
 # Canonical URL format is .html (sitemap + canonical tags + internal links).
 # Clean/extensionless URLs 301 to the .html version so Google indexes one URL.
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
