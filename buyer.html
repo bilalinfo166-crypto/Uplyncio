@@ -2335,7 +2335,7 @@ function notifyPaymentEvent(ok,amount,method,reason,txn,status){
 try{
 var u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 var bal=parseFloat(localStorage.getItem('uplyncio_balance')||'0');
-var d={name:u.name||'Buyer',buyer_email:u.email||'',amount:'$'+Number(amount||0).toFixed(2),balance:'$'+(ok?bal+Number(amount||0):bal).toFixed(2),method:method||'USDT TRC20',reason:reason||'—',transaction_id:txn||'—',date:new Date().toLocaleString('en-GB'),status:status||(ok?'Received — verification pending':'Failed')};
+var _fee=Number(amount||0)*0.06;var d={name:u.name||'Buyer',buyer_email:u.email||'',invoice_id:'INV-'+Date.now().toString(36).toUpperCase(),amount:'$'+Number(amount||0).toFixed(2),fee:'$'+_fee.toFixed(2),total:'$'+(Number(amount||0)+_fee).toFixed(2),balance:'$'+(ok?bal+Number(amount||0):bal).toFixed(2),method:method||'USDT TRC20',reason:reason||'—',transaction_id:txn||'—',date:new Date().toLocaleString('en-GB'),status:status||(ok?'Received — verification pending':'Failed')};
 if(window.UplyncioEmail){
  if(u.email)UplyncioEmail.queue(ok?'payment_added_success':'payment_failed',u.email,d);
  UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,d);
