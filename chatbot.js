@@ -226,7 +226,7 @@
     pill.innerHTML = '<button id="ace-help-main" type="button" aria-label="Open chat">Need Help</button>' +
       '<button id="ace-help-close" type="button" aria-label="Hide Need Help" title="Hide">×</button>';
     var btn = document.createElement('button');
-    btn.id = 'ace-btn'; btn.type = 'button'; btn.title = 'Chat with Max'; btn.setAttribute('aria-label', 'Open chat');
+    btn.id = 'ace-btn'; btn.type = 'button'; btn.title = 'Chat with Lio'; btn.setAttribute('aria-label', 'Open chat');
     btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span id="ace-icon">' + ICON_CHAT + '</span><span id="ace-badge">1</span>';
     launcher.appendChild(pill);
@@ -234,7 +234,7 @@
     var box = document.createElement('div');
     box.id = 'ace-box';
     box.innerHTML =
-      '<div id="ace-head"><div id="ace-av">🤖</div><div id="ace-info"><h4>Max — Uplyncio Assistant</h4><p>● Typically replies in seconds</p></div>' +
+      '<div id="ace-head"><div id="ace-av">🤖</div><div id="ace-info"><h4>Lio — Uplyncio Assistant</h4><p>● Typically replies in seconds</p></div>' +
       '<button class="ace-hbtn" id="ace-close" title="Close">✕</button></div>' +
       '<div id="ace-msgs"></div><div id="ace-quick"></div>' +
       '<div id="ace-input-wrap"><textarea id="ace-input" placeholder="Ask about orders, publishing, SEO..." rows="1"></textarea>' +
@@ -267,7 +267,7 @@
       btn.querySelector('#ace-icon').innerHTML = OPEN ? ICON_CLOSE : ICON_CHAT;
       var badge = document.getElementById('ace-badge'); if (badge) badge.style.display = 'none';
       if (OPEN && MSGS.length === 0) {
-        append('bot', "Hey there! 👋 I'm **Max**, your Uplyncio assistant. Ask me about buying links, listing your site, orders, payments — or anything SEO.");
+        append('bot', "Hey there! 👋 I'm **Lio**, your Uplyncio assistant. Ask me about buying links, listing your site, orders, payments — or anything SEO.");
         quick(QUICK);
       }
       if (OPEN) setTimeout(function () { document.getElementById('ace-input').focus(); }, 150);
