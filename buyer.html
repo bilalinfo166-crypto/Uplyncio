@@ -2622,6 +2622,9 @@ if(o.status==='Pending'||o.status==='Accepted'){
 if(o.status==='Delivered'||o.status==='In Progress'){
   actions += '<button onclick="buyerOpenDispute(\''+oid+'\')" style="padding:7px 14px;background:#fff7ed;color:#f59e0b;border:1px solid #fde68a;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">⚖️ Dispute</button>';
 }
+if(o.status!=='Completed'&&o.status!=='Cancelled'){
+  actions += '<button onclick="buyerMessagePublisher(\''+oid+'\')" style="padding:7px 14px;background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">💬 Message Publisher</button>';
+}
 if(o.status==='Completed'&&o.live_url){
   actions += '<a href="'+o.live_url+'" target="_blank" style="display:inline-block;padding:7px 14px;background:#dcfce7;color:#16a34a;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-right:6px">🔗 View Live</a>';
 }
@@ -2676,6 +2679,7 @@ var _ro=orders.find(function(o){return (o.tracking_id||o.order_id||o.id)===order
 orders = orders.map(function(o){ if((o.tracking_id||o.order_id||o.id)===orderId) o.status='Revision Requested'; return o; });
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders));
 try{if(window.UplyncioEmail){var _rd={name:_ro.publisher_name||'Publisher',order_id:orderId,site_url:_ro.site_url||_ro.site||_ro.domain||'',revision_notes:note,deadline:_ro.deadline||'',buyer_email:_ro.buyer_email||'',publisher_email:_ro.publisher_email||''};if(_ro.publisher_email)UplyncioEmail.queue('order_revision_requested',_ro.publisher_email,_rd);UplyncioEmail.queue('admin_revision_requested',UplyncioEmail.adminEmail,_rd);}}catch(e){}
+_pubNotify(_ro.publisher_id,_ro.publisher_email,'💬 Client message — revision requested','Order '+orderId+' · '+(_ro.site_url||_ro.site||_ro.domain||'')+'\n\n'+note,'💬');
 toast('🔄 Revision requested. Publisher will be notified.','#8b5cf6');
 renderOrders();
 }
@@ -4111,6 +4115,36 @@ var v = el.value.replace(/\D/g,'').substring(0,4);
 if(v.length >= 2) v = v.substring(0,2)+' / '+v.substring(2);
 el.value = v;
 }
+
+/* Publisher bell notification (notifications table) — new order / client message */
+async function _pubNotify(publisherId,publisherEmail,title,message,icon){
+ try{
+  var SB=(typeof SUPABASE_URL!=='undefined')?SUPABASE_URL:'https://ridafwpazwqjhimecyyl.supabase.co';
+  var KEY=(typeof SUPABASE_ANON_KEY!=='undefined')?SUPABASE_ANON_KEY:'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+  var h={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+  var uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(publisherId||''))?publisherId:null;
+  if(!uuid&&publisherEmail){
+   var r=await fetch(SB+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(String(publisherEmail).toLowerCase())+'&limit=1',{headers:h});
+   var d=await r.json(); if(Array.isArray(d)&&d[0])uuid=d[0].id;
+  }
+  if(!uuid)return false;
+  var h2=Object.assign({},h,{'Prefer':'return=minimal'});
+  var r2=await fetch(SB+'/rest/v1/notifications',{method:'POST',headers:h2,body:JSON.stringify({user_id:uuid,title:title,message:message,icon:icon||'🔔'})});
+  return r2.ok;
+ }catch(e){ return false; }
+}
+async function buyerMessagePublisher(orderId){
+ var msg=prompt('Message to publisher (order '+orderId+'):');
+ if(!msg||!msg.trim())return;
+ msg=msg.trim();
+ var orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
+ var o=orders.find(function(x){return (x.tracking_id||x.order_id||x.id)===orderId;})||{};
+ var site=o.site_url||o.site||o.domain||'';
+ var buyerName=o.buyer_name||'Buyer';
+ var ok=await _pubNotify(o.publisher_id,o.publisher_email,'💬 New message from client','Order '+orderId+(site?' · '+site:'')+'\n\n'+msg,'💬');
+ try{if(window.UplyncioEmail&&o.publisher_email)UplyncioEmail.queue('publisher_new_message',o.publisher_email,{name:o.publisher_name||'Publisher',buyer_name:buyerName,order_id:orderId,site_url:site,message:msg});}catch(e){}
+ toast(ok?'💬 Message sent — publisher notified (bell + email)':'💬 Message sent — publisher notified by email','#4f7cff');
+}
 async function placeOrderSuccess(price, payMethod){
 setTimeout(checkBuyerBadge, 500);
 var site = selectedSite;
@@ -4176,6 +4210,7 @@ orders.unshift({...orderData, order_id: orderId, tracking_id: orderId, id: order
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders.slice(0,200)));
 
 try{if(window.UplyncioEmail){var _ed={name:userData.name||'Buyer',order_id:orderId,site_url:site.url||'',service_type:orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,target_url:orderData.target_url,anchor_text:orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);}}catch(e){}
+_pubNotify(orderData.publisher_id,orderData.publisher_email,'🛒 New order '+orderId,'Order '+orderId+' for '+(site.url||'your site')+' — your earnings $'+orderData.publisher_price+'. Open Orders to accept.','🛒');
 addBuyerNotification('order_placed', '✅ Order Placed! ' + orderId,
 'Your order on ' + (site.url||'') + ' is pending publisher acceptance. We\'ll notify you when they respond.', 'orders');
 closePaymentModal();
