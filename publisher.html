@@ -779,6 +779,7 @@ av.textContent = initials.toUpperCase();
 <li><b>No spam:</b> spammy, penalised or low-quality sites are rejected.</li>
 <li><b>No duplicates:</b> a site already listed on Uplyncio cannot be added again.</li>
 <li><b>Compete system:</b> if a site is already listed by another publisher, you can compete with a lower price — the lower price wins the listing.</li>
+<li><b>Sample post:</b> if you add a sample post, it must be a link from the same domain as the site you are adding — a sample from another website will be rejected with the reason shown. Buyers see your sample post in the site dropdown.</li>
 <li><b>Pending review:</b> every new site first goes to Pending Review. After our Ahrefs check it is approved or rejected, and the reason is shown with the site.</li>
 <li><b>Every 15 days:</b> all sites are re-checked (DR, traffic, ranked keywords) and updated, and you receive an email report showing which sites were approved or rejected and why.</li>
 </ul>
@@ -2296,44 +2297,50 @@ document.getElementById('links').appendChild(d);
 var inp=d.querySelector('input');
 if(inp) inp.focus();
 }
-function validateSampleLink(input){
-var siteUrl = (document.getElementById('urlIn')?document.getElementById('urlIn').value:'').toLowerCase().trim();
-siteUrl = siteUrl.replace(/https?:\/\//,'').replace(/\/$/,'').split('/')[0];
-var val = input.value.toLowerCase().trim();
-if(!siteUrl || !val){ 
-input.style.borderColor='';
-return; 
+function _hostOf(v){
+var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
+return h;
 }
-// Extract domain from entered URL
-var entered = val.replace(/https?:\/\//,'').split('/')[0];
-var isMatch = entered === siteUrl || entered.endsWith('.'+siteUrl) || siteUrl.endsWith('.'+entered);
-if(val && !isMatch){
+function sampleMatchesDomain(siteUrl, sampleUrl){
+if(!sampleUrl||!String(sampleUrl).trim()) return true;
+var site=_hostOf(siteUrl), sample=_hostOf(sampleUrl);
+if(!site||!sample) return false;
+return sample===site || sample.endsWith('.'+site) || site.endsWith('.'+sample);
+}
+function sampleMismatchReason(siteUrl, sampleUrl){
+return 'Sample post rejected: sample domain "'+_hostOf(sampleUrl)+'" does not match the site domain "'+_hostOf(siteUrl)+'". The sample post must be a link from '+_hostOf(siteUrl)+' itself.';
+}
+function validateSampleLink(input){
+var siteUrl = document.getElementById('urlIn')?document.getElementById('urlIn').value:'';
+var val = input.value.trim();
+var err=document.getElementById('linksError');
+if(!_hostOf(siteUrl) || !val){
+input.style.borderColor=''; input.style.background='';
+if(err) err.style.display='none';
+return;
+}
+if(!sampleMatchesDomain(siteUrl,val)){
 input.style.borderColor='#ef4444';
 input.style.background='#fef2f2';
-var err=document.getElementById('linksError');
-if(err){ err.textContent='⚠️ URL must be from your site: '+siteUrl; err.style.display='block'; }
+if(err){ err.textContent='⚠️ '+sampleMismatchReason(siteUrl,val); err.style.display='block'; }
 } else {
-input.style.borderColor = val ? '#16a34a' : '';
-input.style.background = val ? '#f0fdf4' : '';
-var err=document.getElementById('linksError');
+input.style.borderColor='#16a34a';
+input.style.background='#f0fdf4';
 if(err) err.style.display='none';
 }
 }
 function validateAllSampleLinks(){
-var siteUrl = (document.getElementById('urlIn')?document.getElementById('urlIn').value:'').toLowerCase().trim();
-siteUrl = siteUrl.replace(/https?:\/\//,'').replace(/\/$/,'').split('/')[0];
-if(!siteUrl) return true; // No URL set yet, skip validation
+var siteUrl = document.getElementById('urlIn')?document.getElementById('urlIn').value:'';
+if(!_hostOf(siteUrl)) return true;
 var inputs = document.querySelectorAll('#links .lf');
-var hasError = false;
+var bad=null;
 inputs.forEach(function(inp){
-if(!inp.value.trim()) return; // Skip empty
-var entered = inp.value.toLowerCase().replace(/https?:\/\//,'').split('/')[0];
-var isMatch = entered===siteUrl || entered.endsWith('.'+siteUrl) || siteUrl.endsWith('.'+entered);
-if(!isMatch){ hasError=true; inp.style.borderColor='#ef4444'; inp.style.background='#fef2f2'; }
+if(!inp.value.trim()) return;
+if(!sampleMatchesDomain(siteUrl,inp.value)){ if(!bad) bad=inp.value.trim(); inp.style.borderColor='#ef4444'; inp.style.background='#fef2f2'; }
 });
-if(hasError){
+if(bad){
 var err=document.getElementById('linksError');
-if(err){ err.textContent='⚠️ All sample article links must be from your site: '+siteUrl; err.style.display='block'; }
+if(err){ err.textContent='⚠️ '+sampleMismatchReason(siteUrl,bad); err.style.display='block'; }
 return false;
 }
 return true;
@@ -2798,6 +2805,9 @@ if(_currentUser.email === 'info@uplyncio.com'){ siteRole = 'Uplyncio Team'; }
 // Get special requirements from textarea
 var reqTextarea = document.querySelector('textarea.ta');
 var reqVal = reqTextarea ? reqTextarea.value.trim() : '';
+// Sample post links (validated above to match this site's domain) — first one is shown to buyers
+var sampleLinks = Array.prototype.map.call(document.querySelectorAll('#links .lf'),function(i){return i.value.trim();}).filter(Boolean);
+var samplePostVal = sampleLinks.length ? (sampleLinks[0].indexOf('http')===0?sampleLinks[0]:'https://'+sampleLinks[0]) : '';
 var site = {
 url: url.replace(/https?:\/\//, ''),
 da: daVal, dr: drVal, traffic: trVal,
@@ -2809,6 +2819,7 @@ role: siteRole,
 isTeamSite: (siteRole === 'Uplyncio Team'),
 publisherUid: localStorage.getItem('uplyncio_currentUid')||'',
 wordCount: wordCount,
+samplePost: samplePostVal,
 requirements: reqVal,
 req: reqVal,
 id: Date.now()
@@ -2831,7 +2842,7 @@ if(window._editingId){
   if(idx>-1){
     site.id=window._editingId;
     site.status = mySites[idx].status || 'pending';
-    ['organicKeywords','keywords','domainAge','samplePost','updatedAt','createdAt','tat','competeWonAt','competePrevPublisher','competePrevPrice','rejectReason','_prevStatus','_fromSB'].forEach(function(k){ if(site[k]===undefined||site[k]==='') site[k]=mySites[idx][k]; });
+    ['organicKeywords','keywords','domainAge','updatedAt','createdAt','tat','competeWonAt','competePrevPublisher','competePrevPrice','rejectReason','_prevStatus','_fromSB'].forEach(function(k){ if(site[k]===undefined||site[k]==='') site[k]=mySites[idx][k]; });
     site.updatedAt=new Date().toISOString();
     mySites[idx]=site;
   }
@@ -3216,6 +3227,14 @@ lbl.style.background = r.checked?'var(--ac-soft)':'';
 // ── Requirements ──
 var reqTa=document.querySelector('textarea.ta');
 if(reqTa) reqTa.value=s.requirements||s.req||'';
+// ── Sample post ──
+var linksBox=document.getElementById('links');
+if(linksBox){
+var sp=s.samplePost||s.sample_url||'';
+linksBox.innerHTML='<div class="lr"><input class="lf" type="url" placeholder="https://yoursite.com/article-title" oninput="validateSampleLink(this)"><button class="la" onclick="addL()">+</button></div>';
+var spInp=linksBox.querySelector('.lf'); if(spInp) spInp.value=sp;
+var lerr=document.getElementById('linksError'); if(lerr) lerr.style.display='none';
+}
 window._editingId=id;
 go(4);
 }
@@ -3536,6 +3555,7 @@ r.readAsArrayBuffer(file);
 function parseJSON(rows, fname){
 parsedSites=[];
 var errors=0;
+var sampleErrors=[];
 // Debug: log first row keys
 if(rows.length > 0){
 var keys = Object.keys(rows[0]);
@@ -3577,6 +3597,7 @@ var maxLinks='No limit';
 ['Links Allowed','How many links are allow','How many links','Max Links Per Article','max links','Max Links'].forEach(function(k){ if(row[k]) maxLinks=String(row[k]).trim(); });
 var samplePost='';
 ['Sample post','Sample Post','Sample Post URL','sample post'].forEach(function(k){ if(row[k]) samplePost=String(row[k]).trim(); });
+if(samplePost && !sampleMatchesDomain(url,samplePost)){ errors++; sampleErrors.push(url+': '+sampleMismatchReason(url,samplePost)); return; }
 var tat=7;
 ['TAT (days)','TAT','tat','Turnaround Time','turnaround'].forEach(function(k){ if(row[k]) tat=parseInt(String(row[k]).match(/\d+/))||7; });
 var gpReq='';
@@ -3628,13 +3649,13 @@ wordCount:gpReq.match(/(\d+)\s*word/i)?gpReq.match(/(\d+)\s*word/i)[1]:'500',
 status:'pending'
 });
 });
-if(!parsedSites.length){showStatus('error','❌ No valid sites found ('+errors+' rows skipped)');return;}
+if(!parsedSites.length){showStatus('error','❌ No valid sites found ('+errors+' rows skipped)'+(sampleErrors.length?' — '+sampleErrors.slice(0,3).join(' | '):''));return;}
 try{
 var uid=localStorage.getItem('uplyncio_currentUid')||'guest';
 localStorage.setItem('uplyncio_sheet_'+uid, JSON.stringify({fname:fname,uploadedAt:new Date().toISOString(),data:parsedSites.length}));
 saveUploadHistory(fname, parsedSites.length, 'Processing');
 }catch(e){}
-showStatus('success','✅ Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':''));
+showStatus(sampleErrors.length?'error':'success',(sampleErrors.length?'⚠️ ':'✅ ')+'Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+(sampleErrors.length?' — rejected: '+sampleErrors.slice(0,3).join(' | ')+(sampleErrors.length>3?' (+'+(sampleErrors.length-3)+' more sample mismatches)':''):''));
 showPreview();
 }
 function parseCSV(text, fname){
@@ -3691,6 +3712,7 @@ if(urlIdx===-1){showStatus('error','❌ Could not find "Url" column. Check your 
 console.log('[CSV] Column mapping:', {url:urlIdx,da:daIdx,dr:drIdx,tr:trIdx,lt:ltIdx,ml:mlIdx,pr:prIdx,wp:wpIdx,li:liPrIdx,sp:spIdx,tat:tatIdx,req:reqIdx});
 parsedSites=[];
 var errors=0;
+var sampleErrors=[];
 for(var i=_hdrIdx+1;i<lines.length;i++){
 var row=csvSplit(lines[i]);
 if(!row[urlIdx]||!row[urlIdx].trim()){errors++;continue;}
@@ -3707,6 +3729,7 @@ var wpPrice = wpIdx>-1 ? Math.round(cleanN(row[wpIdx])) : 0;
 var liPrice = liPrIdx>-1 ? Math.round(cleanN(row[liPrIdx])) : 0;
 var liAccepted = liPrice > 0 ? 'Yes' : 'No';
 var spVal = spIdx>-1 ? cleanS(row[spIdx]) : '';
+if(spVal && !sampleMatchesDomain(url,spVal)){ errors++; sampleErrors.push(url+': '+sampleMismatchReason(url,spVal)); continue; }
 var tatVal = tatIdx>-1 ? (parseInt(String(row[tatIdx]||'7').match(/\d+/))||7) : 7;
 var reqVal = reqIdx>-1 ? cleanS(row[reqIdx]) : '';
 parsedSites.push({
@@ -3741,7 +3764,7 @@ wordCount: reqVal.match(/(\d+)\s*word/i) ? reqVal.match(/(\d+)\s*word/i)[1] : '5
 status: 'pending'
 });
 }
-if(parsedSites.length===0){showStatus('error','❌ No valid sites found in the file');return;}
+if(parsedSites.length===0){showStatus('error','❌ No valid sites found in the file'+(sampleErrors.length?' — '+sampleErrors.slice(0,3).join(' | '):''));return;}
 // Save raw sheet data to localStorage for smart re-upload comparison
 try{
 var uid = localStorage.getItem('uplyncio_currentUid')||'guest';
@@ -3753,7 +3776,7 @@ data: parsedSites.map(function(s){ return {url:s.url, p1:s.p1, p2:s.p2, liPrice:
 // Save to recent uploads history
 saveUploadHistory(fname, parsedSites.length, 'Added');
 }catch(e){}
-showStatus('success','✅ Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+' from '+fname);
+showStatus(sampleErrors.length?'error':'success',(sampleErrors.length?'⚠️ ':'✅ ')+'Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+' from '+fname+(sampleErrors.length?' — rejected: '+sampleErrors.slice(0,3).join(' | ')+(sampleErrors.length>3?' (+'+(sampleErrors.length-3)+' more sample mismatches)':''):''));
 showPreview();
 }
 function showPreview(){
@@ -3802,6 +3825,13 @@ rejected++;
 newSites.push(s);
 return;
 }
+if(s.samplePost && !sampleMatchesDomain(cleanUrl,s.samplePost)){
+s.status = 'rejected';
+s.rejectReason = sampleMismatchReason(cleanUrl,s.samplePost);
+rejected++;
+newSites.push(s);
+return;
+}
 if(existingIdx > -1){
 // ── DUPLICATE: update prices if changed, don't re-approve ──
 var ex = mySites[existingIdx];
@@ -3819,6 +3849,7 @@ if(s.liPrice && s.liPrice !== '0' && s.liPrice !== ex.liPrice){
 ex.liPrice = s.liPrice; ex.p3 = s.liPrice;
 changed = true; changes.push('link insertion price → $'+s.liPrice);
 }
+if(s.samplePost && s.samplePost !== ex.samplePost){ ex.samplePost = s.samplePost; changed = true; changes.push('sample post updated'); }
 if(s.da && s.da !== '—' && s.da !== ex.da){ ex.da = s.da; changed = true; }
 if(s.dr && s.dr !== '—' && s.dr !== ex.dr){ ex.dr = s.dr; changed = true; }
 if(changed){ priceUpdated++; }
