@@ -41,3 +41,11 @@ body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f0f2f5;color:#
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+
+/* Services dropdown: sub-menu toggle is a <button>, not a link — keep it bright on dark (2026-12-13) */
+.dropdown-inner{background:#111827!important}
+.dropdown-inner a,.dropdown-inner button,.dropdown-inner .sub-toggle{color:#e6eefc!important;background:transparent!important}
+.dropdown-inner a:hover,.dropdown-inner button:hover,.dropdown-inner .sub-toggle:hover,.dropdown-inner .sub-toggle.active{background:rgba(79,124,255,.16)!important;color:#ffffff!important}
+.dropdown-inner .drop-label{color:#9db4d6!important}
+.dropdown{top:calc(100% + 14px)!important}
+.sub-drop{left:calc(100% + 8px)!important}
