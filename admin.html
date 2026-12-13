@@ -82,6 +82,10 @@ tr:hover td{background:rgba(255,255,255,.025)}
 .p-vio{background:rgba(167,139,250,.16);color:var(--violet)}
 .p-grey{background:rgba(148,163,184,.16);color:#b6c4d8}
 .btnSm{padding:7px 14px;border-radius:9px;border:none;font-size:12px;font-weight:800}
+.siteTabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.siteTab{padding:9px 16px;border-radius:11px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.siteTab.on{border-color:var(--teal);background:rgba(0,212,170,.14)}
+.siteTab .bdg{margin-left:6px;background:var(--amber);color:#3a2a00;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
 .btnOk{background:linear-gradient(135deg,var(--teal),#0ea5e9);color:#04222b}
 .btnNo{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.4)}
 .btnSm:disabled{opacity:.45;cursor:wait}
@@ -231,16 +235,22 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <section class="page" id="page-sites">
       <div class="panel">
         <h2>🌐 Site moderation</h2><div class="psub">Approve or reject pending publisher sites. Buyers only see Live sites.</div>
+        <div class="siteTabs" id="siteTabs">
+          <button type="button" class="siteTab on" data-site-tab="Pending Review" onclick="setSiteTab('Pending Review')">⏳ Pending Review<span class="bdg" id="siteTabPendingCount">–</span></button>
+          <button type="button" class="siteTab" data-site-tab="Rejected" onclick="setSiteTab('Rejected')">🚫 Rejected<span class="bdg" id="siteTabRejectedCount">–</span></button>
+          <button type="button" class="siteTab" data-site-tab="Live" onclick="setSiteTab('Live')">✅ Live<span class="bdg" id="siteTabLiveCount">–</span></button>
+          <button type="button" class="siteTab" data-site-tab="" onclick="setSiteTab('')">All statuses</button>
+        </div>
         <div class="searchRow">
           <input id="siteSearch" placeholder="🔎 Search domain…" oninput="loadSites()">
-          <select id="siteStatus" onchange="loadSites()">
+          <select id="siteStatus" onchange="syncSiteTabs();loadSites()">
             <option value="Pending Review">⏳ Pending Review</option>
             <option value="Live">✅ Live</option>
             <option value="Rejected">🚫 Rejected</option>
             <option value="">All statuses</option>
           </select>
         </div>
-        <div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic</th><th>Category</th><th>Price</th><th>Publisher</th><th>Status</th><th>Action</th></tr></thead><tbody id="siteTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+        <div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic</th><th>Category</th><th>Price</th><th>Publisher</th><th>Status</th><th>Reason / Review Note</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="siteTbody"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
         <div class="psub" style="margin-top:12px" id="siteCountNote"></div>
       </div>
     </section>
@@ -436,37 +446,65 @@ function renderOrders(){
   '<td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('');
 }
 var siteTimer=null;
+function setSiteTab(st){document.getElementById('siteStatus').value=st;syncSiteTabs();loadSitesNow()}
+function syncSiteTabs(){var st=document.getElementById('siteStatus').value;document.querySelectorAll('#siteTabs .siteTab').forEach(function(t){t.classList.toggle('on',t.dataset.siteTab===st)})}
+async function loadSiteTabCounts(){
+ try{
+  var c=await Promise.all([
+   count('publisher_sites?select=id&status=eq.Pending%20Review'),
+   count('publisher_sites?select=id&status=eq.Rejected'),
+   count('publisher_sites?select=id&status=eq.Live')]);
+  document.getElementById('siteTabPendingCount').textContent=fmt(c[0]);
+  document.getElementById('siteTabRejectedCount').textContent=fmt(c[1]);
+  document.getElementById('siteTabLiveCount').textContent=fmt(c[2]);
+ }catch(e){}
+}
 function loadSites(){clearTimeout(siteTimer);siteTimer=setTimeout(loadSitesNow,250)}
 async function loadSitesNow(){
  var tb=document.getElementById('siteTbody');
  var st=document.getElementById('siteStatus').value;
  var s=(document.getElementById('siteSearch').value||'').trim();
- var path='publisher_sites?select=id,domain,url,da,dr,traffic,category,price,status,publisher_name,publisher_email,created_at&order=created_at.desc&limit=100';
- if(st)path+='&status=eq.'+encodeURIComponent(st);
- if(s)path+='&domain=ilike.*'+encodeURIComponent(s)+'*';
+ loadSiteTabCounts();
+ var cols='id,domain,url,da,dr,traffic,category,price,status,publisher_name,publisher_email,created_at';
+ function sitePath(withReason){
+  var p='publisher_sites?select='+cols+(withReason?',review_reason,rejection_reason':'')+'&order=created_at.desc&limit=100';
+  if(st)p+='&status=eq.'+encodeURIComponent(st);
+  if(s)p+='&domain=ilike.*'+encodeURIComponent(s)+'*';
+  return p;
+ }
  try{
-  var rows=await q(path);D.sites=rows;
+  var rows;
+  try{ rows=await q(sitePath(true)); }
+  catch(e1){ rows=await q(sitePath(false)); } // review_reason column abhi nahi bani (INVENTORY_REVIEW.sql pending) — list phir bhi chale
+  D.sites=rows;
   document.getElementById('siteCountNote').textContent='Showing latest '+rows.length+' matching sites.';
-  if(!rows.length){tb.innerHTML='<tr><td colspan="8" class="empty"><span class="big">🌐</span>No sites in this list.</td></tr>';return}
-  tb.innerHTML=rows.map(function(x){return '<tr>'+
+  if(!rows.length){tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">🌐</span>'+(st==='Pending Review'?'No sites pending review 🎉':st==='Rejected'?'No rejected sites':'No sites in this list.')+'</td></tr>';return}
+  tb.innerHTML=rows.map(function(x){var reason=x.review_reason||x.rejection_reason||'';return '<tr>'+
    '<td><b>'+esc(x.domain||x.url)+'</b></td>'+
    '<td>'+esc(x.da==null?'—':x.da)+' / '+esc(x.dr==null?'—':x.dr)+'</td>'+
    '<td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'</td>'+
    '<td><b>'+money(x.price)+'</b></td>'+
    '<td>'+esc(x.publisher_name||x.publisher_email||'—')+'</td>'+
    '<td>'+pill(x.status)+'</td>'+
+   '<td style="max-width:240px">'+(reason?esc(reason):'<span style="opacity:.4">—</span>')+'</td>'+
+   '<td>'+dstr(x.created_at)+'</td>'+
    '<td style="white-space:nowrap">'+(x.status==='Pending Review'
      ?'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Approve</button> <button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Reject</button>'
      :(x.status==='Live'?'<button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Unlist</button>'
      :'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>'}).join('');
- }catch(e){tb.innerHTML='<tr><td colspan="8" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
+ }catch(e){tb.innerHTML='<tr><td colspan="10" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
 }
 async function moderate(id,status,btn){
- var body={status:status};
- if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.rejection_reason=reason}
+ var body={status:status,reviewed_at:new Date().toISOString()};
+ if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.review_reason=reason;body.rejection_reason=reason}
+ else{body.review_reason=null;body.rejection_reason=null}
  btn.disabled=true;btn.textContent='…';
  try{
   var r=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(body)});
+  if(!r.ok){ // review columns abhi nahi bane — purane columns se retry
+   var legacy={status:status};if(body.rejection_reason)legacy.rejection_reason=body.rejection_reason;
+   r=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(legacy)});
+  }
   if(!r.ok)throw new Error('HTTP '+r.status);
   toast(status==='Live'?'✅ Site is now LIVE':'🚫 Site rejected / unlisted');
   loadSitesNow();loadStats();
