@@ -397,17 +397,20 @@ footer [style*="color:#8892a4"],footer [style*="color: #8892a4"],footer [style*=
 </style>
 </head>
 <body>
-<nav>
+<nav class="nav" role="navigation" aria-label="Main navigation">
 <a href="/?home" style="display:flex;align-items:center;gap:10px;text-decoration:none">
 <svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg>
-<span style="font-family:Manrope,sans-serif;font-size:21px;font-weight:800;color:#ffffff">Up<em style="font-style:normal;color:#2ee6c8">lyncio</em></span>
+<span class="nav-logo">Up<em>lyncio</em></span>
 </a>
-<div class="nav-links">
-<a href="/?home">Home</a>
-<a href="buyer.html">Browse Sites</a>
-<a href="publisher.html">Become Publisher</a>
-<a href="faq.html">FAQ</a>
-<a href="/blog.html">Blog</a> <a href="buyer.html" class="btn-primary">Get Started</a>
+<ul class="nav-links">
+<li><a href="/?home">Home</a></li>
+<li><a href="buyer.html">Browse Sites</a></li>
+<li><a href="publisher.html">Become Publisher</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="nav-right" id="navRight">
+<a href="buyer.html" class="btn btn-accent">Get Started</a>
 </div>
 </nav>
 <div class="hero">
@@ -966,5 +969,23 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
 <script src="/emails/notifications.js"></script>
-<link rel="stylesheet" href="/mobile.css?v=3"></body>
+<link rel="stylesheet" href="/mobile.css?v=3"><style id="upl-contact-home-header">
+/* Contact header = homepage header (logo pill, centred nav, Get Started) */
+body>nav.nav{position:sticky!important;top:0!important;z-index:200!important;height:66px!important;min-height:66px!important;max-height:66px!important;display:flex!important;align-items:center!important;padding:0 32px!important;background:rgba(7,9,15,.92)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;box-shadow:none!important;box-sizing:border-box!important}
+body>nav.nav .nav-links{display:flex;gap:28px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+body>nav.nav .nav-links li{position:relative;display:flex;align-items:center}
+body>nav.nav .nav-links a{color:#dbe7f7!important;text-decoration:none;font-size:14.5px!important;font-weight:600;transition:color .2s;white-space:nowrap}
+body>nav.nav .nav-links a:hover{color:#ffffff!important}
+body>nav.nav .nav-right{display:flex;gap:10px;align-items:center;margin-left:auto}
+body>nav.nav .nav-right .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px!important;border-radius:8px;font-size:14px!important;font-weight:800;cursor:pointer;border:none;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;text-decoration:none;white-space:nowrap;min-height:42px;background:linear-gradient(135deg,#00d4aa,#00b894)!important;color:#03231b!important}
+body>nav.nav .nav-right .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,170,.35)}
+@media(max-width:768px){
+ body>nav.nav{height:58px!important;min-height:58px!important;max-height:58px!important;padding:0 14px!important}
+ body>nav.nav .nav-links{display:none!important}
+ body>nav.nav.upl-open .nav-links{display:flex!important;flex-direction:column!important;position:absolute;top:100%;left:0;right:0;background:#0b1220;padding:10px 16px 16px;gap:2px!important;z-index:999;box-shadow:0 18px 30px rgba(0,0,0,.35);list-style:none;margin:0;align-items:stretch}
+ body>nav.nav.upl-open .nav-links a{display:block;padding:13px 6px!important;font-size:16px!important;color:#e6eefc!important;border-bottom:1px solid rgba(148,184,230,.15)}
+ body>nav.nav .nav-right .btn{padding:9px 13px!important;font-size:13.5px!important;min-height:44px}
+}
+</style>
+</body>
 </html>
