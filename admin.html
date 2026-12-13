@@ -239,6 +239,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
           <button type="button" class="siteTab on" data-site-tab="Pending Review" onclick="setSiteTab('Pending Review')">⏳ Pending Review<span class="bdg" id="siteTabPendingCount">–</span></button>
           <button type="button" class="siteTab" data-site-tab="Rejected" onclick="setSiteTab('Rejected')">🚫 Rejected<span class="bdg" id="siteTabRejectedCount">–</span></button>
           <button type="button" class="siteTab" data-site-tab="Live" onclick="setSiteTab('Live')">✅ Live<span class="bdg" id="siteTabLiveCount">–</span></button>
+          <button type="button" class="siteTab" data-site-tab="Compete" onclick="setSiteTab('Compete')">⚔️ Compete<span class="bdg" id="siteTabCompeteCount">–</span></button>
           <button type="button" class="siteTab" data-site-tab="" onclick="setSiteTab('')">All statuses</button>
         </div>
         <div class="searchRow">
@@ -247,6 +248,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
             <option value="Pending Review">⏳ Pending Review</option>
             <option value="Live">✅ Live</option>
             <option value="Rejected">🚫 Rejected</option>
+            <option value="Compete">⚔️ Compete</option>
             <option value="">All statuses</option>
           </select>
         </div>
@@ -457,6 +459,7 @@ async function loadSiteTabCounts(){
   document.getElementById('siteTabPendingCount').textContent=fmt(c[0]);
   document.getElementById('siteTabRejectedCount').textContent=fmt(c[1]);
   document.getElementById('siteTabLiveCount').textContent=fmt(c[2]);
+  competeScan(false); // ⚔️ badge count background mein (5-min cache)
  }catch(e){}
 }
 function loadSites(){clearTimeout(siteTimer);siteTimer=setTimeout(loadSitesNow,250)}
@@ -465,6 +468,7 @@ async function loadSitesNow(){
  var st=document.getElementById('siteStatus').value;
  var s=(document.getElementById('siteSearch').value||'').trim();
  loadSiteTabCounts();
+ if(st==='Compete'){loadCompeteSites(s);return;}
  var cols='id,domain,url,da,dr,traffic,category,price,status,publisher_name,publisher_email,created_at';
  function sitePath(withReason){
   var p='publisher_sites?select='+cols+(withReason?',review_reason,rejection_reason':'')+'&order=created_at.desc&limit=100';
@@ -506,6 +510,7 @@ async function moderate(id,status,btn){
    r=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(legacy)});
   }
   if(!r.ok)throw new Error('HTTP '+r.status);
+  _uplCompeteCache=null; // compete list fresh scan ho agli dafa
   toast(status==='Live'?'✅ Site is now LIVE':'🚫 Site rejected / unlisted');
   loadSitesNow();loadStats();
  }catch(e){toast('⚠️ Action failed: '+e.message);btn.disabled=false;btn.textContent='Retry'}
@@ -910,6 +915,101 @@ else adoptSiteSession();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
 })();
+</script>
+
+<script>
+/* upl-admin-compete-tab 2026-12-13: Site moderation ⚔️ Compete tab —
+   woh domains jin par ek se zyada publisher ka row hai, ya jo compete
+   jeet kar aaye hain (compete_won_at). Har row: domain, competing
+   publishers + prices, jeetne wala (sab se kam price) 🏆. */
+var _uplCompeteCache=null,_uplCompeteBusy=false;
+function _compNorm(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].split('?')[0].replace(/\.+$/,'');}
+async function competeScan(force){
+  if(_uplCompeteBusy)return _uplCompeteCache;
+  if(!force&&_uplCompeteCache&&Date.now()-_uplCompeteCache.at<300000)return _uplCompeteCache;
+  _uplCompeteBusy=true;
+  try{
+    var base='id,domain,url,da,dr,traffic,category,price,status,publisher_id,publisher_name,publisher_email,created_at';
+    var colSets=[base+',review_reason,rejection_reason,compete_won_at,compete_prev_publisher,compete_prev_price',
+                 base+',review_reason,rejection_reason',base];
+    var cols=null,total=0;
+    try{total=await count('publisher_sites?select=id');}catch(e){total=0;}
+    var pages=Math.max(1,Math.ceil((total||1000)/1000));
+    var rows=[];
+    for(var c=0;c<colSets.length&&!cols;c++){
+      try{
+        var first=await q('publisher_sites?select='+colSets[c]+'&order=created_at.asc&limit=1000&offset=0');
+        cols=colSets[c];rows=first;
+      }catch(e){/* agla column set try karo (compete/reason columns pending ho sakte hain) */}
+    }
+    if(!cols)throw new Error('sites load nahi huin');
+    for(var p=1;p<pages;p+=6){
+      var jobs=[];
+      for(var k=p;k<Math.min(p+6,pages);k++){
+        jobs.push(q('publisher_sites?select='+cols+'&order=created_at.asc&limit=1000&offset='+(k*1000)).catch(function(){return[];}));
+      }
+      var got=await Promise.all(jobs);
+      got.forEach(function(g){if(Array.isArray(g))rows=rows.concat(g);});
+      if(rows.length>=total&&total>0)break;
+    }
+    var byDomain={};
+    rows.forEach(function(r){var d=_compNorm(r.domain||r.url);if(!d)return;(byDomain[d]=byDomain[d]||[]).push(r);});
+    var groups=[];
+    Object.keys(byDomain).forEach(function(d){
+      var list=byDomain[d],pubs={};
+      list.forEach(function(r){pubs[String(r.publisher_id||r.publisher_email||r.id)]=1;});
+      var won=list.some(function(r){return r.compete_won_at;});
+      if(Object.keys(pubs).length<2&&!won)return;
+      list.sort(function(a,b){return (parseFloat(a.price)||0)-(parseFloat(b.price)||0)||String(a.created_at||'').localeCompare(String(b.created_at||''));});
+      groups.push({domain:d,rows:list,winner:list[0],publishers:Object.keys(pubs).length,
+        latest:list.reduce(function(m,r){return String(r.created_at||'')>m?String(r.created_at||''):m;},'')});
+    });
+    groups.sort(function(a,b){return String(b.latest).localeCompare(String(a.latest));});
+    _uplCompeteCache={at:Date.now(),groups:groups,totalRows:rows.length};
+    var b=document.getElementById('siteTabCompeteCount');
+    if(b)b.textContent=fmt(groups.length);
+    return _uplCompeteCache;
+  }finally{_uplCompeteBusy=false;}
+}
+async function loadCompeteSites(search){
+  var tb=document.getElementById('siteTbody');
+  var note=document.getElementById('siteCountNote');
+  if(!_uplCompeteCache||Date.now()-_uplCompeteCache.at>=300000){
+    tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">⚔️</span>Compete sites scan ho rahi hain… (saari publisher sites check hoti hain)</td></tr>';
+  }
+  try{
+    var data=await competeScan(false);
+    var groups=data.groups;
+    if(search)groups=groups.filter(function(g){return g.domain.indexOf(search.toLowerCase())>=0;});
+    var shown=groups.slice(0,200);
+    note.textContent='⚔️ '+fmt(groups.length)+' compete domain'+(groups.length===1?'':'s')+' — har domain par ek se zyada publisher, jeetne wala sab se kam price wala (🏆).'+(groups.length>shown.length?' Pehle '+shown.length+' dikha rahe hain — search se domain dhundo.':'');
+    if(!shown.length){tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">⚔️</span>'+(search?'Is search se koi compete site nahi mili.':'Koi compete site nahi — har domain ek hi publisher ke paas hai 🎉')+'</td></tr>';return;}
+    tb.innerHTML=shown.map(function(g){
+      var w=g.winner;
+      var reason=w.review_reason||w.rejection_reason||'';
+      var prevNote=w.compete_won_at?('⚔️ Won from '+esc(w.compete_prev_publisher||'previous publisher')+(w.compete_prev_price?' ('+money(w.compete_prev_price)+')':'')):'';
+      var pubs=g.rows.map(function(r){
+        var isW=r===w;
+        return '<div style="white-space:nowrap;'+(isW?'font-weight:800;color:var(--teal)':'opacity:.75')+'">'+(isW?'🏆 ':'⚔️ ')+esc(r.publisher_name||r.publisher_email||'—')+' — <b>'+money(r.price)+'</b> · '+esc(r.status||'—')+'</div>';
+      }).join('');
+      return '<tr>'+
+       '<td><b>'+esc(g.domain)+'</b><div style="font-size:11px;opacity:.65">⚔️ '+g.publishers+' publishers · '+g.rows.length+' rows</div></td>'+
+       '<td>'+esc(w.da==null?'—':w.da)+' / '+esc(w.dr==null?'—':w.dr)+'</td>'+
+       '<td>'+fmt(w.traffic)+'</td><td>'+esc(w.category||'—')+'</td>'+
+       '<td><b>'+money(w.price)+'</b><div style="font-size:11px;color:var(--teal);font-weight:800">🏆 winning price</div></td>'+
+       '<td>'+pubs+'</td>'+
+       '<td>'+pill(w.status)+'</td>'+
+       '<td style="max-width:240px">'+(reason?esc(reason):(prevNote||'<span style="opacity:.4">—</span>'))+'</td>'+
+       '<td>'+dstr(w.created_at)+'</td>'+
+       '<td style="white-space:nowrap">'+(w.status==='Pending Review'
+         ?'<button class="btnSm btnOk" onclick="moderate(\''+w.id+'\',\'Live\',this)">✓ Approve</button> <button class="btnSm btnNo" onclick="moderate(\''+w.id+'\',\'Rejected\',this)">✕ Reject</button>'
+         :(w.status==='Live'?'<button class="btnSm btnNo" onclick="moderate(\''+w.id+'\',\'Rejected\',this)">✕ Unlist</button>'
+         :'<button class="btnSm btnOk" onclick="moderate(\''+w.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>';
+    }).join('');
+  }catch(e){
+    tb.innerHTML='<tr><td colspan="10" class="empty">⚠️ Compete sites load nahi huin ('+esc(e&&e.status||e&&e.message||'error')+'). Dobara tab kholo.</td></tr>';
+  }
+}
 </script>
 <link rel="stylesheet" href="/mobile.css?v=3"></body>
 </html>
