@@ -40,4 +40,20 @@ Disallow: /signup.html
 Disallow: /publisher-admin.html
 Disallow: /404.html
 
+# AI search / retrieval crawlers explicitly allowed (training crawlers left at default)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 Sitemap: https://uplyncio.com/sitemap.xml
