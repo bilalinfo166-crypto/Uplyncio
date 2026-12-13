@@ -805,7 +805,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
 <div class="fgroup"><label class="flbl">Moz DA</label><div style="display:flex;gap:4px"><input class="fi" id="fDAMin" type="number" placeholder="1"  style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fDAMax" type="number" placeholder="100"  style="width:100%" oninput="applyFiltersDebounced()"></div></div>
 <div class="fgroup"><label class="flbl">Spam Score</label><div style="display:flex;gap:4px"><input class="fi" id="fSpamMin" type="number" placeholder="1" style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fSpamMax" type="number" placeholder="100" style="width:100%" oninput="applyFiltersDebounced()"></div></div>
-<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="applyFilters()" style="cursor:pointer"><option value="">Nothing selected</option></select></div>
+<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="filterByCategory(this.value)" style="cursor:pointer"><option value="">Nothing selected</option></select></div>
 <div class="fgroup"><label class="flbl">Link Type</label><select class="fi" id="fLinkType" onchange="applyFilters()" style="cursor:pointer"><option value="">All types</option><option>Dofollow</option><option>Nofollow</option><option>Sponsored</option></select></div>
 <div class="fgroup"><label class="flbl">Google Indexed</label><select class="fi" id="fIndexed" onchange="applyFilters()" style="cursor:pointer"><option value="">All</option><option value="yes">Indexed Only</option></select></div>
 </div>
@@ -1259,6 +1259,7 @@ catSel.innerHTML = '<option value="">Nothing selected</option>' + cats.map(funct
 function filterByCategory(cat){
 currentCat = cat;
 var fcs=document.getElementById('fCategory'); if(fcs) fcs.value=cat;
+if(cat && typeof setSiteFilter==='function' && _siteFilterMode==='verified') setSiteFilter('all');
 // Update sidebar active states
 document.getElementById('sb-all').classList.toggle('active', cat==='');
 document.querySelectorAll('.sb-cat-item').forEach(function(el){
@@ -1793,7 +1794,9 @@ var list = document.getElementById('sitesList');
 var info = document.getElementById('resInfo');
 var start = (currentPage-1)*perPage;
 var page = filteredSites.slice(start, start+perPage);
-info.innerHTML = 'Results: <strong>'+filteredSites.length+' sites</strong>';
+info.innerHTML = currentCat
+? '<strong>'+currentCat+'</strong> category mein <strong>'+filteredSites.length.toLocaleString()+' sites</strong> available hain'
+: 'Results: <strong>'+filteredSites.length.toLocaleString()+' sites</strong>';
 if(currentTab==='press'){
 list.innerHTML='<div class="empty"><div class="empty-icon">📰</div><h3>Press Release — Coming Soon</h3><p>This service will be available shortly.</p></div>';
 document.getElementById('pagination').innerHTML=''; return;
