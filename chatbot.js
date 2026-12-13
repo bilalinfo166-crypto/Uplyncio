@@ -17,7 +17,7 @@
     '#ace-btn{position:relative;appearance:none;-webkit-appearance:none;width:60px;height:60px;flex:0 0 60px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:none;box-shadow:0 10px 28px rgba(29,78,216,.42);cursor:pointer;color:#fff;padding:0;margin:0;display:flex;align-items:center;justify-content:center;transition:transform .18s ease,box-shadow .18s ease}',
     '#ace-btn:hover{transform:scale(1.06)}#ace-icon{display:flex;align-items:center;justify-content:center;line-height:0}#ace-icon svg{width:31px;height:31px;display:block}',
     '#ace-badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:9px;font-weight:800;width:18px;height:18px;border-radius:50%;display:none;align-items:center;justify-content:center;border:2px solid #fff;font-family:Arial,sans-serif;z-index:2}',
-    '#ace-box{position:fixed!important;bottom:156px!important;right:16px!important;top:auto!important;left:auto!important;width:min(400px,calc(100vw - 24px));height:min(580px,calc(100dvh - 172px));background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25);z-index:2147483647!important;display:none;transform:none;flex-direction:column;overflow:hidden;font-family:"Plus Jakarta Sans",Arial,sans-serif}',
+    '#ace-box{position:fixed!important;bottom:156px!important;right:16px!important;top:auto!important;left:auto!important;width:min(440px,calc(100vw - 24px));height:min(700px,calc(100dvh - 172px));background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.25);z-index:2147483647!important;display:none;transform:none;flex-direction:column;overflow:hidden;font-family:"Plus Jakarta Sans",Arial,sans-serif}',
     '#ace-box.open{display:flex;animation:aceUp .3s cubic-bezier(.34,1.56,.64,1)}',
     '@keyframes aceUp{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}',
     '#ace-head{background:linear-gradient(135deg,#0a2a44,#0b7c86);padding:15px 18px;display:flex;align-items:center;gap:12px}',
@@ -36,7 +36,7 @@
     '.ace-qbtn{padding:7px 13px;background:#fff;border:1.5px solid #d1d9e6;color:#374151;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}',
     '.ace-qbtn:hover{background:#e6fbf5;border-color:#00c9a7;color:#0b7c86}',
     '#ace-input-wrap{padding:12px 14px;border-top:1px solid #e8ecf1;display:flex;gap:8px;align-items:flex-end;background:#fff}',
-    '#ace-input{flex:1;border:1.5px solid #e2e8f0;border-radius:24px;padding:10px 16px;font-size:13.5px;font-family:inherit;outline:none;resize:none;max-height:80px;background:#f8faff;color:#1a202c}',
+    '#ace-input{flex:1;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.5;font-family:inherit;outline:none;resize:vertical;min-height:58px;max-height:160px;box-sizing:border-box;background:#f8faff;color:#1a202c}',
     '#ace-send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00c9a7,#0b7c86);border:none;cursor:pointer;color:#fff;font-size:17px;flex-shrink:0}',
     '.ace-typing{display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid #e5e9f0;border-radius:16px;border-bottom-left-radius:4px}',
     '.ace-tdot{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:ab 1.2s infinite}.ace-tdot:nth-child(2){animation-delay:.2s}.ace-tdot:nth-child(3){animation-delay:.4s}',
@@ -44,13 +44,13 @@
     '.ace-cform{display:flex;flex-direction:column;gap:8px;margin-top:8px}',
     '.ace-cform input,.ace-cform textarea{width:100%;box-sizing:border-box;border:1.5px solid #d1d9e6;border-radius:10px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none;background:#f8faff;color:#1a202c}',
     '.ace-cform input:focus,.ace-cform textarea:focus{border-color:#00c9a7}',
-    '.ace-cform textarea{resize:vertical;min-height:76px}',
+    '.ace-cform textarea{resize:vertical;min-height:180px;line-height:1.55;padding:12px 14px;font-size:14px}',
     '.ace-cbtns{display:flex;gap:8px}',
     '.ace-csend{flex:1;background:linear-gradient(135deg,#00c9a7,#0b7c86);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}',
     '.ace-csend:disabled{opacity:.55;cursor:wait}',
     '.ace-ccancel{background:#fff;border:1.5px solid #d1d9e6;color:#374151;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}',
     '.ace-cerr{color:#dc2626;font-size:12px;font-weight:600;display:none}',
-    '@media(max-width:480px){#ace-box{right:12px!important;bottom:142px!important;height:min(580px,calc(100dvh - 158px))}#ace-launcher{bottom:calc(76px + env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important;gap:8px}#ace-help-pill{min-height:34px;padding:2px 4px 2px 10px}#ace-help-main{font-size:12px;padding-right:4px}#ace-help-close{width:22px;height:24px;font-size:16px}#ace-btn{width:54px;height:54px;flex-basis:54px}#ace-icon svg{width:28px;height:28px}}'
+    '@media(max-width:480px){#ace-box{right:12px!important;bottom:142px!important;height:min(680px,calc(100dvh - 158px))}#ace-launcher{bottom:calc(76px + env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important;gap:8px}#ace-help-pill{min-height:34px;padding:2px 4px 2px 10px}#ace-help-main{font-size:12px;padding-right:4px}#ace-help-close{width:22px;height:24px;font-size:16px}#ace-btn{width:54px;height:54px;flex-basis:54px}#ace-icon svg{width:28px;height:28px}}'
   ].join('\n');
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.52 1.46 4.75 3.74 6.17-.12 1.02-.52 2.35-1.24 3.33 1.9-.18 3.62-.92 4.83-1.83.83.22 1.72.33 2.67.33 5.52 0 10-3.58 10-8S17.52 3 12 3Z" fill="#fff"/><circle cx="8" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="12" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="16" cy="11" r="1.35" fill="#1d4ed8"/></svg>';
@@ -221,7 +221,7 @@
       '<div class="ace-cform">' +
       '<input id="ace-cname" type="text" maxlength="80" placeholder="Your name *" autocomplete="name">' +
       '<input id="ace-cemail" type="email" maxlength="120" placeholder="Your email *" autocomplete="email">' +
-      '<textarea id="ace-cmsg" maxlength="2000" placeholder="Your message *"></textarea>' +
+      '<textarea id="ace-cmsg" rows="8" maxlength="2000" placeholder="Your message *"></textarea>' +
       '<input id="ace-cweb" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">' +
       '<div class="ace-cerr" id="ace-cerr"></div>' +
       '<div class="ace-cbtns"><button type="button" class="ace-csend" id="ace-csend">Send Message ➤</button>' +
@@ -373,7 +373,7 @@
     function send() { var v = input.value.trim(); if (!v) return; input.value = ''; input.style.height = 'auto'; ask(v); }
     document.getElementById('ace-send').onclick = send;
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-    input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 80) + 'px'; });
+    input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; });
 
     // Button stays visible on every background (white/dark/footer) — no fade-out.
     setTimeout(function () {
