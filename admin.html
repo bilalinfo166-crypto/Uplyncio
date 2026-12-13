@@ -395,7 +395,7 @@ async function loadStats(){
   count('publisher_sites?select=id'),
   count('users?select=id&role=eq.buyer'),
   count('users?select=id&role=eq.publisher'),
-  count('users?select=id&publisher_verified=eq.true'),
+  count('users?select=id&role=eq.publisher&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)'),
   q('orders?select=*&order=created_at.desc&limit=500')
  ]);
  function v(i,d){return r[i].status==='fulfilled'?r[i].value:d}
@@ -529,7 +529,7 @@ function renderUsers(){
   return !s||((u.name||'')+' '+(u.email||'')).toLowerCase().indexOf(s)>=0});
  if(!rows.length){tb.innerHTML='<tr><td colspan="6" class="empty"><span class="big">👥</span>No users match.</td></tr>';return}
  tb.innerHTML=rows.slice(0,300).map(function(u){return '<tr>'+
-  '<td><b>'+esc(u.name||'—')+'</b>'+(u.publisher_verified?' 👑':'')+'</td>'+
+  '<td><b>'+esc(u.name||'—')+'</b>'+(isVerPub(u)?' 👑':'')+'</td>'+
   '<td>'+esc(u.email)+'</td>'+
   '<td>'+(u.role==='publisher'?'<span class="pill p-vio">Publisher</span>':'<span class="pill p-blue">Buyer</span>')+'</td>'+
   '<td>'+((u.verified||u.email_verified)?'<span class="pill p-live">Verified</span>':'<span class="pill p-pend">Unverified</span>')+'</td>'+
@@ -601,7 +601,7 @@ async function renderActivity(){
 
 /* ---------- v4: buyers / publishers / full record ---------- */
 function initials(u){var n=(u.name||u.email||'?').trim();var p=n.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
-function personCell(u){return '<div class="personCell"><div class="avatar'+(u.role==='publisher'?' pub':'')+'">'+esc(initials(u))+'</div><b>'+esc(u.name||'—')+'</b>'+(u.publisher_verified?' 👑':'')+'</div>'}
+function isVerPub(u){return u&&u.role==='publisher'&&(u.publisher_verified||Number(u.completed_orders||0)>=10||Number(u.orders_completed||0)>=10||String(u.email||'').toLowerCase()==='info@uplyncio.com')} function personCell(u){return '<div class="personCell"><div class="avatar'+(u.role==='publisher'?' pub':'')+'">'+esc(initials(u))+'</div><b>'+esc(u.name||'—')+'</b>'+(isVerPub(u)?' 👑':'')+'</div>'}
 function acctPill(u){var st=u.account_status||'Active';return /restrict|suspend|ban/i.test(st)?pill(st):'<span class="pill p-live">'+esc(st)+'</span>'}
 function renderPeople(role){
  var isPub=role==='publisher';
@@ -610,7 +610,7 @@ function renderPeople(role){
  var kpis=document.getElementById(isPub?'pubKpis':'buyerKpis');
  if(kpis){var bal=all.reduce(function(a,u){return a+Number(u.balance||0)},0);
   var earn=all.reduce(function(a,u){return a+Number(u.total_earned||0)},0);
-  var ver=all.filter(function(u){return u.publisher_verified}).length;
+  var ver=all.filter(isVerPub).length;
   kpis.innerHTML=statCard(isPub?'📰':'🛒',fmt(all.length),isPub?'Publishers':'Buyers','Registered accounts')
    +statCard('💰',money(bal),'Total balance','Sab accounts mein para hua')
    +(isPub?statCard('💵',money(earn),'Total earned','Publishers ki kul earning')+statCard('👑',fmt(ver),'Verified','Verified publishers')
@@ -677,7 +677,7 @@ async function openDetail(email){
   var oc=statusCounts(orders),tops=topSites(orders);
   var spent=orders.reduce(function(a,o){return a+Number(ordAmount(o)||0)},0);
   var html='<div class="drawerHead"><div class="avatar'+(isPub?' pub':'')+'">'+esc(initials(u))+'</div><div>'
-   +'<h2>'+esc(u.name||'—')+(u.publisher_verified?' 👑':'')+'</h2><div class="em">'+esc(u.email)+'</div>'
+   +'<h2>'+esc(u.name||'—')+(isVerPub(u)?' 👑':'')+'</h2><div class="em">'+esc(u.email)+'</div>'
    +(isPub?'<span class="pill p-vio">📰 Publisher</span> ':'<span class="pill p-blue">🛒 Buyer</span> ')+acctPill(u)
    +' '+((u.verified||u.email_verified)?'<span class="pill p-live">Email verified</span>':'<span class="pill p-pend">Email unverified</span>')
    +'</div><button class="closeX" onclick="closeDetail()">✕</button></div>';
