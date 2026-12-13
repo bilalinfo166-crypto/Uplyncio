@@ -12,6 +12,19 @@ function h() {
   };
 }
 
+// Admin check: same session-token derivation as api/orders.js / api/auth.js
+async function isAdminRequest(req) {
+  const k = req.headers['x-admin-key'];
+  if (!k) return false;
+  if (process.env.ADMIN_SECRET_KEY && k === process.env.ADMIN_SECRET_KEY) return true;
+  const adminPwd = process.env.ADMIN_PASSWORD;
+  if (!adminPwd) return false;
+  const buf = new TextEncoder().encode(adminPwd + '_admin_token_salt_2026');
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  const expected = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  return k === expected;
+}
+
 export default async function handler(req, res) {
   setCors(req, res);
       if (req.method === 'OPTIONS') return res.status(200).end();
@@ -81,9 +94,16 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const { publisher_id, limit = 1000, offset = 0, search } = req.query;
+      // Admin panel view (?admin=1 + x-admin-key): all statuses so Pending
+      // Review / Rejected queues are visible. Public/buyer view stays Live-only.
+      const adminView = req.query.admin === '1';
+      if (adminView && !(await isAdminRequest(req))) return apiError(res, 403, 'Unauthorized');
       let url = `${SUPABASE_URL}/rest/v1/publisher_sites?select=*&order=da.desc&limit=${limit}&offset=${offset}`;
       if (publisher_id) {
         url += `&publisher_id=eq.${encodeURIComponent(publisher_id)}`;
+      } else if (adminView) {
+        const allowed = ['Live','Pending Review','Rejected','On Hold'];
+        if (allowed.includes(req.query.status)) url += `&status=eq.${encodeURIComponent(req.query.status)}`;
       } else {
         url += `&status=in.(Live,live,Approved,approved,Active,active)`;
       }
@@ -166,7 +186,9 @@ export default async function handler(req, res) {
         price: parseFloat(b.price)||0,
         category: b.category||'General',
         link_type: b.link_type||'Dofollow',
-        status: b.status || ((b.publisher_id === 'uplyncio_team_official') ? 'Live' : 'Pending Review'),
+        // Status is server-decided, never client-supplied: a new publisher
+        // site always enters as Pending Review (team sites go Live).
+        status: (b.publisher_id === 'uplyncio_team_official') ? 'Live' : 'Pending Review',
         updated_at: new Date().toISOString()
       };
 
@@ -184,9 +206,11 @@ export default async function handler(req, res) {
       const existing = await chk.json();
 
       if (Array.isArray(existing) && existing.length > 0) {
+        // Existing site: update data only, keep its review status as-is.
+        const { status: _keepStatus, ...updSafe } = safe;
         const upd = await fetch(
           `${SUPABASE_URL}/rest/v1/publisher_sites?id=eq.${existing[0].id}`,
-          { method: 'PATCH', headers: h(), body: JSON.stringify(safe) }
+          { method: 'PATCH', headers: h(), body: JSON.stringify(updSafe) }
         );
         const d = await upd.json();
         return res.status(200).json({ success: upd.ok, action: 'updated', site: Array.isArray(d)?d[0]:d });
@@ -262,20 +286,35 @@ export default async function handler(req, res) {
         const pending = await pendR.json();
         if (!Array.isArray(pending) || !pending.length) return res.status(200).json({ success: true, done: true, processed: 0, remaining: 0 });
         const isAdmin = publisher_id === 'uplyncio_team_official';
-        const approveIds = [], rejectIds = [], reasons = [];
+        const approveIds = [], rejectByReason = {}, reasons = [];
+        let awaitingReview = 0;
         for (const site of pending) {
           const domain = (site.domain || '').toLowerCase().trim();
           if (isAdmin) { approveIds.push(site.id); }
-          else if (!isValidDomain(domain)) { rejectIds.push(site.id); reasons.push({ domain, reason: 'Invalid domain' }); }
-          else if ((parseInt(site.da) || 0) < 5) { rejectIds.push(site.id); reasons.push({ domain, reason: `DA too low (${site.da||0})` }); }
-          else if (!site.price || parseFloat(site.price) <= 0) { rejectIds.push(site.id); reasons.push({ domain, reason: 'No price set' }); }
-          else { approveIds.push(site.id); }
+          else if (!isValidDomain(domain)) { (rejectByReason['Invalid domain'] ||= []).push(site.id); reasons.push({ domain, reason: 'Invalid domain' }); }
+          else if ((parseInt(site.da) || 0) < 5) { const r = `DA too low (${site.da||0}) — minimum DA 5 required`; (rejectByReason[r] ||= []).push(site.id); reasons.push({ domain, reason: r }); }
+          else if (!site.price || parseFloat(site.price) <= 0) { (rejectByReason['No price set'] ||= []).push(site.id); reasons.push({ domain, reason: 'No price set' }); }
+          // Inventory review: clean publisher sites are NOT auto-approved.
+          // They stay in Pending Review until an admin approves them.
+          else { awaitingReview++; }
         }
         if (approveIds.length) await fetch(`${SUPABASE_URL}/rest/v1/publisher_sites?id=in.(${approveIds.map(id=>`"${id}"`).join(',')})`, { method: 'PATCH', headers: h(), body: JSON.stringify({ status: 'Live', reviewed_at: new Date().toISOString() }) });
-        if (rejectIds.length) await fetch(`${SUPABASE_URL}/rest/v1/publisher_sites?id=in.(${rejectIds.map(id=>`"${id}"`).join(',')})`, { method: 'PATCH', headers: h(), body: JSON.stringify({ status: 'Rejected', reviewed_at: new Date().toISOString() }) });
+        let rejectedCount = 0;
+        for (const [reason, ids] of Object.entries(rejectByReason)) {
+          rejectedCount += ids.length;
+          // review_reason column arrives with INVENTORY_REVIEW.sql; if it is
+          // not applied yet the PATCH fails and we retry without it so the
+          // rejection itself is never lost.
+          const rejUrl = `${SUPABASE_URL}/rest/v1/publisher_sites?id=in.(${ids.map(id=>`"${id}"`).join(',')})`;
+          const r1 = await fetch(rejUrl, { method: 'PATCH', headers: h(), body: JSON.stringify({ status: 'Rejected', review_reason: reason, reviewed_at: new Date().toISOString() }) });
+          if (!r1.ok) await fetch(rejUrl, { method: 'PATCH', headers: h(), body: JSON.stringify({ status: 'Rejected', reviewed_at: new Date().toISOString() }) });
+        }
         const remR = await fetch(`${SUPABASE_URL}/rest/v1/publisher_sites?publisher_id=eq.${encodeURIComponent(publisher_id)}&status=eq.${encodeURIComponent('Pending Review')}&select=id`, { headers: h() });
         const rem = await remR.json();
-        return res.status(200).json({ success: true, done: !Array.isArray(rem) || !rem.length, processed: pending.length, approved: approveIds.length, rejected: rejectIds.length, remaining: Array.isArray(rem) ? rem.length : 0, reasons: reasons.slice(0, 10) });
+        const remaining = Array.isArray(rem) ? rem.length : 0;
+        // done when this batch made no more progress possible: everything
+        // left is awaiting manual admin review.
+        return res.status(200).json({ success: true, done: awaitingReview > 0 || remaining === 0, processed: pending.length, approved: approveIds.length, rejected: rejectedCount, awaitingReview, remaining, reasons: reasons.slice(0, 10) });
       }
 
       if (modAction === 'complete') {
