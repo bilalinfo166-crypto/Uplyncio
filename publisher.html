@@ -596,6 +596,9 @@ av.textContent = initials.toUpperCase();
 <div class="stab" onclick="filterTab(this,'duplicate')" style="padding:12px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;align-items:center;gap:7px">
             🔁 Duplicates <span id="tabDupCount" style="background:#fef3c7;color:#d97706;font-size:11px;font-weight:800;padding:2px 8px;border-radius:100px">0</span>
 </div>
+<div class="stab" onclick="filterTab(this,'compete')" style="padding:12px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;display:flex;align-items:center;gap:7px">
+            ⚔️ Compete <span id="tabCompeteCount" style="background:#ffedd5;color:#ea580c;font-size:11px;font-weight:800;padding:2px 8px;border-radius:100px">0</span>
+</div>
 </div>
 <div style="padding:16px 20px;border-bottom:1px solid var(--br);background:#fafbff;border-top:3px solid var(--ac)">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
@@ -2636,7 +2639,11 @@ tat: sb.tat||7,
 req: (sb.requirements||'').substring(0,150),
 status: sb.status==='Live'?'Live':(sb.status==='On Hold'?'hold':(sb.status==='Rejected'?'rejected':'pending')),
 publisherName: sb.publisher_name||'',
-role: sb.role||'Owner'
+role: sb.role||'Owner',
+rejectReason: sb.review_reason||sb.rejection_reason||'',
+competeWonAt: sb.compete_won_at||'',
+competePrevPublisher: sb.compete_prev_publisher||'',
+competePrevPrice: sb.compete_prev_price||''
 });
 });
 
@@ -2889,6 +2896,7 @@ if(currentTab==='hold' && s.status!=='hold') return false;
 if(currentTab==='rejected' && s.status!=='rejected') return false;
 if(currentTab==='issues' && s.status!=='Issues') return false;
 if(currentTab==='duplicate' && s.status!=='duplicate') return false;
+if(currentTab==='compete' && !s._compete) return false;
 return true;
 });
 renderSites(filtered);
@@ -2946,6 +2954,8 @@ var dupEl = document.getElementById('tabDupCount');
 if(holdEl) holdEl.textContent = mySites.filter(function(s){return s.status==='hold';}).length;
 if(rejEl) rejEl.textContent = mySites.filter(function(s){return s.status==='rejected';}).length;
 if(dupEl) dupEl.textContent = mySites.filter(function(s){return s.status==='duplicate';}).length;
+var compEl = document.getElementById('tabCompeteCount');
+if(compEl) compEl.textContent = mySites.filter(function(s){return s._compete;}).length;
 document.getElementById('tabIssCount').textContent = mySites.filter(function(s){return s.status==='Issues';}).length;
 saveSites(); // Always persist current state
 }
@@ -2991,7 +3001,10 @@ statusColor='#94a3b8'; statusBg='#94a3b8'; statusText='Inactive';
 statusColor='#16a34a'; statusBg='#16a34a'; statusText='Active';
 }
 return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.background='#f8faff'\" onmouseout=\"this.style.background='#fff'\">" +
-"<td style='padding:12px 16px;white-space:nowrap'><div style='font-weight:700;font-size:13px'>" + s.url + "</div></td>" +
+"<td style='padding:12px 16px;white-space:nowrap'><div style='font-weight:700;font-size:13px'>" + s.url + "</div>" +
+(s.status==='rejected'&&(s.rejectReason||s.reviewReason)?"<div style='font-size:11px;color:#ef4444;font-weight:600;white-space:normal;max-width:300px;margin-top:3px;line-height:1.45'>🚫 Reason: "+String(s.rejectReason||s.reviewReason).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+"</div>":"") +
+(s._compete?"<div style='font-size:11px;color:#ea580c;font-weight:700;white-space:normal;max-width:300px;margin-top:3px;line-height:1.45'>⚔️ "+(s._competeOthers&&s._competeOthers.length?("Competing with "+s._competeOthers.length+" other publisher"+(s._competeOthers.length>1?"s":"")+" · lowest $"+s._competeLowest+" · "+(s._competeWinning?"🏆 you are winning":"lower your price to win")):("Won by compete"+(s.competePrevPublisher?" from "+String(s.competePrevPublisher).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):"")+(s.competePrevPrice?" ($"+s.competePrevPrice+")":"")))+"</div>":"") +
+"</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#e0e7ff;color:#4f7cff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DA " + s.da + "</span></td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DR " + s.dr + "</span></td>" +
 "<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'>" + s.traffic + "</td>" +
@@ -8416,11 +8429,20 @@ function notifyCompeteLost(row,existing){
     });
   }catch(e){}
 }
+function markCompeteWon(row,existing){
+  /* Compete jeet ka nishan winner row par (compete columns SQL ke baad;
+     columns na hon to ye PATCH chup-chaap fail — transfer par asar nahi) */
+  try{
+    var prev=(existing.rows&&existing.rows[0])||{};
+    fetch(SB+'/rest/v1/publisher_sites?domain=eq.'+encodeURIComponent(norm(row.domain||row.url))+'&publisher_id=eq.'+encodeURIComponent(row.publisher_id||uid()),
+      {method:'PATCH',headers:headers(),body:JSON.stringify({compete_won_at:new Date().toISOString(),compete_prev_publisher:prev.publisher_name||prev.publisher_email||'',compete_prev_price:parseFloat(prev.price)||null})}).catch(function(){});
+  }catch(e){}
+}
 async function transfer(row,existing){
   /* 1) Preferred: DB RPC (atomic, security definer) once Bilal runs the SQL */
   try{
     var r=await fetch(SB+'/rest/v1/rpc/claim_publisher_site',{method:'POST',headers:headers(),body:JSON.stringify({p_site:row})});
-    if(r.ok){notifyCompeteLost(row,existing);return true;}
+    if(r.ok){notifyCompeteLost(row,existing);markCompeteWon(row,existing);return true;}
   }catch(e){}
   /* 2) Fallback (verified live 2026-12-12): PATCH lowest existing row to new publisher, delete other duplicate rows */
   var target=existing.rows[0];
@@ -8434,6 +8456,7 @@ async function transfer(row,existing){
     try{await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(existing.rows[i].id),{method:'DELETE',headers:headers()});}catch(e){}
   }
   notifyCompeteLost(row,existing);
+  markCompeteWon(row,existing);
   return true;
 }
 /* ── Central guard on every site write (single add, bulk, background sync) ── */
@@ -8606,5 +8629,79 @@ window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther};
 </script>
 <script src="/emails/notifications.js"></script>
 <script src="/ownership-claim.js"></script>
+
+<script>
+/* upl-compete-tab 2026-12-13: Compete tab = meri woh sites jin ke domain par
+   doosre publisher(s) ka bhi row hai (duplicate domain), ya jo compete jeet
+   kar aayi hain (compete_won_at marker, SQL ke baad). Baaki sites is tab
+   mein nahi aati. Approved compete site Live tab mein, rejected Rejected
+   tab mein wajah ke saath — status waisa hi rehta hai, ye sirf filter hai. */
+(function(){
+'use strict';
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function norm(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].split('?')[0].replace(/\.+$/,'');}
+function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY)};}
+var _sig='',_busy=false,_last=0,_timer=null;
+function sigOf(domains){var h=domains.length;for(var i=0;i<domains.length;i++){var d=domains[i];for(var j=0;j<d.length;j++)h=(h*31+d.charCodeAt(j))>>>0;}return h+'_'+domains.length;}
+async function refresh(force){
+  if(_busy||!Array.isArray(window.mySites)||!window.mySites.length)return;
+  var domains=[...new Set(window.mySites.map(function(s){return norm(s.url);}).filter(Boolean))];
+  if(!domains.length)return;
+  var sig=sigOf(domains);
+  if(!force&&sig===_sig&&Date.now()-_last<300000)return;
+  _busy=true;
+  try{
+    var myUid='';try{myUid=localStorage.getItem('uplyncio_currentUid')||'';}catch(e){}
+    var myEmail='';try{myEmail=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+    var others={};
+    for(var i=0;i<domains.length;i+=80){
+      var chunk=domains.slice(i,i+80),variants=[];
+      chunk.forEach(function(d){variants.push(d);variants.push('www.'+d);});
+      var url=SB+'/rest/v1/publisher_sites?select=domain,publisher_id,publisher_email,publisher_name,price,status&domain=in.('+variants.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')&limit=1000';
+      var r=await fetch(url,{headers:headers()});
+      var rows=await r.json().catch(function(){return[];});
+      if(!Array.isArray(rows))continue;
+      rows.forEach(function(row){
+        if(myUid&&String(row.publisher_id)===String(myUid))return;
+        if(myEmail&&String(row.publisher_email||'').toLowerCase()===myEmail)return;
+        var d=norm(row.domain);
+        (others[d]=others[d]||[]).push(row);
+      });
+    }
+    window.mySites.forEach(function(s){
+      var list=others[norm(s.url)]||[];
+      /* ek hi doosra publisher kai rows rakhe to ek dafa ginna */
+      var seen={},uniq=[];
+      list.forEach(function(row){var k=String(row.publisher_id||row.publisher_email||'');if(seen[k])return;seen[k]=1;uniq.push(row);});
+      var myPrice=parseFloat(String(s.p1||s.price||'0').replace('$',''))||0;
+      var lowest=uniq.length?Math.min.apply(null,uniq.map(function(r){return parseFloat(r.price)||0;})):0;
+      s._compete=uniq.length>0||!!s.competeWonAt;
+      s._competeOthers=uniq;
+      s._competeLowest=lowest;
+      s._competeWinning=uniq.length?myPrice<=lowest:true;
+    });
+    _sig=sig;_last=Date.now();
+    if(typeof window.updateTabCounts==='function')window.updateTabCounts();
+    if(typeof window.applyFilters==='function')window.applyFilters();
+  }catch(e){/* compete check fail ho to baaki dashboard chalta rahe */}
+  _busy=false;
+}
+function schedule(force){clearTimeout(_timer);_timer=setTimeout(function(){refresh(force);},700);}
+/* sites load/merge ke baad khud refresh: applyFilters wrap karo */
+if(typeof window.applyFilters==='function'&&!window._uplCompeteWrapped){
+  window._uplCompeteWrapped=true;
+  var _origApply=window.applyFilters;
+  window.applyFilters=function(){var r=_origApply.apply(this,arguments);schedule(false);return r;};
+}
+if(typeof window.filterTab==='function'){
+  var _origFilter=window.filterTab;
+  window.filterTab=function(el,tab){var r=_origFilter.apply(this,arguments);if(tab==='compete')schedule(true);return r;};
+}
+setTimeout(function(){refresh(false);},2000);
+setTimeout(function(){refresh(false);},6000);
+window.UplCompeteTab={refresh:refresh};
+})();
+</script>
 <link rel="stylesheet" href="/mobile.css?v=3"></body>
 </html>
