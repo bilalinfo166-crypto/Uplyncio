@@ -781,27 +781,30 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <button onclick="setSiteFilter('all')" id="btnAllSites" style="padding:8px 20px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;border:none;background:#fff;color:#64748b;transition:all .15s">All Sites</button>
 </div>
 </div>
-<!-- Search Bar -->
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 14px">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-<input type="text" id="globalSearch" placeholder="Search by domain, niche, or keyword..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;background:transparent;color:#1a202c">
-<button onclick="applyFilters()" style="padding:6px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Search</button>
-<button onclick="document.getElementById('globalSearch').value='';applyFilters();" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:16px;padding:0;display:none" id="searchClearBtn">✕</button>
+<!-- Quick filters -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="quickChips">
+<button type="button" class="qchip" onclick="quickFilter(this,'da50')">DA 50+</button>
+<button type="button" class="qchip" onclick="quickFilter(this,'dr50')">DR 50+</button>
+<button type="button" class="qchip" onclick="quickFilter(this,'tr10k')">Traffic 10K+</button>
+<button type="button" class="qchip" onclick="quickFilter(this,'under50')">Under $50</button>
+<button type="button" class="qchip" onclick="quickFilter(this,'dofollow')">Dofollow only</button>
+<button type="button" class="qchip" onclick="quickFilter(this,'verified')">👑 Verified</button>
 </div>
+<style>.qchip{padding:6px 14px;border:1.5px solid #e2e8f0;background:#fff;color:#475569;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}.qchip:hover{border-color:#4f7cff;color:#4f7cff}.qchip.on{background:#4f7cff;border-color:#4f7cff;color:#fff}</style>
 <!-- Most popular filters -->
 <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px">Most popular filters</div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
-<div class="fgroup"><label class="flbl">Price ($)</label><div style="display:flex;gap:4px"><input class="fi" id="fPriceMin" type="number" placeholder="Min"  style="width:100%"><input class="fi" id="fPriceMax" type="number" placeholder="Max"  style="width:100%"></div></div>
-<div class="fgroup"><label class="flbl">Ahrefs DR</label><div style="display:flex;gap:4px"><input class="fi" id="fDRMin" type="number" placeholder="1"  style="width:100%"><input class="fi" id="fDRMax" type="number" placeholder="100"  style="width:100%"></div></div>
-<div class="fgroup"><label class="flbl">Ahrefs Traffic, from</label><div style="display:flex;gap:4px"><input class="fi" id="fTrMin" type="number" placeholder="From"  style="width:100%"><input class="fi" id="fTrMax" type="number" placeholder="Any"  style="width:100%"></div></div>
+<div class="fgroup"><label class="flbl">Price ($)</label><div style="display:flex;gap:4px"><input class="fi" id="fPriceMin" type="number" placeholder="Min"  style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fPriceMax" type="number" placeholder="Max"  style="width:100%" oninput="applyFiltersDebounced()"></div></div>
+<div class="fgroup"><label class="flbl">Ahrefs DR</label><div style="display:flex;gap:4px"><input class="fi" id="fDRMin" type="number" placeholder="1"  style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fDRMax" type="number" placeholder="100"  style="width:100%" oninput="applyFiltersDebounced()"></div></div>
+<div class="fgroup"><label class="flbl">Ahrefs Traffic, from</label><div style="display:flex;gap:4px"><input class="fi" id="fTrMin" type="number" placeholder="From"  style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fTrMax" type="number" placeholder="Any"  style="width:100%" oninput="applyFiltersDebounced()"></div></div>
 <div class="fgroup"><label class="flbl">Country</label><select class="fi" id="fCountry" onchange="applyFilters()" style="cursor:pointer"><option value="">Nothing selected</option><option>USA</option><option>UK</option><option>Canada</option><option>Australia</option><option>India</option><option>Germany</option><option>France</option><option>Pakistan</option><option>Global</option></select></div>
 <div class="fgroup"><label class="flbl">Language</label><select class="fi" id="fLang" onchange="applyFilters()" style="cursor:pointer"><option value="">All</option><option>English</option><option>Spanish</option><option>French</option><option>German</option><option>Arabic</option><option>Hindi</option><option>Urdu</option></select></div>
 </div>
 <!-- SEO filters -->
 <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;padding-top:8px;border-top:1px solid #f1f5f9">SEO filters</div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
-<div class="fgroup"><label class="flbl">Moz DA</label><div style="display:flex;gap:4px"><input class="fi" id="fDAMin" type="number" placeholder="1"  style="width:100%"><input class="fi" id="fDAMax" type="number" placeholder="100"  style="width:100%"></div></div>
-<div class="fgroup"><label class="flbl">Spam Score</label><div style="display:flex;gap:4px"><input class="fi" id="fSpamMin" type="number" placeholder="1" style="width:100%"><input class="fi" id="fSpamMax" type="number" placeholder="100" style="width:100%"></div></div>
+<div class="fgroup"><label class="flbl">Moz DA</label><div style="display:flex;gap:4px"><input class="fi" id="fDAMin" type="number" placeholder="1"  style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fDAMax" type="number" placeholder="100"  style="width:100%" oninput="applyFiltersDebounced()"></div></div>
+<div class="fgroup"><label class="flbl">Spam Score</label><div style="display:flex;gap:4px"><input class="fi" id="fSpamMin" type="number" placeholder="1" style="width:100%" oninput="applyFiltersDebounced()"><input class="fi" id="fSpamMax" type="number" placeholder="100" style="width:100%" oninput="applyFiltersDebounced()"></div></div>
 <div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="applyFilters()" style="cursor:pointer"><option value="">Nothing selected</option></select></div>
 <div class="fgroup"><label class="flbl">Link Type</label><select class="fi" id="fLinkType" onchange="applyFilters()" style="cursor:pointer"><option value="">All types</option><option>Dofollow</option><option>Nofollow</option><option>Sponsored</option></select></div>
 <div class="fgroup"><label class="flbl">Google Indexed</label><select class="fi" id="fIndexed" onchange="applyFilters()" style="cursor:pointer"><option value="">All</option><option value="yes">Indexed Only</option></select></div>
@@ -814,13 +817,20 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <div class="fgroup"><label class="flbl">TAT</label><select class="fi" id="fTAT" onchange="applyFilters()" style="cursor:pointer"><option value="">All</option><option value="3">Up to 3 days</option><option value="7">Up to 7 days</option><option value="14">Up to 14 days</option><option value="30">Up to 30 days</option></select></div>
 <div class="fgroup"><label class="flbl">Publisher</label><select class="fi" id="fVerified" onchange="applyFilters()" style="cursor:pointer"><option value="">All Publishers</option><option value="verified">Verified Only</option></select></div>
 <div class="fgroup"><label class="flbl">Sponsored Tag</label><select class="fi" id="fSponsored" onchange="applyFilters()" style="cursor:pointer"><option value="">All</option><option value="no">No Sponsored Tag</option><option value="yes">Sponsored Tag OK</option></select></div>
-<div class="fgroup"><label class="flbl">Sort By</label><select class="fi" id="sortBy" onchange="applyFilters()" style="cursor:pointer"><option value="">Top Recommended</option><option value="price-asc">Price: Low → High</option><option value="price-desc">Price: High → Low</option><option value="da-desc">DA: High → Low</option><option value="dr-desc">DR: High → Low</option><option value="traffic-desc">Traffic: High → Low</option></select></div>
+<div class="fgroup"><label class="flbl">Sort By</label><select class="fi" id="sortBy" onchange="applyFilters()" style="cursor:pointer"><option value="">Top Recommended</option><option value="price-asc">Price: Low → High</option><option value="price-desc">Price: High → Low</option><option value="da-desc">DA: High → Low</option><option value="dr-desc">DR: High → Low</option><option value="traffic-desc">Traffic: High → Low</option><option value="traffic-asc">Traffic: Low → High</option><option value="keywords-desc">Ranked Keywords: High → Low</option><option value="newest">Newest / Recently Updated</option></select></div>
 </div>
 </div>
 <!-- Bottom buttons -->
 <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid #f1f5f9">
 <button onclick="var b=document.getElementById('moreFiltersBody');if(b.style.display==='none'){b.style.display='block';this.innerHTML='More filters ▲'}else{b.style.display='none';this.innerHTML='More filters ▼'}" style="padding:7px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">More filters ▼</button>
 <button onclick="clearAllFilters()" style="padding:7px 18px;background:#f1f5f9;color:#64748b;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✕ Clear all</button>
+</div>
+<!-- Search Bar -->
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 14px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+<input type="text" id="globalSearch" placeholder="Search a website — e.g. example.com" autocomplete="off" oninput="document.getElementById('searchClearBtn').style.display=this.value?'block':'none';applyFiltersDebounced();" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;background:transparent;color:#1a202c">
+<button onclick="applyFilters()" style="padding:6px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Search</button>
+<button onclick="document.getElementById('globalSearch').value='';this.style.display='none';applyFilters();" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:16px;padding:0;display:none" id="searchClearBtn">✕</button>
 </div>
 </div>
 <span id="activeFilterCount" style="display:none"></span>
@@ -1056,6 +1066,8 @@ comp: 100,
 pub: s.role||'Owner',
 maxL: parseInt(s.max_links||s.maxLinks)||2,
 req: s.requirements||s.req||'',
+keywords: parseInt(s.organic_keywords||s.keywords||s.ranked_keywords)||0,
+updatedAt: s.updated_at||s.updatedAt||'',
 spam: 3,
 minWords: 500,
 indexed: true,
@@ -1108,7 +1120,7 @@ var _verifiedPubIds={};
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
 function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
-function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
+function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role,organic_keywords,updated_at&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
 function fetchSitesFromSupabase(){
 _loadVerifiedPublishers();
 if(_sbFetching) return;
@@ -1232,8 +1244,9 @@ all.forEach(function(s){
 });
 var cats = Object.keys(catMap).sort(function(a,b){ return catMap[b]-catMap[a]; });
 var html = cats.map(function(c){
-return '<div class="sb-cat-item'+(currentCat===c?' active':'')+'" onclick="filterByCategory(\''+c+'\')">'
-+'<span>'+c+'</span></div>';
+var esc = c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+return '<div class="sb-cat-item'+(currentCat===c?' active':'')+'" data-cat="'+esc.replace(/"/g,'&quot;')+'" onclick="filterByCategory(this.getAttribute(\'data-cat\'))">'
++'<span>'+esc+'</span><span class="sb-count">'+catMap[c].toLocaleString()+'</span></div>';
 }).join('');
 document.getElementById('catList').innerHTML = html;
 // Also populate category filter dropdown
@@ -1245,10 +1258,11 @@ catSel.innerHTML = '<option value="">Nothing selected</option>' + cats.map(funct
 }
 function filterByCategory(cat){
 currentCat = cat;
+var fcs=document.getElementById('fCategory'); if(fcs) fcs.value=cat;
 // Update sidebar active states
 document.getElementById('sb-all').classList.toggle('active', cat==='');
 document.querySelectorAll('.sb-cat-item').forEach(function(el){
-el.classList.toggle('active', el.textContent.trim().startsWith(cat) && cat!=='');
+el.classList.toggle('active', cat!=='' && el.getAttribute('data-cat')===cat);
 });
 applyFilters();
 }
@@ -1430,7 +1444,7 @@ _sbSitesFetch('url=ilike.*'+encodeURIComponent(search)+'*&limit=100')
 
 .then(function(res){
 if(!res.success || !Array.isArray(res.sites) || !res.sites.length){
-if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:60px"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-size:16px;font-weight:700;color:#1a202c">No sites found</div><div style="font-size:13px;color:#94a3b8;margin-top:4px">Try a different domain name</div></div>';
+if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:60px 20px"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-size:16px;font-weight:700;color:#1a202c">“'+search.replace(/</g,'&lt;')+'” is not available yet</div><div style="font-size:13px;color:#94a3b8;margin-top:6px">No publisher has listed this site on Uplyncio yet.</div><div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button onclick="document.getElementById(\'globalSearch\').value=\'\';document.getElementById(\'searchClearBtn\').style.display=\'none\';applyFilters();" style="padding:8px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">Browse all sites</button><a href="mailto:info@uplyncio.com?subject='+encodeURIComponent('Site request: '+search)+'" style="padding:8px 18px;background:#f1f5f9;color:#475569;border-radius:8px;font-size:12.5px;font-weight:700;text-decoration:none">Request this site</a></div></div>';
 var info = document.getElementById('resInfo');
 if(info) info.innerHTML = 'Results: <strong>0 sites</strong>';
 return;
@@ -1560,6 +1574,9 @@ if(sort==='completion'){
 if(aV !== bV) return bV - aV;
 return b.comp - a.comp;
 }
+if(sort==='traffic-asc'){ if(aV!==bV) return bV-aV; return (a.traffic||0)-(b.traffic||0); }
+if(sort==='keywords-desc'){ if(aV!==bV) return bV-aV; return (b.keywords||0)-(a.keywords||0); }
+if(sort==='newest'){ if(aV!==bV) return bV-aV; return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); }
 // Default: verified first, then highest traffic
 if(aV !== bV) return bV - aV;
 if(isSearching){
@@ -1632,6 +1649,11 @@ var stats='<div class="card-stats">'
 +'<div class="st"><div class="st-v" style="justify-content:center">'+ringHtml(s.comp)+'</div><div class="st-l">Completion</div></div>'
 +'<div class="st"><div class="st-v amber">'+Math.min(10,s.tat)+'d</div><div class="st-l">Max TAT</div></div>'
 +'<div class="st"><div class="st-v" style="font-size:16px">'+cFlag+'</div><div class="st-l">'+s.country+'</div></div>'
++'</div>'
++'<div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 16px;background:#fff;border-top:1px solid #f8faff;font-size:11px;color:#64748b">'
++'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+(s.keywords?fmtN(s.keywords):'—')+'</strong></span>'
++'<span>🔗 <strong style="color:#1a202c">'+s.linkType+'</strong></span>'
++'<span>🕒 Updated: <strong style="color:#1a202c">'+(s.updatedAt?new Date(s.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—')+'</strong></span>'
 +'</div>'
 +'<div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#fafbff;border-top:1px solid #f1f5f9;flex-wrap:wrap">'
 +_pName
@@ -3624,7 +3646,21 @@ badge.textContent = count + ' active';
 badge.style.display = count > 0 ? 'inline' : 'none';
 }
 }
+function quickFilter(btn,kind){
+var on = btn.classList.toggle('on');
+var set=function(id,v){var e=document.getElementById(id); if(e)e.value=v;};
+if(kind==='da50') set('fDAMin', on?'50':'');
+if(kind==='dr50') set('fDRMin', on?'50':'');
+if(kind==='tr10k') set('fTrMin', on?'10000':'');
+if(kind==='under50') set('fPriceMax', on?'50':'');
+if(kind==='dofollow') set('fLinkType', on?'Dofollow':'');
+if(kind==='verified') set('fVerified', on?'verified':'');
+applyFilters();
+}
 function clearAllFilters(){
+document.querySelectorAll('.qchip.on').forEach(function(c){c.classList.remove('on');});
+var gs=document.getElementById('globalSearch'); if(gs)gs.value='';
+currentCat=''; var fc=document.getElementById('fCategory'); if(fc)fc.value='';
 ['fPriceMin','fPriceMax','fDAMin','fDAMax','fDRMin','fDRMax','fTrMin','fTrMax','fCountry','fLang','fLinkType','fTAT','fCompletion','fVerified','fSponsored','fIndexed'].forEach(function(id){
 var el = document.getElementById(id);
 if(el) el.value = '';
