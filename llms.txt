@@ -1,39 +1,20 @@
 # Uplyncio
-
-> Uplyncio is a guest posting and link building marketplace connecting buyers (businesses, agencies and SEO professionals) with publisher websites. Buyers can browse publisher sites by niche, domain authority, traffic, country and price, and order guest posts or link insertions. Publishers can list their websites, set their own prices, and accept or reject orders.
+> Uplyncio is a guest post and link building marketplace. Buyers compare publisher websites by DA, DR, organic traffic, niche, country and price, approve sites before publishing, and track orders. Publishers list websites, set prices, accept orders and withdraw earnings. Guest posts from $15, link building from $29, typical delivery 3-5 days, 12-month replacement guarantee, 6% buyer service fee, 10% publisher withdrawal fee. Contact: info@uplyncio.com
 
 ## Main pages
+- [Homepage](https://uplyncio.com/): Guest post marketplace overview
+- [Guest Posting Sites](https://uplyncio.com/buyer.html): Public publisher catalogue
+- [Sell Guest Posts](https://uplyncio.com/become-publisher.html): Publisher registration and earnings
+- [Guest Posting Services](https://uplyncio.com/guest-posting.html)
+- [Link Building Marketplace](https://uplyncio.com/link-building.html)
+- [White Label Link Building](https://uplyncio.com/white-label.html)
+- [Pricing](https://uplyncio.com/pricing.html)
+- [Marketplace Rules](https://uplyncio.com/marketplace-rules.html)
+- [Marketplace Guide](https://uplyncio.com/guest-post-marketplace-guide.html)
 
-- [Homepage](https://uplyncio.com/): Marketplace overview, how ordering works, packages and FAQs.
-- [Guest Posting](https://uplyncio.com/guest-posting.html): Guest post placements on publisher sites.
-- [Link Building](https://uplyncio.com/link-building.html): Link building service overview.
-- [Niche Edits](https://uplyncio.com/niche-edits.html): Contextual link insertions in existing articles.
-- [White Label](https://uplyncio.com/white-label.html): White-label link building for agencies.
-- [FAQ](https://uplyncio.com/faq.html): Buyer and publisher questions, ordering, payments and delivery.
-- [Contact](https://uplyncio.com/contact.html): Contact Uplyncio. Email: info@uplyncio.com
-
-## Services
-
-- [High DA Links](https://uplyncio.com/high-da-links.html)
-- [Press Release](https://uplyncio.com/press-release.html)
-- [Content Writing](https://uplyncio.com/content-writing.html)
-- [On-Page SEO](https://uplyncio.com/on-page-seo.html)
-- [Off-Page SEO](https://uplyncio.com/off-page-seo.html)
-- [Technical SEO](https://uplyncio.com/technical-seo.html)
-- [Local SEO](https://uplyncio.com/local-seo.html)
-- [Social Media](https://uplyncio.com/social-media.html)
-- [Web Development](https://uplyncio.com/web-development.html)
-- [AI Agents](https://uplyncio.com/ai-agents.html)
-
-## Company and policies
-
-- [About](https://uplyncio.com/about.html)
-- [Case Studies](https://uplyncio.com/case-studies.html)
-- [Privacy Policy](https://uplyncio.com/privacy.html)
-- [Terms of Service](https://uplyncio.com/terms.html)
-- [Refund Policy](https://uplyncio.com/refund.html)
-
-## Notes
-
-- Buyer, publisher and admin dashboards are private account areas and are not public content.
-- The blog index is at https://uplyncio.com/blog.html and is currently marked as coming soon.
+## Knowledge Hub
+- [Knowledge Hub](https://uplyncio.com/knowledge.html)
+- [What Is Uplyncio?](https://uplyncio.com/what-is-uplyncio.html)
+- [How Uplyncio Works](https://uplyncio.com/how-uplyncio-works.html)
+- [How Uplyncio Verifies Publishers](https://uplyncio.com/how-uplyncio-verifies-publishers.html)
+- [Guest Posting Pricing Explained](https://uplyncio.com/guest-posting-pricing-explained.html)
