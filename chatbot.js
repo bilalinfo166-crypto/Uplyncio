@@ -3,7 +3,7 @@
   if (window.__uplyncioChatbot) return;
   window.__uplyncioChatbot = true;
   var OPEN = false, MSGS = [];
-  var QUICK = ['💰 Pricing', '📝 How to order', '🌐 Become a publisher', '🔑 Forgot password', '👤 Talk to a human'];
+  var QUICK = ['💰 Pricing', '📝 How to order', '🌐 Become a publisher', '🔑 Forgot password', '✉️ Contact Us'];
   var FLOW = null; // account recovery / reactivation state machine
   var SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
   var SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
@@ -41,6 +41,15 @@
     '.ace-typing{display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid #e5e9f0;border-radius:16px;border-bottom-left-radius:4px}',
     '.ace-tdot{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:ab 1.2s infinite}.ace-tdot:nth-child(2){animation-delay:.2s}.ace-tdot:nth-child(3){animation-delay:.4s}',
     '@keyframes ab{0%,60%,100%{transform:none}30%{transform:translateY(-6px)}}',
+    '.ace-cform{display:flex;flex-direction:column;gap:8px;margin-top:8px}',
+    '.ace-cform input,.ace-cform textarea{width:100%;box-sizing:border-box;border:1.5px solid #d1d9e6;border-radius:10px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none;background:#f8faff;color:#1a202c}',
+    '.ace-cform input:focus,.ace-cform textarea:focus{border-color:#00c9a7}',
+    '.ace-cform textarea{resize:vertical;min-height:76px}',
+    '.ace-cbtns{display:flex;gap:8px}',
+    '.ace-csend{flex:1;background:linear-gradient(135deg,#00c9a7,#0b7c86);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '.ace-csend:disabled{opacity:.55;cursor:wait}',
+    '.ace-ccancel{background:#fff;border:1.5px solid #d1d9e6;color:#374151;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}',
+    '.ace-cerr{color:#dc2626;font-size:12px;font-weight:600;display:none}',
     '@media(max-width:480px){#ace-box{right:12px!important;bottom:84px!important}#ace-launcher{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important;gap:8px}#ace-help-pill{min-height:34px;padding:2px 4px 2px 10px}#ace-help-main{font-size:12px;padding-right:4px}#ace-help-close{width:22px;height:24px;font-size:16px}#ace-btn{width:54px;height:54px;flex-basis:54px}#ace-icon svg{width:28px;height:28px}}'
   ].join('\n');
 
@@ -69,7 +78,11 @@
     (list || []).forEach(function (r) {
       var b = document.createElement('button');
       b.className = 'ace-qbtn'; b.textContent = r;
-      b.onclick = function () { ask(r.replace(/^[^\w]+/, '').trim()); };
+      b.onclick = function () {
+        var label = r.replace(/^[^\w]+/, '').trim();
+        if (/^contact us$/i.test(label)) { append('user', 'Contact Us'); quick([]); openContactForm(); }
+        else ask(label);
+      };
       qw.appendChild(b);
     });
     qw.style.display = list && list.length ? 'flex' : 'none';
@@ -190,6 +203,80 @@
     if (/(mera account|my account|account nahi|account nh|account khul|account recover|account wapas|wapas chahiye)/.test(t)) return 'password';
     return null;
   }
+
+  // ── Contact Us: direct message to the team (info@uplyncio.com) ──
+  // Queued in email_queue; the send-email-queue function delivers via Resend.
+  // Subject auto: "Bot Inquiry — <name> (<email>)"
+  function openContactForm() {
+    var msgs = document.getElementById('ace-msgs');
+    var preName = '', preEmail = '';
+    try {
+      var u = JSON.parse(localStorage.getItem('uplyncio_user') || 'null');
+      if (u) { preName = u.name || ''; preEmail = u.email || ''; }
+    } catch (e) {}
+    var row = document.createElement('div');
+    row.className = 'ace-row bot';
+    row.innerHTML = '<div class="ace-av-sm">🤖</div><div class="ace-bubble" style="width:100%">' +
+      '✉️ <strong>Message our team directly.</strong> Fill this in and it goes straight to <strong>info@uplyncio.com</strong> — we reply to your email.' +
+      '<div class="ace-cform">' +
+      '<input id="ace-cname" type="text" maxlength="80" placeholder="Your name *" autocomplete="name">' +
+      '<input id="ace-cemail" type="email" maxlength="120" placeholder="Your email *" autocomplete="email">' +
+      '<textarea id="ace-cmsg" maxlength="2000" placeholder="Your message *"></textarea>' +
+      '<input id="ace-cweb" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">' +
+      '<div class="ace-cerr" id="ace-cerr"></div>' +
+      '<div class="ace-cbtns"><button type="button" class="ace-csend" id="ace-csend">Send Message ➤</button>' +
+      '<button type="button" class="ace-ccancel" id="ace-ccancel">Cancel</button></div>' +
+      '</div></div>';
+    msgs.appendChild(row);
+    msgs.scrollTop = msgs.scrollHeight;
+    var nameEl = row.querySelector('#ace-cname'), emailEl = row.querySelector('#ace-cemail'),
+        msgEl = row.querySelector('#ace-cmsg'), errEl = row.querySelector('#ace-cerr'),
+        sendBtn = row.querySelector('#ace-csend');
+    if (preName) nameEl.value = preName;
+    if (preEmail) emailEl.value = preEmail;
+    (preName ? (preEmail ? msgEl : emailEl) : nameEl).focus();
+    row.querySelector('#ace-ccancel').onclick = function () {
+      row.remove(); botSay('Okay, cancelled. Anything else I can help with?');
+    };
+    sendBtn.onclick = function () {
+      var name = nameEl.value.trim(), email = emailEl.value.trim(), message = msgEl.value.trim();
+      function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
+      errEl.style.display = 'none';
+      if (row.querySelector('#ace-cweb').value) return; // honeypot: silently drop bots
+      if (!name) return err('Please write your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
+      if (!message) return err('Please write your message.');
+      try {
+        var last = parseInt(localStorage.getItem('ace_contact_last') || '0', 10);
+        if (Date.now() - last < 60000) return err('Please wait a minute before sending another message.');
+      } catch (e) {}
+      sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+      var subject = 'Bot Inquiry — ' + name + ' (' + email + ')';
+      var html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">' +
+        '<div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — Bot Inquiry</h2></div>' +
+        '<div style="padding:24px;border:1px solid #e2e8f0">' +
+        '<p><strong>Name:</strong> ' + esc(name) + '<br><strong>Email:</strong> ' + esc(email) + '</p>' +
+        '<p style="white-space:pre-wrap;background:#f8faff;border:1px solid #e8edf5;border-radius:8px;padding:14px 16px">' + esc(message) + '</p>' +
+        '<p style="color:#64748b;font-size:13px">Sent via Lio chat on ' + esc(location.href) + ' — reply to ' + esc(email) + '</p>' +
+        '</div></div>';
+      fetch(SB_URL + '/rest/v1/email_queue', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ to_email: 'info@uplyncio.com', subject: subject, html: html,
+          summary: { type: 'bot_inquiry', name: name, email: email, message: message, page: location.href },
+          status: 'pending' }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('queue ' + r.status);
+        try { localStorage.setItem('ace_contact_last', String(Date.now())); } catch (e) {}
+        row.remove();
+        append('user', message);
+        botSay('✅ **Message sent!** Our team received it at **info@uplyncio.com** and will reply to **' + email + '**. Anything else I can help with?');
+      })
+      .catch(function () {
+        sendBtn.disabled = false; sendBtn.textContent = 'Send Message ➤';
+        err('Could not send just now — please email info@uplyncio.com directly.');
+      });
+    };
+  }
   function reply(text) {
     var msgs = document.getElementById('ace-msgs');
     var t = document.createElement('div');
@@ -201,12 +288,13 @@
       var hit = window.UPL_CHATBOT_KB ? window.UPL_CHATBOT_KB.match(text) : null;
       if (hit) { append('bot', hit.a); quick(hit.q || QUICK); }
       else {
-        append('bot', "I don't have a certain answer for that yet. 🙏 Please email **info@uplyncio.com** or use the [contact page](/contact.html) and our team will help — include your tracking ID if it's about an order. Meanwhile, I can help with ordering, publishing, payments, or SEO basics.");
+        append('bot', "I don't have a certain answer for that yet. 🙏 Tap **✉️ Contact Us** below to message our team directly, email **info@uplyncio.com**, or use the [contact page](/contact.html) and our team will help — include your tracking ID if it's about an order. Meanwhile, I can help with ordering, publishing, payments, or SEO basics.");
         quick(QUICK);
       }
     }, 450);
   }
   function ask(text) { if (!text) return; append('user', text); quick([]);
+    if (!FLOW && /^(contact us|contact|talk to a human|human|message (the )?team|direct message)$/i.test(text.trim())) { openContactForm(); return; }
     if (FLOW && flowHandle(text)) return;
     var intent = flowIntent(text);
     if (intent) {
