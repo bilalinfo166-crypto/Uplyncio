@@ -1103,8 +1103,14 @@ return _localSitesCache;
 var _sbFetching = false;
 var _SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+// Verified publisher rule: crown only for Uplyncio Team, $20-paid verified (publisher_verified) or 10+ completed orders.
+var _verifiedPubIds={};
+function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
+function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
+
 function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
 function fetchSitesFromSupabase(){
+_loadVerifiedPublishers();
 if(_sbFetching) return;
 _sbFetching = true;
 var _sbAll = [];
@@ -1492,11 +1498,9 @@ window._domainPubCount = domainPubCount;
 // Pre-compute verified status on ALL sites before filtering
 var _vfCache = {};
 all.forEach(function(s){
-var key = s.publisherUid || s._uid || '';
+var key = (s.publisherUid || s._uid || '') + '|' + (s.isTeamSite?1:0);
 if(_vfCache[key] !== undefined) { s._vf = _vfCache[key]; return; }
-var v = false;
-if(s.isTeamSite) v = true;
-else if(key) { try{ var pd = JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified || pd.ordersCompleted >= 10) v = true; }catch(e){} }
+var v = _isVerifiedPublisherSite(s);
 _vfCache[key] = v; s._vf = v;
 });
 filteredSites = all.filter(function(s){
@@ -1584,15 +1588,7 @@ s.linkType==='Sponsored'?'<span class="badge b-sp">● Sponsored</span>':
 '<span class="badge b-nf">● Nofollow</span>';
 var isTeam = s.isTeamSite || s.role==='Uplyncio Team' || s.pub==='Uplyncio Team';
 // Check publisher verified status (10+ completed orders)
-var isVerified = isTeam; // team always verified
-var ordersCompleted = 0;
-if(!isTeam && s.publisherUid){
-try{
-var pData = JSON.parse(localStorage.getItem('uplyncio_data_'+s.publisherUid)||'{}');
-ordersCompleted = pData.ordersCompleted || pData.orders_completed || 0;
-if(ordersCompleted >= 10 || pData.publisherVerified) isVerified = true;
-}catch(e){}
-}
+var isVerified = _isVerifiedPublisherSite(s); // crown: team, $20 verified, or 10+ completed orders only
 // Top badge — only show Verified crown if actually verified (10+ orders or team)
 var pubB = isTeam
 ? '<span class="badge" style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">👑 Verified</span>'
