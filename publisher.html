@@ -46,7 +46,7 @@
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
 var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason'];
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords'];
 function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
 function _sbSitesReq(path,opts){
  opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
@@ -2417,7 +2417,10 @@ li_accepted: s.liAccepted==='Yes'||s.liAccepted===true,
 language: s.language||s.lang||'English',
 country: s.country||'USA',
 tat: parseInt(s.tat)||7,
-requirements: (s.requirements||s.req||'').substring(0,200),
+requirements: (s.requirements||s.req||'').substring(0,500),
+max_links: parseInt(s.maxLinks)||null,
+sample_url: s.samplePost||s.sample_url||'',
+organic_keywords: parseInt(s.organicKeywords||s.keywords)||null,
 role: s.role||'Owner',
 status: s.status==='Live'?'Live':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':'Pending Review'))),
 site_id_local: s.id ? s.id.toString() : ''
@@ -3474,7 +3477,7 @@ r.onload=function(e){
 try{
 var wb=XLSX.read(e.target.result,{type:'array'});
 var ws=wb.Sheets[wb.SheetNames[0]];
-var json=XLSX.utils.sheet_to_json(ws,{defval:''});
+var _aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});var _hi=_aoa.findIndex(function(r){return r.some(function(c){return /website url|^url$|^domain$/i.test(String(c).trim());});});if(_hi<0)_hi=0;var _heads=_aoa[_hi].map(function(c){return String(c).trim();});var json=_aoa.slice(_hi+1).filter(function(r){return r.some(function(c){return String(c).trim()!=='';});}).map(function(r){var o={};_heads.forEach(function(h,i){if(h)o[h]=r[i];});return o;});
 if(!json||!json.length){showStatus('error','❌ Sheet is empty');return;}
 parseJSON(json, file.name);
 } catch(err){ showStatus('error','❌ Could not read file: '+err.message); }
@@ -3507,26 +3510,26 @@ break;
 }
 }
 }
-if(!url){errors++;return;}
+if(!url||/example|sample data|rules:/i.test(url)){errors++;return;}
 var da=0,dr=0;
 ['DA','da','DA (Domain Authority)','Domain Authority'].forEach(function(k){ if(row[k]) da=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 ['DR','dr','DR (Domain Rating)','Domain Rating'].forEach(function(k){ if(row[k]) dr=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 var traffic=0;
 ['Traffic (monthly)','Traffic','traffic','Monthly Traffic','monthly traffic','Visitors'].forEach(function(k){ if(row[k]) traffic=parseFloat(String(row[k]).replace(/[^0-9]/g,''))||0; });
 var cat='';
-['Category','category','Niche','niche','Categories'].forEach(function(k){ if(row[k]) cat=String(row[k]).trim(); });
+['Niche / Category','Category','category','Niche','niche','Categories'].forEach(function(k){ if(row[k]) cat=String(row[k]).trim(); });
 var lt='Dofollow';
-['Link Type (Dofollow/Nofollow/Sponsored)','Link Type (DF/NF)','Link Type','link type','linktype'].forEach(function(k){ if(row[k]) lt=String(row[k]).trim(); });
+['Link Type (Dofollow/Nofollow)','Link Type (Dofollow/Nofollow/Sponsored)','Link Type (DF/NF)','Link Type','link type','linktype'].forEach(function(k){ if(row[k]) lt=String(row[k]).trim(); });
 var gpPrice=0;
 ['GP Price ($)','GP Price','Guest Post Price ($)','Guest Post Price','guest_post_price','Price','price'].forEach(function(k){ if(row[k]) gpPrice=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 var wpPrice=0;
 ['Write & Publish Price ($)','Write & Publish Price','W&P Price','writing price'].forEach(function(k){ if(row[k]) wpPrice=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 var maxLinks='No limit';
-['How many links are allow','How many links','Max Links Per Article','max links','Max Links'].forEach(function(k){ if(row[k]) maxLinks=String(row[k]).trim(); });
+['Links Allowed','How many links are allow','How many links','Max Links Per Article','max links','Max Links'].forEach(function(k){ if(row[k]) maxLinks=String(row[k]).trim(); });
 var samplePost='';
 ['Sample post','Sample Post','Sample Post URL','sample post'].forEach(function(k){ if(row[k]) samplePost=String(row[k]).trim(); });
 var tat=7;
-['TAT (days)','TAT','tat','Turnaround Time','turnaround'].forEach(function(k){ if(row[k]) tat=parseInt(String(row[k]).replace(/[^0-9]/g,''))||7; });
+['TAT (days)','TAT','tat','Turnaround Time','turnaround'].forEach(function(k){ if(row[k]) tat=parseInt(String(row[k]).match(/\d+/))||7; });
 var gpReq='';
 ['Requirements','requirements','Guest Post Requirements'].forEach(function(k){ if(row[k]) gpReq=String(row[k]).trim(); });
 var liAccepted='No';
@@ -3539,6 +3542,8 @@ var liPrice=0;
 if(liPrice > 0) liAccepted='Yes';
 var liReq='';
 ['Link Insertion Requirements','li requirements'].forEach(function(k){ if(row[k]) liReq=String(row[k]).trim(); });
+var kw=0;['Ranked Keywords (Organic)','Ranked Keywords','Organic Keywords','Keywords'].forEach(function(k){ if(row[k]) kw=parseFloat(String(row[k]).replace(/[^0-9]/g,''))||0; });
+var sheetLang='',sheetCountry='';['Language','language'].forEach(function(k){ if(row[k]) sheetLang=String(row[k]).trim(); });['Country','country'].forEach(function(k){ if(row[k]) sheetCountry=String(row[k]).trim(); });
 var detected=autoDetectInfo(url);
 if(!cat) cat=detected.cats.join(', ');
 parsedSites.push({
@@ -3563,8 +3568,9 @@ liP:liPrice,
 liReq:liReq,
 samplePost:samplePost,
 tat:String(tat),
-lang:detected.lang,
-country:detected.country,
+lang:sheetLang||detected.lang,
+country:sheetCountry||detected.country,
+organicKeywords:kw,keywords:kw,
 maxLinks:maxLinks,
 notes:gpReq,
 requirements:gpReq,
@@ -3597,7 +3603,8 @@ return result;
 }
 var lines=text.trim().split(/\r?\n/);
 if(lines.length<2){showStatus('error','❌ File is empty or has no data rows');return;}
-var headers=csvSplit(lines[0]).map(function(h){
+var _hdrIdx=0;for(var _li=0;_li<Math.min(lines.length,6);_li++){if(/website url|(^|,)\s*url\s*(,|$)|(^|,)\s*domain\s*(,|$)/i.test(lines[_li])){_hdrIdx=_li;break;}}
+var headers=csvSplit(lines[_hdrIdx]).map(function(h){
 return h.trim().replace(/['"]/g,'').trim();
 });
 console.log('[CSV] Headers found:', headers);
@@ -3620,25 +3627,26 @@ var daIdx =col(['DA','da','Domain Authority']);
 var drIdx =col(['DR','dr','Domain Rating']);
 var trIdx =col(['Traffic (monthly)','Traffic','Monthly Traffic','traffic']);
 var ltIdx =col(['Link Type (Dofollow/Nofollow/Sponsored)','Link Type (DF/NF)','Link Type','link type']);
-var mlIdx =col(['How many links are allow','How many links','Max Links Per Article','Max Links','max links']);
+var mlIdx =col(['Links Allowed','How many links are allow','How many links','Max Links Per Article','Max Links','max links']);
 var prIdx =col(['GP Price ($)','GP Price','Guest Post Price ($)','Guest Post Price','Price','price']);
 var wpIdx =col(['Write & Publish Price ($)','Write & Publish Price','writing price']);
 var liPrIdx=col(['Link Insertion Price ($)','Link Insertion Price','LI Price','li price']);
 var spIdx =col(['Sample post','Sample Post','Sample Post URL','sample post']);
 var tatIdx=col(['TAT (days)','TAT','tat','Turnaround']);
 var reqIdx=col(['Requirements','requirements','Guest Post Requirements','notes']);
-var catIdx=col(['Category','category','Niche','niche']);
+var catIdx=col(['Niche / Category','Category','category','Niche','niche']);
+var kwIdx=col(['Ranked Keywords (Organic)','Ranked Keywords','Organic Keywords','Keywords']);
 var langIdx=col(['Language','lang']);
 var cntIdx=col(['Country','location']);
 if(urlIdx===-1){showStatus('error','❌ Could not find "Url" column. Check your sheet format.');return;}
 console.log('[CSV] Column mapping:', {url:urlIdx,da:daIdx,dr:drIdx,tr:trIdx,lt:ltIdx,ml:mlIdx,pr:prIdx,wp:wpIdx,li:liPrIdx,sp:spIdx,tat:tatIdx,req:reqIdx});
 parsedSites=[];
 var errors=0;
-for(var i=1;i<lines.length;i++){
+for(var i=_hdrIdx+1;i<lines.length;i++){
 var row=csvSplit(lines[i]);
 if(!row[urlIdx]||!row[urlIdx].trim()){errors++;continue;}
 var url=row[urlIdx].trim().replace(/https?:\/\//,'').replace(/\/.*$/,'').replace(/['"]/g,'');
-if(!url){errors++;continue;}
+if(!url||/example|sample data|rules:/i.test(url)){errors++;continue;}
 var detected=autoDetectInfo(url);
 var finalCat=(catIdx>-1&&row[catIdx]&&row[catIdx].trim()) ? row[catIdx].trim() : detected.cats.join(', ');
 var finalLang=(langIdx>-1&&row[langIdx]&&row[langIdx].trim()) ? row[langIdx].trim() : detected.lang;
@@ -3650,7 +3658,7 @@ var wpPrice = wpIdx>-1 ? Math.round(cleanN(row[wpIdx])) : 0;
 var liPrice = liPrIdx>-1 ? Math.round(cleanN(row[liPrIdx])) : 0;
 var liAccepted = liPrice > 0 ? 'Yes' : 'No';
 var spVal = spIdx>-1 ? cleanS(row[spIdx]) : '';
-var tatVal = tatIdx>-1 ? (parseInt(String(row[tatIdx]||'7').replace(/[^0-9]/g,''))||7) : 7;
+var tatVal = tatIdx>-1 ? (parseInt(String(row[tatIdx]||'7').match(/\d+/))||7) : 7;
 var reqVal = reqIdx>-1 ? cleanS(row[reqIdx]) : '';
 parsedSites.push({
 id:Date.now()+i,
@@ -3673,6 +3681,7 @@ liReq: '',
 samplePost: spVal,
 tat: String(tatVal),
 lang: finalLang, country: finalCnt,
+organicKeywords: kwIdx>-1?Math.round(cleanN(row[kwIdx])):0, keywords: kwIdx>-1?Math.round(cleanN(row[kwIdx])):0,
 maxLinks: mlIdx>-1 ? cleanS(row[mlIdx])||'No limit' : 'No limit',
 notes: reqVal,
 requirements: reqVal,
