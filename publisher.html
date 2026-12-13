@@ -2416,7 +2416,9 @@ console.log('[Sync] All '+batch.length+' sites synced to Supabase');
 // ── START MODERATION PROCESS (only for non-admin publishers) ──
 var userEmail = (JSON.parse(localStorage.getItem('uplyncio_user')||'{}')).email||'';
 if(userEmail.toLowerCase() !== 'info@uplyncio.com'){
-  startSiteModeration(actualUid, batch.length);
+  // Inventory review: new sites stay Pending Review for admin approval —
+  // no automatic approval run.
+  console.log('[Sync] Sites submitted — Pending Review (admin approval required)');
 } else {
   console.log('[Sync] Admin account — sites added directly as Live, no moderation needed');
   if(typeof renderSites === 'function'){ mySites = loadSites(); renderSites(); }
@@ -2555,7 +2557,6 @@ link_type: s.linkType||s.lt||'Dofollow',
 language: s.language||s.lang||'English',
 country: s.country||'USA',
 tat: parseInt(s.tat)||7,
-status: 'Live',
 site_id_local: s.id?s.id.toString():''
 })
 }).then(function(r){return r.json();})
@@ -2805,16 +2806,16 @@ if(window._editingId){
   site.rejectReason = rejectReason;
   mySites.push(site);
   showSiteRejection(site.url, rejectReason);
-} else if(daNum >= 5){
-  // ── AUTO-APPROVE: DA 5+ and safe ──
+} else if(site.isTeamSite){
+  // ── Uplyncio Team site: Live directly ──
   site.status = 'Live';
   mySites.push(site);
   showSiteApproval(site.url, daNum, drNum, 'auto');
 } else {
-  // ── ON HOLD: DA < 5 ──
-  site.status = 'hold';
+  // ── PENDING REVIEW: every new publisher site waits for admin review ──
+  site.status = 'pending';
   mySites.push(site);
-  toast('⏸ Site on hold — DA/DR too low (minimum DA 5 required). Build more authority first.', '#d97706');
+  toast('⏳ Site submitted — Pending Review. Our team will review it before it goes live.', '#d97706');
 }
 // Run price analysis — if issues found, site goes to Issues tab
 checkAndMarkSiteIssues(mySites[mySites.length-1]);
@@ -3753,8 +3754,8 @@ if(daNum === 0) rejectReason = 'DA is 0';
 else if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(cleanUrl)) rejectReason = 'Prohibited domain';
 if(rejectReason){ s.status='rejected'; s.rejectReason=rejectReason; rejected++; }
-else if(daNum >= 5){ s.status='Live'; approved++; }
-else { s.status='hold'; held++; }
+else if(isTeam){ s.status='Live'; approved++; }
+else { s.status='pending'; pending++; }
 newSites.push(s);
 }
 });
@@ -3935,8 +3936,8 @@ if(idx===-1) return;
 var s = mySites[idx];
 var prevStatus = s.status;
 if(result.status === 'approved'){
-// ✅ Entered safe zone
-s.status = 'Live';
+// ✅ Entered safe zone — back to Pending Review for admin approval
+s.status = 'pending';
 s.checkReason = null;
 s.holdReason = null;
 s.badScore = result.badScore||0;
