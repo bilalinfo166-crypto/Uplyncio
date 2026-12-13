@@ -752,7 +752,7 @@ av.textContent = initials.toUpperCase();
 <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.65">Your earnings are credited to your Uplyncio wallet after each completed order. Minimum withdrawal: <strong style="color:var(--text)">$60 USD</strong>. Payments processed on 5th-10th and 20th-25th of each month.</p>
 </div>
 <div class="pay-grid">
-<div class="pay-card"><h4>💳 PayPal</h4><ul><li>10% publisher withdrawal fee</li><li>We cover PayPal fees</li><li>1-2 business days</li><li>Min: $60 USD</li></ul></div>
+<div class="pay-card"><h4>💳 PayPal</h4><ul><li>10% publisher withdrawal fee</li><li>PayPal/bank charges are extra and borne by you</li><li>1-2 business days</li><li>Min: $60 USD</li></ul></div>
 <div class="pay-card"><h4>🪙 USDT (TRC20/ERC20)</h4><ul><li>10% publisher withdrawal fee</li><li>Same fee for every method</li><li>Same day processing</li><li>Min: $60 USD</li></ul></div>
 </div>
 <div style="display:flex;gap:10px;margin-top:8px">
@@ -1922,7 +1922,7 @@ av.textContent = initials.toUpperCase();
 </div>
 <div style="display:flex;gap:8px;font-size:12px;color:var(--t2);line-height:1.6">
 <span style="color:var(--ac);font-weight:800;flex-shrink:0">5.</span>
-<span>A <strong>10% publisher withdrawal fee</strong> will be deducted from your withdrawal amount, whichever method you choose (PayPal or USDT). We only support PayPal and USDT as payment methods. The final amount received will reflect these deductions.</span>
+<span>A <strong>10% publisher withdrawal fee</strong> will be deducted from your withdrawal amount, whichever method you choose (PayPal or USDT). We only support PayPal and USDT as payment methods. Any PayPal or bank charges are extra and borne by you, so the final amount received may be slightly less than the net payout.</span>
 </div>
 <div style="display:flex;gap:8px;font-size:12px;color:var(--t2);line-height:1.6">
 <span style="color:var(--ac);font-weight:800;flex-shrink:0">6.</span>
@@ -2022,7 +2022,7 @@ av.textContent = initials.toUpperCase();
 <input id="wdAddress" type="text" placeholder="e.g. your@paypal.com or wallet address" style="width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 </div>
 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:11px 14px;font-size:12px;color:#92400e;margin-bottom:20px;line-height:1.6">
-        ⚠️ Minimum withdrawal is <strong>$60 USD</strong>. Publisher withdrawal fee: <strong>10%</strong> for every method. The net amount after the fee will be sent within scheduled dates.
+        ⚠️ Minimum withdrawal is <strong>$60 USD</strong>. Publisher withdrawal fee: <strong>10%</strong> for every method. The net amount after the fee will be sent within scheduled dates. Any PayPal or bank charges are extra and borne by you.
       </div>
 <button onclick="submitWithdraw()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#6b8fff);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Submit Withdrawal Request</button>
 </div>
@@ -5313,9 +5313,9 @@ if(bal<60){toast('Minimum withdrawal is $60. Current balance: $'+bal.toFixed(2),
 var commRate = 0.10; // 10% publisher withdrawal fee (all methods)
 var commission = bal * commRate;
 var netAmount = bal - commission;
-try{if(window.UplyncioEmail){var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');var _st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');var _em=_u.email||_st.settEmail||'';var _wd={name:_u.name||'Publisher',publisher_email:_em,amount:'$'+bal.toFixed(2),fee:'$'+commission.toFixed(2),net_amount:'$'+netAmount.toFixed(2),method:method,destination:address};UplyncioEmail.queue('withdraw_requested',_em,_wd);UplyncioEmail.queue('admin_withdraw_request',UplyncioEmail.adminEmail,_wd);}}catch(e){}
+try{if(window.UplyncioEmail){var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');var _st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');var _em=_u.email||_st.settEmail||'';var _wd={name:_u.name||'Publisher',publisher_email:_em,invoice_id:'WD-'+Date.now().toString(36).toUpperCase(),date:new Date().toLocaleString('en-GB'),amount:'$'+bal.toFixed(2),fee:'$'+commission.toFixed(2),net_amount:'$'+netAmount.toFixed(2),method:method,destination:address};UplyncioEmail.queue('withdraw_requested',_em,_wd);UplyncioEmail.queue('admin_withdraw_request',UplyncioEmail.adminEmail,_wd);}}catch(e){}
 closeWithdrawModal();
-toast('✅ Withdrawal requested! You will receive $'+netAmount.toFixed(2)+' after '+(commRate*100)+'% withdrawal fee. Processing in scheduled window.','#16a34a');
+toast('✅ Withdrawal requested! You will receive $'+netAmount.toFixed(2)+' after '+(commRate*100)+'% withdrawal fee (PayPal/bank charges extra). Invoice emailed. Processing in scheduled window.','#16a34a');
 }
 // ── ACCOUNT SETTINGS ──
 var twoFaOn = true;
