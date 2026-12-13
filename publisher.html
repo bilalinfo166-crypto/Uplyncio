@@ -114,7 +114,7 @@ if(!uid) return;
 var data = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var isTeam = user && (user.email||'').toLowerCase() === 'info@uplyncio.com';
-var isVerified = data.publisherVerified || (user && user.publisher_verified) || isTeam;
+var isVerified = data.publisherVerified || (user && user.publisher_verified) || ((data.ordersCompleted||data.orders_completed||(user&&user.completed_orders)||(user&&user.orders_completed)||0) >= 10) || isTeam;
 if(isVerified){
 if(isTeam && !data.publisherVerified){
 data.publisherVerified = true;
@@ -127,6 +127,7 @@ var el=document.getElementById(id); if(el) el.style.display='inline-flex';
 var pcb=document.getElementById('pubCrownBadge'); if(pcb) pcb.style.display='inline';
 var gvb=document.getElementById('pubNavGetVerifiedBtn'); if(gvb) gvb.style.display='none';
 } else {
+['pubVerifiedBadge','pubNavVerifiedBadge','pubCrownBadge'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
 var gvb2=document.getElementById('pubNavGetVerifiedBtn');
 if(gvb2) gvb2.style.display='inline-block';
 }
@@ -4319,6 +4320,7 @@ if(completedOrders >= 10 && !data.publisherVerified){
 data.publisherVerified = true;
 data.publisherVerifiedDate = new Date().toISOString();
 localStorage.setItem(key, JSON.stringify(data));
+try{ var _u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}'); _u.publisher_verified=true; localStorage.setItem('uplyncio_user',JSON.stringify(_u)); fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'sync_user',id:uid,email:_u.email||data.email||'',name:_u.name||data.name||'',role:'publisher',verified:true,publisher_verified:true,completed_orders:completedOrders})}).catch(function(){}); }catch(e){}
 // Show badges
 var pb = document.getElementById('pubVerifiedBadge');
 if(pb) pb.style.display = 'inline';
