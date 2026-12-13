@@ -24,6 +24,8 @@ RewriteRule ^blog\-high\-authority\-backlinks(\.html)?/?$ /blog-high-authority-b
 RewriteRule ^blog\-online\-presence\-management(\.html)?/?$ /blog-online-presence-management-a-complete-guide-for-brands.html [R=301,L]
 RewriteRule ^blog\-outreach\-seo(\.html)?/?$ /blog-outreach-seo-how-blogger-guest-post-outreach-earn-links.html [R=301,L]
 
+RewriteRule ^content-writing(\.html)?/?$ /content-writing-services.html [R=301,L]
+
 # Canonical URL format is .html (sitemap + canonical tags + internal links).
 # Clean/extensionless URLs 301 to the .html version so Google indexes one URL.
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
