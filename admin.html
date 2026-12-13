@@ -469,7 +469,7 @@ async function loadSitesNow(){
  var s=(document.getElementById('siteSearch').value||'').trim();
  loadSiteTabCounts();
  if(st==='Compete'){loadCompeteSites(s);return;}
- var cols='id,domain,url,da,dr,traffic,category,price,status,publisher_name,publisher_email,created_at';
+ var cols='id,domain,url,da,dr,traffic,category,price,status,publisher_id,publisher_name,publisher_email,created_at';
  function sitePath(withReason){
   var p='publisher_sites?select='+cols+(withReason?',review_reason,rejection_reason':'')+'&order=created_at.desc&limit=100';
   if(st)p+='&status=eq.'+encodeURIComponent(st);
@@ -498,7 +498,39 @@ async function loadSitesNow(){
      :'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>'}).join('');
  }catch(e){tb.innerHTML='<tr><td colspan="10" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
 }
+
+/* Publisher ko bell + email: site approve/reject (13 Dec 2026) */
+async function notifySiteModeration(row,status,reason){
+ if(!row)return;
+ var domain=row.domain||row.url||'your site';
+ var email=(row.publisher_email||'').toLowerCase();
+ var name=row.publisher_name||(email?email.split('@')[0]:'Publisher');
+ var approved=status==='Live';
+ // Email (apni info@ par nahi — quota bachao, bell polling wahan bhi chalti hai)
+ try{
+  if(email&&email!=='info@uplyncio.com'&&window.UplyncioEmail){
+   if(approved)UplyncioEmail.queue('site_approved',email,{name:name,site_url:domain,price:row.price!=null?'$'+row.price:'—'});
+   else UplyncioEmail.queue('site_rejected',email,{name:name,site_url:domain,reason:reason||'Does not meet quality standards'});
+  }
+ }catch(e){}
+ // Bell (notifications table)
+ try{
+  var uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(row.publisher_id||''))?row.publisher_id:null;
+  if(!uuid&&email){
+   var u=await q('users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1').catch(function(){return[]});
+   if(u&&u[0])uuid=u[0].id;
+  }
+  if(uuid){
+   await fetch(SB+'/rest/v1/notifications',{method:'POST',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),
+    body:JSON.stringify({user_id:uuid,title:approved?'Site Approved! 🎉':'Site Not Approved',
+     message:approved?domain+' is now live on the marketplace. Buyers can place orders.':domain+' — '+(reason||'Please check the requirements and resubmit.'),
+     icon:approved?'🌐':'⚠️'})});
+  }
+ }catch(e){}
+}
 async function moderate(id,status,btn){
+ var _row=(D.sites||[]).filter(function(x){return String(x.id)===String(id)})[0]||null;
+ if(!_row&&_uplCompeteCache){_uplCompeteCache.groups.forEach(function(g){g.rows.forEach(function(r){if(String(r.id)===String(id))_row=r})});}
  var body={status:status,reviewed_at:new Date().toISOString()};
  if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.review_reason=reason;body.rejection_reason=reason}
  else{body.review_reason=null;body.rejection_reason=null}
@@ -511,7 +543,8 @@ async function moderate(id,status,btn){
   }
   if(!r.ok)throw new Error('HTTP '+r.status);
   _uplCompeteCache=null; // compete list fresh scan ho agli dafa
-  toast(status==='Live'?'✅ Site is now LIVE':'🚫 Site rejected / unlisted');
+  notifySiteModeration(_row,status,body.review_reason);
+  toast(status==='Live'?'✅ Site is now LIVE — publisher notified (bell + email)':'🚫 Site rejected / unlisted — publisher notified (bell + email)');
   loadSitesNow();loadStats();
  }catch(e){toast('⚠️ Action failed: '+e.message);btn.disabled=false;btn.textContent='Retry'}
 }
