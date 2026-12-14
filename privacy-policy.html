@@ -398,5 +398,105 @@ document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdro
 @media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
 </style>
 <script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-contrast-fix">
+/* Contrast fix 2026-12-14: har text saaf parha jaye */
+.upl-visual{background:#fff!important;color:#1a202c!important}
+.upl-visual h3,.upl-visual h4{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.upl-visual p,.upl-visual .upl-vsub{color:#475569!important;-webkit-text-fill-color:#475569!important;opacity:1!important}
+.upl-visual .upl-vrow,.upl-visual .upl-vfoot{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}
+.uplh-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.uplh-accent:hover{background:#2450c8!important}
+.uplh-fextra{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9!important}
+input::placeholder,textarea::placeholder{color:#5b6b82!important;opacity:1!important}
+.nav .nav-logo,.nav-logo{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff!important}
+.nav .nav-logo em,.nav-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8!important}
+.btn-accent,.nav-btn.btn-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.live-badge{background:#15803d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.plat-card .plat-name{color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important}
+.plat-card .plat-tag,.plat-card .plat-lbl{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
+</style><script id="upl-contrast-js">
+(function(){
+function lum(r,g,b){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function parse(c){if(!c)return null;var m=c.match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(function(x){return parseFloat(x)});return[p[0],p[1],p[2],p.length>3?p[3]:1]}
+function blend(fg,bg){return[fg[0]*fg[3]+bg[0]*(1-fg[3]),fg[1]*fg[3]+bg[1]*(1-fg[3]),fg[2]*fg[3]+bg[2]*(1-fg[3]),1]}
+function splitLayers(img){
+  var layers=[],depth=0,cur='';
+  for(var i=0;i<img.length;i++){var ch=img[i];if(ch==='(')depth++;if(ch===')')depth--;
+    if(ch===','&&depth===0){layers.push(cur);cur=''}else cur+=ch}
+  if(cur)layers.push(cur);return layers;
+}
+function bgOf(el){
+  var layers=[],e=el,opaque=false;
+  while(e&&e!==document.documentElement&&!opaque){
+    var cs=getComputedStyle(e),img=cs.backgroundImage||'';
+    if(img.indexOf('gradient')>-1){
+      var parts=splitLayers(img);
+      for(var j=0;j<parts.length;j++){
+        if(parts[j].indexOf('gradient')<0)continue;
+        var stops=[],re=/rgba?\([^)]+\)/g,m;
+        while((m=re.exec(parts[j]))){var c=parse(m[0]);if(c)stops.push(c)}
+        if(!stops.length)continue;
+        var avg=[0,0,0,0];
+        stops.forEach(function(c){avg[0]+=c[0];avg[1]+=c[1];avg[2]+=c[2];avg[3]+=c[3]});
+        avg=avg.map(function(v){return v/stops.length});
+        if(avg[3]>0.03){layers.push(avg);if(avg[3]>=0.97){opaque=true;break}}
+      }
+      if(opaque)break;
+    }
+    var c2=parse(cs.backgroundColor);
+    if(c2&&c2[3]>0.03){layers.push(c2);if(c2[3]>=0.97)break}
+    e=e.parentElement;
+  }
+  var base=[255,255,255,1];
+  for(var i=layers.length-1;i>=0;i--)base=blend(layers[i],base);
+  return base;
+}
+function ratio(a,b){var l1=lum(a[0],a[1],a[2]),l2=lum(b[0],b[1],b[2]);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+function css(c){return 'rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+')'}
+function fix(){
+  try{
+    document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,span,a,div,td,th,label,button,strong,small,em,b,summary,figcaption,blockquote').forEach(function(el){
+      if(el.closest('footer,.uplh-header,.uplh-footer,.code-bg,svg,[aria-hidden="true"]'))return;
+      var txt='';el.childNodes.forEach(function(n){if(n.nodeType===3)txt+=n.textContent});
+      if(!txt.trim())return;
+      var cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden')return;
+      var r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+      if(cs.backgroundClip==='text'||cs.webkitBackgroundClip==='text')return;
+      var fg=parse(cs.webkitTextFillColor)||parse(cs.color);
+      if(!fg||fg[3]<0.4)return;
+      var op=parseFloat(cs.opacity);if(op===0)return;
+      var bg=bgOf(el);
+      var eff=fg[3]<1||op<1?blend([fg[0],fg[1],fg[2],fg[3]*op],bg):fg;
+      var size=parseFloat(cs.fontSize),weight=parseInt(cs.fontWeight)||400;
+      var need=(size>=24||(size>=18.66&&weight>=700))?3:4.5;
+      if(ratio(eff,bg)>=need)return;
+      var dark=[fg[0]*0.45,fg[1]*0.45,fg[2]*0.5,1];
+      var light=[fg[0]+(255-fg[0])*0.62,fg[1]+(255-fg[1])*0.62,fg[2]+(255-fg[2])*0.62,1];
+      var navy=[20,33,58,1],pale=[242,247,255,1],black=[0,0,0,1],white=[255,255,255,1];
+      var order=lum(bg[0],bg[1],bg[2])>0.18?(lum(fg[0],fg[1],fg[2])>0.8?[navy,black,dark]:[dark,navy,black,light,pale,white]):(lum(fg[0],fg[1],fg[2])<0.02?[pale,white,light]:[light,pale,white,dark,navy,black]);
+      var pick=null;
+      for(var i=0;i<order.length;i++){if(ratio(order[i],bg)>=need){pick=order[i];break}}
+      if(!pick){pick=order[0];var best=ratio(pick,bg);order.forEach(function(c){var rr=ratio(c,bg);if(rr>best){best=rr;pick=c}})}
+      el.style.setProperty('color',css(pick),'important');
+      el.style.setProperty('-webkit-text-fill-color',css(pick),'important');
+      if(op<1&&ratio(pick,bg)<need)el.style.setProperty('opacity','1','important');
+    });
+  }catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+window.addEventListener('load',fix);
+setTimeout(fix,900);setTimeout(fix,2500);setTimeout(fix,5000);setTimeout(fix,8000);
+var st=null;window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(fix,350)},{passive:true});
+try{
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,400)}).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+})();
+</script>
 </body>
 </html>
