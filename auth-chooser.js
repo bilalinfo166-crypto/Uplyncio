@@ -120,3 +120,17 @@
 
   window.UplyncioAuthChooser = { show: showChooser };
 })();
+
+// Service pages: make sure the latest order + custom strategy system (v2)
+// is loaded even on pages that still reference the old version or none.
+(function () {
+  var SERVICE_PAGES = ['on-page-seo.html','off-page-seo.html','technical-seo.html','technical-seo-audit.html','local-seo.html','white-label-local-seo.html','local-seo-audit.html','local-seo-reporting.html','google-business-profile-optimization.html','local-citation-building.html','multi-location-local-seo.html','guest-posting.html','guest-posting-packages.html','high-authority-guest-posts.html','link-building.html','link-building-packages.html','high-da-links.html','niche-edits.html','white-label.html','content-writing-services.html','press-release.html','social-media.html','web-development.html','ai-agents.html','blogger-outreach-service.html','seo-backlink-service.html','link-insertions.html','guest-posting-marketplace.html'];
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  if (SERVICE_PAGES.indexOf(file) === -1) return;
+  if (window.__uplyncioServiceOrderV2) return;
+  if (document.querySelector('script[src*="service-order.js?v=2"]')) return;
+  var s = document.createElement('script');
+  s.src = '/service-order.js?v=2';
+  s.defer = true;
+  document.head.appendChild(s);
+})();

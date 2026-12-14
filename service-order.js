@@ -1,7 +1,8 @@
 // Uplyncio service order request — form on every service page.
 // Sends the request to info@uplyncio.com via the email_queue (same system as Lio Contact Us).
 (function () {
-  if (window.__uplyncioServiceOrder) return;
+  if (window.__uplyncioServiceOrderV2) return;
+  window.__uplyncioServiceOrderV2 = true;
   window.__uplyncioServiceOrder = true;
 
   var SB_URL = 'https://ridafwpazwqjhimecyyl.supabase.co';
@@ -31,7 +32,11 @@
     'press-release.html': ['Press Release', ['Single Press Release', 'Press Release + Distribution', 'Monthly Press Releases', 'Custom Package']],
     'social-media.html': ['Social Media', ['Social Media Setup', 'Monthly Social Media Management', 'Custom Package']],
     'web-development.html': ['Web Development', ['Landing Page', 'Business Website', 'Ecommerce Website', 'Website Fixes / Maintenance', 'Custom Package']],
-    'ai-agents.html': ['AI Agents', ['AI Chatbot Setup', 'Custom AI Agent', 'Custom Package']]
+    'ai-agents.html': ['AI Agents', ['AI Chatbot Setup', 'Custom AI Agent', 'Custom Package']],
+    'blogger-outreach-service.html': ['Blogger Outreach', ['Single Outreach Placement', '5 Outreach Placements', 'Monthly Outreach Campaign', 'Custom Package']],
+    'seo-backlink-service.html': ['SEO Backlink Service', ['Starter Backlink Package', 'Growth Backlink Package', 'Authority Backlink Package', 'Custom Package']],
+    'link-insertions.html': ['Link Insertions', ['Single Link Insertion', '5 Link Insertions', '10 Link Insertions', 'Custom Package']],
+    'guest-posting-marketplace.html': ['Guest Posting Marketplace', ['Single Guest Post (from $15)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']]
   };
 
   var file = (location.pathname.split('/').pop() || '').toLowerCase();
@@ -59,7 +64,11 @@
     '#upl-order .uo-note{color:#8fa8c9;text-align:center;font-size:13px;margin-top:16px}',
     '#upl-order .uo-err{display:none;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:14px}',
     '#upl-order .uo-ok{display:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px;padding:18px;font-size:15px;text-align:center;font-weight:600}',
-    '@media(max-width:640px){#upl-order .uo-grid{grid-template-columns:1fr}#upl-order form{padding:20px}#upl-order h2{font-size:24px}}'
+    '#upl-order .uo-strategy{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1.5px solid rgba(0,212,170,.45);border-radius:14px;padding:18px 20px;margin:0 0 22px}',
+    '#upl-order .uo-strategy p{color:#e6eefc;font-size:15px;margin:0;flex:1;min-width:220px;line-height:1.55}',
+    '#upl-order .uo-strategy strong{color:#fff}',
+    '#upl-order .uo-strategy button{width:auto;margin:0;padding:13px 22px;font-size:15px;white-space:nowrap}',
+    '@media(max-width:640px){#upl-order .uo-grid{grid-template-columns:1fr}#upl-order form{padding:20px}#upl-order h2{font-size:24px}#upl-order .uo-strategy button{width:100%}}'
   ].join('');
   document.head.appendChild(style);
 
@@ -70,6 +79,8 @@
     '<div class="uo-wrap">' +
     '<h2>Order ' + esc(service) + '</h2>' +
     '<p class="uo-sub">Tell us what you need — choose a package, share your website, and our team will reply with the next steps and final quote. No payment needed to send a request.</p>' +
+    '<div class="uo-strategy"><p><strong>Not sure which package fits?</strong><br>Get a free custom ' + esc(service) + ' strategy — tell us your goals, budget and timeline, and our team will send a tailored plan.</p>' +
+    '<button type="button" id="uo-strategy-btn">📋 Get Custom Strategy</button></div>' +
     '<form id="uo-form" novalidate>' +
     '<div class="uo-grid">' +
     '<div><label for="uo-name">Your Name *</label><input id="uo-name" type="text" placeholder="Full name" autocomplete="name"></div>' +
@@ -86,6 +97,8 @@
     '<p class="uo-note">Prefer email? Write to <a href="mailto:info@uplyncio.com" style="color:#00d4aa;font-weight:700">info@uplyncio.com</a> — typical reply within 1 business day.</p>' +
     '</div>';
 
+  var oldSection = document.getElementById('upl-order');
+  if (oldSection) oldSection.remove();
   var footer = document.querySelector('footer');
   if (footer && footer.parentNode) footer.parentNode.insertBefore(section, footer);
   else document.body.appendChild(section);
@@ -141,4 +154,268 @@
       err('Could not send just now — please email info@uplyncio.com directly with your package and website.');
     });
   });
+
+  // ---------- Get Custom Strategy: tailored inquiry modal on every service page ----------
+  var GROUPS = {
+    links: ['off-page-seo.html','guest-posting.html','guest-posting-packages.html','high-authority-guest-posts.html','link-building.html','link-building-packages.html','high-da-links.html','niche-edits.html','white-label.html','press-release.html','blogger-outreach-service.html','seo-backlink-service.html','link-insertions.html','guest-posting-marketplace.html'],
+    seo: ['on-page-seo.html','technical-seo.html','technical-seo-audit.html'],
+    local: ['local-seo.html','white-label-local-seo.html','local-seo-audit.html','local-seo-reporting.html','google-business-profile-optimization.html','local-citation-building.html','multi-location-local-seo.html'],
+    content: ['content-writing-services.html'],
+    growth: ['social-media.html','web-development.html','ai-agents.html']
+  };
+  var group = 'growth';
+  Object.keys(GROUPS).forEach(function (g) { if (GROUPS[g].indexOf(file) !== -1) group = g; });
+
+  var EXTRA = {
+    links: {
+      checksLabel: 'What do you need? (select all that apply)',
+      checks: ['Guest Posts', 'Link Insertions', 'High DA (70+)', 'Press Releases', 'White Label', 'Fully Managed'],
+      selects: [
+        ['Links / posts per month', ['1–5 per month', '6–15 per month', '16–30 per month', '30+ per month', 'One-time order']],
+        ['Preferred DA / DR range', ['DA 10–30', 'DA 31–50', 'DA 51–70', 'DA 70+', 'No preference — recommend for me']]
+      ],
+      textLabel: 'Target keywords & pages to rank',
+      textPh: "e.g. 'best project management software' → yoursite.com/features",
+      extraInput: ['Main competitors', 'competitor1.com, competitor2.com']
+    },
+    seo: {
+      checksLabel: 'Main issues you are facing (select all that apply)',
+      checks: ['Low rankings', 'Indexing issues', 'Slow website speed', 'Thin / weak content', 'Internal linking', 'Schema / structured data', 'Core Web Vitals', 'Not sure — audit first'],
+      selects: [
+        ['Website platform', ['WordPress', 'Shopify', 'Wix / Squarespace', 'Custom coded', 'Other']],
+        ['Number of pages on website', ['1–10 pages', '11–50 pages', '51–200 pages', '200+ pages']]
+      ],
+      textLabel: 'Target keywords & important pages',
+      textPh: 'Keywords you want to rank for and your most important pages…',
+      extraInput: ['Current monthly traffic (if known)', 'e.g. 5,000 visitors/month']
+    },
+    local: {
+      checksLabel: 'Your main local goals (select all that apply)',
+      checks: ['More calls & bookings', 'Google Maps rankings', 'More reviews', 'Citations / listings', 'Monthly reporting', 'White label for clients'],
+      selects: [
+        ['Number of business locations', ['1 location', '2–5 locations', '6–20 locations', '20+ locations']],
+        ['Google Business Profile status', ['Already have & verified', 'Have it, not optimized', 'Not created yet', 'Not sure']]
+      ],
+      textLabel: 'Your services & service categories',
+      textPh: 'e.g. Plumbing, emergency plumber, drain cleaning…',
+      extraInput: ['Business city / area', 'e.g. London, UK']
+    },
+    content: {
+      checksLabel: 'Content types you need (select all that apply)',
+      checks: ['Blog articles', 'Guest post content', 'Website / service pages', 'Product descriptions', 'SEO landing pages', 'Other'],
+      selects: [
+        ['Articles per month', ['1–4 articles', '5–10 articles', '11–20 articles', '20+ articles', 'One-time order']],
+        ['Words per article', ['500 words', '1,000 words', '1,500 words', '2,000+ words', 'Mixed']]
+      ],
+      textLabel: 'Topics / keywords to cover',
+      textPh: 'Topics, target keywords, or example articles you like…',
+      extraInput: ['Preferred tone', 'e.g. Professional, friendly, expert']
+    },
+    growth: {
+      checksLabel: 'What do you need? (select all that apply)',
+      checks: ['New setup', 'Monthly management', 'Redesign / rebuild', 'Fixes & maintenance', 'Custom features', 'Not sure — advise me'],
+      selects: [
+        ['Current status', ['Starting from zero', 'Already have something, needs improvement', 'Replacing an existing provider']],
+        ['Project size', ['Small / starter', 'Medium', 'Large / advanced']]
+      ],
+      textLabel: 'Describe your project',
+      textPh: 'What do you want to achieve? Pages, features, platforms, examples you like…',
+      extraInput: ['Example websites / profiles you like', 'https://example.com']
+    }
+  }[group];
+
+  var sStyle = document.createElement('style');
+  sStyle.textContent = [
+    '#upl-strategy{display:none;position:fixed;inset:0;background:rgba(4,10,22,.82);backdrop-filter:blur(6px);z-index:100050;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
+    '#upl-strategy.open{display:block}',
+    '#upl-strategy .us-box{background:#fff;border-radius:18px;max-width:780px;margin:0 auto;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:inherit}',
+    '#upl-strategy .us-head{background:linear-gradient(135deg,#06121f,#0a2a4a);padding:24px 28px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}',
+    '#upl-strategy .us-head h3{color:#fff;font-size:23px;font-weight:800;margin:0 0 6px;line-height:1.3}',
+    '#upl-strategy .us-head p{color:#b9c9e4;font-size:14px;margin:0;line-height:1.55}',
+    '#upl-strategy .us-close{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px;cursor:pointer;flex-shrink:0}',
+    '#upl-strategy .us-body{padding:26px 28px}',
+    '#upl-strategy .us-sec{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#0a7c66;margin:22px 0 12px}',
+    '#upl-strategy .us-sec:first-child{margin-top:0}',
+    '#upl-strategy .us-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}',
+    '#upl-strategy label{display:block;font-size:13px;font-weight:700;color:#0f2a44;margin:0 0 6px}',
+    '#upl-strategy input,#upl-strategy select,#upl-strategy textarea{width:100%;box-sizing:border-box;border:1.5px solid #d7e2f2;border-radius:10px;padding:12px 14px;font-size:14.5px;font-family:inherit;color:#10233c;background:#fbfdff}',
+    '#upl-strategy input:focus,#upl-strategy select:focus,#upl-strategy textarea:focus{outline:none;border-color:#00d4aa;box-shadow:0 0 0 3px rgba(0,212,170,.18)}',
+    '#upl-strategy .us-full{grid-column:1/-1}',
+    '#upl-strategy textarea{min-height:86px;resize:vertical}',
+    '#upl-strategy .us-chips{display:flex;flex-wrap:wrap;gap:9px}',
+    '#upl-strategy .us-chip{border:1.5px solid #c9d8ef;background:#f4f8ff;color:#16324f;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}',
+    '#upl-strategy .us-chip.sel{background:linear-gradient(90deg,#4f7cff,#00b894);border-color:transparent;color:#fff}',
+    '#upl-strategy .us-submit{width:100%;margin-top:24px;background:linear-gradient(90deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:11px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}',
+    '#upl-strategy .us-submit:disabled{opacity:.6;cursor:wait}',
+    '#upl-strategy .us-err{display:none;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:14px}',
+    '#upl-strategy .us-ok{display:none;text-align:center;padding:34px 10px}',
+    '#upl-strategy .us-ok h4{color:#065f46;font-size:21px;margin:0 0 10px}',
+    '#upl-strategy .us-ok p{color:#33475e;font-size:15px;line-height:1.65;margin:0}',
+    '#upl-strategy .us-note{color:#64748b;text-align:center;font-size:13px;margin:14px 0 0}',
+    '@media(max-width:640px){#upl-strategy .us-grid{grid-template-columns:1fr}#upl-strategy .us-body{padding:20px}#upl-strategy .us-head{padding:20px}}'
+  ].join('');
+  document.head.appendChild(sStyle);
+
+  function selOpts(list, first) {
+    return '<option value="">' + esc(first) + '</option>' + list.map(function (o) {
+      return '<option value="' + esc(o) + '">' + esc(o) + '</option>';
+    }).join('');
+  }
+  var niches = ['SaaS / Software', 'E-commerce / Retail', 'Finance / Fintech', 'Health / Medical', 'Legal Services', 'Real Estate', 'Marketing / Agency', 'Education', 'Travel', 'Home Services', 'Crypto / Web3', 'Gaming', 'Other'];
+  var budgets = ['Under $250', '$250 – $500', '$500 – $1,000', '$1,000 – $2,500', '$2,500 – $10,000', '$10,000+', 'Not sure — recommend a budget'];
+  var timelines = ['As soon as possible', 'Within 2 weeks', 'Within a month', 'Just researching'];
+
+  var modal = document.createElement('div');
+  modal.id = 'upl-strategy';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML =
+    '<div class="us-box">' +
+    '<div class="us-head"><div><h3>📋 Get Your Custom ' + esc(service) + ' Strategy</h3>' +
+    '<p>Tell us about your website and goals — our team will prepare a tailored ' + esc(service) + ' plan with recommended package, pricing and timeline. Free, no payment needed.</p></div>' +
+    '<button type="button" class="us-close" id="us-close" aria-label="Close">✕</button></div>' +
+    '<div class="us-body">' +
+    '<form id="us-form" novalidate>' +
+    '<div class="us-sec">1 · Your Details</div><div class="us-grid">' +
+    '<div><label for="us-name">Full Name *</label><input id="us-name" type="text" placeholder="Full name" autocomplete="name"></div>' +
+    '<div><label for="us-email">Email Address *</label><input id="us-email" type="email" placeholder="you@company.com" autocomplete="email"></div>' +
+    '<div><label for="us-phone">Phone / WhatsApp</label><input id="us-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
+    '<div><label for="us-site">Your Website URL *</label><input id="us-site" type="url" placeholder="https://yourwebsite.com"></div>' +
+    '<div><label for="us-niche">Industry / Niche *</label><select id="us-niche">' + selOpts(niches, 'Select niche…') + '</select></div>' +
+    '<div><label for="us-extra-input">' + esc(EXTRA.extraInput[0]) + '</label><input id="us-extra-input" type="text" placeholder="' + esc(EXTRA.extraInput[1]) + '"></div>' +
+    '</div>' +
+    '<div class="us-sec">2 · Your ' + esc(service) + ' Requirements</div>' +
+    '<label>' + esc(EXTRA.checksLabel) + '</label><div class="us-chips" id="us-chips">' +
+    EXTRA.checks.map(function (c) { return '<button type="button" class="us-chip">' + esc(c) + '</button>'; }).join('') +
+    '</div><div class="us-grid" style="margin-top:16px">' +
+    '<div><label for="us-sel1">' + esc(EXTRA.selects[0][0]) + '</label><select id="us-sel1">' + selOpts(EXTRA.selects[0][1], 'Select…') + '</select></div>' +
+    '<div><label for="us-sel2">' + esc(EXTRA.selects[1][0]) + '</label><select id="us-sel2">' + selOpts(EXTRA.selects[1][1], 'Select…') + '</select></div>' +
+    '<div class="us-full"><label for="us-text">' + esc(EXTRA.textLabel) + '</label><textarea id="us-text" placeholder="' + esc(EXTRA.textPh) + '"></textarea></div>' +
+    '</div>' +
+    '<div class="us-sec">3 · Budget &amp; Timeline</div><div class="us-grid">' +
+    '<div><label for="us-budget">Monthly / Project Budget</label><select id="us-budget">' + selOpts(budgets, 'Select budget…') + '</select></div>' +
+    '<div><label for="us-timeline">When do you want to start?</label><select id="us-timeline">' + selOpts(timelines, 'Select timeline…') + '</select></div>' +
+    '<div class="us-full"><label for="us-notes">Anything else we should know?</label><textarea id="us-notes" placeholder="Past experience, penalties, specific pages, deadlines — anything that helps us build your strategy…"></textarea></div>' +
+    '</div>' +
+    '<input type="text" id="us-web" style="display:none" tabindex="-1" autocomplete="off">' +
+    '<div class="us-err" id="us-err"></div>' +
+    '<button type="submit" class="us-submit" id="us-btn">Send My Strategy Request ➤</button>' +
+    '<p class="us-note">🔒 Confidential · ⚡ Reply within 1 business day · ✅ Free strategy — prefer email? <a href="mailto:info@uplyncio.com" style="color:#0a7c66;font-weight:700">info@uplyncio.com</a></p>' +
+    '</form>' +
+    '<div class="us-ok" id="us-ok"></div>' +
+    '</div></div>';
+  document.body.appendChild(modal);
+
+  function openStrategy() {
+    // prefill from the order form if the client already typed there
+    var pairs = [['#uo-name', '#us-name'], ['#uo-email', '#us-email'], ['#uo-site', '#us-site']];
+    pairs.forEach(function (pr) {
+      var from = section.querySelector(pr[0]), to = modal.querySelector(pr[1]);
+      if (from && to && !to.value && from.value) to.value = from.value;
+    });
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var first = modal.querySelector('#us-name');
+    if (first) setTimeout(function () { first.focus(); }, 60);
+  }
+  function closeStrategy() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  window.UplyncioStrategy = { open: openStrategy, close: closeStrategy };
+
+  var sBtn = section.querySelector('#uo-strategy-btn');
+  if (sBtn) sBtn.addEventListener('click', openStrategy);
+  modal.querySelector('#us-close').addEventListener('click', closeStrategy);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeStrategy(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeStrategy();
+  });
+  modal.querySelectorAll('.us-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () { chip.classList.toggle('sel'); });
+  });
+  // Existing page buttons ("Get Custom Strategy" / "Get Strategy") open this
+  // system instead of any old page modal.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('a,button') : null;
+    if (!el || el.id === 'uo-strategy-btn' || modal.contains(el)) return;
+    var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (t.indexOf('custom strategy') !== -1 || t === '📋 get strategy' || t === 'get strategy') {
+      e.preventDefault();
+      e.stopPropagation();
+      openStrategy();
+    }
+  }, true);
+
+  modal.querySelector('#us-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    function val(id) { return modal.querySelector(id).value.trim(); }
+    var name = val('#us-name'), email = val('#us-email'), phone = val('#us-phone'),
+      site = val('#us-site'), niche = val('#us-niche'), extraInput = val('#us-extra-input'),
+      sel1 = val('#us-sel1'), sel2 = val('#us-sel2'), text = val('#us-text'),
+      budget = val('#us-budget'), timeline = val('#us-timeline'), notes = val('#us-notes');
+    var needs = [];
+    modal.querySelectorAll('.us-chip.sel').forEach(function (c) { needs.push(c.textContent.trim()); });
+    var errEl = modal.querySelector('#us-err'), btn = modal.querySelector('#us-btn');
+    function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
+    errEl.style.display = 'none';
+    if (modal.querySelector('#us-web').value) return; // honeypot
+    if (!name) return err('Please write your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
+    if (!site) return err('Please write your website URL.');
+    if (!niche) return err('Please select your industry / niche.');
+    try {
+      var last = parseInt(localStorage.getItem('upl_strategy_last') || '0', 10);
+      if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
+    } catch (ex) {}
+    btn.disabled = true; btn.textContent = 'Sending…';
+    var details = {};
+    details['Service'] = service;
+    details['Needs'] = needs.join(', ') || 'Not specified';
+    details[EXTRA.selects[0][0]] = sel1 || 'Not specified';
+    details[EXTRA.selects[1][0]] = sel2 || 'Not specified';
+    details[EXTRA.textLabel] = text || 'Not specified';
+    details[EXTRA.extraInput[0]] = extraInput || 'Not specified';
+    details['Budget'] = budget || 'Not specified';
+    details['Timeline'] = timeline || 'Not specified';
+    var rows = Object.keys(details).map(function (k) {
+      return '<tr><td style="padding:8px 12px;border:1px solid #e2e8f0;background:#f8faff;font-weight:700;width:38%">' + esc(k) +
+        '</td><td style="padding:8px 12px;border:1px solid #e2e8f0;white-space:pre-wrap">' + esc(details[k]) + '</td></tr>';
+    }).join('');
+    var subject = 'Custom Strategy — ' + service + ' — ' + name + ' (' + email + ')';
+    var html = '<div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto">' +
+      '<div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — Custom ' + esc(service) + ' Strategy Request</h2></div>' +
+      '<div style="padding:24px;border:1px solid #e2e8f0">' +
+      '<p><strong>Name:</strong> ' + esc(name) + '<br><strong>Email:</strong> ' + esc(email) +
+      (phone ? '<br><strong>Phone / WhatsApp:</strong> ' + esc(phone) : '') +
+      '<br><strong>Website:</strong> ' + esc(site) + '<br><strong>Niche:</strong> ' + esc(niche) + '</p>' +
+      '<table style="border-collapse:collapse;width:100%;font-size:14px">' + rows + '</table>' +
+      (notes ? '<p style="white-space:pre-wrap;background:#f8faff;border:1px solid #e8edf5;border-radius:8px;padding:14px 16px;margin-top:16px"><strong>Notes:</strong><br>' + esc(notes) + '</p>' : '') +
+      '<p style="color:#64748b;font-size:13px">Sent from ' + esc(location.href) + ' — reply to ' + esc(email) + ' with the custom strategy, recommended package and quote.</p>' +
+      '</div></div>';
+    fetch(SB_URL + '/rest/v1/email_queue', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        to_email: 'info@uplyncio.com', subject: subject, html: html,
+        summary: { type: 'custom_strategy', service: service, name: name, email: email, phone: phone, website: site, niche: niche, details: details, notes: notes, page: location.href },
+        status: 'pending'
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('queue ' + r.status);
+      try { localStorage.setItem('upl_strategy_last', String(Date.now())); } catch (ex) {}
+      modal.querySelector('#us-form').style.display = 'none';
+      var ok = modal.querySelector('#us-ok');
+      ok.innerHTML = '<div style="font-size:44px">✅</div><h4>Strategy request sent!</h4>' +
+        '<p>Our team received your <strong>' + esc(service) + '</strong> details and will reply to <strong>' + esc(email) +
+        '</strong> within 1 business day with your custom strategy, recommended package and quote.</p>' +
+        '<button type="button" class="us-submit" id="us-done" style="max-width:260px">Done</button>';
+      ok.style.display = 'block';
+      ok.querySelector('#us-done').addEventListener('click', closeStrategy);
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Send My Strategy Request ➤';
+      err('Could not send just now — please email info@uplyncio.com directly with your website and requirements.');
+    });
+  });
+
 })();
