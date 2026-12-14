@@ -246,8 +246,79 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-</head>
-<body><nav><a href="/?home" style="display:flex;align-items:center;gap:10px;text-decoration:none"><svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg><span class="nav-logo">Up<em>lyncio</em></span></a><ul class="nl"><li><a href="/?home">Home</a></li><li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li><li><a href="/blog.html">Blog</a></li><li><a href="contact.html">Contact</a></li></ul><a class="btn" href="buyer.html">Get Started</a></nav><header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / Guest Posting Marketplace</p><p class="eyebrow">Marketplace</p><h1>Guest Posting Marketplace</h1><p class="lead">A guest posting marketplace connects buyers who need editorial placements with publishers who accept guest articles. Instead of cold-emailing hundreds of editors yourself, you browse vetted sites by niche and authority, order a placement, approve the article, and receive the live URL.</p>
+<style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style></head>
+<body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="4.5"/><rect x="31" y="26" width="6" height="8" fill="#0f1628"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav><header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / Guest Posting Marketplace</p><p class="eyebrow">Marketplace</p><h1>Guest Posting Marketplace</h1><p class="lead">A guest posting marketplace connects buyers who need editorial placements with publishers who accept guest articles. Instead of cold-emailing hundreds of editors yourself, you browse vetted sites by niche and authority, order a placement, approve the article, and receive the live URL.</p>
 <div class="answer"><strong>Short answer:</strong> A guest posting marketplace is a platform where you can browse publisher websites, compare them by niche, authority and price, and order guest articles with backlinks to your site. On Uplyncio you review and approve each placement before publication and keep a record of every live URL.</div>
 <p><a class="btn" href="buyer.html">Create a Free Account</a> <a class="btn-ghost" href="/?home">Explore Uplyncio</a></p></div></header>
 <main><div class="wrap"><section><h2>How a guest posting marketplace works</h2><p>Publishers list their sites with the information buyers need to judge fit: niche, authority metrics such as Domain Authority (DA) and Domain Rating (DR), traffic signals, sample content and price. Buyers filter that catalogue down to publications their audience actually reads, submit a target page, anchor text and brief, and the article is written and placed. The marketplace layer adds what raw outreach cannot: comparable data, a managed order process, and a record of what was published where.</p><p>That convenience only helps if the catalogue is honest. A marketplace full of sites created solely to sell links is just a PBN with a checkout. The checks that matter are the same ones a good outreach team runs manually: does the site publish for real readers, does its content stay on-topic, does it link out sensibly, and would an editor there plausibly accept your article on merit? We vet publisher sites before they are offered and expect buyers to apply their own brand judgement too — which is why you approve the placement before it goes live, not after.</p><p>Guest posts on Uplyncio start from $20, as listed on our <a href="guest-posting.html">guest posting service</a> page, with price varying by publication authority, niche and editorial requirements. The right comparison is rarely the cheapest placement; it is the most relevant publication your budget can reach, because relevance and real readership are what make a link durable.</p></section><section><h2>What to check before you order</h2><div class="grid"><div class="card"><h3>Topical relevance</h3><p>The publication should cover your industry or an adjacent topic your buyers read. A relevant mid-authority site usually outperforms an irrelevant high-authority one.</p></div><div class="card"><h3>Real audience signals</h3><p>Look for consistent publishing, coherent categories and content written for readers — not a feed of unrelated sponsored posts.</p></div><div class="card"><h3>Editorial standards</h3><p>Sample articles should read like they belong on the site. If every post is a thin advert, your placement will look like one too.</p></div><div class="card"><h3>Link context</h3><p>Your link should sit inside useful content with a natural anchor, pointing to a page that genuinely helps the reader who clicks.</p></div></div></section><section><h2>Marketplace, outreach, or both?</h2><p>Ordering through a marketplace is the fastest route to predictable placements and suits campaigns that need steady monthly volume across known niches. It pairs well with <a href="link-insertions.html">link insertions</a> — also called <a href="niche-edits.html">niche edits</a> — where your link is inserted into an existing article, and with a managed <a href="seo-backlink-service.html">SEO backlink service</a> that plans targets and anchors across the whole profile. When the publications you need are not listed anywhere — narrow B2B niches, specialist communities, named editors — our <a href="blogger-outreach-service.html">blogger outreach service</a> sources them directly.</p><p>Agencies often run both: marketplace orders for client volume that must ship on schedule, outreach for flagship placements, and <a href="white-label.html">white label reporting</a> over the top. Publishers, meanwhile, can list their sites and receive orders from buyers whose topics fit their editorial line — start from <a href="publisher.html">become a publisher</a>.</p><p>A final word on expectations. A marketplace makes ordering easy; it does not make every listed site right for every brand, and no placement comes with a guaranteed ranking. Judge each order the way an editor would: would this article, on this site, with this link, make sense to a reader? If yes, it is the kind of placement that keeps working. Our guide to <a href="blog-free-guest-posting-sites-for-backlinks-how-to-judge-them.html">free guest posting sites</a> explains how to apply the same checks when a site costs nothing — and why “free” still needs vetting.</p></section><section><h2>Getting started</h2><p>Create a buyer account, browse sites by niche and authority, and place a first order against a page that genuinely deserves citations. You will approve the article before publication and receive the live URL afterwards. If you would rather have the team plan targets, anchors and pace for you, start from the homepage or talk to us about a managed campaign. The team behind Uplyncio has built 5,000+ links through editorial placements, and the marketplace exists to make that same quality bar available on demand.</p></section><section><h2>Self-serve marketplace or managed service?</h2><table><tr><th>Model</th><th>How it works</th><th>Best for</th></tr><tr><td>Self-serve marketplace</td><td>You browse publishers, compare niche, authority, traffic signals and price, and order specific sites.</td><td>Buyers who want control and predictable ordering.</td></tr><tr><td>Managed service</td><td>You submit a brief and a team prospects, pitches and places for you, including sites that list nowhere.</td><td>Narrow niches, flagship publications and hands-off campaigns.</td></tr><tr><td>Hybrid</td><td>Marketplace ordering for volume, outreach for named targets, one reporting record.</td><td>Agencies and brands running steady monthly campaigns.</td></tr></table><p>Whichever model you choose, check the practical terms before depositing funds: refund and replacement policy, whether content writing is included, expected turnaround, link attribute and disclosure practice, and whether you approve the article before it goes live. Catalogue size claims vary widely across marketplaces and change as inventories change, so judge the sites you can actually inspect for your niche rather than a headline total.</p></section><section><h2>Frequently Asked Questions</h2><details><summary>What is a guest posting marketplace?</summary><p>It is a platform connecting buyers with publisher sites that accept guest articles. You browse and filter sites by niche, authority and price, order a placement, approve the article, and receive the live URL once published.</p></details><details><summary>How much does a guest post cost on Uplyncio?</summary><p>Guest posts start from $20, with price depending on the publication’s authority, niche and editorial requirements. You see the price for each site before ordering.</p></details><details><summary>Can I approve the article before it goes live?</summary><p>Yes. You review the placement and article before publication, so nothing goes live under your brand without your approval.</p></details><details><summary>Are marketplace guest posts safe for SEO?</summary><p>Placements on real, relevant publications with useful content and natural anchors are the durable end of link building. Avoid sites that exist only to sell links, irrelevant placements and repeated exact-match anchors — we vet publishers and you approve each order.</p></details><details><summary>Can I sell guest posts as a publisher?</summary><p>Yes. Publishers can list their sites and receive orders that fit their editorial line through the publisher signup.</p></details></section>
@@ -278,11 +349,35 @@ section[style*="background:#07090f"] span[style*="font-size:11.5px"],section[sty
 <li><strong>Your choice of role:</strong> on first sign-in you choose Buyer or Publisher, so your dashboard matches how you use Uplyncio.</li>
 </ul></div>
 </div></div></section>
-<footer><div class="fg"><div><a href="/?home" class="nav-logo" style="font-size:24px"><svg width="30" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="lg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#lg)" stroke-width="4.5"/></svg> Up<em>lyncio</em></a><p>Guest posting and link building marketplace for brands, agencies and SEO teams that want relevant editorial placements — reviewed before they go live.</p><p><a href="mailto:info@uplyncio.com">info@uplyncio.com</a></p></div>
-<div><h4>Services</h4><ul><li><a href="guest-posting.html">Guest Posting</a></li><li><a href="seo-backlink-service.html">SEO Backlink Service</a></li><li><a href="blogger-outreach-service.html">Blogger Outreach</a></li><li><a href="guest-posting-marketplace.html">Guest Posting Marketplace</a></li><li><a href="niche-edits.html">Niche Edits</a></li><li><a href="white-label.html">White Label</a></li></ul></div>
-<div><h4>Platform</h4><ul><li><a href="/?home">Home</a></li><li><a href="buyer.html">Browse Sites / Sign Up</a></li><li><a href="publisher.html">Become a Publisher</a></li><li><a href="/blog.html">Blog</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
-<div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="refund.html">Refund Policy</a></li></ul></div></div>
-<div class="fbot"><span>© 2026 Uplyncio. All rights reserved.</span><span>PayPal · Wise · USDT · Bank</span></div></footer>
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#2952ff"><animate attributeName="stop-color" values="#2952ff;#00d4aa;#2952ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#00d4aa"><animate attributeName="stop-color" values="#00d4aa;#2952ff;#00d4aa" dur="3s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0f1628"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="4.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="4.5"/><rect x="31" y="26" width="6" height="8" fill="#0f1628"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p>
+</footer>
 <style id="upl-mobile">
 /* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
 .nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
@@ -461,4 +556,8 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 @media(max-width:768px){.hero,.page-hero{padding-top:30px!important}}
 </style>
 <script src="/chatbot.js?v=14" defer></script>
-<link rel="stylesheet" href="/mobile.css?v=3"></body></html>
+<link rel="stylesheet" href="/mobile.css?v=3"><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script></body></html>
