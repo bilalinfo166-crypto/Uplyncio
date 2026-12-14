@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page | Uplyncio</title><meta name="description" content="WordPress on-page SEO explained step by step: one SEO plugin, permalinks, titles, headings, internal links, images, schema and the per-post checklist that matters.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html"><meta property="og:type" content="article"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page | Uplyncio"><meta property="og:description" content="WordPress on-page SEO explained step by step: one SEO plugin, permalinks, titles, headings, internal links, images, schema and the per-post checklist that matters.">
+<meta property="og:url" content="https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html"><meta property="og:site_name" content="Uplyncio">
+<meta property="og:image" content="https://uplyncio.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@uplyncio">
+<meta name="twitter:title" content="WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page | Uplyncio"><meta name="twitter:description" content="WordPress on-page SEO explained step by step: one SEO plugin, permalinks, titles, headings, internal links, images, schema and the per-post checklist that matters.">
+<meta name="twitter:image" content="https://uplyncio.com/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--teal:#00b894;--border:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#334155;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3,h4{font-family:Manrope,'Plus Jakarta Sans',sans-serif;line-height:1.2;color:#0f172a}
+a{color:#2563eb}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(7,9,15,.95);border-bottom:1px solid #1c2a45;backdrop-filter:blur(10px)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff;text-decoration:none;letter-spacing:-0.8px;margin-right:auto}.nav-logo em{font-style:normal;color:#4f7cff}
+.nl{display:flex;gap:26px;list-style:none;margin:0;padding:0}.nl a{color:#a8bde0;text-decoration:none;font-weight:600;font-size:15px}.nl a:hover{color:#ffffff}
+.btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+.btn-ghost{display:inline-block;border:1px solid #cbd5e1;color:#0f172a!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;background:#f8fafc}
+.hero{padding:150px 5% 40px;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.wrap{max-width:980px;margin:0 auto}.eyebrow{color:#2563eb;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.lead{color:#475569;font-size:19px;max-width:820px}
+.answer{background:#f8fafc;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:14px;padding:22px 26px;margin:28px 0;color:#334155}
+main{padding:20px 5% 70px;background:#ffffff}section{margin:44px 0}h2{font-size:30px;margin:0 0 14px}h3{font-size:21px;margin:26px 0 8px}
+p,li{color:#334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.card{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:22px}.card h3{margin-top:0;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:20px 0;background:#ffffff}th,td{border:1px solid var(--border);padding:12px;text-align:left;color:#334155}th{color:#0f172a;background:#f1f5f9}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:700;color:#0f172a}
+.cta{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid var(--border);border-radius:20px;padding:36px;text-align:center;margin:50px 0}
+footer{background:#0f1628;border-top:1px solid #1c2a45;padding:56px 5% 28px}.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1180px;margin:0 auto}
+footer h4{margin:0 0 14px;color:#eef2ff}footer p{color:#a8bde0}footer ul{list-style:none;padding:0;margin:0}footer li{margin:9px 0}footer a{color:#a8bde0;text-decoration:none}footer a:hover{color:#00e5b8}
+.fbot{max-width:1180px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1c2a45;color:#6b7fa0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.meta{color:#64748b;font-size:14px}.crumbs{color:#64748b;font-size:14px}.crumbs a{color:#2563eb;text-decoration:none}
+@media(max-width:768px){.nl{display:none}.fg{grid-template-columns:1fr}.hero{padding-top:110px}table{display:block;overflow-x:auto}}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html#article", "headline": "WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page", "description": "WordPress on-page SEO explained step by step: one SEO plugin, permalinks, titles, headings, internal links, images, schema and the per-post checklist that matters.", "author": {"@type": "Organization", "name": "Uplyncio Team"}, "publisher": {"@type": "Organization", "name": "Uplyncio", "url": "https://uplyncio.com/"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html", "image": "https://uplyncio.com/og-image.jpg", "inLanguage": "en"}, {"@type": "FAQPage", "@id": "https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html#faq", "mainEntity": [{"@type": "Question", "name": "What is WordPress on-page SEO?", "acceptedAnswer": {"@type": "Answer", "text": "WordPress on-page SEO is optimising everything on each post and page so search engines and readers understand it: one clear search intent per page, a descriptive title tag and meta description, a clean URL slug, a logical H1 to H3 heading structure, genuinely useful content, descriptive internal links, optimised images and accurate structured data. In WordPress most of this is controlled in the editor plus one SEO plugin."}}, {"@type": "Question", "name": "Which SEO plugin should I use for WordPress?", "acceptedAnswer": {"@type": "Answer", "text": "Pick one well-maintained SEO plugin \u2014 Yoast SEO, Rank Math and All in One SEO are the common choices \u2014 and configure it properly. Never run two SEO plugins at once: they duplicate title tags, meta descriptions, sitemaps and schema, which creates conflicting signals. The plugin matters far less than using its title, description, canonical and sitemap settings consistently."}}, {"@type": "Question", "name": "What permalink structure is best for WordPress SEO?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Post name structure under Settings, then Permalinks, so URLs look like yoursite.com/sample-post/. It is short, readable and keyword-friendly. Set it once, ideally before publishing much content, because changing permalink structure on an established site requires redirects from every old URL to its new one."}}, {"@type": "Question", "name": "How many internal links should a WordPress post have?", "acceptedAnswer": {"@type": "Answer", "text": "There is no magic number. Link to the related posts and pages that genuinely help the reader \u2014 typically a handful per article \u2014 with descriptive anchor text that says what the destination covers. Just as important, add links from older relevant posts into each new post, so no important page is left orphaned with no internal links pointing to it."}}, {"@type": "Question", "name": "Does WordPress automatically handle SEO?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. WordPress generates clean HTML, supports post-name permalinks and produces a basic XML sitemap, but it does not write your titles and meta descriptions, choose your keywords, structure your headings or add internal links for you. Those on-page decisions are yours, which is why a per-post checklist beats any plugin score."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://uplyncio.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://uplyncio.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page", "item": "https://uplyncio.com/blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html"}]}]}</script><style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style><style id="upl-light-blog">body{background:#ffffff!important;color:#334155!important}main,main section,.wrap{background:transparent}h1,h2,h3,h4{color:#0f172a!important}p,li,td,th,summary,details{color:#334155!important}a{color:#2563eb}header.hero{background:#ffffff!important}.hero .lead,.hero .meta,.hero .crumbs{color:#334155!important}</style></head>
+<body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav>
+<header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / <a href="blog.html">Blog</a> / WordPress On-Page SEO</p><p class="eyebrow">On-Page SEO</p><h1>WordPress On-Page SEO: The Complete Guide to Optimising Every Post and Page</h1><p class="meta">By Uplyncio Team · 14 December 2026</p><p class="lead">WordPress makes on-page SEO easy to control and just as easy to get wrong: two SEO plugins fighting, date-based URLs, a green plugin score on a page that answers the wrong question. This guide sets the site up once, then gives you the per-post routine that actually matters.</p>
+<div class="answer"><strong>Short answer:</strong> Set WordPress up once — search engines allowed to index the site, Post name permalinks, HTTPS, exactly one SEO plugin, XML sitemap submitted in Search Console. Then, for every post: one intent, a clear title tag and meta description, a short readable slug, one H1 with logical H2 and H3 headings, the answer early, descriptive internal links in and out, compressed images with honest alt text, and a mobile preview before you publish. No plugin score replaces that checklist.</div>
+<p><a class="btn" href="buyer.html">Create a Free Account</a> <a class="btn-ghost" href="on-page-seo.html">See On-Page SEO Services</a></p></div></header>
+<figure style="margin:28px auto;max-width:980px;padding:0 5%"><img src="https://images.unsplash.com/photo-1547658719-da2b51169166?w=1000&q=70&auto=format&fit=crop" alt="Web designer optimising a WordPress page layout on a laptop screen" width="1000" height="563" fetchpriority="high" decoding="async" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+<main><div class="wrap">
+<section><h2>Set WordPress up once, correctly</h2>
+<p>Five one-off settings decide whether everything else you do can work. First, under Settings, then Reading, make sure "Discourage search engines from indexing this site" is unticked on the live site — it is a common leftover from development that quietly noindexes the whole website. Second, set permalinks to Post name under Settings, then Permalinks, so URLs read like yoursite.com/wordpress-on-page-seo/ instead of carrying dates or numbers; do this early, because changing structure later means redirecting every old URL. Third, serve the whole site over HTTPS with no mixed-content warnings. Fourth, install exactly one SEO plugin — Yoast SEO, Rank Math or All in One SEO are the usual choices — and configure its title templates, canonical handling and XML sitemap; two SEO plugins duplicate meta tags and schema and send conflicting signals. Fifth, verify the site in Google Search Console and submit the sitemap your plugin generates, so indexing problems surface there instead of staying invisible.</p>
+<p>Decide deliberately what should be indexed. Posts, pages and your main category archives normally belong in the index; tag archives, author archives on single-author sites, attachment pages and internal search results usually do not, and your SEO plugin can noindex them. Thin duplicate archives dilute the pages you actually want to rank.</p></section>
+<section><h2>Before you write: one page, one intent</h2>
+<p>Every WordPress post or page should target one primary topic and one search intent. Check the live search results for your phrase before writing: are the ranking pages guides, product pages, comparisons or local listings? Match that format, note the sub-questions the top results cover, and check your own site first — if an existing post already targets the same intent, improve that post instead of publishing a competitor against yourself. That cannibalisation check is the most skipped step in WordPress SEO and one of the most valuable. Our <a href="blog-on-page-seo-audit-the-complete-checklist-to-fix-what-matters-first.html">complete on-page SEO audit checklist</a> shows how to find these overlaps across a whole site.</p></section>
+<section><h2>Titles, meta descriptions and slugs in the editor</h2>
+<p>Your post title becomes the H1; the SEO title in your plugin's meta box becomes the title tag shown in search results. They should cover the same topic but do different jobs: the H1 confirms the reader is in the right place, the title tag earns the click. Keep the title tag descriptive, put the main phrase near the front where it reads naturally, and avoid vague filler. Write the meta description yourself — one or two sentences saying what the reader gets — rather than letting WordPress auto-generate it from the first paragraph. Edit the slug before publishing: short, readable, words only, no dates. Once a URL is live and linked, leave it alone; if you must change it, add a 301 redirect from the old URL, which most SEO plugins can create for you.</p></section>
+<section><h2>Structure the content so it can be skimmed and cited</h2>
+<p>Use one H1 — WordPress already uses your post title — then H2 headings for the main sections and H3 for steps or sub-points, in order, without skipping levels for visual effect. Headings should describe what each section answers, because readers, search engines and AI tools all use them to navigate. Answer the main question in the first screen, then go deeper: cover the sub-questions competitors cover, add what they miss — a worked example, your own data, clear steps — and keep paragraphs short. Write for the reader first and let related phrases appear naturally in headings and body; repeating an exact keyword to hit a density target reads badly and helps nobody. Add a genuine FAQ section where readers really ask those questions, and let your plugin output matching FAQ schema; structured data must describe content that is visibly on the page.</p></section>
+<section><h2>Internal links: the WordPress advantage most sites waste</h2>
+<p>Internal links tell search engines which pages matter and help readers go deeper. In each new post, link to the related posts and service pages that genuinely help — a handful of contextual links with descriptive anchor text, spread through the article rather than dumped in a list at the end. Then do the step everyone forgets: edit two or three older relevant posts to link into the new one, so it is not orphaned. Keep your money pages and pillar guides one or two clicks from the homepage, and use category pages as hubs rather than dumping grounds. When the on-page work is done, authority is the other half of ranking — our <a href="blog-off-page-seo-checklist-the-complete-guide-to-earning-trust-and-links.html">off-page SEO checklist</a> covers earning the editorial links and mentions that make well-optimised WordPress pages competitive, and <a href="guest-posting.html">guest posting</a> on relevant, traffic-checked sites starts from $15 when you would rather delegate outreach.</p></section>
+<section><h2>Images, media and page experience</h2>
+<p>Rename image files descriptively before uploading, compress them, serve modern formats such as WebP where your setup supports it, and set width and height so the layout does not jump while loading. Alt text describes the image for people who cannot see it — write what is actually in the picture, not a keyword list. Use a lightweight theme, keep plugins to the ones you need, enable caching, and preview every post on a phone before publishing: readable text, tap targets that work, no horizontal scrolling. Speed and mobile usability are page-experience signals, and in WordPress they are mostly theme, hosting and plugin discipline rather than anything exotic.</p></section>
+<section><h2>The per-post WordPress on-page SEO checklist</h2>
+<table><tr><th>Check</th><th>Done looks like</th></tr>
+<tr><td>Intent</td><td>One topic, format matched to live search results, no competing post on your site</td></tr>
+<tr><td>Title tag &amp; meta description</td><td>Written by hand in the SEO plugin, descriptive, main phrase natural and early</td></tr>
+<tr><td>Slug</td><td>Short, readable, no dates; redirects added if an old URL changed</td></tr>
+<tr><td>Headings</td><td>One H1, logical H2/H3 order describing each section</td></tr>
+<tr><td>Content</td><td>Answer early, sub-questions covered, original example or data included</td></tr>
+<tr><td>Internal links</td><td>Contextual links out to related pages, plus links in from older posts</td></tr>
+<tr><td>Images</td><td>Descriptive filename and alt text, compressed, dimensions set</td></tr>
+<tr><td>Schema</td><td>Article and genuine FAQ markup from one plugin only, matching visible content</td></tr>
+<tr><td>Indexing</td><td>Not noindexed, in the sitemap, checked in Search Console after publishing</td></tr>
+<tr><td>Mobile</td><td>Previewed on a phone, readable, fast, no layout jumps</td></tr></table>
+<p>After publishing, view the live post, click every link, and check the URL in Search Console's URL Inspection tool. Then schedule the unglamorous part: revisit posts every few months, refresh facts and examples, merge overlaps you find, and add internal links from newer content. WordPress on-page SEO is a maintenance habit, not a launch event.</p></section>
+<section><h2>Common WordPress on-page SEO mistakes</h2>
+<ul>
+<li><strong>Two SEO plugins at once</strong> — duplicated titles, descriptions and schema.</li>
+<li><strong>Chasing the plugin's green score</strong> while the page answers the wrong intent.</li>
+<li><strong>Changing slugs without redirects</strong>, breaking every link and bookmark to the old URL.</li>
+<li><strong>Indexing everything</strong> — tags, author archives and attachment pages competing with real content.</li>
+<li><strong>Orphan posts</strong> with no internal links pointing to them.</li>
+<li><strong>Keyword-stuffed alt text and headings</strong> written for a density tool, not a reader.</li>
+</ul>
+<p>If you would rather hand the whole layer over, our <a href="on-page-seo.html">on-page SEO service</a> runs this setup and per-page routine for you, and it pairs with <a href="link-building.html">link building</a> from $29 across 13,500+ traffic-checked publisher sites when authority is the bottleneck — typical delivery 3–5 days, with the 6% buyer fee shown at checkout. Start from <a href="/?home">the Uplyncio homepage</a> or create a free account to browse sites yourself.</p></section>
+<section><h2>Frequently asked questions</h2>
+<details><summary>What is WordPress on-page SEO?</summary><p>WordPress on-page SEO is optimising everything on each post and page so search engines and readers understand it: one clear search intent per page, a descriptive title tag and meta description, a clean URL slug, a logical H1 to H3 heading structure, genuinely useful content, descriptive internal links, optimised images and accurate structured data. In WordPress most of this is controlled in the editor plus one SEO plugin.</p></details>
+<details><summary>Which SEO plugin should I use for WordPress?</summary><p>Pick one well-maintained SEO plugin — Yoast SEO, Rank Math and All in One SEO are the common choices — and configure it properly. Never run two SEO plugins at once: they duplicate title tags, meta descriptions, sitemaps and schema, which creates conflicting signals. The plugin matters far less than using its title, description, canonical and sitemap settings consistently.</p></details>
+<details><summary>What permalink structure is best for WordPress SEO?</summary><p>Use the Post name structure under Settings, then Permalinks, so URLs look like yoursite.com/sample-post/. It is short, readable and keyword-friendly. Set it once, ideally before publishing much content, because changing permalink structure on an established site requires redirects from every old URL to its new one.</p></details>
+<details><summary>How many internal links should a WordPress post have?</summary><p>There is no magic number. Link to the related posts and pages that genuinely help the reader — typically a handful per article — with descriptive anchor text that says what the destination covers. Just as important, add links from older relevant posts into each new post, so no important page is left orphaned with no internal links pointing to it.</p></details>
+<details><summary>Does WordPress automatically handle SEO?</summary><p>Partly. WordPress generates clean HTML, supports post-name permalinks and produces a basic XML sitemap, but it does not write your titles and meta descriptions, choose your keywords, structure your headings or add internal links for you. Those on-page decisions are yours, which is why a per-post checklist beats any plugin score.</p></details></section>
+<div class="cta"><h2>Want your WordPress pages optimised for you?</h2><p>Our <a href="on-page-seo.html">on-page SEO service</a> fixes the setup and works this checklist page by page. Browse 13,500+ traffic-checked publisher sites when you are ready to build authority too; typical delivery is 3–5 days.</p><p><a class="btn" href="buyer.html">Create a Free Account</a></p></div>
+</div></main>
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgFBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgFBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p><div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+
+</footer><script id="upl-mobile-js">
+(function(){try{
+ var nav=document.querySelector('nav,.nav');if(!nav)return;
+ if(nav.querySelector('.mob-ham,.upl-ham'))return;
+ if(!nav.querySelector('.nav-links,.nl'))return;
+ var b=document.createElement('button');b.className='upl-ham';b.type='button';
+ b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
+ b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
+ nav.appendChild(b);
+ nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
+}catch(e){}})();
+</script><script src="/chatbot.js?v=14" defer></script><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script><style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style><style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-contrast-fix">
+/* Contrast fix 2026-12-14: har text saaf parha jaye */
+.upl-visual{background:#fff!important;color:#1a202c!important}
+.upl-visual h3,.upl-visual h4{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.upl-visual p,.upl-visual .upl-vsub{color:#475569!important;-webkit-text-fill-color:#475569!important;opacity:1!important}
+.upl-visual .upl-vrow,.upl-visual .upl-vfoot{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}
+.uplh-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.uplh-accent:hover{background:#2450c8!important}
+.uplh-fextra{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9!important}
+input::placeholder,textarea::placeholder{color:#5b6b82!important;opacity:1!important}
+.nav .nav-logo,.nav-logo{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff!important}
+.nav .nav-logo em,.nav-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8!important}
+.btn-accent,.nav-btn.btn-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.live-badge{background:#15803d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.plat-card .plat-name{color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important}
+.plat-card .plat-tag,.plat-card .plat-lbl{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
+</style><style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+</body></html>
