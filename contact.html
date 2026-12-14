@@ -676,6 +676,7 @@ function submitContact() {
     return;
   }
 
+  var _extra=[];document.querySelectorAll('[id^="sf_"],#cPhone,#cCompany,#cBudget').forEach(function(el){var v=(el.value||'').trim();if(!v)return;var g=el.closest('.field-group');var lab=g&&g.querySelector('label')?g.querySelector('label').textContent.replace(/\*/g,'').trim():el.id;_extra.push(lab+': '+v);});if(_extra.length)message=message+'\n\n--- Service details ---\n'+_extra.join('\n');
   try{if(window.UplyncioEmail){var _ct={name:name,email:email,inquiry_type:(document.getElementById('sf_type')||{}).value||'Contact form',message:message};UplyncioEmail.queue('inquiry_received',email,_ct);UplyncioEmail.queue('admin_inquiry',UplyncioEmail.adminEmail,_ct);}}catch(e){}
   // Show success
   suc.style.display = 'flex';

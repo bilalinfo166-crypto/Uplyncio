@@ -38,7 +38,7 @@ try {
       "name": "How much does a guest post cost on Uplyncio?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Individual publisher listings on Uplyncio start from $15 per post and rise with the DA, DR, traffic and niche of the site. Managed monthly packages are separate: Starter is $149/month for 3 guest posts, Growth is $349/month for 8, and Authority is $799/month for 20, with content included. A 6% buyer payment fee applies when adding funds."
+        "text": "Individual publisher listings on Uplyncio start from $15 per post and rise with the DA, DR, traffic and niche of the site. Managed monthly packages are separate: Starter is $149/month for 3 guest posts, Growth is $349/month for 8, and Authority is $799/month for 20, with content included.."
       }
     },
     {
@@ -212,7 +212,7 @@ try {
     {
       "@type": "Question",
       "name": "How much do guest posts cost on Uplyncio?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Individual publisher listings start from $15 per post, with higher-DA and higher-traffic sites priced higher. Managed packages (Starter $149/month for 3 posts, Growth $349/month for 8, Authority $799/month for 20) include content. Every order is covered by a 12-month link guarantee, and a 6% buyer payment fee applies when adding funds." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Individual publisher listings start from $15 per post, with higher-DA and higher-traffic sites priced higher. Managed packages (Starter $149/month for 3 posts, Growth $349/month for 8, Authority $799/month for 20) include content. Every order is covered by a 12-month link guarantee, and." }
     },
     {
       "@type": "Question",
@@ -631,7 +631,7 @@ function _sbSitesReq(path,opts){
 </li>
 <li><a href="#pricing">Pricing</a></li>
 <li><a href="#how">How It Works</a></li>
-<li><a href="/faq">FAQ</a></li>
+<li><a href="faq.html">FAQ</a></li>
 <li><a href="/blog.html">Blog</a></li></ul>
 <div class="nav-right" id="navRight">
 <a href="#" class="btn btn-ghost" onclick="openLogin();return false">Sign In</a>
@@ -2041,40 +2041,6 @@ setTimeout(function(){ openPublisherSignup(); if(params.get('auth')==='login' &&
 }catch(e){}
 // Smart nav handled by inline script after nav element
 });
-</script>
-<script>
-// ── LIVE SITE COUNTER ──
-function getLiveSiteCount(){
-var count = 0;
-try{
-Object.keys(localStorage)
-.filter(function(k){ return k.startsWith('uplyncio_data_'); })
-.forEach(function(key){
-var d = JSON.parse(localStorage.getItem(key)||'{}');
-if(d.sites && Array.isArray(d.sites)){
-count += d.sites.filter(function(s){
-return s.url && s.status !== 'Inactive' && s.status !== 'Deactivated';
-}).length;
-}
-});
-}catch(e){}
-// Add sample sites baseline
-return Math.max(13500, count + 13500);
-}
-function updateAllCounters(){
-var total = getLiveSiteCount();
-var fmt = total >= 1000 ? (total/1000).toFixed(1)+'K+' : total+'+';
-// Update stat counter
-var el = document.getElementById('liveStatCount');
-if(el) el.innerHTML = fmt.replace('+','<span>+</span>');
-// Update all data-live-count elements
-document.querySelectorAll('[data-live-count]').forEach(function(e){
-e.textContent = fmt;
-});
-}
-// Run on load and every 15 seconds
-updateAllCounters();
-setInterval(updateAllCounters, 15000);
 </script>
 <div id="rolePickerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10001;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="closeRolePicker()">
 <div style="background:#0d1117;border:1px solid rgba(255,255,255,.12);border-radius:20px;width:480px;max-width:95vw;padding:36px 32px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.5);animation:fadeIn .2s ease;text-align:center" onclick="event.stopPropagation()">
