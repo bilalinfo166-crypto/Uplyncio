@@ -338,9 +338,50 @@ function pill(st){var s=String(st||'').toLowerCase();
  if(/reject|fail|cancel|disput|suspend/.test(s))return '<span class="pill p-rej">'+esc(st)+'</span>';
  return '<span class="pill p-blue">'+esc(st||'—')+'</span>'}
 function hdrs(extra){var h={'apikey':KEY,'Authorization':'Bearer '+((session&&session.access_token)||KEY)};if(extra)for(var k in extra)h[k]=extra[k];return h}
-async function q(path){var r=await fetch(SB+'/rest/v1/'+path,{headers:hdrs()});var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}
+/* Session expire ho to pehle refresh token se naya token lo; na mile to
+   login screen wapas dikhao — purane token par saari queries 401 deti
+   theen aur panel sab 0 0 dikhata tha (16 Dec 2026 fix). */
+var _refreshing=null,_sessionDead=false;
+function storedRefresh(){try{return (session&&session.refresh_token)||localStorage.getItem('uplyncio_refresh_token')||''}catch(e){return ''}}
+async function refreshSession(){
+ if(_refreshing)return _refreshing;
+ _refreshing=(async function(){
+  var rt=storedRefresh();if(!rt)return false;
+  try{
+   var r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+   var j=await r.json().catch(function(){return{}});
+   if(!r.ok||!j.access_token)return false;
+   session={access_token:j.access_token,refresh_token:j.refresh_token||rt,email:(session&&session.email)||''};
+   try{localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+    localStorage.setItem('uplyncio_access_token',j.access_token);
+    if(j.refresh_token)localStorage.setItem('uplyncio_refresh_token',j.refresh_token);}catch(e){}
+   return true;
+  }catch(e){return false}
+ })();
+ try{return await _refreshing}finally{_refreshing=null}
+}
+function sessionExpired(){
+ if(_sessionDead)return;_sessionDead=true;
+ session=null;
+ try{localStorage.removeItem('uplyncio_admin_session')}catch(e){}
+ var app=document.getElementById('app'),lw=document.getElementById('loginWrap');
+ if(app)app.style.display='none';if(lw)lw.style.display='';
+ loginStatus('Session expire ho gaya tha, is liye data 0 0 aa raha tha. Dobara login karo (Google button ya password) — data foran aa jayega.');
+ toast('⚠️ Session expire — dobara login karo');
+}
+async function q(path,retried){
+ var r=await fetch(SB+'/rest/v1/'+path,{headers:hdrs()});var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}
+ if(r.status===401&&session&&session.access_token&&!retried){
+  if(await refreshSession())return q(path,true);
+  sessionExpired();
+ }
  if(!r.ok)throw{status:r.status,body:j};return j}
-async function count(path){var r=await fetch(SB+'/rest/v1/'+path,{method:'HEAD',headers:hdrs({'Prefer':'count=exact','Range':'0-0'})});
+async function count(path,retried){
+ var r=await fetch(SB+'/rest/v1/'+path,{method:'HEAD',headers:hdrs({'Prefer':'count=exact','Range':'0-0'})});
+ if(r.status===401&&session&&session.access_token&&!retried){
+  if(await refreshSession())return count(path,true);
+  sessionExpired();
+ }
  var cr=r.headers.get('content-range')||'';var m=cr.match(/\/(\d+)$/);if(!r.ok||!m)throw{status:r.status};return parseInt(m[1],10)}
 
 /* ---------- auth ---------- */
@@ -354,8 +395,10 @@ async function doLogin(){
   var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});
   var j=await r.json();
   if(!r.ok||!j.access_token)throw new Error(/invalid login credentials/i.test(j.error_description||j.msg||'')?'Wrong password for '+email+'. Ye wohi password hai jo site (buyer/publisher) login ka hai. Google se login kiya tha to neeche wala Google button dabao — code ki zaroorat nahi.':(j.error_description||j.msg||'Login failed — check email & password.'));
-  session={access_token:j.access_token,email:email};
+  session={access_token:j.access_token,refresh_token:j.refresh_token||'',email:email};
   localStorage.setItem('uplyncio_admin_session',JSON.stringify(session));
+  try{localStorage.setItem('uplyncio_access_token',j.access_token);
+   if(j.refresh_token)localStorage.setItem('uplyncio_refresh_token',j.refresh_token);}catch(e){}
   enterApp();
  }catch(e){err.textContent='⚠️ '+e.message;err.style.display='block'}
  btn.disabled=false;btn.textContent='🔐 Open Control Room';
@@ -405,6 +448,10 @@ async function loadStats(){
   q('orders?select=*&order=created_at.desc&limit=500')
  ]);
  function v(i,d){return r[i].status==='fulfilled'?r[i].value:d}
+ if(r.slice(0,6).every(function(x){return x.status==='rejected'})){
+  document.getElementById('statGrid').innerHTML='<div class="empty" style="grid-column:1/-1">⚠️ Data load nahi hua — session expire ya connection masla hai. Page refresh karo, phir bhi aaye to logout karke dobara login karo. (Asal data database mein mehfooz hai, ye sirf display ka masla hai.)</div>';
+  return;
+ }
  var live=v(0,0),pend=v(1,0),total=v(2,0),buyers=v(3,0),pubs=v(4,0),verif=v(5,0),orders=v(6,[]);
  D.orders=Array.isArray(orders)?orders:[];
  var revenue=D.orders.reduce(function(s,o){return s+Number(o.amount||o.total||o.price||0)},0);
@@ -967,8 +1014,11 @@ async function adoptSiteSession(){
   return false;
  }catch(e){return false}
 }
-if(session&&session.access_token&&ADMINS.indexOf(session.email)>=0)enterApp();
-else adoptSiteSession();
+/* Stored session ko andha trust mat karo: expire token se panel khul
+   jata tha aur saara data 0 0 aata tha. adoptSiteSession har token
+   server-side verify karta hai, expire ho to refresh token try karta
+   hai, warna login screen dikhata hai. */
+adoptSiteSession();
 </script>
 <script>
 /* ---------- Password recovery link handler (type=recovery) ---------- */
