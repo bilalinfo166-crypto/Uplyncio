@@ -801,9 +801,9 @@ av.textContent = initials.toUpperCase();
 <!-- Tab 1: One website -->
 <div id="t1">
 <label class="fl" style="margin-bottom:7px">URL *</label>
-<div class="uw" id="urlWrap">
+<div class="uw" id="urlWrap" style="width:50%;min-width:min(340px,100%);max-width:100%">
 <div class="up">http(s)://</div>
-<input class="ui" id="urlIn" type="text" placeholder="yoursite.com" aria-describedby="urlInError" oninput="clearUrlError()">
+<input class="ui" id="urlIn" name="upl-site-domain" type="text" value="" placeholder="Add your site (e.g. domain.com)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" aria-describedby="urlInError" oninput="clearUrlError()" style="min-width:0">
 <button class="un" onclick="next3()">Next</button>
 </div>
 <div id="urlInError" role="alert" style="display:none;color:#ef4444;font-size:13px;font-weight:700;margin-top:7px">Add your site</div>
