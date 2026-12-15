@@ -47,7 +47,7 @@
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
 var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords'];
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords','tat_min','tat_max'];
 function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
 function _sbSitesReq(path,opts){
  opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
@@ -88,14 +88,18 @@ function _sbSitesReq(path,opts){
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
   rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(!o.domain&&o.url)o.domain=String(o.url).replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return o;}).filter(function(o){return o.domain;});
   headers['Prefer']='return=representation,resolution=merge-duplicates';
-  return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+  var _post=function(rr){return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rr)})
    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
      if(r.ok)return _sbResp({success:true,sites:Array.isArray(d)?d:[],count:Array.isArray(d)?d.length:0},true);
-     /* No unique constraint on (domain,publisher_id): fall back to plain insert */
-     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rows)})
+     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr)})
       .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){return _sbResp({success:r2.ok,sites:Array.isArray(d2)?d2:[],count:Array.isArray(d2)?d2.length:0,error:r2.ok?null:d2},r2.ok);});});
-   });})
-   .catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+   });});};
+  return _post(rows).then(function(res){
+   if(res.ok)return res;
+   /* DB not migrated yet (tat_min/tat_max or decimal DA/DR): retry compatible shape */
+   var compat=rows.map(function(o){var c=Object.assign({},o);delete c.tat_min;delete c.tat_max;if(c.da!==undefined)c.da=Math.round(parseFloat(c.da)||0);if(c.dr!==undefined)c.dr=Math.round(parseFloat(c.dr)||0);return c;});
+   return _post(compat);
+  }).catch(function(e){return _sbResp({success:false,error:String(e)},false);});
  }
  return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
 }
@@ -2373,13 +2377,13 @@ var lite = {};
 ['id','url','da','dr','traffic','cat','lt','price','p1','p2','p3',
 'liAccepted','liPrice','liOk','liP','lang','country','maxLinks',
 'wordCount','status','samplePost','guestPostPrice','writePublishPrice',
-'publisherUid','isTeamSite','role','priceIssues','rejectReason','organicKeywords','keywords','domainAge','samplePost','updatedAt','createdAt','tat','_prevStatus'].forEach(function(k){
+'publisherUid','isTeamSite','role','priceIssues','rejectReason','organicKeywords','keywords','domainAge','samplePost','updatedAt','createdAt','tat','tatMin','tatMax','tatLabel','requirements','_prevStatus'].forEach(function(k){
 if(s[k] !== undefined && s[k] !== '') lite[k] = s[k];
 });
 // Trim long text fields to 150 chars max
-if(s.notes) lite.notes = s.notes.substring(0, 150);
-if(s.requirements) lite.req = s.requirements.substring(0, 150);
-if(s.liReq) lite.liReq = s.liReq.substring(0, 100);
+if(s.notes) lite.notes = s.notes;
+if(s.requirements) lite.req = s.requirements;
+if(s.liReq) lite.liReq = s.liReq;
 return lite;
 });
 var userData = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
@@ -2417,25 +2421,27 @@ publisher_id: actualUid,
 publisher_name: publisherName,
 publisher_email: publisherEmail,
 url: s.url||'', domain: domain,
-da: parseInt(s.da)||0, dr: parseInt(s.dr)||0,
-traffic: parseInt(s.traffic)||0,
-category: s.category||s.cat||'General',
-link_type: s.linkType||s.lt||'Dofollow',
-price: parseFloat((s.guestPostPrice||s.p1||s.price||'50').toString().replace('$',''))||50,
+da: parseFloat(s.da)||0, dr: parseFloat(s.dr)||0,
+traffic: parseFloat(String(s.traffic||'').replace(/,/g,''))||0,
+category: s.category||s.cat||'',
+link_type: s.linkType||s.lt||'',
+price: parseFloat((s.guestPostPrice||s.p1||s.price||'0').toString().replace('$',''))||0,
 write_publish_price: parseFloat((s.writePublishPrice||s.p2||'0').toString().replace('$',''))||0,
 link_insertion_price: parseFloat((s.liPrice||s.p3||s.p5||'0').toString().replace('$',''))||0,
-li_accepted: s.liAccepted==='Yes'||s.liAccepted===true,
-language: s.language||s.lang||'English',
-country: s.country||'USA',
-tat: parseInt(s.tat)||7,
-requirements: (s.requirements||s.req||'').substring(0,500),
-max_links: parseInt(s.maxLinks)||null,
+li_accepted: s.liAccepted==='Yes'||s.liAccepted===true||(parseFloat((s.liPrice||s.p3||'0').toString().replace('$',''))>0),
+language: s.language||s.lang||'',
+country: s.country||'',
+tat: parseInt(s.tatMax)||parseInt(s.tat)||null,
+tat_min: parseInt(s.tatMin)||null,
+tat_max: parseInt(s.tatMax)||parseInt(s.tat)||null,
+requirements: (s.requirements||s.req||''),
+max_links: (s.maxLinks!==undefined&&s.maxLinks!==''&&s.maxLinks!=='No limit')?(parseInt(s.maxLinks)||null):null,
 sample_url: s.samplePost||s.sample_url||'',
-organic_keywords: parseInt(s.organicKeywords||s.keywords)||null,
+organic_keywords: parseFloat(s.organicKeywords||s.keywords)||null,
 role: s.role||'Owner',
 status: s.status==='Live'?'Live':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review')))),
 domain_age: parseInt(s.domainAge)||null,
-min_words: parseInt(s.wordCount)||500,
+min_words: parseInt(s.wordCount)||null,
 site_id_local: s.id ? s.id.toString() : ''
 });
 });
@@ -2581,14 +2587,24 @@ publisher_name: userData.name||'',
 publisher_email: userData.email||'',
 url: s.url||'',
 domain: domain,
-da: parseInt(s.da)||0,
-dr: parseInt(s.dr)||0,
+da: parseFloat(s.da)||0,
+dr: parseFloat(s.dr)||0,
+traffic: parseFloat(String(s.traffic||'').replace(/,/g,''))||0,
 price: parseFloat((s.guestPostPrice||s.p1||s.price||'0').toString().replace('$',''))||0,
-category: s.category||s.cat||'General',
-link_type: s.linkType||s.lt||'Dofollow',
-language: s.language||s.lang||'English',
-country: s.country||'USA',
-tat: parseInt(s.tat)||7,
+write_publish_price: parseFloat((s.writePublishPrice||s.p2||'0').toString().replace('$',''))||0,
+link_insertion_price: parseFloat((s.liPrice||s.p3||'0').toString().replace('$',''))||0,
+li_accepted: s.liAccepted==='Yes'||s.liAccepted===true||(parseFloat((s.liPrice||s.p3||'0').toString().replace('$',''))>0),
+category: s.category||s.cat||'',
+link_type: s.linkType||s.lt||'',
+language: s.language||s.lang||'',
+country: s.country||'',
+tat: parseInt(s.tatMax)||parseInt(s.tat)||null,
+tat_min: parseInt(s.tatMin)||null,
+tat_max: parseInt(s.tatMax)||parseInt(s.tat)||null,
+max_links: (s.maxLinks!==undefined&&s.maxLinks!==''&&s.maxLinks!=='No limit')?(parseInt(s.maxLinks)||null):null,
+sample_url: s.samplePost||s.sample_url||'',
+requirements: s.requirements||s.req||'',
+organic_keywords: parseFloat(s.organicKeywords||s.keywords)||null,
 site_id_local: s.id?s.id.toString():''
 })
 }).then(function(r){return r.json();})
@@ -2651,9 +2667,9 @@ supaMap[d] = true;
 supaList.push({
 id: sb.site_id_local || sb.id || ('sb_'+Date.now()+'_'+Math.random().toString(36).substr(2,5)),
 _fromSB: true,
-url: d, da: String(sb.da||0), dr: String(sb.dr||0),
-traffic: String(sb.traffic||0),
-cat: sb.category||'General', lt: sb.link_type||'Dofollow',
+url: d, da: String(sb.da==null?'':sb.da), dr: String(sb.dr==null?'':sb.dr),
+traffic: String(sb.traffic==null?'':sb.traffic),
+cat: sb.category||'', lt: sb.link_type||'',
 price: '$'+(sb.price||0), p1: String(sb.price||0),
 p2: String(sb.write_publish_price||0),
 guestPostPrice: String(sb.price||0),
@@ -2662,10 +2678,11 @@ liAccepted: sb.li_accepted?'Yes':'No',
 liPrice: String(sb.link_insertion_price||0),
 liOk: sb.li_accepted||false,
 p3: String(sb.link_insertion_price||0),
-lang: sb.language||'English', country: sb.country||'USA',
-maxLinks: String(sb.max_links||'No limit'),
-tat: sb.tat||7,
-req: (sb.requirements||'').substring(0,150),
+lang: sb.language||'', country: sb.country||'',
+maxLinks: (sb.max_links==null?'':String(sb.max_links)),
+tat: sb.tat_max||sb.tat||'', tatMin: sb.tat_min||'', tatMax: sb.tat_max||sb.tat||'',
+tatLabel: (sb.tat_min&&sb.tat_max&&sb.tat_min!==sb.tat_max)?(sb.tat_min+'\u2013'+sb.tat_max+' days'):((sb.tat_max||sb.tat)?((sb.tat_max||sb.tat)+' days'):''),
+req: (sb.requirements||''),
 status: sb.status==='Live'?'Live':(sb.status==='On Hold'?'hold':(sb.status==='Rejected'?'rejected':(sb.status==='Inactive'||sb.status==='Deactivated'?'Inactive':'pending'))),
 publisherName: sb.publisher_name||'',
 role: sb.role||'Owner',
@@ -2673,7 +2690,7 @@ rejectReason: sb.review_reason||sb.rejection_reason||'',
 organicKeywords: sb.organic_keywords||'', keywords: sb.organic_keywords||'',
 domainAge: sb.domain_age||'', samplePost: sb.sample_url||'',
 updatedAt: sb.updated_at||'', createdAt: sb.created_at||'',
-wordCount: String(sb.min_words||500), requirements: sb.requirements||'',
+wordCount: String(sb.min_words||''), requirements: sb.requirements||'',
 competeWonAt: sb.compete_won_at||'',
 competePrevPublisher: sb.compete_prev_publisher||'',
 competePrevPrice: sb.compete_prev_price||''
@@ -3073,9 +3090,9 @@ return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.bac
 "</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#e0e7ff;color:#4f7cff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DA " + s.da + "</span></td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DR " + s.dr + "</span></td>" +
-"<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'>" + s.traffic + "</td>" +
-"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#fef3c7;color:#d97706;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px'>" + (s.cat||'').split(',')[0] + "</span></td>" +
-"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>" + (s.lt||'Dofollow') + "</span></td>" +
+"<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'>" + (s.traffic===''||s.traffic==null?'—':Number(String(s.traffic).replace(/,/g,'')).toLocaleString('en-US')) + "</td>" +
+"<td style='padding:12px 16px'><span style='background:#fef3c7;color:#d97706;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px'>" + (String(s.cat||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')||'—') + "</span></td>" +
+"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>" + (s.lt||'—') + "</span></td>" +
 "<td style='padding:12px 16px;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;white-space:nowrap'>$" + (s.gP||String(s.price||'0').replace('$','')) + "</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:"+statusColor+"'><span style='width:6px;height:6px;border-radius:50%;background:"+statusBg+";display:inline-block;flex-shrink:0'></span>" + statusText + "</span></td>" +
 "<td style='padding:12px 16px;white-space:nowrap'>" +
@@ -3097,7 +3114,7 @@ return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style
 })() +
 (function(){var o=window._siteOrderStats?window._siteOrderStats(s):{done:0,total:0,earn:0};var pct=o.total?Math.round(o.done/o.total*100)+'%':'—';return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Completion Rate</div><div style='font-size:14px;font-weight:800;color:#0f172a'>"+pct+" <span style='font-size:11px;color:#94a3b8;font-weight:600'>("+o.done+"/"+o.total+" orders)</span></div></div>";})() +
 "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Avg Lifetime of Links</div><div style='font-size:14px;font-weight:800;color:#0f172a'>Permanent ♾️</div></div>" +
-"<div style='padding:16px 20px'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Turnaround Time</div><div style='font-size:14px;font-weight:800;color:#0f172a'>"+(s.tat?s.tat+" days":"3–5 days")+"</div></div>" +
+"<div style='padding:16px 20px'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Turnaround Time</div><div style='font-size:14px;font-weight:800;color:#0f172a'>"+(s.tatLabel||(s.tat?s.tat+" days":"—"))+"</div></div>" +
 "</div>" +
 (window._siteExtraHtml?window._siteExtraHtml(s):"") +
 /* MAIN DETAIL CARDS */
@@ -3119,8 +3136,8 @@ return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style
 "<div style='display:flex;align-items:center;gap:8px'><span style='font-size:16px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif' id='p2-" + s.id + "'>" + (s.p2?'$'+s.p2:'N/A') + "</span><button onclick=\"editPrice('" + s.id + "',2)\" style='background:#f0f4ff;border:1px solid #c7d7ff;color:#4f7cff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center'>✏️</button></div>" +
 "</div>" +
 "<div style='display:flex;align-items:center;justify-content:space-between;padding:8px 0'>" +
-"<span style='font-size:13px;color:#64748b'>Special topic</span>" +
-"<div style='display:flex;align-items:center;gap:8px'><span style='font-size:16px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif' id='p4-" + s.id + "'>" + (parseFloat(s.p4)>0?'$'+s.p4:parseFloat(s.p3)>0?'$'+s.p3:'$0') + "</span><button onclick=\"editPrice('" + s.id + "',4)\" style='background:#f0f4ff;border:1px solid #c7d7ff;color:#4f7cff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center'>✏️</button></div>" +
+"<span style='font-size:13px;color:#64748b'>Link insertion</span>" +
+"<div style='display:flex;align-items:center;gap:8px'><span style='font-size:16px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif' id='p3-" + s.id + "'>" + ((parseFloat(s.p3||s.liPrice)>0)?'$'+(s.p3||s.liPrice):'N/A') + "</span><button onclick=\"editPrice('" + s.id + "',3)\" style='background:#f0f4ff;border:1px solid #c7d7ff;color:#4f7cff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center'>✏️</button></div>" +
 "</div>" +
 "</div>" +
 "</div>" +
@@ -3128,20 +3145,20 @@ return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style
 "<div style='background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.05)'>" +
 "<div style='padding:12px 16px;background:#f8faff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:7px'><span style='font-size:15px'>🌐</span><span style='font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.5px'>Site Info</span></div>" +
 "<div style='padding:14px 16px;display:flex;flex-direction:column;gap:9px'>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Categories</span><span style='font-size:13px;font-weight:700;color:#0f172a;text-align:right;max-width:140px'>" + s.cat + "</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Country</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.country||'USA') + "</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Language</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.lang||'English') + "</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Max links/article</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.maxLinks||'No limit') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Categories</span><span style='font-size:13px;font-weight:700;color:#0f172a;text-align:right;max-width:140px'>" + (String(s.cat||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')||'—') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Country</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.country||'—') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Language</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.lang||'—') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Max links/article</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + ((s.maxLinks===''||s.maxLinks==null)?'—':s.maxLinks) + "</span></div>" +
 "</div>" +
 "</div>" +
 /* CONTENT POLICY CARD */
 "<div style='background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.05)'>" +
 "<div style='padding:12px 16px;background:#f8faff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:7px'><span style='font-size:15px'>📋</span><span style='font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.5px'>Content Policy</span></div>" +
 "<div style='padding:14px 16px;display:flex;flex-direction:column;gap:9px'>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Link type</span><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px'>" + s.lt + "</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Sponsored label</span><span style='font-size:13px;font-weight:700;color:#0f172a'>No</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Free articles</span><span style='font-size:13px;font-weight:700;color:#0f172a'>No</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Min. Words</span><span style='font-size:13px;font-weight:700;color:#0f172a'>"+(s.wordCount||'500')+"+ words</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Link type</span><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px'>" + (s.lt||'—') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Links Allowed</span><span style='font-size:13px;font-weight:700;color:#0f172a'>"+((s.maxLinks===''||s.maxLinks==null)?'—':s.maxLinks)+"</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>TAT</span><span style='font-size:13px;font-weight:700;color:#0f172a'>"+(s.tatLabel||(s.tat?s.tat+' days':'—'))+"</span></div>" +
+(s.wordCount?"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Min. Words</span><span style='font-size:13px;font-weight:700;color:#0f172a'>"+s.wordCount+"+ words</span></div>":"") +
 "</div>" +
 "</div>" +
 "</div>" +
@@ -3181,7 +3198,7 @@ if(cv) cv.textContent = s.country||'USA';
 var cd=document.getElementById('catsDisplay');
 if(cd && s.cat){
 var colors=['#e0e7ff:#4f7cff','#fef3c7:#d97706','#fce7f3:#db2777'];
-cd.innerHTML=s.cat.split(',').slice(0,3).map(function(cat,i){
+cd.innerHTML=s.cat.split(',').map(function(cat,i){
 var col=colors[i%3]; var bg=col.split(':')[0],tx=col.split(':')[1];
 return '<span style="background:'+bg+';color:'+tx+';font-size:12px;font-weight:700;padding:5px 12px;border-radius:100px">'+cat.trim()+'</span>';
 }).join('');
@@ -3585,19 +3602,20 @@ var traffic=0;
 ['Traffic (monthly)','Traffic','traffic','Monthly Traffic','monthly traffic','Visitors'].forEach(function(k){ if(row[k]) traffic=parseFloat(String(row[k]).replace(/[^0-9]/g,''))||0; });
 var cat='';
 ['Niche / Category','Category','category','Niche','niche','Categories'].forEach(function(k){ if(row[k]) cat=String(row[k]).trim(); });
-var lt='Dofollow';
+var lt='';
 ['Link Type (Dofollow/Nofollow)','Link Type (Dofollow/Nofollow/Sponsored)','Link Type (DF/NF)','Link Type','link type','linktype'].forEach(function(k){ if(row[k]) lt=String(row[k]).trim(); });
 var gpPrice=0;
 ['GP Price ($)','GP Price','Guest Post Price ($)','Guest Post Price','guest_post_price','Price','price'].forEach(function(k){ if(row[k]) gpPrice=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 var wpPrice=0;
 ['Write & Publish Price ($)','Write & Publish Price','W&P Price','writing price'].forEach(function(k){ if(row[k]) wpPrice=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
-var maxLinks='No limit';
+var maxLinks='';
 ['Links Allowed','How many links are allow','How many links','Max Links Per Article','max links','Max Links'].forEach(function(k){ if(row[k]) maxLinks=String(row[k]).trim(); });
 var samplePost='';
 ['Sample post','Sample Post','Sample Post URL','sample post'].forEach(function(k){ if(row[k]) samplePost=String(row[k]).trim(); });
 if(samplePost && !sampleMatchesDomain(url,samplePost)){ errors++; sampleErrors.push(url+': '+sampleMismatchReason(url,samplePost)); return; }
-var tat=7;
-['TAT (days)','TAT','tat','Turnaround Time','turnaround'].forEach(function(k){ if(row[k]) tat=parseInt(String(row[k]).match(/\d+/))||7; });
+var tatMin=0,tatMax=0;
+['TAT (days)','TAT','tat','Turnaround Time','turnaround'].forEach(function(k){ if(row[k]){var _tn=String(row[k]).match(/\d+/g)||[];if(_tn.length){tatMin=parseInt(_tn[0]);tatMax=parseInt(_tn[_tn.length-1]);}} });
+var tat=tatMax;
 var gpReq='';
 ['Requirements','requirements','Guest Post Requirements'].forEach(function(k){ if(row[k]) gpReq=String(row[k]).trim(); });
 var liAccepted='No';
@@ -3617,25 +3635,26 @@ if(!cat) cat=detected.cats.join(', ');
 parsedSites.push({
 id:Date.now()+i,
 url:url,
-da:da?String(Math.round(da)):'0',
-dr:dr?String(Math.round(dr)):'0',
-traffic:traffic?String(Math.round(traffic)):'0',
-cat:cat||'General',
-lt:lt||'Dofollow',
-price:Math.round(gpPrice),
-wpPrice:Math.round(wpPrice),
-p1:String(Math.round(gpPrice)),
-p2:String(Math.round(wpPrice)),
-guestPostPrice:String(Math.round(gpPrice)),
-writePublishPrice:String(Math.round(wpPrice)),
-p3:liPrice?String(Math.round(liPrice)):'',
+da:da?String(da):'',
+dr:dr?String(dr):'',
+traffic:traffic?String(traffic):'',
+cat:cat,
+lt:lt,
+price:gpPrice,
+wpPrice:wpPrice,
+p1:gpPrice?String(gpPrice):'',
+p2:wpPrice?String(wpPrice):'',
+guestPostPrice:gpPrice?String(gpPrice):'',
+writePublishPrice:wpPrice?String(wpPrice):'',
+p3:liPrice?String(liPrice):'',
 liAccepted:liAccepted,
-liPrice:liPrice?String(Math.round(liPrice)):'',
+liPrice:liPrice?String(liPrice):'',
 liOk:liAccepted==='Yes',
 liP:liPrice,
 liReq:liReq,
 samplePost:samplePost,
-tat:String(tat),
+tat:tat?String(tat):'',tatMin:tatMin||'',tatMax:tatMax||'',
+tatLabel:(tatMin&&tatMax&&tatMin!==tatMax)?(tatMin+'\u2013'+tatMax+' days'):(tatMax?(tatMax+' days'):''),
 lang:sheetLang||detected.lang,
 country:sheetCountry||detected.country,
 organicKeywords:kw,keywords:kw,
@@ -3643,7 +3662,7 @@ maxLinks:maxLinks,
 notes:gpReq,
 requirements:gpReq,
 req:gpReq,
-wordCount:gpReq.match(/(\d+)\s*word/i)?gpReq.match(/(\d+)\s*word/i)[1]:'500',
+wordCount:gpReq.match(/(\d+)\s*word/i)?gpReq.match(/(\d+)\s*word/i)[1]:'',
 status:'pending'
 });
 });
@@ -3722,26 +3741,26 @@ var finalLang=(langIdx>-1&&row[langIdx]&&row[langIdx].trim()) ? row[langIdx].tri
 var finalCnt =(cntIdx>-1&&row[cntIdx]&&row[cntIdx].trim()) ? row[cntIdx].trim() : detected.country;
 function cleanN(v){ return parseFloat(String(v||'0').replace(/[^0-9.]/g,''))||0; }
 function cleanS(v){ return String(v||'').replace(/['"]/g,'').trim(); }
-var gpPrice = prIdx>-1 ? Math.round(cleanN(row[prIdx])) : 0;
-var wpPrice = wpIdx>-1 ? Math.round(cleanN(row[wpIdx])) : 0;
-var liPrice = liPrIdx>-1 ? Math.round(cleanN(row[liPrIdx])) : 0;
+var gpPrice = prIdx>-1 ? cleanN(row[prIdx]) : 0;
+var wpPrice = wpIdx>-1 ? cleanN(row[wpIdx]) : 0;
+var liPrice = liPrIdx>-1 ? cleanN(row[liPrIdx]) : 0;
 var liAccepted = liPrice > 0 ? 'Yes' : 'No';
 var spVal = spIdx>-1 ? cleanS(row[spIdx]) : '';
 if(spVal && !sampleMatchesDomain(url,spVal)){ errors++; sampleErrors.push(url+': '+sampleMismatchReason(url,spVal)); continue; }
-var tatVal = tatIdx>-1 ? (parseInt(String(row[tatIdx]||'7').match(/\d+/))||7) : 7;
+var _tatNums = tatIdx>-1 ? (String(row[tatIdx]||'').match(/\d+/g)||[]) : []; var tatMinVal=_tatNums.length?parseInt(_tatNums[0]):0; var tatMaxVal=_tatNums.length?parseInt(_tatNums[_tatNums.length-1]):0; var tatVal=tatMaxVal;
 var reqVal = reqIdx>-1 ? cleanS(row[reqIdx]) : '';
 parsedSites.push({
 id:Date.now()+i,
 url:url,
-da: daIdx>-1 ? String(Math.round(cleanN(row[daIdx]))) : '0',
-dr: drIdx>-1 ? String(Math.round(cleanN(row[drIdx]))) : '0',
-traffic: trIdx>-1 ? String(Math.round(cleanN(row[trIdx]))) : '0',
+da: daIdx>-1&&cleanN(row[daIdx]) ? String(cleanN(row[daIdx])) : '',
+dr: drIdx>-1&&cleanN(row[drIdx]) ? String(cleanN(row[drIdx])) : '',
+traffic: trIdx>-1&&cleanN(row[trIdx]) ? String(cleanN(row[trIdx])) : '',
 cat: finalCat,
-lt: ltIdx>-1 ? cleanS(row[ltIdx])||'Dofollow' : 'Dofollow',
+lt: ltIdx>-1 ? cleanS(row[ltIdx]) : '',
 price: gpPrice,
 wpPrice: wpPrice,
-p1: String(gpPrice),
-p2: String(wpPrice),
+p1: gpPrice?String(gpPrice):'',
+p2: wpPrice?String(wpPrice):'',
 p3: liPrice ? String(liPrice) : '',
 liAccepted: liAccepted,
 liPrice: liPrice ? String(liPrice) : '',
@@ -3749,16 +3768,17 @@ liOk: liAccepted==='Yes',
 liP: liPrice,
 liReq: '',
 samplePost: spVal,
-tat: String(tatVal),
+tat: tatVal?String(tatVal):'', tatMin: tatMinVal||'', tatMax: tatMaxVal||'',
+tatLabel: (tatMinVal&&tatMaxVal&&tatMinVal!==tatMaxVal)?(tatMinVal+'\u2013'+tatMaxVal+' days'):(tatMaxVal?(tatMaxVal+' days'):''),
 lang: finalLang, country: finalCnt,
-organicKeywords: kwIdx>-1?Math.round(cleanN(row[kwIdx])):0, keywords: kwIdx>-1?Math.round(cleanN(row[kwIdx])):0,
-maxLinks: mlIdx>-1 ? cleanS(row[mlIdx])||'No limit' : 'No limit',
+organicKeywords: kwIdx>-1?cleanN(row[kwIdx]):0, keywords: kwIdx>-1?cleanN(row[kwIdx]):0,
+maxLinks: mlIdx>-1 ? cleanS(row[mlIdx]) : '',
 notes: reqVal,
 requirements: reqVal,
 req: reqVal,
-guestPostPrice: String(gpPrice),
-writePublishPrice: String(wpPrice),
-wordCount: reqVal.match(/(\d+)\s*word/i) ? reqVal.match(/(\d+)\s*word/i)[1] : '500',
+guestPostPrice: gpPrice?String(gpPrice):'',
+writePublishPrice: wpPrice?String(wpPrice):'',
+wordCount: reqVal.match(/(\d+)\s*word/i) ? reqVal.match(/(\d+)\s*word/i)[1] : '',
 status: 'pending'
 });
 }
@@ -3788,13 +3808,13 @@ return "<tr style='border-bottom:1px solid #f1f5f9'>" +
 "<td style='padding:8px 12px'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px'>"+s.dr+"</span></td>" +
 "<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+s.traffic+"</td>" +
 "<td style='padding:8px 12px'><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px'>"+s.lt+"</span></td>" +
-"<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.maxLinks||'No limit')+"</td>" +
+"<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.maxLinks||'—')+"</td>" +
 "<td style='padding:8px 12px;font-weight:800;color:#0f172a'>$"+s.price+"</td>" +
 "<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.wpPrice?'$'+s.wpPrice:'—')+"</td>" +
 "<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.liPrice?'$'+s.liPrice:'—')+"</td>" +
 "<td style='padding:8px 12px;font-size:12px;color:#4f7cff;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+(s.samplePost||'—')+"</td>" +
-"<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.tat||'7')+" days</td>" +
-"<td style='padding:8px 12px;font-size:12px;color:#64748b;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+(s.req||'—')+"</td>" +
+"<td style='padding:8px 12px;font-size:12px;color:#64748b'>"+(s.tatLabel||(s.tat?s.tat+' days':'—'))+"</td>" +
+"<td style='padding:8px 12px;font-size:12px;color:#64748b;white-space:normal'>"+String(s.req||'—').replace(/&/g,'&amp;').replace(/</g,'&lt;')+"</td>" +
 "</tr>";
 }).join('')+(parsedSites.length>50?'<tr><td colspan="12" style="padding:10px;text-align:center;font-size:12px;color:#64748b">...and '+(parsedSites.length-50)+' more sites</td></tr>':'');
 }
@@ -9037,7 +9057,7 @@ function norm(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\/
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
 function uid(){try{return localStorage.getItem('uplyncio_currentUid')||'';}catch(e){return '';}}
-function fmtNum(n){n=parseFloat(n)||0;if(!n)return '—';if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return String(Math.round(n));}
+function fmtNum(n){if(n===null||n===undefined||n==='')return '—';var v=parseFloat(String(n).replace(/,/g,''));if(isNaN(v))return '—';return v.toLocaleString('en-US',{maximumFractionDigits:2});}
 function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
 function ageTxt(m){m=parseInt(m)||0;if(!m)return '—';if(m<12)return m+' months';var y=Math.floor(m/12),r=m%12;return y+' yr'+(r?' '+r+' mo':'');}
 
@@ -9063,10 +9083,12 @@ window._siteExtraHtml=function(s){
     ['Earnings (this site)','$'+o.earn.toFixed(0)],['Last Updated',fmtDate(s.updatedAt)],
     ['Sample Post',sample],['Compete Status',comp]
   ];
+  var req=(s.requirements||s.req||'').trim();
   return "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px;box-shadow:0 1px 6px rgba(0,0,0,.06)'>"+
     cells.map(function(c,i){
       return "<div style='padding:14px 20px;"+(i%4!==3?'border-right:1px solid #e2e8f0;':'')+(i<4?'border-bottom:1px solid #e2e8f0;':'')+"'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>"+c[0]+"</div><div style='font-size:14px;font-weight:800;color:#0f172a'>"+c[1]+"</div></div>";
-    }).join('')+"</div>";
+    }).join('')+"</div>"+
+    (req?"<div style='background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 20px;margin-bottom:18px'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Requirements</div><div style='font-size:13px;color:#0f172a;line-height:1.6;white-space:pre-wrap'>"+esc(req)+"</div></div>":"");
 };
 
 window._patchSiteStatus=async function(s,dbStatus){
@@ -9160,7 +9182,7 @@ window._oppFilter=function(q){
     +'<div id="oppDet'+i+'" style="display:none;padding:14px;border-top:1px solid #ffedd5;background:#fffbf5">'
     +'<div style="font-size:13px;color:#7c2d12;line-height:1.65;margin-bottom:12px">This site is currently listed at <strong>$'+o.price+'</strong>. '
     +'You can list it at <strong>maximum $'+max+'</strong> — your price must be lower than $'+o.price+' to win. '
-    +'Ranked keywords: <strong>'+fmtNum(r.organic_keywords)+'</strong> · Domain age: <strong>'+ageTxt(r.domain_age)+'</strong> · '+(r.link_type||'Dofollow')+' · TAT '+(r.tat||'3–5')+' days.</div>'
+    +'Ranked keywords: <strong>'+fmtNum(r.organic_keywords)+'</strong> · Domain age: <strong>'+ageTxt(r.domain_age)+'</strong> · '+(r.link_type||'Dofollow')+' · TAT '+((r.tat_min&&r.tat_max&&r.tat_min!==r.tat_max)?(r.tat_min+'–'+r.tat_max+' days'):((r.tat_max||r.tat)?((r.tat_max||r.tat)+' days'):'—'))+'.</div>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">'
     +'<label style="font-size:12px;font-weight:700;color:#7c2d12">Your compete price ($)<br><input id="oppPrice'+i+'" type="number" min="1" max="'+max+'" step="1" value="'+max+'" style="width:140px;padding:9px;border:1.5px solid #fed7aa;border-radius:8px;font-size:14px;margin-top:4px"></label>'
     +'<label style="font-size:12px;font-weight:700;color:#7c2d12">Write &amp; publish ($)<br><input id="oppWrite'+i+'" type="number" min="0" step="1" value="'+(parseFloat(r.write_publish_price)||max+15)+'" style="width:140px;padding:9px;border:1.5px solid #fed7aa;border-radius:8px;font-size:14px;margin-top:4px"></label>'
