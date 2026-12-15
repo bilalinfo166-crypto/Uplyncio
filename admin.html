@@ -476,7 +476,7 @@ async function loadSitesNow(){
  var s=(document.getElementById('siteSearch').value||'').trim();
  loadSiteTabCounts();
  if(st==='Compete'){loadCompeteSites(s);return;}
- var cols='id,domain,url,da,dr,traffic,category,price,status,publisher_id,publisher_name,publisher_email,created_at';
+ var cols='id,domain,url,da,dr,traffic,category,country,language,price,status,publisher_id,publisher_name,publisher_email,created_at';
  function sitePath(withReason){
   var p='publisher_sites?select='+cols+(withReason?',review_reason,rejection_reason':'')+'&order=created_at.desc&limit=100';
   if(st)p+='&status=eq.'+encodeURIComponent(st);
@@ -493,7 +493,7 @@ async function loadSitesNow(){
   tb.innerHTML=rows.map(function(x){var reason=x.review_reason||x.rejection_reason||'';return '<tr>'+
    '<td><b>'+esc(x.domain||x.url)+'</b></td>'+
    '<td>'+esc(x.da==null?'—':x.da)+' / '+esc(x.dr==null?'—':x.dr)+'</td>'+
-   '<td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'</td>'+
+   '<td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'<div style="font-size:11px;opacity:.65">'+esc(x.country||'—')+' · '+esc(x.language||'—')+'</div></td>'+
    '<td><b>'+money(x.price)+'</b></td>'+
    '<td>'+esc(x.publisher_name||x.publisher_email||'—')+'</td>'+
    '<td>'+pill(x.status)+'</td>'+
