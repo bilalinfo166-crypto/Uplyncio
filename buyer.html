@@ -810,6 +810,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 </div>
 <!-- Quick filters -->
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="quickChips">
+<button type="button" class="qchip premium-chip" onclick="quickFilter(this,'premium')" title="Premium sites: 1,000+ monthly traffic and DR 10+">⭐ Premium</button>
 <button type="button" class="qchip" onclick="quickFilter(this,'da50')">DA 50+</button>
 <button type="button" class="qchip" onclick="quickFilter(this,'dr50')">DR 50+</button>
 <button type="button" class="qchip" onclick="quickFilter(this,'tr10k')">Traffic 10K+</button>
@@ -817,7 +818,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <button type="button" class="qchip" onclick="quickFilter(this,'dofollow')">Dofollow only</button>
 <button type="button" class="qchip" onclick="quickFilter(this,'verified')">👑 Verified</button>
 </div>
-<style>.qchip{padding:6px 14px;border:1.5px solid #e2e8f0;background:#fff;color:#475569;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}.qchip:hover{border-color:#4f7cff;color:#4f7cff}.qchip.on{background:#4f7cff;border-color:#4f7cff;color:#fff}</style>
+<style>.qchip{padding:6px 14px;border:1.5px solid #e2e8f0;background:#fff;color:#475569;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}.qchip:hover{border-color:#4f7cff;color:#4f7cff}.qchip.on{background:#4f7cff;border-color:#4f7cff;color:#fff}.qchip.premium-chip{border-color:#f59e0b;background:#fffbeb;color:#92400e}.qchip.premium-chip:hover{border-color:#d97706;color:#92400e;background:#fef3c7}.qchip.premium-chip.on{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#d97706;color:#fff;box-shadow:0 5px 14px rgba(245,158,11,.35)}.site-card.premium-card{border:2px solid #f59e0b!important;box-shadow:0 6px 22px rgba(245,158,11,.22);background:linear-gradient(180deg,#fffbeb 0,#fff 90px)}.site-card.premium-card:hover{box-shadow:0 10px 28px rgba(245,158,11,.32)}</style>
 <!-- Most popular filters -->
 <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px">Most popular filters</div>
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
@@ -1148,6 +1149,11 @@ var _SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 // Verified publisher rule: crown only for Uplyncio Team, $20-paid verified (publisher_verified) or 10+ completed orders.
 var _verifiedPubIds={};
+// Premium rule (Bilal, 15 Dec 2026): traffic 1,000+ monthly and DR 10+ are highlighted as Premium for buyers.
+// Ranked keywords 50+ is also required once keyword data exists for a site; live listings with no keyword
+// data yet are judged on traffic + DR so the highlight is not empty until the keyword backfill lands.
+var _premiumOnly=false;
+function _isPremiumSite(s){ if(!s) return false; if(!((s.traffic||0)>1000)) return false; if(!((s.dr||0)>=10)) return false; if((s.keywords||0)>0 && s.keywords<50) return false; return true; }
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
 function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
@@ -1220,6 +1226,8 @@ var aT=a.isTeamSite?1:0, bT=b.isTeamSite?1:0;
 if(aT!==bT) return bT-aT;
 var aV=a._vf?1:0, bV=b._vf?1:0;
 if(aV!==bV) return bV-aV;
+var aP=_isPremiumSite(a)?1:0, bP=_isPremiumSite(b)?1:0;
+if(aP!==bP) return bP-aP;
 return ((b.traffic||0)-(a.traffic||0))||((a.gP||0)-(b.gP||0));
 });
 applyFilters();
@@ -1487,10 +1495,13 @@ res.sites.forEach(function(s){
 var entry = _siteEntry(s, s.publisher_id);
 if(entry) searchResults.push(entry);
 });
-// Sort: verified first, then lowest price
+if(_premiumOnly) searchResults=searchResults.filter(function(s){ return _isPremiumSite(s); });
+// Sort: verified first, then premium, then lowest price
 searchResults.sort(function(a,b){
 var aT=a.isTeamSite?1:0, bT=b.isTeamSite?1:0;
 if(aT!==bT) return bT-aT;
+var aP=_isPremiumSite(a)?1:0, bP=_isPremiumSite(b)?1:0;
+if(aP!==bP) return bP-aP;
 return (a.gP||0)-(b.gP||0);
 });
 filteredSites = searchResults;
@@ -1554,6 +1565,7 @@ if(tab==='link' && (!s.liOk || !s.liP || s.liP <= 0)) return false;
 if(tab==='press') return false;
 // Verified Sites toggle filter
 if(_siteFilterMode==='verified' && !s._vf && !s.isTeamSite) return false;
+if(_premiumOnly && !_isPremiumSite(s)) return false;
 var price = tab==='link' ? s.liP : s.gP;
 // Category filter (from sidebar or dropdown)
 var fCatVal = (document.getElementById('fCategory')||{}).value||'';
@@ -1609,8 +1621,10 @@ return b.comp - a.comp;
 if(sort==='traffic-asc'){ if(aV!==bV) return bV-aV; return (a.traffic||0)-(b.traffic||0); }
 if(sort==='keywords-desc'){ if(aV!==bV) return bV-aV; return (b.keywords||0)-(a.keywords||0); }
 if(sort==='newest'){ if(aV!==bV) return bV-aV; return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); }
-// Default: verified first, then highest traffic
+// Default: verified first, then premium, then highest traffic
 if(aV !== bV) return bV - aV;
+var aP=_isPremiumSite(a)?1:0, bP=_isPremiumSite(b)?1:0;
+if(aP !== bP) return bP - aP;
 if(isSearching){
 return (a.gP||0) - (b.gP||0);
 }
@@ -1643,6 +1657,8 @@ var pubB = (isTeam || isVerified)
 ? '<span class="badge" style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">👑 Verified</span>'
 : '<span class="badge" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">Unverified</span>';
 var verifiedB = ''; // handled inside pubB now
+var isPremium = _isPremiumSite(s);
+var premiumB = isPremium ? '<span class="badge" title="Premium site: 1,000+ monthly traffic and DR 10+" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:1px solid #d97706;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;box-shadow:0 2px 8px rgba(245,158,11,.35)">⭐ Premium</span>' : '';
 var catB = (s.cats||[]).slice(0,3).map(function(c){ return '<span class="badge b-cat">'+c+'</span>'; }).join('');
 // Multi-publisher badge
 var pubCount = (window._domainPubCount && window._domainPubCount[s.url]) || 1;
@@ -1760,9 +1776,9 @@ var expandHtml='<div class="card-expand" id="'+expandId+'" onclick="event.stopPr
 +'</div>'
 +'</div>'
 +'</div>';
-return '<div class="site-card" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
+return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
 +'<div class="card-top-wrap">'
-+'<div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+pubB+ltB+catB+multiPubB+'</div>'
++'<div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
 +'<button class="expand-toggle" onclick="event.stopPropagation();toggleExpand('+idx+')" id="toggle_'+idx+'">▼</button>'
 +'</div>'
 +stats
@@ -1813,8 +1829,8 @@ var expandHtml2='<div class="card-expand" id="'+expandId2+'" onclick="event.stop
 +'</div>'
 +'</div>'
 +'</div>';
-return '<div class="site-card" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
-+'<div class="card-top-wrap"><div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+pubB+ltB+catB+multiPubB+'</div>'
+return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
++'<div class="card-top-wrap"><div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
 +'<button class="expand-toggle" onclick="event.stopPropagation();toggleExpand('+idx+')" id="toggle_'+idx+'">▼</button></div>'
 +stats+'<div class="card-bottom li-bg" onclick="event.stopPropagation()">'+priceCols2+actions2+'</div>'+expandHtml2+'</div>';
 }
@@ -3692,9 +3708,11 @@ if(kind==='tr10k') set('fTrMin', on?'10000':'');
 if(kind==='under50') set('fPriceMax', on?'50':'');
 if(kind==='dofollow') set('fLinkType', on?'Dofollow':'');
 if(kind==='verified') set('fVerified', on?'verified':'');
+if(kind==='premium'){ _premiumOnly=on; if(on && typeof setSiteFilter==='function' && _siteFilterMode==='verified'){ setSiteFilter('all'); return; } }
 applyFilters();
 }
 function clearAllFilters(){
+_premiumOnly=false;
 document.querySelectorAll('.qchip.on').forEach(function(c){c.classList.remove('on');});
 var gs=document.getElementById('globalSearch'); if(gs)gs.value='';
 currentCat=''; var fc=document.getElementById('fCategory'); if(fc)fc.value='';
