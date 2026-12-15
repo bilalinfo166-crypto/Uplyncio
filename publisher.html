@@ -74,6 +74,20 @@
 var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords','tat_min','tat_max'];
+
+/* upl-fake-domain-block 2026-12-16: example/placeholder domains can never be added */
+function _uplFakeDomainReason(v){
+ var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
+ if(!h)return '';
+ var labels=h.split('.');
+ var fake=false;
+ if(['example','test','invalid','localhost','local'].indexOf(labels[labels.length-1])>-1)fake=true;
+ else if(['example.com','example.net','example.org','domain.com','yourdomain.com','yoursite.com','yourwebsite.com','mysite.com','mywebsite.com','website.com','site.com','test.com','testsite.com','sample.com','samplesite.com','demo.com','demosite.com','placeholder.com','localhost','127.0.0.1','0.0.0.0'].indexOf(h)>-1)fake=true;
+ else if(/(^|\.)example\.(com|net|org)$/.test(h)||/^example\./.test(h))fake=true;
+ else if(/^(yoursite|yourwebsite|yourdomain|mysite|mywebsite|testsite|samplesite|demosite|placeholder)\./.test(h))fake=true;
+ return fake?('"'+h+'" is a fake/example domain and cannot be added. Please enter your real website domain.'):'';
+}
+window._uplFakeDomainReason=_uplFakeDomainReason;
 function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
 function _sbSitesReq(path,opts){
  opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
@@ -113,6 +127,9 @@ function _sbSitesReq(path,opts){
   } else if(body.domain||body.url){ rows=[body]; }
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
   rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(!o.domain&&o.url)o.domain=String(o.url).replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return o;}).filter(function(o){return o.domain;});
+  var _fakeRows=rows.filter(function(o){return _uplFakeDomainReason(o.domain||o.url);});
+  rows=rows.filter(function(o){return !_uplFakeDomainReason(o.domain||o.url);});
+  if(!rows.length&&_fakeRows.length)return Promise.resolve(_sbResp({success:false,error:_uplFakeDomainReason(_fakeRows[0].domain||_fakeRows[0].url)},false));
   headers['Prefer']='return=representation,resolution=merge-duplicates';
   var _post=function(rr){return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rr)})
    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
@@ -815,6 +832,7 @@ av.textContent = initials.toUpperCase();
 <li><b>No spam:</b> spammy, penalised or low-quality sites are rejected.</li>
 <li><b>No duplicates:</b> a site already listed on Uplyncio cannot be added again.</li>
 <li><b>Compete system:</b> if a site is already listed by another publisher, you can compete with a lower price — the lower price wins the listing.</li>
+<li><b>Real domain only:</b> fake or example domains such as example.com, yoursite.com and test domains are blocked with an error and cannot be added. Enter your real website domain.</li>
 <li><b>Sample post:</b> if you add a sample post, it must be a link from the same domain as the site you are adding — a sample from another website will be rejected with the reason shown. Buyers see your sample post in the site dropdown.</li>
 <li><b>Keep published links live:</b> if a published link is removed, you will be notified and must restore it within 3 days; otherwise the link amount may be deducted from your balance.</li>
 <li><b>Pending review:</b> every new site first goes to Pending Review. After our Ahrefs check it is approved or rejected, and the reason is shown with the site.</li>
@@ -2380,7 +2398,18 @@ var err=document.getElementById('urlInError');
 input.style.background='#fef2f2';
 input.setAttribute('aria-invalid','true');
 if(wrap){wrap.style.borderColor='#ef4444';wrap.style.boxShadow='0 0 0 3px rgba(239,68,68,.15)';}
-if(err)err.style.display='block';
+if(err){err.textContent='Add your site';err.style.display='block';}
+input.focus();
+return;
+}
+var fakeReason=_uplFakeDomainReason(domainCheck);
+if(fakeReason){
+var wrap2=document.getElementById('urlWrap');
+var err2=document.getElementById('urlInError');
+input.style.background='#fef2f2';
+input.setAttribute('aria-invalid','true');
+if(wrap2){wrap2.style.borderColor='#ef4444';wrap2.style.boxShadow='0 0 0 3px rgba(239,68,68,.15)';}
+if(err2){err2.textContent=fakeReason;err2.style.display='block';}
 input.focus();
 return;
 }
@@ -2903,9 +2932,11 @@ cleanUrl = cleanUrl.replace(/[,;:!?'"<>(){}[\]]/g, '').replace(/\.+$/, '');
 // Must look like a real domain
 var domainPattern = /^[a-z0-9][a-z0-9\-\.]*\.[a-z]{2,}$/i;
 if(!cleanUrl || !domainPattern.test(cleanUrl)){
-toast('❌ Invalid domain. Enter like: example.com or blog.example.co.uk', '#ef4444');
+toast('❌ Invalid domain. Enter your real domain, like: yourblog.com', '#ef4444');
 return;
 }
+var fakeReason=_uplFakeDomainReason(cleanUrl);
+if(fakeReason){toast('❌ '+fakeReason,'#ef4444');return;}
 // ── DUPLICATE CHECK ──
 var isDuplicate = mySites.some(function(s){
 var existUrl = (s.url||'').replace(/https?:\/\//, '').replace(/\/.*/, '').toLowerCase().trim();
@@ -3772,7 +3803,8 @@ break;
 }
 }
 }
-if(!url||/example|sample data|rules:/i.test(url)){errors++;return;}
+if(!url||/sample data|rules:/i.test(url)){errors++;return;}
+var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);return;}
 var da=0,dr=0;
 ['DA','da','DA (Domain Authority)','Domain Authority'].forEach(function(k){ if(row[k]) da=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
 ['DR','dr','DR (Domain Rating)','Domain Rating'].forEach(function(k){ if(row[k]) dr=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
@@ -3912,7 +3944,8 @@ for(var i=_hdrIdx+1;i<lines.length;i++){
 var row=csvSplit(lines[i]);
 if(!row[urlIdx]||!row[urlIdx].trim()){errors++;continue;}
 var url=row[urlIdx].trim().replace(/https?:\/\//,'').replace(/\/.*$/,'').replace(/['"]/g,'');
-if(!url||/example|sample data|rules:/i.test(url)){errors++;continue;}
+if(!url||/sample data|rules:/i.test(url)){errors++;continue;}
+var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);continue;}
 var detected=autoDetectInfo(url);
 var finalCat=(catIdx>-1&&row[catIdx]&&row[catIdx].trim()) ? row[catIdx].trim() : detected.cats.join(', ');
 var finalLang=(langIdx>-1&&row[langIdx]&&row[langIdx].trim()) ? row[langIdx].trim() : detected.lang;
@@ -4013,6 +4046,8 @@ var existingIdx = mySites.findIndex(function(ex){
 var exUrl = (ex.url||'').replace(/https?:\/\//, '').replace(/\/.*/, '').toLowerCase().trim();
 return exUrl === cleanUrl;
 });
+var _fakeReason=_uplFakeDomainReason(cleanUrl);
+if(_fakeReason){s.status='rejected';s.rejectReason=_fakeReason;rejected++;newSites.push(s);return;}
 // Bad domain format — reject outright
 if(invalidPattern.test(cleanUrl) || !domainPattern.test(cleanUrl)){
 s.status = 'rejected';
