@@ -801,11 +801,12 @@ av.textContent = initials.toUpperCase();
 <!-- Tab 1: One website -->
 <div id="t1">
 <label class="fl" style="margin-bottom:7px">URL *</label>
-<div class="uw">
+<div class="uw" id="urlWrap">
 <div class="up">http(s)://</div>
-<input class="ui" id="urlIn" type="text" placeholder="yoursite.com">
+<input class="ui" id="urlIn" type="text" placeholder="yoursite.com" aria-describedby="urlInError" oninput="clearUrlError()">
 <button class="un" onclick="next3()">Next</button>
 </div>
+<div id="urlInError" role="alert" style="display:none;color:#ef4444;font-size:13px;font-weight:700;margin-top:7px">Add your site</div>
 </div>
 
 <!-- Tab 2: Upload via file -->
@@ -2281,9 +2282,29 @@ el.classList.add('on');
 var e=document.getElementById(id);
 if(e) e.style.display='block';
 }
+function clearUrlError(){
+var input=document.getElementById('urlIn');
+var wrap=document.getElementById('urlWrap');
+var err=document.getElementById('urlInError');
+if(input){input.style.background='';input.removeAttribute('aria-invalid');}
+if(wrap){wrap.style.borderColor='';wrap.style.boxShadow='';}
+if(err)err.style.display='none';
+}
 function next3(){
-var v=document.getElementById('urlIn').value.trim();
-if(!v){alert('Please enter your site URL');return;}
+var input=document.getElementById('urlIn');
+var v=input.value.trim();
+var domainCheck=v.replace(/https?:\/\//i,'').replace(/^www\./i,'').replace(/\/.*$/,'').trim();
+if(!domainCheck){
+var wrap=document.getElementById('urlWrap');
+var err=document.getElementById('urlInError');
+input.style.background='#fef2f2';
+input.setAttribute('aria-invalid','true');
+if(wrap){wrap.style.borderColor='#ef4444';wrap.style.boxShadow='0 0 0 3px rgba(239,68,68,.15)';}
+if(err)err.style.display='block';
+input.focus();
+return;
+}
+clearUrlError();
 var clean=v.replace(/https?:\/\//,'').replace(/\/.*$/,'');
 var d=document.getElementById('du');
 if(d) d.textContent=clean;
