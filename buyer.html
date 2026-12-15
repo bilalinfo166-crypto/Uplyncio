@@ -1069,40 +1069,47 @@ var domain = s.url.replace(/https?:\/\//,'').replace(/\/$/,'');
 var pubPrice = parseFloat((s.price||s.guestPostPrice||s.p1||'0').toString().replace('$',''))||0;
 var wPrice = parseFloat((s.write_publish_price||s.writePublishPrice||s.p2||'0').toString().replace('$',''))||0;
 var liPrice = parseFloat((s.link_insertion_price||s.liPrice||s.p5||'0').toString().replace('$',''))||0;
+var _tatNums=String(s.tat_label||s.tatLabel||'').match(/\d+/g)||[];
+var _tatMin=parseInt(s.tat_min||s.tatMin)||(_tatNums.length?parseInt(_tatNums[0]):0);
+var _tatMax=parseInt(s.tat_max||s.tatMax)||(_tatNums.length?parseInt(_tatNums[_tatNums.length-1]):0);
+if(!_tatMax){var _tn=String(s.tat||'').match(/\d+/g)||[];if(_tn.length){_tatMin=parseInt(_tn[0]);_tatMax=parseInt(_tn[_tn.length-1]);}}
 return {
 url: domain,
-da: parseInt(s.da)||0,
-dr: parseInt(s.dr)||0,
+da: parseFloat(s.da)||0,
+dr: parseFloat(s.dr)||0,
 traffic: (function(t){
-if(!t) return 0;
-var ts = t.toString().toLowerCase().replace(/,/g,'');
-if(ts.indexOf('m')>=0) return parseFloat(ts)*1000000;
-if(ts.indexOf('k')>=0) return parseFloat(ts)*1000;
-return parseInt(ts)||0;
+if(t===null||t===undefined||t==='') return 0;
+var ts = t.toString().trim().toLowerCase().replace(/,/g,'');
+if(/m$/.test(ts)) return Math.round(parseFloat(ts)*1000000);
+if(/k$/.test(ts)) return Math.round(parseFloat(ts)*1000);
+return parseFloat(ts.replace(/[^0-9.]/g,''))||0;
 })(s.traffic),
 semT:0, refD:0,
-cats: s.category?[s.category]:(s.cat?[s.cat]:['General']),
-linkType: s.link_type||s.linkType||s.lt||'Dofollow',
+cats: String(s.category||s.cat||'').split(',').map(function(c){return c.trim();}).filter(Boolean),
+linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
-liOk: s.li_accepted===true||s.li_accepted==='Yes'||s.liAccepted==='Yes',
+liOk: s.li_accepted===true||s.li_accepted==='Yes'||s.liAccepted==='Yes'||liPrice>0,
 liP: _mkupFromPub(liPrice),
-country: s.country||'USA',
-lang: s.language||s.lang||'English',
-tat: parseInt(s.tat)||7,
+country: s.country||'',
+lang: s.language||s.lang||'',
+tat: _tatMax||0,
+tatMin: _tatMin||0,
+tatMax: _tatMax||0,
+tatLabel: (_tatMin&&_tatMax&&_tatMin!==_tatMax)?(_tatMin+'\u2013'+_tatMax+' days'):(_tatMax?(_tatMax+' days'):''),
 comp: 100,
 pub: s.role||'Owner',
-maxL: parseInt(s.max_links||s.maxLinks)||2,
+maxL: (s.max_links!==null&&s.max_links!==undefined&&s.max_links!=='')?s.max_links:(s.maxLinks||''),
 req: s.requirements||s.req||'',
-keywords: parseInt(s.organic_keywords||s.keywords||s.ranked_keywords)||0,
+keywords: parseFloat(s.organic_keywords||s.keywords||s.ranked_keywords)||0,
 sampleUrl: (function(sp){ sp=sp||''; if(!sp) return ''; var sh=String(sp).toLowerCase().replace(/^https?:\/\//,'').split('/')[0].split(':')[0].replace(/^www\./,''); var dh=String(domain).toLowerCase().replace(/^www\./,'').split('/')[0]; return (sh===dh||sh.endsWith('.'+dh)||dh.endsWith('.'+sh)) ? sp : ''; })(s.sample_url||s.sampleUrl||s.sample_post||s.samplePost||''),
 domainAge: s.domain_age||s.domainAge||'',
 extraWordPrice: parseFloat(s.extra_word_price||s.extraWordPrice)||0,
 specialTopicPrice: parseFloat(s.special_topic_price||s.specialTopicPrice)||0,
 updatedAt: s.updated_at||s.updatedAt||'',
-spam: 3,
-minWords: 500,
-indexed: true,
+spam: (s.spam_score!==null&&s.spam_score!==undefined&&s.spam_score!=='')?parseFloat(s.spam_score):null,
+minWords: parseInt(s.min_words||s.minWords||s.wordCount)||0,
+indexed: (s.indexed===true||s.indexed===false)?s.indexed:null,
 _uid: uid||s.publisher_id||'',
 _status: s.status||'Live',
 publisherUid: uid||s.publisher_id||'',
@@ -1157,7 +1164,7 @@ function _isPremiumSite(s){ if(!s) return false; if(!((s.da||0)>=50)) return fal
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
 function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
-function _sbSitesFetch(qs){return fetch(_SB_URL+'/rest/v1/publisher_sites?select=url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,max_links,requirements,publisher_id,publisher_name,role,organic_keywords,updated_at,sample_url,domain_age&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){return {success:true,sites:Array.isArray(d)?d:[]};});}
+function _sbSitesFetch(qs){var _cols='url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,tat_min,tat_max,max_links,min_words,requirements,publisher_id,publisher_name,role,organic_keywords,updated_at,sample_url,domain_age';var _get=function(cols){return fetch(_SB_URL+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();});};return _get(_cols).then(function(d){if(Array.isArray(d))return {success:true,sites:d};return _get(_cols.replace(',tat_min,tat_max','')).then(function(d2){return {success:Array.isArray(d2),sites:Array.isArray(d2)?d2:[]};});}).catch(function(){return _get(_cols.replace(',tat_min,tat_max','')).then(function(d2){return {success:Array.isArray(d2),sites:Array.isArray(d2)?d2:[]};}).catch(function(){return {success:false,sites:[]};});});}
 function fetchSitesFromSupabase(){
 _loadVerifiedPublishers();
 if(_sbFetching) return;
@@ -1640,15 +1647,18 @@ if(n>=1000000) return (n/1000000).toFixed(1)+'M';
 if(n>=1000) return Math.round(n/1000)+'K';
 return n.toString();
 }
+function fmtExact(n){var v=parseFloat(n);if(isNaN(v))return '\u2014';return v.toLocaleString('en-US',{maximumFractionDigits:2});}
+function tatText(s){return (s&&s.tatLabel)?s.tatLabel:((s&&s.tat)?(s.tat+' days'):'\u2014');}
 function ringHtml(pct){
 var r=11, c=2*Math.PI*r, off=c-(pct/100)*c;
 var col=pct>=90?'#16a34a':pct>=70?'#d97706':'#dc2626';
 return '<div class="c-ring"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="'+r+'" fill="none" stroke="#f1f5f9" stroke-width="2.5"/><circle cx="14" cy="14" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><div class="c-ring-lbl" style="color:'+col+'">'+pct+'%</div></div>';
 }
 function renderCard(s, idx){
-var ltB = s.linkType==='Dofollow'?'<span class="badge b-df">● Dofollow</span>':
+var ltB = !s.linkType?'':(s.linkType==='Dofollow'?'<span class="badge b-df">● Dofollow</span>':
 s.linkType==='Sponsored'?'<span class="badge b-sp">● Sponsored</span>':
-'<span class="badge b-nf">● Nofollow</span>';
+s.linkType==='Nofollow'?'<span class="badge b-nf">● Nofollow</span>':
+'<span class="badge b-nf">● '+escapeHtml(s.linkType)+'</span>');
 var isTeam = s.isTeamSite || s.role==='Uplyncio Team' || s.pub==='Uplyncio Team';
 // Check publisher verified status (10+ completed orders)
 var isVerified = _isVerifiedPublisherSite(s); // crown: team, $20 verified, or 10+ completed orders only
@@ -1659,7 +1669,7 @@ var pubB = (isTeam || isVerified)
 var verifiedB = ''; // handled inside pubB now
 var isPremium = _isPremiumSite(s);
 var premiumB = isPremium ? '<span class="badge" title="Premium site: DA 50+, DR 50+, 20,000+ monthly traffic and 50+ ranked keywords" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:1px solid #d97706;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;box-shadow:0 2px 8px rgba(245,158,11,.35)">⭐ Premium</span>' : '';
-var catB = (s.cats||[]).slice(0,3).map(function(c){ return '<span class="badge b-cat">'+c+'</span>'; }).join('');
+var catB = (s.cats||[]).map(function(c){ return '<span class="badge b-cat">'+escapeHtml(c)+'</span>'; }).join('');
 // Multi-publisher badge
 var pubCount = (window._domainPubCount && window._domainPubCount[s.url]) || 1;
 var multiPubB = pubCount > 1 ? '<span style="background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700">👥 '+pubCount+' publishers</span>' : '';
@@ -1687,16 +1697,18 @@ var nameEl = isTeam
 return '<span style="display:inline-flex;align-items:center;gap:5px">'+avatarEl+nameEl+'</span>';
 })();
 var stats='<div class="card-stats">'
-+'<div class="st" title="Domain Authority measured by Moz"><div class="st-v blue">'+s.da+'</div><div class="st-l">Domain Authority<span class="st-sub">Moz DA</span></div></div>'
-+'<div class="st" title="Domain Rating measured by Ahrefs"><div class="st-v teal">'+s.dr+'</div><div class="st-l">Domain Rating<span class="st-sub">Ahrefs DR</span></div></div>'
-+'<div class="st" title="Estimated monthly organic traffic from Ahrefs"><div class="st-v"><span class="a-dot">a</span>'+fmtN(s.traffic)+'</div><div class="st-l">Monthly Traffic<span class="st-sub">Ahrefs estimate</span></div></div>'
-+'<div class="st" title="Percentage of orders completed successfully"><div class="st-v" style="justify-content:center">'+ringHtml(s.comp)+'</div><div class="st-l">Completion Rate<span class="st-sub">Orders completed</span></div></div>'
-+'<div class="st" title="Maximum turnaround time for delivery"><div class="st-v amber">'+Math.min(10,s.tat)+' days</div><div class="st-l">Turnaround Time<span class="st-sub">Maximum TAT</span></div></div>'
-+'<div class="st" title="Primary country / audience location"><div class="st-v" style="font-size:15px">'+cFlag+' '+escapeHtml(s.country)+'</div><div class="st-l">Country<span class="st-sub">Audience location</span></div></div>'
++'<div class="st" title="Domain Authority measured by Moz"><div class="st-v blue">'+fmtExact(s.da)+'</div><div class="st-l">Domain Authority<span class="st-sub">Moz DA</span></div></div>'
++'<div class="st" title="Domain Rating measured by Ahrefs"><div class="st-v teal">'+fmtExact(s.dr)+'</div><div class="st-l">Domain Rating<span class="st-sub">Ahrefs DR</span></div></div>'
++'<div class="st" title="Estimated monthly organic traffic from Ahrefs"><div class="st-v"><span class="a-dot">a</span>'+fmtExact(s.traffic)+'</div><div class="st-l">Monthly Traffic<span class="st-sub">Ahrefs estimate</span></div></div>'
++'<div class="st" title="Ranked organic keywords (Ahrefs)"><div class="st-v">'+(s.keywords>0?fmtExact(s.keywords):'\u2014')+'</div><div class="st-l">Ranked Keywords<span class="st-sub">Organic keywords</span></div></div>'
++'<div class="st" title="Turnaround time for delivery"><div class="st-v amber">'+tatText(s)+'</div><div class="st-l">Turnaround Time<span class="st-sub">TAT</span></div></div>'
++'<div class="st" title="Primary country / audience location"><div class="st-v" style="font-size:15px">'+(s.country?(cFlag+' '+escapeHtml(s.country)):'\u2014')+'</div><div class="st-l">Country<span class="st-sub">Audience location</span></div></div>'
 +'</div>'
 +'<div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 16px;background:#fff;border-top:1px solid #f8faff;font-size:11px;color:#64748b">'
-+(s.keywords>0?'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+fmtN(s.keywords)+'</strong></span>':'')
-+'<span>🔗 <strong style="color:#1a202c">'+s.linkType+'</strong></span>'
++(s.keywords>0?'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+fmtExact(s.keywords)+'</strong></span>':'')
++(s.linkType?'<span>🔗 <strong style="color:#1a202c">'+escapeHtml(s.linkType)+'</strong></span>':'')
++(s.lang?'<span>🌐 Language: <strong style="color:#1a202c">'+escapeHtml(s.lang)+'</strong></span>':'')
++((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+escapeHtml(String(s.maxL))+'</strong></span>':'')
 +(function(){ if(!s.updatedAt) return ''; var d=new Date(s.updatedAt); if(isNaN(d)) return ''; var days=Math.floor((Date.now()-d.getTime())/86400000); if(days>60) return ''; var lbl=days<=0?'Today':days===1?'Yesterday':days+' days ago'; return '<span>🕒 Updated: <strong style="color:#1a202c">'+d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' ('+lbl+')</strong></span>'; })()
 +(s.sampleUrl?'<span>📄 <a href="'+escapeHtml(s.sampleUrl.indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#4f7cff;font-weight:700;text-decoration:none">Sample Post ↗</a></span>':'')
 +'</div>'
@@ -1732,47 +1744,25 @@ var expandHtml='<div class="card-expand" id="'+expandId+'" onclick="event.stopPr
 +'<div class="expand-grid">'
 +'<div class="eg-col">'
 +'<div class="eg-title">📋 Publisher Requirements</div>'
-+'<div class="eg-item"><div class="eg-dot amber"></div><strong>'+(s.minWords||500)+'+</strong> words — original & unique</div>'
-+'<div class="eg-item"><div class="eg-dot amber"></div>Plagiarism-free, no AI-spun content</div>'
-+'<div class="eg-item"><div class="eg-dot amber"></div>Max <strong>'+(s.maxL||2)+'</strong> outbound links allowed</div>'
-+'<div class="eg-item"><div class="eg-dot amber"></div>Niche-relevant & well-structured</div>'
-+(s.req&&s.req.trim()&&s.req.trim().length>5?'<div class="eg-item"><div class="eg-dot" style="background:#4f7cff"></div><em>'+escapeHtml(s.req.trim().substring(0,120))+'</em></div>':'')
++(s.req&&s.req.trim()?'<div class="eg-item"><div class="eg-dot" style="background:#4f7cff"></div><span>'+escapeHtml(s.req.trim())+'</span></div>':'<div class="eg-item"><div class="eg-dot green"></div>No special requirements</div>')
++(s.minWords?'<div class="eg-item"><div class="eg-dot amber"></div>Minimum <strong>'+fmtExact(s.minWords)+'</strong> words</div>':'')
 +'</div>'
 +'<div class="eg-col">'
 +'<div class="eg-title">✍️ Content Guidelines</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Minimum <strong>'+(s.minWords||500)+'</strong> words required</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>'+s.linkType+' link — max <strong>'+(s.maxL||2)+'</strong> links</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+s.lang+'</strong></div>'
-+(s.liOk?'<div class="eg-item"><div class="eg-dot blue" style="background:#4f7cff"></div>Link insertion also accepted ($'+s.liP+')</div>':'')
-+(s.liReq?'<div class="eg-item"><div class="eg-dot amber"></div>LI Note: '+s.liReq+'</div>':'')
++(s.linkType?'<div class="eg-item"><div class="eg-dot green"></div>Link Type: <strong>'+escapeHtml(s.linkType)+'</strong></div>':'')
++((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<div class="eg-item"><div class="eg-dot green"></div>Links Allowed: <strong>'+escapeHtml(String(s.maxL))+'</strong></div>':'')
++(s.lang?'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+escapeHtml(s.lang)+'</strong></div>':'')
++(s.liOk&&s.liP?'<div class="eg-item"><div class="eg-dot blue" style="background:#4f7cff"></div>Link insertion also accepted ($'+s.liP+')</div>':'')
++(s.liReq?'<div class="eg-item"><div class="eg-dot amber"></div>LI Note: '+escapeHtml(s.liReq)+'</div>':'')
 +'</div>'
 +'<div class="eg-col">'
 +'<div class="eg-title">🌐 Site Details</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Country: <strong>'+s.country+'</strong></div>'
- +(s.domainAge?'<div class="eg-item"><div class="eg-dot green"></div>Domain Age: <strong>'+s.domainAge+'</strong></div>':'')
-+(s.keywords>0?'<div class="eg-item"><div class="eg-dot green"></div>Ranked Keywords: <strong>'+fmtN(s.keywords)+'</strong></div>':'')
++(s.cats&&s.cats.length?'<div class="eg-item"><div class="eg-dot green"></div>Category: <strong>'+escapeHtml(s.cats.join(', '))+'</strong></div>':'')
++(s.country?'<div class="eg-item"><div class="eg-dot green"></div>Country: <strong>'+escapeHtml(s.country)+'</strong></div>':'')
++(s.domainAge?'<div class="eg-item"><div class="eg-dot green"></div>Domain Age: <strong>'+escapeHtml(String(s.domainAge))+'</strong></div>':'')
++(s.keywords>0?'<div class="eg-item"><div class="eg-dot green"></div>Ranked Keywords: <strong>'+fmtExact(s.keywords)+'</strong></div>':'')
 +(s.sampleUrl?'<div class="eg-item"><div class="eg-dot green"></div>Sample Post: <a href="'+escapeHtml(s.sampleUrl.indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700;text-decoration:none">View sample ↗</a></div>':'')
-+'<div class="eg-item"><div class="eg-dot green"></div>Google Indexed: <strong>'+(s.indexed!==false?'Yes':'No')+'</strong></div>'
-+'<div class="eg-item"><div class="eg-dot '+(s.linkType==='Dofollow'?'green':'amber')+'"></div>Link Type: <strong>'+s.linkType+'</strong></div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>TAT: <strong>3 days accept + '+Math.max(1,Math.min(10,s.tat)-3)+' days delivery</strong></div>'
-+'</div>'
-+'</div>'
-// Bottom bar: spam score + word badge + add to cart
-+'<div class="expand-bottom">'
-+'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
-// Spam Score
-+'<div style="display:flex;align-items:center;gap:6px">'
-+'<span style="font-size:11px;color:#64748b;font-weight:600">Spam Score:</span>'
-+'<div class="spam-track"><div class="spam-fill" style="width:'+(spamScore*10)+'%;background:'+spamCol+'"></div></div>'
-+'<span style="font-size:11px;font-weight:700;color:'+spamCol+'">'+spamScore+'/10 '+spamLabel+'</span>'
-+'</div>'
-+'<div style="width:1px;height:14px;background:#e2e8f0"></div>'
-// Min words
-+'<div class="word-badge">✍️ Min '+(Math.max(500,s.minWords||500))+' words</div>'
-+'<div style="width:1px;height:14px;background:#e2e8f0"></div>'
-// Indexed
-+'<div style="font-size:11px;font-weight:600;color:'+(s.indexed!==false?'#16a34a':'#dc2626')+'">'+
-(s.indexed!==false?'✅ Google Indexed':'❌ Not Indexed')+'</div>'
++'<div class="eg-item"><div class="eg-dot green"></div>TAT: <strong>'+tatText(s)+'</strong></div>'
 +'</div>'
 +'</div>'
 +'</div>';
@@ -1788,7 +1778,7 @@ return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+
 } else {
 var priceCols2 = '<div class="price-cols">'
 +'<div class="pc"><div class="pc-lbl">Link Insertion</div><div class="pc-val">'+(s.liOk && s.liP > 0 ? '$'+s.liP : 'Not available')+'</div><div class="pc-sub">'+(s.liOk && s.liP > 0 ? 'Add link to existing post' : 'This publisher does not offer LI')+'</div></div>'
-+(s.liReq?'<div class="pc-sep"></div><div class="pc"><div class="pc-lbl">Requirements</div><div class="pc-val" style="font-size:12px;font-weight:600;color:#64748b;line-height:1.4">'+s.liReq+'</div></div>':'')
++(s.liReq?'<div class="pc-sep"></div><div class="pc"><div class="pc-lbl">Requirements</div><div class="pc-val" style="font-size:12px;font-weight:600;color:#64748b;line-height:1.4">'+escapeHtml(s.liReq)+'</div></div>':'')
 +'</div>';
 var inCartBtn2 = localStorage.getItem('cart_li_'+s.url)==='1';
 var actions2 = '<div class="card-actions">'
@@ -1803,29 +1793,22 @@ var inCart2=localStorage.getItem('cart_li_'+s.url)==='1';
 var spamScore2=s.spam||0;
 var spamCol2=spamScore2<=3?'#16a34a':spamScore2<=6?'#d97706':'#dc2626';
 var spamLabel2=spamScore2<=3?'Low':spamScore2<=6?'Medium':'High';
-var liReqList=s.liReq?s.liReq.split(/[.,;]+/).filter(function(r){return r.trim();}).map(function(r){return '<div class="eg-item"><div class="eg-dot amber"></div>'+r.trim()+'</div>';}).join(''):'<div class="eg-item"><div class="eg-dot green"></div>No special requirements</div>';
+var liReqList=(s.liReq||s.req)?'<div class="eg-item"><div class="eg-dot amber"></div><span>'+escapeHtml(String(s.liReq||s.req).trim())+'</span></div>':'<div class="eg-item"><div class="eg-dot green"></div>No special requirements</div>';
 var expandHtml2='<div class="card-expand" id="'+expandId2+'" onclick="event.stopPropagation()">'
 +'<div class="expand-grid">'
 +'<div class="eg-col"><div class="eg-title">📋 LI Requirements</div>'+liReqList+'</div>'
 +'<div class="eg-col"><div class="eg-title">🔗 Link Details</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Type: <strong>'+s.linkType+'</strong></div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Max links per article: <strong>'+(s.maxL||2)+'</strong></div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+s.lang+'</strong></div>'
-+'<div class="eg-item"><div class="eg-dot amber"></div>TAT: <strong>5–10 business days</strong></div>'
++(s.linkType?'<div class="eg-item"><div class="eg-dot green"></div>Type: <strong>'+escapeHtml(s.linkType)+'</strong></div>':'')
++((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<div class="eg-item"><div class="eg-dot green"></div>Links Allowed: <strong>'+escapeHtml(String(s.maxL))+'</strong></div>':'')
++(s.lang?'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+escapeHtml(s.lang)+'</strong></div>':'')
++'<div class="eg-item"><div class="eg-dot amber"></div>TAT: <strong>'+tatText(s)+'</strong></div>'
 +'</div>'
 +'<div class="eg-col"><div class="eg-title">🌐 Site Details</div>'
-+'<div class="eg-item"><div class="eg-dot green"></div>Country: <strong>'+s.country+'</strong></div>'
- +(s.domainAge?'<div class="eg-item"><div class="eg-dot green"></div>Domain Age: <strong>'+s.domainAge+'</strong></div>':'')
-+(s.keywords>0?'<div class="eg-item"><div class="eg-dot green"></div>Ranked Keywords: <strong>'+fmtN(s.keywords)+'</strong></div>':'')
++(s.cats&&s.cats.length?'<div class="eg-item"><div class="eg-dot green"></div>Category: <strong>'+escapeHtml(s.cats.join(', '))+'</strong></div>':'')
++(s.country?'<div class="eg-item"><div class="eg-dot green"></div>Country: <strong>'+escapeHtml(s.country)+'</strong></div>':'')
++(s.domainAge?'<div class="eg-item"><div class="eg-dot green"></div>Domain Age: <strong>'+escapeHtml(String(s.domainAge))+'</strong></div>':'')
++(s.keywords>0?'<div class="eg-item"><div class="eg-dot green"></div>Ranked Keywords: <strong>'+fmtExact(s.keywords)+'</strong></div>':'')
 +(s.sampleUrl?'<div class="eg-item"><div class="eg-dot green"></div>Sample Post: <a href="'+escapeHtml(s.sampleUrl.indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700;text-decoration:none">View sample ↗</a></div>':'')
-+'<div class="eg-item"><div class="eg-dot green"></div>Google Indexed: <strong>'+(s.indexed!==false?'Yes':'No')+'</strong></div>'
-+'</div>'
-+'</div>'
-+'<div class="expand-bottom">'
-+'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
-+'<div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#64748b;font-weight:600">Spam Score:</span><div class="spam-track"><div class="spam-fill" style="width:'+(spamScore2*10)+'%;background:'+spamCol2+'"></div></div><span style="font-size:11px;font-weight:700;color:'+spamCol2+'">'+spamScore2+'/10 '+spamLabel2+'</span></div>'
-+'<div style="width:1px;height:14px;background:#e2e8f0"></div>'
-+'<div style="font-size:11px;font-weight:600;color:'+(s.indexed!==false?'#16a34a':'#dc2626')+'">'+(s.indexed!==false?'✅ Google Indexed':'❌ Not Indexed')+'</div>'
 +'</div>'
 +'</div>'
 +'</div>';
@@ -1902,12 +1885,12 @@ selectedSite.da = selectedSite.da || 0;
 selectedSite.dr = selectedSite.dr || 0;
 selectedSite.traffic = selectedSite.traffic || 0;
 selectedSite.comp = selectedSite.comp || 95;
-selectedSite.tat = selectedSite.tat || 7;
+selectedSite.tat = selectedSite.tat || 0;
 selectedSite.lang = selectedSite.lang || 'English';
 selectedSite.country = selectedSite.country || 'Global';
 selectedSite.linkType = selectedSite.linkType || 'Dofollow';
 selectedSite.cats = selectedSite.cats || ['General'];
-selectedSite.maxL = selectedSite.maxL || 2;
+if(selectedSite.maxL===undefined||selectedSite.maxL===null) selectedSite.maxL='';
 selectedSite.req = selectedSite.req || '';
 selectedSite.gP = selectedSite.gP || selectedSite.price || 0;
 selectedSite.liP = selectedSite.liP || 0;
@@ -1917,15 +1900,15 @@ document.getElementById('mSiteUrl').textContent=selectedSite.url;
 document.getElementById('mStats').innerHTML=
 '<div class="ms"><div class="ms-v" style="color:#2563eb">'+selectedSite.da+'</div><div class="ms-l">Moz DA</div></div>'+
 '<div class="ms"><div class="ms-v" style="color:#0d9488">'+selectedSite.dr+'</div><div class="ms-l">Ahrefs DR</div></div>'+
-'<div class="ms"><div class="ms-v">'+fmtN(selectedSite.traffic)+'</div><div class="ms-l">Traffic</div></div>'+
+'<div class="ms"><div class="ms-v">'+fmtExact(selectedSite.traffic)+'</div><div class="ms-l">Traffic</div></div>'+
 '<div class="ms"><div class="ms-v" style="color:#16a34a">'+selectedSite.comp+'%</div><div class="ms-l">Completion</div></div>'+
-'<div class="ms"><div class="ms-v" style="color:#d97706">'+selectedSite.tat+' days</div><div class="ms-l">TAT</div></div>'+
+'<div class="ms"><div class="ms-v" style="color:#d97706">'+tatText(selectedSite)+'</div><div class="ms-l">TAT</div></div>'+
 '<div class="ms"><div class="ms-v">'+selectedSite.lang+'</div><div class="ms-l">Language</div></div>';
 document.getElementById('mTags').innerHTML=
 '<div class="m-tag">🌍 <strong>'+selectedSite.country+'</strong></div>'+
 '<div class="m-tag">🔗 <strong>'+selectedSite.linkType+'</strong></div>'+
 '<div class="m-tag">📁 <strong>'+(selectedSite.cats||[]).join(', ')+'</strong></div>'+
-'<div class="m-tag">🔢 Max <strong>'+selectedSite.maxL+' links</strong></div>'+
+((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':'')+
 (selectedSite.req?'<div class="m-tag" style="color:#d97706">📌 '+selectedSite.req+'</div>':'');
 // ── PUBLISHER LIVE PERFORMANCE ──
 var _perf = getPubPerformance(selectedSite.url);
