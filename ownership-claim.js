@@ -59,17 +59,18 @@ function modal(html){
   w.addEventListener('click',function(e){if(e.target===w)w.remove();});
   document.body.appendChild(w);return w;
 }
-window.uplClaimOwnership=function(prefill){
+window.uplClaimOwnership=function(prefill,opts){
+  opts=opts||{};var _done=false;function done(v){if(_done)return;_done=true;if(opts.onDone)opts.onDone(!!v);}
   var u=me();
   if(!u.email){alert('Please sign in to your publisher account first, then claim ownership.');return;}
   var code=genCode();
   var inp='width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 14px;font-size:15px;box-sizing:border-box;font-family:inherit';
-  var w=modal('<h3 style="margin:0 0 10px;font-size:20px">👑 Claim ownership of your site</h3>'
-  +'<p style="font-size:14px;color:#475569;line-height:1.6">If your website was listed by another publisher, prove you are the real owner and the listing will move to your account after admin approval. Choose one proof method and add your unique code, then submit.</p>'
+  var w=modal('<h3 style="margin:0 0 10px;font-size:20px">👑 '+(opts.title||'Verify ownership of your site')+'</h3>'
+  +'<p style="font-size:14px;color:#475569;line-height:1.6">'+(opts.intro||'Prove you are the real owner of this site. A verified owner is preferred over a contributor: after admin approval the listing stays with the owner and any contributor listing for the same domain is removed. Choose one proof method, add your unique code, then submit.')+'</p>'
   +'<label style="font-size:13px;font-weight:700">Your domain</label>'
-  +'<input id="uplClaimDomain" type="text" placeholder="yoursite.com" value="'+esc(norm(prefill||''))+'" style="'+inp+'">'
+  +'<input id="uplClaimDomain" type="text" placeholder="yoursite.com" value="'+esc(norm(prefill||''))+'" '+(opts.lockDomain?'readonly ':'')+'style="'+inp+'">'
   +'<label style="font-size:13px;font-weight:700">Your price for this site ($) — optional</label>'
-  +'<input id="uplClaimPrice" type="number" min="1" step="1" placeholder="e.g. 40" style="'+inp+'">'
+  +'<input id="uplClaimPrice" type="number" min="1" step="1" placeholder="e.g. 40" value="'+esc(opts.price||'')+'" style="'+inp+'">'
   +'<label style="font-size:13px;font-weight:700">Proof method</label>'
   +'<div id="uplClaimMethods" style="margin:8px 0 6px;font-size:14px;line-height:2">'
   +'<label style="display:block;cursor:pointer"><input type="radio" name="uplClaimMethod" value="dns" checked> <strong>DNS TXT record</strong> (recommended)</label>'
@@ -80,7 +81,9 @@ window.uplClaimOwnership=function(prefill){
   +'<div id="uplClaimMsg" style="font-size:13.5px;line-height:1.6;margin-bottom:12px"></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplClaimCheck" style="background:#0b1b2e;color:#fff;border:none;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;font-family:inherit">Check my proof</button>'
   +'<button id="uplClaimSubmit" style="background:#0f766e;color:#fff;border:none;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;font-family:inherit">Submit claim</button>'
-  +'<button onclick="document.getElementById(\'uplClaimModal\').remove()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;font-family:inherit">Close</button></div>');
+  +'<button id="uplClaimSkip" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;font-family:inherit">'+(opts.skipLabel||'Close')+'</button></div>');
+  document.getElementById('uplClaimSkip').onclick=function(){w.remove();done(false);};
+  w.addEventListener('click',function(e){if(e.target===w)done(false);});
   function method(){var r=w.querySelector('input[name=uplClaimMethod]:checked');return r?r.value:'dns';}
   function domain(){return norm(document.getElementById('uplClaimDomain').value);}
   function how(){
@@ -124,36 +127,15 @@ window.uplClaimOwnership=function(prefill){
     }
     msg.innerHTML='<span style="color:#047857;font-weight:800">✅ Claim submitted for '+esc(d)+'.</span><br><span style="color:#475569">Keep your proof ('+esc(claim.method)+') in place until admin approves. '+(check.ok?'Your proof already verified automatically.':'Admin will verify your proof manually.')+' You will get an email with the decision.'+(saved?'':' (Claim recorded by email'+(tableMissing?' — claims table setup is pending on our side':'')+'.)')+'</span>';
     btn.textContent='Submitted ✓';
+    if(opts.onDone){setTimeout(function(){w.remove();done(true);},900);}
   };
 };
+window.uplVerifyOwnership=function(domain,price,onDone){
+  window.uplClaimOwnership(domain,{lockDomain:true,price:price||'',title:'Verify ownership of your site',
+    skipLabel:onDone?'Skip — add as Contributor':'Close',onDone:onDone||null});
+};
 /* Entry points on publisher page */
-function publisherInit(){
-  if(!document.getElementById('urlIn'))return;
-  var urlIn=document.getElementById('urlIn');
-  if(urlIn&&!document.getElementById('uplClaimLink')){
-    var a=document.createElement('div');a.id='uplClaimLink';
-    a.innerHTML='Is your site already listed by someone else? <a href="#" style="color:#0f766e;font-weight:800">👑 Claim ownership</a>';
-    a.style.cssText='font-size:13px;color:#475569;margin-top:8px';
-    a.querySelector('a').onclick=function(e){e.preventDefault();window.uplClaimOwnership(urlIn.value);};
-    (urlIn.parentElement||urlIn).appendChild(a);
-  }
-  /* Add claim button inside the duplicate-site modal when it appears */
-  var obs=new MutationObserver(function(){
-    var m=document.getElementById('uplDupModal');
-    if(m&&!m.querySelector('#uplDupClaim')){
-      var strong=m.querySelector('strong');
-      var dom=strong?norm(strong.textContent):'';
-      var box=m.firstElementChild;if(!box)return;
-      var div=document.createElement('div');
-      div.style.cssText='margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:13.5px;color:#475569;line-height:1.6';
-      div.innerHTML='Are you the <strong>real owner</strong> of this site? Prove ownership (DNS, meta tag, file or domain email) and the listing moves to your account after admin approval. '
-        +'<button id="uplDupClaim" style="background:#b45309;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px">👑 Claim ownership</button>';
-      box.appendChild(div);
-      div.querySelector('#uplDupClaim').onclick=function(){m.remove();window.uplClaimOwnership(dom);};
-    }
-  });
-  obs.observe(document.body,{childList:true});
-}
+function publisherInit(){/* Ownership option is NOT shown at URL/add step (2026-12-15): it appears after site details when Owner is selected, and as Verify ownership in each dashboard site dropdown. */}
 
 /* ═══════════ ADMIN SIDE ═══════════ */
 var _claims=[];
@@ -210,7 +192,7 @@ window.uplClaimDecide=async function(i,approve){
     if(!rows.length){alert('No listing found for '+c.domain+' — nothing to transfer. Claim marked approved anyway? Cancel and check.');return;}
     rows.sort(function(a,b){return (parseFloat(a.price)||0)-(parseFloat(b.price)||0);});
     var target=rows[0];
-    var patch={publisher_id:c.claimant_id||target.publisher_id,publisher_email:c.claimant_email,publisher_name:c.claimant_name||target.publisher_name,domain:c.domain};
+    var patch={publisher_id:c.claimant_id||target.publisher_id,publisher_email:c.claimant_email,publisher_name:c.claimant_name||target.publisher_name,domain:c.domain,role:'Owner'}; /* verified owner preferred: contributor rows for this domain are deleted below */
     if(c.price)patch.price=c.price;
     var h=headers();h['Prefer']='return=representation';
     var pr=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(target.id),{method:'PATCH',headers:h,body:JSON.stringify(patch)});
