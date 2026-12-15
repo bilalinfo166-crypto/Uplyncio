@@ -1,7 +1,7 @@
 // Shared email components for all Uplyncio templates
 
 const SITE_URL = 'https://uplyncio.com';
-const LOGO_URL = 'https://uplyncio.com/emails/logo-email-v2.png';
+const LOGO_URL = 'https://uplyncio.com/emails/logo-email-old.png';
 
 export function emailHeader(category, accentColor = '#4f7cff') {
   return `
