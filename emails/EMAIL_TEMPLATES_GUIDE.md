@@ -22,3 +22,9 @@ Variables use `{{name}}`, `{{email}}`, `{{order_id}}`, `{{site_url}}`, `{{amount
 1. Supabase project → Authentication → Email Templates.
 2. Open each template, replace body with matching file in `emails/supabase-auth/`, set subject from file title, Save.
 3. Complete Resend sender steps so queued notifications actually send.
+
+## Update 2026-12-15 — verification code + link, Uplyncio sender name
+- Every auth template in `emails/supabase-auth/` now contains BOTH the one-time verification code `{{ .Token }}` AND the verification link button `{{ .ConfirmationURL }}` in the same email (confirm-signup, magic-link-otp, recovery, email-change, invite, reauthentication), with the new Uplyncio logo (`logo-email-v2.png`) in header/footer.
+- IMPORTANT: repo files alone do not change the emails Supabase sends. Until the steps below are done in the Supabase Dashboard, auth mail still arrives from "Supabase Auth <noreply@mail.app.supabase.io>" with the default body.
+- Sender name/address (Bilal, Supabase Dashboard): Authentication → SMTP Settings → Enable custom SMTP → Sender name: `Uplyncio`, Sender email: `no-reply@uplyncio.com` (Resend-verified domain), Host: `smtp.resend.com`, Port: `465`, Username: `resend`, Password: the Resend API key (enter it only in the Supabase dashboard, never in chat). Save.
+- Then paste each updated `emails/supabase-auth/*.html` body into Authentication → Email Templates (matching template), set the subject from the file `<title>`, and Save. After that, verification mail comes from Uplyncio with code + link in one email.
