@@ -1053,7 +1053,7 @@ av.textContent = initials.toUpperCase();
 </div>
 <div class="cl">
 <div class="fsec">Special Requirements</div>
-<div class="fg"><label class="fl">Special requirements</label><textarea class="ta" placeholder="Describe topics you accept, writing style, content restrictions, anchor text rules, any specific requirements for advertisers..." style="min-height:140px;resize:vertical"></textarea></div>
+<div class="fg"><label class="fl">Special requirements * <span style="font-size:10px;color:#dc2626;font-weight:700">Min 2 words required</span></label><textarea class="ta" id="specialRequirements" required aria-required="true" placeholder="Describe topics you accept, writing style, content restrictions, anchor text rules, any specific requirements for advertisers..." style="min-height:140px;resize:vertical"></textarea></div>
 <div class="fg">
 <label class="fl">Links to your best articles <span style="font-size:11px;color:var(--mu);font-weight:500">(must be from your site's domain)</span></label>
 <div id="links">
@@ -2751,7 +2751,7 @@ console.log('[Uplyncio] All', mySites.length, 'sites already in Supabase, no syn
 }
 }, 3000);
 
-// ── Required single-site fields: DA, DR, Traffic, price, link type, links count, role ──
+// ── Required single-site fields: DA, DR, Traffic, price, link type, links count, role, special requirements (min 2 words) ──
 window._validateSingleSite=function(){
 var missing=[];
 function mark(el,bad){ if(!el)return; el.style.borderColor=bad?'#ef4444':''; el.style.background=bad?'#fef2f2':''; el.style.boxShadow=bad?'0 0 0 2px rgba(239,68,68,.18)':'';
@@ -2775,6 +2775,12 @@ if(!ml||!ml.value){missing.push('Links count');mark(ml,true);}else mark(ml,false
 var role=document.querySelector('input[name="siteRole"]:checked');
 ['role-owner-lbl','role-contrib-lbl'].forEach(function(id){var l=document.getElementById(id);if(l){l.style.borderColor=role?'':'#ef4444';l.style.background=role?'':'#fef2f2';}});
 if(!role)missing.push('Owner/Contributor');
+var reqEl=document.getElementById('specialRequirements')||document.querySelector('textarea.ta');
+function reqWordCount(v){return String(v||'').trim().split(/\s+/).filter(Boolean).length;}
+var reqOk=reqWordCount(reqEl&&reqEl.value)>=2;
+mark(reqEl,!reqOk);
+if(reqEl&&!reqEl._uplReqWordsBound){reqEl._uplReqWordsBound=1;reqEl.addEventListener('input',function(){mark(reqEl,reqWordCount(reqEl.value)<2);});}
+if(!reqOk)missing.push('Special requirements (min 2 words)');
 if(missing.length){
  if(typeof toast==='function')toast('❌ Please fill required fields: '+missing.join(', '),'#ef4444');
  var first=document.querySelector('.ic2 [style*="239, 68, 68"]');
