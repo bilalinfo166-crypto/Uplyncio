@@ -982,14 +982,14 @@ av.textContent = initials.toUpperCase();
 </div>
 </div>
 <div id="s4" style="display:none">
-<div class="bc"><a onclick="go(1)">Home</a><span>&rsaquo;</span><a onclick="go(1)">My Platforms</a><span>&rsaquo;</span><a onclick="go(3)">Add website(s)</a><span>&rsaquo;</span><span class="cu">Add your website info</span></div>
-<div class="pg" style="width:75%"></div>
+<div class="bc"><a onclick="go(1)">Home</a><span>&rsaquo;</span><a onclick="go(1)">My Platforms</a><span>&rsaquo;</span><a id="siteFormCrumbLink" onclick="go(3)">Add website(s)</a><span>&rsaquo;</span><span class="cu" id="siteFormCrumbCurrent">Add your website info</span></div>
+<div class="pg" id="siteFormProgress" style="width:75%"></div>
 <div class="ic2">
 <div class="ih">
 <div class="ih-ic">&#127760;</div>
 <div>
 <div id="du" style="font-family:Manrope,sans-serif;font-size:16px;font-weight:800;color:var(--tx)">yoursite.com</div>
-<div style="font-size:12px;color:var(--mu);margin-top:2px">Fill in all details to complete your listing</div>
+<div id="siteFormSubtitle" style="font-size:12px;color:var(--mu);margin-top:2px">Fill in all details to complete your listing</div>
 </div>
 </div>
 <div class="ib">
@@ -1107,8 +1107,8 @@ av.textContent = initials.toUpperCase();
 </div>
 </div>
 <div class="if2">
-<button class="btn bg" onclick="go(3)">&#8592; Back</button>
-<button class="btn ba" onclick="submit()">Next &#8594;</button>
+<button class="btn bg" id="siteFormBackBtn" onclick="siteFormBack()">&#8592; Back</button>
+<button class="btn ba" id="siteFormSubmitBtn" onclick="submit()">Next &#8594;</button>
 </div>
 </div>
 </div>
@@ -2286,7 +2286,55 @@ document.addEventListener('visibilitychange', function(){
 if(document.hidden){ saveSites(); }
 });
 window.addEventListener('beforeunload', function(){ saveSites(); });
+
+// Add aur Edit alag flows hain: Edit save/cancel par dashboard, Add hamesha blank form se start.
+function setSingleSiteFormMode(isEdit){
+window._siteFormMode=isEdit?'edit':'add';
+var crumb=document.getElementById('siteFormCrumbLink');
+var current=document.getElementById('siteFormCrumbCurrent');
+var subtitle=document.getElementById('siteFormSubtitle');
+var back=document.getElementById('siteFormBackBtn');
+var submitBtn=document.getElementById('siteFormSubmitBtn');
+var progress=document.getElementById('siteFormProgress');
+if(crumb){crumb.textContent=isEdit?'Edit website':'Add website(s)';crumb.onclick=isEdit?function(){cancelSiteEdit();}:function(){go(3);};}
+if(current)current.textContent=isEdit?'Edit your website info':'Add your website info';
+if(subtitle)subtitle.textContent=isEdit?'Update your details, then save to return to your dashboard':'Fill in all details to complete your listing';
+if(back)back.innerHTML=isEdit?'&#8592; Back to Dashboard':'&#8592; Back';
+if(submitBtn)submitBtn.innerHTML=isEdit?'Save Changes':'Next &#8594;';
+if(progress)progress.style.width=isEdit?'100%':'75%';
+}
+function resetSingleSiteForm(){
+window._editingId=null;
+window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
+var urlIn=document.getElementById('urlIn');if(urlIn)urlIn.value='';
+var du=document.getElementById('du');if(du)du.textContent='yoursite.com';
+document.querySelectorAll('.ic2 .fi,.pi-w input').forEach(function(el){el.value='';el.style.borderColor='';el.style.background='';el.style.boxShadow='';el.removeAttribute('aria-invalid');});
+var req=document.getElementById('specialRequirements')||document.querySelector('textarea.ta');
+if(req){req.value='';req.style.borderColor='';req.style.background='';req.style.boxShadow='';}
+document.querySelectorAll('input[name="siteRole"]').forEach(function(r){r.checked=false;});
+['role-owner-lbl','role-contrib-lbl'].forEach(function(id){var l=document.getElementById(id);if(l){l.style.borderColor='var(--br)';l.style.background='';}});
+document.querySelectorAll('input[name="lt"]').forEach(function(r,i){r.checked=(i===0);var l=r.closest('.ro');if(l){l.classList.toggle('sel',i===0);l.style.borderColor='';l.style.background='';}});
+document.querySelectorAll('.wc').forEach(function(w,i){w.classList.toggle('on',i===0);});
+var ml=document.getElementById('maxLinksSel');if(ml)ml.value='';
+var linksBox=document.getElementById('links');
+if(linksBox)linksBox.innerHTML='<div class="lr"><input class="lf" type="url" placeholder="https://yoursite.com/article-title" oninput="validateSampleLink(this)"><button class="la" onclick="addL()">+</button></div>';
+var lerr=document.getElementById('linksError');if(lerr)lerr.style.display='none';
+var lv=document.getElementById('langVal'),cv=document.getElementById('countryVal'),cd=document.getElementById('catsDisplay');
+if(lv)lv.textContent='English';if(cv)cv.textContent='USA';if(cd)cd.innerHTML='';
+if(typeof clearUrlError==='function')clearUrlError();
+setSingleSiteFormMode(false);
+}
+function cancelSiteEdit(){
+window._editingId=null;
+setSingleSiteFormMode(false);
+if(typeof showMain==='function')showMain();else go(1);
+}
+function siteFormBack(){
+if(window._siteFormMode==='edit'||window._editingId)cancelSiteEdit();
+else go(3);
+}
 function go(n){
+if(n===2&&typeof resetSingleSiteForm==='function')resetSingleSiteForm();
 // Only save step if it is a real navigation (not init)
 if(n>1) saveState("main",{step:n});
 else saveState("main",{step:1});
@@ -2969,17 +3017,21 @@ else if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(do
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(domain)) rejectReason = 'Adult, gambling or pharmaceutical domains are not allowed';
 else if(mySites.find(function(x){ return x.url===site.url && String(x.id)!==String(site.id); })) rejectReason = 'This domain is already listed in your account';
 
+var _wasEditing=!!window._editingId;
+var _savedSite=site;
 if(window._editingId){
   var idx=mySites.findIndex(function(x){return String(x.id)===String(window._editingId);});
+  if(idx<0){toast('❌ Site not found. Please go back to your dashboard and try Edit again.','#ef4444');return;}
   if(idx>-1){
     site.id=window._editingId;
     site.status = mySites[idx].status || 'pending';
     ['organicKeywords','keywords','domainAge','updatedAt','createdAt','tat','competeWonAt','competePrevPublisher','competePrevPrice','rejectReason','_prevStatus','_fromSB'].forEach(function(k){ if(site[k]===undefined||site[k]==='') site[k]=mySites[idx][k]; });
     site.updatedAt=new Date().toISOString();
     mySites[idx]=site;
+    _savedSite=mySites[idx];
   }
   window._editingId=null;
-  toast('✅ Site updated successfully!', '#16a34a');
+  toast('✅ Changes saved successfully!', '#16a34a');
 } else if(rejectReason){
   // ── AUTO-REJECT ──
   site.status = 'rejected';
@@ -2998,12 +3050,13 @@ if(window._editingId){
   toast('⏳ Site submitted — Pending Review. Our team will review it before it goes live.', '#d97706');
 }
 // Run price analysis — if issues found, site goes to Issues tab
-checkAndMarkSiteIssues(mySites[mySites.length-1]);
+checkAndMarkSiteIssues(_savedSite);
 saveSites();
 applyFilters();
 document.getElementById('urlIn').value = '';
 window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
-go(1);
+setSingleSiteFormMode(false);
+if(_wasEditing&&typeof showMain==='function')showMain();else go(1);
 }
 var currentTab = 'all';
 function filterTab(el, tab){
@@ -3375,6 +3428,7 @@ var spInp=linksBox.querySelector('.lf'); if(spInp) spInp.value=sp;
 var lerr=document.getElementById('linksError'); if(lerr) lerr.style.display='none';
 }
 window._editingId=id;
+setSingleSiteFormMode(true);
 go(4);
 }
 // ── PRICE ANALYSIS & CHANGE PRICE MODAL ──
