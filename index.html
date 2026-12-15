@@ -2500,6 +2500,7 @@ var redirect = 'https://uplyncio.com/oauth-bridge.html';
 window.location.href = 'https://ridafwpazwqjhimecyyl.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect);
 }
 function completeSignupSocial(provider){
+if(!uplTermsOk('su2Terms','su2EmailErr')) return;
 if(provider === 'google'){ googleLogin(window._selectedRole || 'buyer'); }
 else { alert('Facebook login is not available yet. Please use Google or Email/Password.'); }
 }
@@ -3035,9 +3036,10 @@ try{
 <div style="margin:6px 0 10px;display:flex;justify-content:center;max-height:70px;overflow:hidden">
 <div id="pubTurnstile"></div>
 </div>
+<label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 12px;cursor:pointer;font-size:12.5px;color:#475569;line-height:1.5;text-align:left"><input type="checkbox" id="pubTerms" style="width:16px;height:16px;margin-top:1px;accent-color:#4f7cff;flex-shrink:0;cursor:pointer"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700;text-decoration:underline">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700;text-decoration:underline">Privacy Policy</a></span></label>
 <button type="button" onclick="doPubSignup()" style="width:100%;padding:13px;background:linear-gradient(135deg,#7c3aed,#4f7cff);color:#fff;border:none;border-radius:100px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(124,58,237,.25);margin-bottom:12px;position:relative;z-index:100">Create Publisher Account</button>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;height:1px;background:#e2e8f0"></div><span style="font-size:11px;color:#94a3b8">Or continue with</span><div style="flex:1;height:1px;background:#e2e8f0"></div></div>
-<button onclick="googleLogin('publisher')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:9px;padding:10px;cursor:pointer;font-size:13px;font-weight:600;color:#374151;font-family:inherit;margin-bottom:12px" onmouseover="this.style.borderColor='#4f7cff'" onmouseout="this.style.borderColor='#e2e8f0'"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Sign in with Google</button>
+<button onclick="if(uplTermsOk('pubTerms','pub-err'))googleLogin('publisher')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:9px;padding:10px;cursor:pointer;font-size:13px;font-weight:600;color:#374151;font-family:inherit;margin-bottom:12px" onmouseover="this.style.borderColor='#4f7cff'" onmouseout="this.style.borderColor='#e2e8f0'"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Sign in with Google</button>
 <p style="text-align:center;font-size:12.5px;color:#64748b;margin:0">Already have an account? <a href="#" onclick="switchPubForm('login');return false" style="color:#4f7cff;font-weight:700;text-decoration:none">Sign In</a></p>
 </div>
 <!-- Login -->
@@ -3085,9 +3087,10 @@ try{
 <div style="margin:6px 0 10px;display:flex;justify-content:center;max-height:70px;overflow:hidden">
 <div id="buyerTurnstile"></div>
 </div>
+<label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 12px;cursor:pointer;font-size:12.5px;color:#475569;line-height:1.5;text-align:left"><input type="checkbox" id="buyerTerms" style="width:16px;height:16px;margin-top:1px;accent-color:#10b981;flex-shrink:0;cursor:pointer"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener" style="color:#10b981;font-weight:700;text-decoration:underline">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:#10b981;font-weight:700;text-decoration:underline">Privacy Policy</a></span></label>
 <button type="button" onclick="doBuyerSignup()" style="width:100%;padding:13px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:100px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(16,185,129,.25);margin-bottom:12px;position:relative;z-index:100">Create Buyer Account →</button>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;height:1px;background:#e2e8f0"></div><span style="font-size:11px;color:#94a3b8">Or continue with</span><div style="flex:1;height:1px;background:#e2e8f0"></div></div>
-<button onclick="googleLogin('buyer')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:9px;padding:10px;cursor:pointer;font-size:13px;font-weight:600;color:#374151;font-family:inherit;margin-bottom:12px" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='#e2e8f0'"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Sign in with Google</button>
+<button onclick="if(uplTermsOk('buyerTerms','buyer-err'))googleLogin('buyer')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:9px;padding:10px;cursor:pointer;font-size:13px;font-weight:600;color:#374151;font-family:inherit;margin-bottom:12px" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='#e2e8f0'"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Sign in with Google</button>
 <p style="text-align:center;font-size:12.5px;color:#64748b;margin:0">Already have an account? <a href="#" onclick="switchBuyerForm('login');return false" style="color:#10b981;font-weight:700;text-decoration:none">Sign In</a></p>
 </div>
 <!-- Login -->
@@ -3144,6 +3147,7 @@ try{
 </div>
 </div>
 </div>
+<label style="display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;cursor:pointer;font-size:12.5px;color:rgba(255,255,255,.65);line-height:1.5;text-align:left"><input type="checkbox" id="su2Terms" style="width:16px;height:16px;margin-top:1px;accent-color:#00d4aa;flex-shrink:0;cursor:pointer"><span>I agree to the <a href="/terms.html" target="_blank" rel="noopener" style="color:#00d4aa;font-weight:700;text-decoration:underline">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:#00d4aa;font-weight:700;text-decoration:underline">Privacy Policy</a></span></label>
 <button onclick="completeSignup()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:12px">Create Account & Go to Dashboard →</button>
 <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.3)">Already have an account? <a href="#" onclick="closeSignupStep2();openLogin()" style="color:#4f7cff;text-decoration:none;font-weight:600">Sign In</a></div>
 </div>
@@ -3323,10 +3327,20 @@ errEl.style.color='#ef4444';
 });
 }
 }
+function uplTermsOk(id,errId){
+var c=document.getElementById(id);
+if(c&&c.checked) return true;
+var e=document.getElementById(errId);
+if(e){e.textContent='Please tick the box to agree to the Terms & Conditions before signing up.';e.style.color='#ef4444';e.style.display='block';}
+if(c){c.focus();c.scrollIntoView({block:'center',behavior:'smooth'});}
+return false;
+}
 function doPubSignup(){
+if(!uplTermsOk('pubTerms','pub-err')) return;
 submitPublisherAuth('signup');
 }
 function doBuyerSignup(){
+if(!uplTermsOk('buyerTerms','buyer-err')) return;
 submitBuyerAuth('signup');
 }
 function switchBuyerForm(mode){
@@ -3765,6 +3779,7 @@ var pass=document.getElementById('su2Pass').value;
 var errEl=document.getElementById('su2EmailErr');
 function showErr(m,c){ if(errEl){errEl.textContent=m;errEl.style.display='block';errEl.style.color=c||'#ef4444';} }
 if(!name||!email||!pass){ showErr('Please fill all fields'); return; }
+if(!uplTermsOk('su2Terms','su2EmailErr')) return;
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('Please enter a valid email'); return; }
 var passErr=validateStrongPassword(pass);
 if(passErr){ showErr(passErr); return; }
