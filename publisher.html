@@ -963,11 +963,11 @@ av.textContent = initials.toUpperCase();
 <div class="cl">
 <div class="fsec">Site Metrics</div>
 <div class="fg two">
-<div><label class="fl">Domain Authority (DA)</label><input class="fi" type="number" placeholder="e.g. 45" min="0" max="100"></div>
-<div><label class="fl">Domain Rating (DR)</label><input class="fi" type="number" placeholder="e.g. 40" min="0" max="100"></div>
+<div><label class="fl">Domain Authority (DA) *</label><input class="fi" type="number" placeholder="e.g. 45" min="0" max="100"></div>
+<div><label class="fl">Domain Rating (DR) *</label><input class="fi" type="number" placeholder="e.g. 40" min="0" max="100"></div>
 </div>
 <div class="fg">
-<label class="fl">Monthly Traffic</label><input class="fi" placeholder="e.g. 15K or 1.2M">
+<label class="fl">Monthly Traffic *</label><input class="fi" placeholder="e.g. 15K or 1.2M">
 </div>
 <div class="fsec" style="margin-top:8px">Site Details</div>
 <div class="fg">
@@ -1033,7 +1033,7 @@ av.textContent = initials.toUpperCase();
 <label class="ro"><input type="radio" name="lt"> Sponsored</label>
 </div>
 </div>
-<div class="fsec" style="margin-top:4px">Main services:</div>
+<div class="fsec" style="margin-top:4px">Main services: <span style="color:#dc2626">*</span></div>
 <div>
 <div class="pi"><div><h4>Content placement</h4><p>By selecting this service, you agree to place the provided content on your website permanently.</p></div><div class="pi-w"><input type="number" placeholder="0.00"><span>$</span></div></div>
 <div class="pi"><div><h4>Writing &amp; placement</h4><p>State the price you want for writing and placing content on your site.</p></div><div class="pi-w"><input type="number" placeholder="0.00"><span>$</span></div></div>
@@ -1043,8 +1043,8 @@ av.textContent = initials.toUpperCase();
 <div class="pi"><div><h4>Extra-size content writing (per 500 words)</h4><p>Price for writing content over the basic content size.</p></div><div class="pi-w"><input type="number" placeholder="0.00"><span>$</span></div></div>
 <div class="pi"><div><h4>Special topic</h4><p>Additional price for placing/writing content on a special topic.</p></div><div class="pi-w"><input type="number" placeholder="0.00"><span>$</span></div></div>
 </div>
-<div class="fg" style="margin-top:12px"><label class="fl">How many links can be placed in one article?</label>
-<select class="fi fis"><option>No limit</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<div class="fg" style="margin-top:12px"><label class="fl">How many links can be placed in one article? *</label>
+<select class="fi fis" id="maxLinksSel"><option value="">Select links</option><option>No limit</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
 </div>
 </div>
 <div id="pl" style="display:none">
@@ -2438,7 +2438,7 @@ requirements: (s.requirements||s.req||''),
 max_links: (s.maxLinks!==undefined&&s.maxLinks!==''&&s.maxLinks!=='No limit')?(parseInt(s.maxLinks)||null):null,
 sample_url: s.samplePost||s.sample_url||'',
 organic_keywords: parseFloat(s.organicKeywords||s.keywords)||null,
-role: s.role||'Owner',
+role: s.role||'Contributor',
 status: s.status==='Live'?'Live':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review')))),
 domain_age: parseInt(s.domainAge)||null,
 min_words: parseInt(s.wordCount)||null,
@@ -2685,7 +2685,7 @@ tatLabel: (sb.tat_min&&sb.tat_max&&sb.tat_min!==sb.tat_max)?(sb.tat_min+'\u2013'
 req: (sb.requirements||''),
 status: sb.status==='Live'?'Live':(sb.status==='On Hold'?'hold':(sb.status==='Rejected'?'rejected':(sb.status==='Inactive'||sb.status==='Deactivated'?'Inactive':'pending'))),
 publisherName: sb.publisher_name||'',
-role: sb.role||'Owner',
+role: sb.role||'Contributor',
 rejectReason: sb.review_reason||sb.rejection_reason||'',
 organicKeywords: sb.organic_keywords||'', keywords: sb.organic_keywords||'',
 domainAge: sb.domain_age||'', samplePost: sb.sample_url||'',
@@ -2750,7 +2750,41 @@ console.log('[Uplyncio] All', mySites.length, 'sites already in Supabase, no syn
 }
 }
 }, 3000);
+
+// ── Required single-site fields: DA, DR, Traffic, price, link type, links count, role ──
+window._validateSingleSite=function(){
+var missing=[];
+function mark(el,bad){ if(!el)return; el.style.borderColor=bad?'#ef4444':''; el.style.background=bad?'#fef2f2':''; el.style.boxShadow=bad?'0 0 0 2px rgba(239,68,68,.18)':'';
+ if(!el._uplReqBound){el._uplReqBound=1;el.addEventListener('input',function(){mark(el,false);});el.addEventListener('change',function(){mark(el,false);});} }
+var fis=document.querySelectorAll('.ic2 .fi');
+var daEl=fis[0],drEl=fis[1],trEl=fis[2];
+function num(v){return parseFloat(String(v||'').replace(/,/g,''));}
+function trafficNum(v){v=String(v||'').trim().toUpperCase().replace(/,/g,'');var n=parseFloat(v);if(isNaN(n))return NaN;if(/M$/.test(v))n*=1000000;else if(/K$/.test(v))n*=1000;return n;}
+if(!(num(daEl&&daEl.value)>=0&&daEl.value.trim()!=='')){missing.push('DA');mark(daEl,true);}else mark(daEl,false);
+if(!(num(drEl&&drEl.value)>=0&&drEl.value.trim()!=='')){missing.push('DR');mark(drEl,true);}else mark(drEl,false);
+if(!(trafficNum(trEl&&trEl.value)>0)){missing.push('Traffic');mark(trEl,true);}else mark(trEl,false);
+var pi=document.querySelectorAll('.pi-w input');
+var priceOk=[0,1,4].some(function(i){return pi[i]&&parseFloat(pi[i].value)>0;});
+[0,1,4].forEach(function(i){mark(pi[i],!priceOk);});
+if(!priceOk)missing.push('Price');
+var lt=document.querySelector('input[name="lt"]:checked');
+document.querySelectorAll('.ro').forEach(function(l){l.style.borderColor=lt?'':'#ef4444';l.style.background=lt?'':'#fef2f2';});
+if(!lt)missing.push('Dofollow/Nofollow');
+var ml=document.getElementById('maxLinksSel')||document.querySelector('.ic2 select.fis');
+if(!ml||!ml.value){missing.push('Links count');mark(ml,true);}else mark(ml,false);
+var role=document.querySelector('input[name="siteRole"]:checked');
+['role-owner-lbl','role-contrib-lbl'].forEach(function(id){var l=document.getElementById(id);if(l){l.style.borderColor=role?'':'#ef4444';l.style.background=role?'':'#fef2f2';}});
+if(!role)missing.push('Owner/Contributor');
+if(missing.length){
+ if(typeof toast==='function')toast('❌ Please fill required fields: '+missing.join(', '),'#ef4444');
+ var first=document.querySelector('.ic2 [style*="239, 68, 68"]');
+ if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
+ return false;
+}
+return true;
+};
 function submit(){
+if(!window._validateSingleSite())return;
 var url = document.getElementById('urlIn').value.trim();
 if(!url){ alert('Please go back and enter your site URL'); return; }
 // Validate sample links match site domain
@@ -2773,6 +2807,29 @@ return existUrl === cleanUrl && (!window._editingId || s.id !== window._editingI
 if(isDuplicate){
 toast('⚠️ "' + cleanUrl + '" is already in your dashboard. You cannot add the same site twice.', '#d97706');
 return;
+}
+
+// ── OWNER: ownership details after details Next; skip = Contributor ──
+var _roleNow=document.querySelector('input[name="siteRole"]:checked');
+var _meNow={};try{_meNow=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');}catch(e){}
+var _alreadyOwner=false;
+if(window._editingId){var _ex=mySites.find(function(x){return String(x.id)===String(window._editingId);});_alreadyOwner=!!(_ex&&_ex.role==='Owner');}
+if(_roleNow&&_roleNow.value==='Owner'&&_meNow.email!=='info@uplyncio.com'&&!_alreadyOwner&&window._uplOwnershipResolved!==cleanUrl){
+ if(typeof window.uplVerifyOwnership!=='function'){toast('⚠️ Ownership verification could not open — site will be added as Contributor.','#d97706');}
+ else{
+  var _pi=document.querySelectorAll('.pi-w input');
+  var _price=_pi[0]&&parseFloat(_pi[0].value)>0?parseFloat(_pi[0].value):(_pi[1]&&parseFloat(_pi[1].value)>0?parseFloat(_pi[1].value):(_pi[4]?parseFloat(_pi[4].value)||'':''));
+  window.uplVerifyOwnership(cleanUrl,_price,function(submitted){
+    window._uplOwnershipResolved=cleanUrl;
+    window._uplOwnershipSubmitted=!!submitted;
+    if(!submitted){
+      var c=document.getElementById('role-contrib');if(c){c.checked=true;if(typeof updateRoleDisplay==='function')updateRoleDisplay();}
+      toast('ℹ️ Ownership not verified — site will be added as Contributor. You can verify ownership later from your dashboard.','#d97706');
+    }
+    window.submit();
+  });
+  return;
+ }
 }
 // ── OFFICIAL PRICE FLOOR — mark as Issues instead of blocking ──
 // Will be checked and marked after site is created (checkAndMarkSiteIssues)
@@ -2813,7 +2870,8 @@ var maxLinksEl = document.querySelector('.ic2 select.fis:last-of-type');
 var maxLinks = maxLinksEl?maxLinksEl.value:'No limit';
 // Get Owner/Contributor role
 var roleInp = document.querySelector('input[name="siteRole"]:checked');
-var siteRole = roleInp ? roleInp.value : 'Owner';
+var siteRole = roleInp ? roleInp.value : 'Contributor';
+if(siteRole==='Owner'&&window._uplOwnershipSubmitted&&window._uplOwnershipResolved===cleanUrl)siteRole='Owner (pending verification)';
 // Uplyncio Team account override
 var _currentUser = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 if(_currentUser.email === 'info@uplyncio.com'){ siteRole = 'Uplyncio Team'; }
@@ -2885,6 +2943,7 @@ checkAndMarkSiteIssues(mySites[mySites.length-1]);
 saveSites();
 applyFilters();
 document.getElementById('urlIn').value = '';
+window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
 go(1);
 }
 var currentTab = 'all';
@@ -3110,7 +3169,7 @@ return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.bac
 var sc = s.status==='Live'?'#22c55e':s.status==='pending'?'#f59e0b':s.status==='hold'?'#7c3aed':'#ef4444';
 var st = s.status==='Live'?'Live':s.status==='pending'?'Pending Review':s.status==='hold'?'On Hold':s.status==='Inactive'?'Inactive':'Rejected';
 var stc = s.status==='Live'?'#15803d':s.status==='pending'?'#92400e':s.status==='hold'?'#5b21b6':'#b91c1c';
-return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Status</div><div style='display:flex;align-items:center;gap:6px'><span style='width:8px;height:8px;border-radius:50%;background:"+sc+";display:inline-block'></span><span style='font-size:14px;font-weight:800;color:"+stc+"'>"+st+"</span></div><div style='font-size:11px;color:#94a3b8;margin-top:2px'>"+(s.role||'Owner')+"</div></div>";
+return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Status</div><div style='display:flex;align-items:center;gap:6px'><span style='width:8px;height:8px;border-radius:50%;background:"+sc+";display:inline-block'></span><span style='font-size:14px;font-weight:800;color:"+stc+"'>"+st+"</span></div><div style='font-size:11px;color:#94a3b8;margin-top:2px'>"+(s.role||'Contributor')+"</div></div>";
 })() +
 (function(){var o=window._siteOrderStats?window._siteOrderStats(s):{done:0,total:0,earn:0};var pct=o.total?Math.round(o.done/o.total*100)+'%':'—';return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Completion Rate</div><div style='font-size:14px;font-weight:800;color:#0f172a'>"+pct+" <span style='font-size:11px;color:#94a3b8;font-weight:600'>("+o.done+"/"+o.total+" orders)</span></div></div>";})() +
 "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style='font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px'>Avg Lifetime of Links</div><div style='font-size:14px;font-weight:800;color:#0f172a'>Permanent ♾️</div></div>" +
@@ -3166,6 +3225,7 @@ return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style
 "<div style='display:flex;align-items:center;gap:10px'>" +
 "<button data-action='deactivate' data-sid='" + s.id + "' style='background:"+(s.status==='Inactive'?'#16a34a':'#0f172a')+";color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px'>"+(s.status==='Inactive'?'▶️ Activate':'⏸️ Deactivate')+"</button>" +
 "<button data-action='edit' data-sid='" + s.id + "' style='background:#f0f4ff;border:1px solid #c7d7ff;color:#4f7cff;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px'>✏️ Edit Site</button>" +
+(s.role!=='Owner'&&!s.isTeamSite?"<button onclick=\"window.uplVerifyOwnership&&window.uplVerifyOwnership('"+String(s.url||'').replace(/'/g,'')+"','"+(parseFloat(String(s.price||'').replace('$',''))||'')+"')\" style='background:#fffbeb;border:1px solid #fcd34d;color:#b45309;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px'>👑 Verify ownership</button>":"") +
 "<button data-action='delete' data-sid='" + s.id + "' style='background:#ef4444;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px'>🗑 Delete Site</button>" +
 "</div>" +
 "</div>" +
@@ -3230,7 +3290,7 @@ if(piInputs[4]) piInputs[4].value=s.p5||'';
 var mlSel=document.querySelector('.ic2 select.fis:last-of-type')||document.querySelector('select.fis');
 if(mlSel && s.maxLinks){ mlSel.value=s.maxLinks; }
 // ── Owner / Contributor Role ──
-var roleVal = s.role||'Owner';
+var roleVal = (s.role&&s.role.indexOf('Owner')===0)?'Owner':'Contributor';
 document.querySelectorAll('input[name="siteRole"]').forEach(function(r){
 r.checked = (r.value===roleVal);
 var lbl = document.getElementById('role-'+r.value.toLowerCase()+'-lbl');
@@ -8855,7 +8915,11 @@ var _origSubmit=window.submit;
 if(typeof _origSubmit==='function'){
 window.submit=async function(){
   try{
+    if(typeof window._validateSingleSite==='function'&&!window._validateSingleSite())return;
     if(window._editingId)return _origSubmit();
+    var _r=document.querySelector('input[name="siteRole"]:checked');
+    if(_r&&_r.value==='Owner'&&window._uplOwnershipResolved!==norm((document.getElementById('urlIn')||{}).value))return _origSubmit(); /* owner path: ownership step, no compete block */
+    if(_r&&_r.value==='Owner'&&window._uplOwnershipSubmitted)return _origSubmit(); /* verified-owner claim submitted: owner priority over contributor */
     var urlEl=document.getElementById('urlIn');var domain=norm(urlEl&&urlEl.value);
     var priceInps=document.querySelectorAll('.pi-w input');
     var price=priceInps[0]?parseFloat(priceInps[0].value)||0:0;
@@ -8910,6 +8974,7 @@ window.importSites=async function(){
   keep.forEach(function(s){if(existing.some(function(r){return norm(r.domain)===s._domain&&String(r.publisher_id)===String(myUid);}))ownExisting++;});
   var newCount=keep.length-ownExisting;
   var approved=keep.filter(function(s){return (parseFloat(s.da)||0)>=5&&!/casino|gambl|porn|xxx|adult/i.test(s._domain);}).length;
+  keep.forEach(function(s){if(!s.role)s.role='Contributor';});
   window.parsedSites=keep;
   _origImport();
   queueEmailSummary('bulk',{added:keep.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0};}),notAdded:blocked.map(function(b){return {domain:b.domain,reason:'Already added by another publisher',existingPrice:b.existingPrice,yourPrice:b.yourPrice};})});
@@ -9208,7 +9273,7 @@ window._oppSubmit=async function(i,btn){
     category:r.category||'General',country:r.country||'USA',language:r.language||'English',
     price:price,write_publish_price:write,link_type:r.link_type||'Dofollow',tat:parseInt(r.tat)||5,
     organic_keywords:parseInt(r.organic_keywords)||null,domain_age:parseInt(r.domain_age)||null,
-    sample_url:r.sample_url||'',status:'Live',role:'Owner',site_id_local:String(Date.now())};
+    sample_url:r.sample_url||'',status:'Live',role:'Contributor',site_id_local:String(Date.now())};
   try{
     var res=await window._sbSitesReq('/api/sites?upsert=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
     var j=await res.json().catch(function(){return{};});
