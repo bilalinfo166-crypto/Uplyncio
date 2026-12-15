@@ -1,6 +1,7 @@
 // Shared email components for all Uplyncio templates
 
-const SITE_URL = 'https://uplyncio.vercel.app';
+const SITE_URL = 'https://uplyncio.com';
+const LOGO_URL = 'https://uplyncio.com/emails/logo-email-v2.png';
 
 export function emailHeader(category, accentColor = '#4f7cff') {
   return `
@@ -11,9 +12,7 @@ export function emailHeader(category, accentColor = '#4f7cff') {
           <table cellpadding="0" cellspacing="0" border="0">
             <tr>
               <td style="padding-right:8px;vertical-align:middle">
-                <div style="width:26px;height:26px;background:#4f7cff;border-radius:6px;display:inline-flex;align-items:center;justify-content:center">
-                  <img src="https://uplyncio.vercel.app/favicon.svg" width="14" height="14" alt="Uplyncio" style="display:block"/>
-                </div>
+                <img src="${LOGO_URL}" width="44" height="44" alt="Uplyncio" style="display:block;width:44px;height:44px;border:0;border-radius:12px;background-color:#0f1628;color:#2ee6c8;font-family:Arial,sans-serif;font-size:13px;font-weight:900;text-align:center"/>
               </td>
               <td style="vertical-align:middle">
                 <span style="font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#ffffff">Uplyncio</span>
@@ -35,7 +34,7 @@ export function emailFooter() {
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px">
       <tr>
         <td>
-          <span style="font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff">Uplyncio</span>
+          <img src="${LOGO_URL}" width="38" height="38" alt="Uplyncio" style="display:block;width:38px;height:38px;border:0;border-radius:10px;background-color:#0f1628;color:#2ee6c8;font-family:Arial,sans-serif;font-size:12px;font-weight:900;text-align:center;margin-bottom:8px"/><span style="font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff">Uplyncio</span>
           <br>
           <span style="font-family:Arial,sans-serif;font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6">
             Premium guest posting &amp; link building marketplace.<br>
