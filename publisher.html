@@ -812,9 +812,9 @@ av.textContent = initials.toUpperCase();
 <span style="font-size:22px">📥</span>
 <div style="flex:1">
 <div style="font-size:13.5px;font-weight:700;color:#0f172a">Download our CSV template first</div>
-<div style="font-size:12px;color:#64748b;margin-top:2px">Fill in your sites data using this template, then upload the file below</div>
+<div style="font-size:12px;color:#64748b;margin-top:2px">Fill in your sites data using this template, then upload the file below. Category, language and country are auto-detected — you do not need to add them.</div>
 </div>
-<button onclick="downloadTemplate()" style="padding:9px 20px;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">📊 Open Template</button>
+<button onclick="downloadTemplate()" style="padding:9px 20px;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">📥 Download Template</button>
 </div>
 
 <!-- Recently uploaded files -->
@@ -879,22 +879,19 @@ av.textContent = initials.toUpperCase();
 <div style="margin-bottom:24px">
 <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:16px">Template of how your file should be filled out</div>
 <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#475569;margin-bottom:16px">
-<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">1.</span><span>Open the xlsx sample file or download the csv file.</span></div>
+<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">1.</span><span>Download the CSV template file.</span></div>
 <div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">2.</span><span>See how the file should be filled out. Press the column names to understand what data to provide and in what manner.</span></div>
-<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">3.</span><span>Copy the cells' names and paste them into your original file. Fill out your file. (Please note that we DO NOT share the Edit access to the file. It's only an example.) Or simply edit the needed cells in the downloaded sample file.</span></div>
-<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">4.</span><span>Fill out the data — URLs are a must. Please ensure you also provide data for Article posting — Basic content size; Link Dofollow/Nofollow/Sponsored; and How many links can be placed in one article.</span></div>
+<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">3.</span><span>Replace the example rows with your own sites. Category, language and country are auto-detected from each domain when you upload, so there are no columns for them.</span></div>
+<div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">4.</span><span>Fill out the data — URLs are a must. Write Monthly Traffic as a plain number (for example 48000, not 48K), and set a price for at least one service type.</span></div>
 <div style="display:flex;gap:10px"><span style="font-weight:800;color:#0f172a;flex-shrink:0">5.</span><span>Upload your file.</span></div>
 </div>
-<div style="font-size:13px;color:#0f172a;margin-bottom:14px"><strong>N.B. To ensure everything is correct, we highly recommend that you check this </strong><a onclick="downloadTemplate()" style="color:#4f7cff;cursor:pointer;font-weight:600">text guide</a><strong> or download our sample template on </strong><a onclick="downloadTemplate()" style="color:#4f7cff;cursor:pointer;font-weight:600">file creation &amp; upload</a>.</div>
+<div style="font-size:13px;color:#0f172a;margin-bottom:14px"><strong>N.B.</strong> Category, language and country are added automatically in the admin panel from each domain — please do not add columns for them. Old files that still include those columns will also import correctly.</div>
 
 <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
 <button onclick="downloadTemplate()" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:#4f7cff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;padding:0;text-decoration:none">
-<span style="font-size:18px">📊</span> Google Spreadsheet
+<span style="font-size:18px">📄</span> Download CSV Template
 </button>
-<span style="color:#94a3b8">or</span>
-<button onclick="downloadTemplate()" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:#4f7cff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;padding:0">
-<span style="font-size:18px">📄</span> Csv, xlsx
-</button>
+
 </div>
 </div>
 
@@ -6266,7 +6263,24 @@ if(shareUrl) window.open(shareUrl,'_blank');
 }
 // Initialization handled by DOMContentLoaded above
 function downloadTemplate(){
-  window.open('https://docs.google.com/spreadsheets/d/1f06c5Mxfq9UNB1LH_Z6BmTsQOHV2GuZlTCDFZoDvZsQ/edit?usp=sharing', '_blank');
+  // Simplified template: no Category / Language / Country columns.
+  // Those are auto-detected from the domain on upload (autoDetectInfo),
+  // and old files that still include them keep importing as before.
+  var rows=[
+    ['Website URL','DA (Domain Authority)','DR (Domain Rating)','Monthly Traffic','Ranked Keywords','Link Type (DF/NF)','Guest Post Price ($)','Write & Publish Price ($)','Link Insertion Price ($)','Max Links Per Article','TAT (days)','Sample Post URL','Guest Post Requirements'],
+    ['example.com','72','68','48000','5200','Dofollow','120','150','80','2','5','https://example.com/sample-post','No gambling or adult content'],
+    ['example.co.uk','61','58','32000','3100','Dofollow','90','120','','1','7','https://example.co.uk/sample-post','Relevant topics only'],
+    ['example.de','55','50','18000','2400','Dofollow','70','95','45','2','5','https://example.de/sample-post','German content only']
+  ];
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='uplyncio-sites-template.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
 
 // ── RECENT UPLOADS SYSTEM ──
