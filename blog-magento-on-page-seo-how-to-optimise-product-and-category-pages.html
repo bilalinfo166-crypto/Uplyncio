@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magento On-Page SEO: How to Optimise Product and Category Pages | Uplyncio</title><meta name="description" content="Magento on-page SEO step by step: canonicals, one URL per product, layered navigation, category and product titles, unique copy, images, schema and internal links.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html"><meta property="og:type" content="article"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Magento On-Page SEO: How to Optimise Product and Category Pages | Uplyncio"><meta property="og:description" content="Magento on-page SEO step by step: canonicals, one URL per product, layered navigation, category and product titles, unique copy, images, schema and internal links.">
+<meta property="og:url" content="https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html"><meta property="og:site_name" content="Uplyncio">
+<meta property="og:image" content="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&q=70&auto=format&fit=crop"><meta property="og:image:width" content="1000"><meta property="og:image:height" content="563">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@uplyncio">
+<meta name="twitter:title" content="Magento On-Page SEO: How to Optimise Product and Category Pages | Uplyncio"><meta name="twitter:description" content="Magento on-page SEO step by step: canonicals, one URL per product, layered navigation, category and product titles, unique copy, images, schema and internal links.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&q=70&auto=format&fit=crop">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--teal:#00b894;--border:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#334155;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3,h4{font-family:Manrope,'Plus Jakarta Sans',sans-serif;line-height:1.2;color:#0f172a}
+a{color:#2563eb}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(7,9,15,.95);border-bottom:1px solid #1c2a45;backdrop-filter:blur(10px)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff;text-decoration:none;letter-spacing:-0.8px;margin-right:auto}.nav-logo em{font-style:normal;color:#4f7cff}
+.nl{display:flex;gap:26px;list-style:none;margin:0;padding:0}.nl a{color:#a8bde0;text-decoration:none;font-weight:600;font-size:15px}.nl a:hover{color:#ffffff}
+.btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+.btn-ghost{display:inline-block;border:1px solid #cbd5e1;color:#0f172a!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;background:#f8fafc}
+.hero{padding:150px 5% 40px;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.wrap{max-width:980px;margin:0 auto}.eyebrow{color:#2563eb;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.lead{color:#475569;font-size:19px;max-width:820px}
+.answer{background:#f8fafc;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:14px;padding:22px 26px;margin:28px 0;color:#334155}
+main{padding:20px 5% 70px;background:#ffffff}section{margin:44px 0}h2{font-size:30px;margin:0 0 14px}h3{font-size:21px;margin:26px 0 8px}
+p,li{color:#334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.card{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:22px}.card h3{margin-top:0;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:20px 0;background:#ffffff}th,td{border:1px solid var(--border);padding:12px;text-align:left;color:#334155}th{color:#0f172a;background:#f1f5f9}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:700;color:#0f172a}
+.cta{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid var(--border);border-radius:20px;padding:36px;text-align:center;margin:50px 0}
+footer{background:#0f1628;border-top:1px solid #1c2a45;padding:56px 5% 28px}.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1180px;margin:0 auto}
+footer h4{margin:0 0 14px;color:#eef2ff}footer p{color:#a8bde0}footer ul{list-style:none;padding:0;margin:0}footer li{margin:9px 0}footer a{color:#a8bde0;text-decoration:none}footer a:hover{color:#00e5b8}
+.fbot{max-width:1180px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1c2a45;color:#6b7fa0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.meta{color:#64748b;font-size:14px}.crumbs{color:#64748b;font-size:14px}.crumbs a{color:#2563eb;text-decoration:none}
+@media(max-width:768px){.nl{display:none}.fg{grid-template-columns:1fr}.hero{padding-top:110px}table{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style>
+<style id="upl-light-blog">body{background:#ffffff!important;color:#334155!important}main,main section,.wrap{background:transparent}h1,h2,h3,h4{color:#0f172a!important}p,li,td,th,summary,details{color:#334155!important}a{color:#2563eb}header.hero{background:#ffffff!important}.hero .lead,.hero .meta,.hero .crumbs{color:#334155!important}</style>
+<style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style>
+<style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html#article", "headline": "Magento On-Page SEO: How to Optimise Product and Category Pages", "description": "Magento on-page SEO step by step: canonicals, one URL per product, layered navigation, category and product titles, unique copy, images, schema and internal links.", "author": {"@type": "Organization", "name": "Uplyncio Team"}, "publisher": {"@type": "Organization", "name": "Uplyncio", "url": "https://uplyncio.com/"}, "datePublished": "2026-12-15", "dateModified": "2026-12-15", "mainEntityOfPage": "https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html", "image": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&q=70&auto=format&fit=crop", "inLanguage": "en-GB"}, {"@type": "FAQPage", "@id": "https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html#faq", "mainEntity": [{"@type": "Question", "name": "What is Magento on-page SEO?", "acceptedAnswer": {"@type": "Answer", "text": "Magento on-page SEO is optimising the pages and settings inside your Magento Open Source or Adobe Commerce store \u2014 titles, meta descriptions, headings, URL keys, canonical tags, product and category copy, images, schema and internal links \u2014 so search engines can crawl one clean URL per product and understand what each page sells."}}, {"@type": "Question", "name": "Does Magento add canonical tags by default?", "acceptedAnswer": {"@type": "Answer", "text": "No. In a default Magento 2 install, Use Canonical Link Meta Tag for Products and for Categories are both set to No. Turn both to Yes under Stores, Settings, Configuration, Catalog, Catalog, Search Engine Optimization so duplicate versions point to the main URL."}}, {"@type": "Question", "name": "Should product URLs include the category path in Magento?", "acceptedAnswer": {"@type": "Answer", "text": "For most stores, no. Leave Use Categories Path for Product URLs set to No so each product has one short URL instead of a different URL for every category it appears in. Breadcrumbs can still show the category path to shoppers."}}, {"@type": "Question", "name": "How do I stop layered navigation filters creating duplicate pages?", "acceptedAnswer": {"@type": "Answer", "text": "Keep filter, sort and internal search parameter URLs out of the index. Canonicals help, but large catalogues usually also need robots rules or noindex handling for parameter combinations \u2014 while keeping a filtered page indexable only when it matches real search demand and has its own title and copy."}}, {"@type": "Question", "name": "What should I optimise first on a Magento store?", "acceptedAnswer": {"@type": "Answer", "text": "Start with the settings that affect every page: canonicals on, one URL per product, permanent redirects when URL keys change, and a clean XML sitemap. Then optimise your highest-value category pages, then best-selling product pages with unique titles, copy and images."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://uplyncio.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://uplyncio.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Magento On-Page SEO: How to Optimise Product and Category Pages", "item": "https://uplyncio.com/blog-magento-on-page-seo-how-to-optimise-product-and-category-pages.html"}]}]}</script>
+</head><body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav>
+
+<header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / <a href="blog.html">Blog</a> / Magento On-Page SEO</p><p class="eyebrow">On-Page SEO</p><h1>Magento On-Page SEO: How to Optimise Product and Category Pages</h1><p class="meta">By Uplyncio Team · 15 December 2026</p><p class="lead">Magento rewards stores that control their URLs. Get canonicals, product paths and layered navigation right first, and every title, description and internal link you add afterwards works harder.</p>
+<div class="answer"><strong>Short answer:</strong> Magento on-page SEO means giving every product and category one clean URL, turning on canonical tags for products and categories (they are off by default), keeping layered-navigation filter URLs out of the index, then writing unique meta titles, headings and copy for category and best-selling product pages, with descriptive images, Product schema and contextual internal links.</div>
+<p><a class="btn" href="buyer.html">Create a Free Account</a> <a class="btn-ghost" href="on-page-seo.html">See On-Page SEO Services</a></p></div></header>
+<figure style="margin:28px auto;max-width:980px;padding:0 5%"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000&q=70&auto=format&fit=crop" alt="Retail store shelves representing a Magento ecommerce catalogue being optimised page by page" width="1000" height="563" fetchpriority="high" decoding="async" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+<main><div class="wrap">
+<section><h2>Why Magento needs its own on-page approach</h2>
+<p>Magento gives you more control than most ecommerce platforms, and that control cuts both ways. A small catalogue can generate a surprising number of URLs: the same product under several categories, every layered-navigation filter combination, sort orders, page sizes and internal search results. Search engines then have to guess which version matters, and they do not always guess the one you would choose.</p>
+<p>Good Magento on-page SEO therefore starts with structure before sentences. Give every product and category one clean, indexable URL, tell search engines which version is canonical, and only then invest in titles and copy. That order is the same principle behind any <a href="on-page-seo.html">on-page SEO service</a>, but the settings and traps are specific to Magento Open Source and Adobe Commerce.</p></section>
+
+<section><h2>Step 1: Fix the store-wide SEO settings first</h2>
+<p>Most of the settings that matter sit in one place: <strong>Stores &gt; Settings &gt; Configuration &gt; Catalog &gt; Catalog &gt; Search Engine Optimization</strong>. Check these before you rewrite a single product description, because each one affects the whole catalogue at once.</p>
+<table><tr><th>Setting</th><th>Recommended</th><th>Why</th></tr>
+<tr><td>Use Canonical Link Meta Tag for Products</td><td>Yes</td><td>Duplicate product URLs point back to the main product URL. This is off in a default install.</td></tr>
+<tr><td>Use Canonical Link Meta Tag for Categories</td><td>Yes</td><td>Filtered and sorted category versions point to the plain category URL.</td></tr>
+<tr><td>Use Categories Path for Product URLs</td><td>No</td><td>One short URL per product, instead of one URL for every category it sits in.</td></tr>
+<tr><td>Create Permanent Redirect for URLs if URL Key Changed</td><td>Yes</td><td>Renaming a product or category automatically 301-redirects the old URL.</td></tr>
+<tr><td>Product and category URL suffix</td><td>Keep what you launched with</td><td>Changing the suffix changes every URL in the store and needs a full redirect plan.</td></tr></table>
+<p>Two more defaults deserve attention. The default page title in a fresh install is generic, so set your store-view title, title suffix and default meta description under Content &gt; Design &gt; Configuration. And scheduled XML sitemap generation is not something to assume — configure the sitemap, generate it, and submit it in Google Search Console so only indexable product, category and CMS pages are listed.</p></section>
+
+<section><h2>Step 2: Tame layered navigation and duplicate URLs</h2>
+<p>Layered navigation is Magento's biggest duplicate-content risk. Every colour, size, price and brand filter adds parameters to the category URL, and sort order, items-per-page and list/grid view add more. A category with a few hundred products can produce thousands of near-identical URLs, wasting crawl budget and splitting signals.</p>
+<ul>
+<li><strong>Canonicals are the safety net, not the whole fix.</strong> With category canonicals on, filtered versions point to the main category — but search engines may still crawl large numbers of parameter URLs.</li>
+<li><strong>Block or noindex parameter combinations</strong> that have no search demand, using robots rules and, where needed, extension or theme-level index control. Remember a URL blocked in robots.txt cannot show a noindex tag, so choose one mechanism deliberately per URL type.</li>
+<li><strong>Promote only filters with real demand.</strong> If shoppers genuinely search for a brand or attribute within a category, give that view a clean URL, a unique title and a short introduction — and treat it like a real landing page.</li>
+<li><strong>Keep pagination crawlable</strong> and let each paginated page canonicalise to itself, rather than pointing every page back to page one and hiding deeper products.</li>
+<li><strong>Set simple products behind a configurable product to “Not Visible Individually”</strong> unless a variant has its own search demand, so variants do not compete with the main product page.</li>
+</ul>
+<p>If you are unsure which duplicates Google has actually indexed, work through our <a href="blog-on-page-seo-audit-the-complete-checklist-to-fix-what-matters-first.html">on-page SEO audit checklist</a> — indexability first, then everything else.</p></section>
+
+<section><h2>Step 3: Optimise category pages like landing pages</h2>
+<p>Category pages usually target the searches with the strongest buying intent, so they deserve the most on-page effort. Map one primary keyword to each indexable category so categories do not cannibalise each other, then work through the fields Magento gives you under Catalog &gt; Categories &gt; Search Engine Optimization:</p>
+<ul>
+<li><strong>Meta title:</strong> unique, led by the words shoppers search for, with your brand at the end.</li>
+<li><strong>H1:</strong> clear and matching the category's intent — it does not need to be identical to the meta title.</li>
+<li><strong>Meta description:</strong> a short, honest summary of the range with a reason to click, written per category rather than templated.</li>
+<li><strong>URL key:</strong> short, readable and stable. Change it only with the permanent-redirect setting on.</li>
+<li><strong>Copy:</strong> a brief introduction above the product grid and genuinely useful help below it — buying guidance, comparisons or answers to common questions — without pushing products out of sight.</li>
+</ul>
+<p>Merge or remove thin categories that overlap. Two near-identical categories split links, clicks and relevance; one strong category page almost always outperforms both. Keep the category tree shallow, name categories the way shoppers search, and show breadcrumbs on category and product pages.</p></section>
+
+<section><h2>Step 4: Make product pages unique and complete</h2>
+<p>Product pages fail on-page checks in predictable ways: manufacturer descriptions copied across every retailer, default meta tags that are just the product name, and images with no descriptive text. Fix them in revenue order — best-sellers and highest-margin lines first.</p>
+<h3>Titles, meta and auto-generation masks</h3>
+<p>Magento can auto-generate meta titles and descriptions from product fields under Product Fields Auto-Generation, using masks built from attributes such as the product name. A sensible mask adds your brand or a key attribute so new products are never blank — then override the fields manually on the products that earn money, writing the title the way a buyer searches.</p>
+<h3>Descriptions that answer buying questions</h3>
+<p>Replace supplier copy with your own: what the product is for, who it suits, key specifications, sizing or compatibility notes, and delivery or returns points that affect the decision. Short benefit bullets plus a clear specification section beat a wall of copied text, and unique copy is what separates your page from every other store selling the same SKU.</p>
+<h3>Images, schema and stock handling</h3>
+<p>Use descriptive image file names and alt text, serve compressed, responsive images, and make sure Product structured data includes price, availability, brand and identifiers such as GTIN where you have them, plus review and breadcrumb markup — then test with Google's Rich Results Test. For out-of-stock products that will return, keep the page live and say so; for discontinued lines, redirect to the closest alternative or the category, or return a 404 or 410 when there is no good match.</p></section>
+
+<section><h2>Step 5: Internal links and CMS pages</h2>
+<p>Magento's navigation does a lot of internal linking for you, but contextual links still matter. Link from buying guides and CMS pages to the categories and products they discuss, link related categories where shoppers genuinely cross-shop, and make sure important products are only a few clicks from the homepage. Use descriptive anchor text rather than “click here”, and do not force links where they do not help the reader.</p>
+<p>CMS pages — delivery, returns, about, guides — each need their own meta title and description under Content &gt; Elements &gt; Pages. A guide that answers a real pre-purchase question can earn links that a product page never will; when you then build authority to those pages, our guide to <a href="blog-off-page-seo-for-ecommerce-how-online-stores-earn-links-mentions-and-trust.html">off-page SEO for ecommerce</a> covers where those links should point. If your store also runs a WordPress blog alongside Magento, the same per-page discipline applies there — see our <a href="blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html">WordPress on-page SEO guide</a>.</p></section>
+
+<section><h2>A practical order of work</h2>
+<ol>
+<li><strong>Settings:</strong> canonicals on, one URL per product, permanent redirects on, store-view title defaults set.</li>
+<li><strong>Index control:</strong> layered-navigation, sort and search parameter URLs handled; sitemap generated and submitted.</li>
+<li><strong>Categories:</strong> keyword map, unique titles and copy for indexable categories, thin duplicates merged.</li>
+<li><strong>Products:</strong> meta masks as a safety net, manual optimisation for best-sellers, unique descriptions, image alt text, schema checked.</li>
+<li><strong>Links and content:</strong> contextual internal links from guides and CMS pages, then authority building to the pages that convert.</li>
+</ol>
+<p>Re-check in Search Console after each batch: indexed pages should move towards your real product and category count, not the parameter-URL count. That is the clearest sign the on-page foundations are working.</p></section>
+
+<section><h2>Frequently asked questions</h2>
+<details><summary>What is Magento on-page SEO?</summary><p>Magento on-page SEO is optimising the pages and settings inside your Magento Open Source or Adobe Commerce store — titles, meta descriptions, headings, URL keys, canonical tags, product and category copy, images, schema and internal links — so search engines can crawl one clean URL per product and understand what each page sells.</p></details><details><summary>Does Magento add canonical tags by default?</summary><p>No. In a default Magento 2 install, Use Canonical Link Meta Tag for Products and for Categories are both set to No. Turn both to Yes under Stores, Settings, Configuration, Catalog, Catalog, Search Engine Optimization so duplicate versions point to the main URL.</p></details><details><summary>Should product URLs include the category path in Magento?</summary><p>For most stores, no. Leave Use Categories Path for Product URLs set to No so each product has one short URL instead of a different URL for every category it appears in. Breadcrumbs can still show the category path to shoppers.</p></details><details><summary>How do I stop layered navigation filters creating duplicate pages?</summary><p>Keep filter, sort and internal search parameter URLs out of the index. Canonicals help, but large catalogues usually also need robots rules or noindex handling for parameter combinations — while keeping a filtered page indexable only when it matches real search demand and has its own title and copy.</p></details><details><summary>What should I optimise first on a Magento store?</summary><p>Start with the settings that affect every page: canonicals on, one URL per product, permanent redirects when URL keys change, and a clean XML sitemap. Then optimise your highest-value category pages, then best-selling product pages with unique titles, copy and images.</p></details>
+</section>
+<div class="cta"><h2>Want help optimising your store pages?</h2><p>Browse 13,500+ traffic-checked publisher sites once your pages are ready, with guest posts from $15 and link building from $29; typical delivery is 3–5 days.</p><p><a class="btn" href="buyer.html">Create a Free Account</a> <a class="btn-ghost" href="on-page-seo.html">See On-Page SEO Services</a></p></div>
+</div></main>
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgFBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgFBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p><div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+
+</footer><script id="upl-mobile-js">
+(function(){try{
+ var nav=document.querySelector('nav,.nav');if(!nav)return;
+ if(nav.querySelector('.mob-ham,.upl-ham'))return;
+ if(!nav.querySelector('.nav-links,.nl'))return;
+ var b=document.createElement('button');b.className='upl-ham';b.type='button';
+ b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
+ b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
+ nav.appendChild(b);
+ nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
+}catch(e){}})();
+</script><script src="/chatbot.js?v=14" defer></script><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script><style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style><style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+</body></html>
