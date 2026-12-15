@@ -500,6 +500,7 @@ av.textContent = initials.toUpperCase();
 </div>
 <style>.ticker-inner{display:flex;width:max-content;animation:tickerMove 30s linear infinite}.ticker-txt{font-size:12px;color:#92400e;font-weight:700;padding:0 40px;white-space:nowrap;flex-shrink:0}@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}.mob-menu-btn{display:none;position:fixed;top:10px;left:10px;z-index:9999;background:var(--wh);border:1.5px solid var(--br);border-radius:10px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.1);font-size:18px;color:var(--tx)}.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;backdrop-filter:blur(3px)}.mob-overlay.active{display:block}@media(max-width:768px){.mob-menu-btn{display:flex}body{overflow-x:hidden}.sb{transform:translateX(-220px);transition:transform .25s ease;z-index:400;box-shadow:6px 0 30px rgba(0,0,0,.2);width:240px}.sb.mob-open{transform:translateX(0)}.tb{left:0 !important;padding:0 14px 0 58px;height:52px}.main-content,.main-area,.content-wrap,.page-wrap{margin-left:0 !important;padding-top:52px}.content{padding:12px 14px 16px}.card-stats{grid-template-columns:repeat(2,1fr) !important;gap:8px;padding:10px 12px}.m-opts{grid-template-columns:1fr}.site-cards-wrap,.sc-grid{grid-template-columns:1fr !important}}@media(max-width:480px){.card-stats{grid-template-columns:repeat(2,1fr) !important}.tb{padding:0 10px 0 54px}}</style>
 <div class="main" id="mainContainer" style="opacity:0;transition:opacity 0.1s">
+<div id="linkRemovalBanner" style="display:none"></div>
 <div id="s1">
 <div class="bc"><a onclick="go(1)">Home</a><span>&rsaquo;</span><span class="cu">My Platforms</span></div>
 <div class="pg" style="width:0%"></div> <div id="mainVerifNudge" style="display:none;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a;border-radius:14px;padding:16px 20px;margin-bottom:16px;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative"> <button onclick="document.getElementById('mainVerifNudge').style.display='none'" style="position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:1px solid #fde68a;background:rgba(146,64,14,.1);cursor:pointer;font-size:14px;color:#92400e;display:flex;align-items:center;justify-content:center;line-height:1">✕</button> <div style="display:flex;align-items:center;gap:12px"> <span style="font-size:26px">👑</span> <div> <div style="font-size:13.5px;font-weight:800;color:#92400e">You are not verified yet</div> <div style="font-size:12px;color:#b45309;margin-top:2px">Complete 10 orders for a <strong>free</strong> verified badge — or get it now for just <strong>$20 one-time</strong> and unlock the animated crown on all your sites</div> </div> </div> <button onclick="openBuyVerifiedModal()" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 4px 14px rgba(245,158,11,.3);flex-shrink:0">👑 Get Verified — $20</button>
@@ -4140,6 +4141,7 @@ sampleOrders.forEach(function(o){
 if(o.status==='completed') balance += (o.price||0);
 else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) reserved += (o.price||0);
 });
+balance -= (window._linkDeductedTotal||0); // link-removal deductions (minus allowed, future earnings cover it)
 var b = document.getElementById('balanceAmt');
 var r = document.getElementById('reservedAmt');
 if(b) b.textContent = '$'+balance.toFixed(2);
@@ -5108,6 +5110,7 @@ sampleOrders.forEach(function(o){
 if(o.status==='completed') bal+=o.price;
 else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) res+=o.price;
 });
+bal -= (window._linkDeductedTotal||0); // link-removal deductions
 var bm=document.getElementById('balCardMain');
 var br=document.getElementById('balCardReserved');
 if(bm) bm.textContent='$'+bal.toFixed(2);
@@ -5132,6 +5135,10 @@ txns.push({date:h.timestamp,type:'earning',desc:'Task reserved in your balance. 
 }
 });
 }
+});
+(window._linkCases||[]).filter(function(c){return c.status==='deducted';}).forEach(function(c){
+runBal-=(Number(c.amount)||0);
+txns.push({date:c.deducted_at||c.created_at,type:'other',desc:'Link removed — amount deducted. Order '+c.order_ref+' ('+(c.site_url||'')+')',amount:'-'+Number(c.amount||0).toFixed(2),bal:runBal,orderId:c.order_ref});
 });
 // Add sample withdrawal
 if(runBal>60){
@@ -7869,6 +7876,65 @@ addNotification('badge', 'Badge Earned! ' + badge,
 }
 // Load on startup
 loadNotifs();
+
+
+// ── LINK REMOVAL CASES (15 Dec 2026) ──
+// Link remove -> bell + email + banner, 3 din restore deadline.
+// Restore na ho to amount balance se cut (minus allowed);
+// future completed orders pehle minus cover karte hain kyunke
+// deduction har balance calculation se minus hoti hai.
+window._linkCases = [];
+window._linkDeductedTotal = 0;
+async function loadLinkRemovalCases(){
+  try{
+    var idn = bellIdentity();
+    var ors = [];
+    if(idn.uid && idn.uid!=='guest') ors.push('publisher_id.eq.'+idn.uid);
+    if(idn.email) ors.push('publisher_email.eq.'+idn.email);
+    if(!ors.length) return;
+    var r = await fetch(_SB_URL2+'/rest/v1/link_removal_cases?select=*&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=50',{headers:bellHeaders()});
+    var rows = await r.json();
+    if(!Array.isArray(rows)) return;
+    window._linkCases = rows;
+    window._linkDeductedTotal = rows.filter(function(c){return c.status==='deducted';})
+      .reduce(function(s,c){return s+(Number(c.amount)||0);},0);
+    renderLinkRemovalBanner();
+    if(typeof updateBalance==='function') updateBalance();
+    var bp=document.getElementById('balancePage');
+    if(bp && bp.style.display!=='none' && typeof renderBalancePage==='function') renderBalancePage();
+  }catch(e){}
+}
+function renderLinkRemovalBanner(){
+  var box=document.getElementById('linkRemovalBanner'); if(!box) return;
+  var open=(window._linkCases||[]).filter(function(c){return c.status==='notified'||c.status==='restore_claimed';});
+  if(!open.length){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  box.innerHTML=open.map(function(c){
+    var dl=new Date(c.deadline_at);
+    var left=Math.max(0,Math.ceil((dl-Date.now())/86400000));
+    return '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:16px 20px;margin-bottom:12px">'
+      +'<div style="font-size:14px;font-weight:800;color:#b91c1c">⚠️ Link removed — restore within '+left+' day'+(left===1?'':'s')+' or $'+Number(c.amount||0).toFixed(2)+' will be deducted</div>'
+      +'<div style="font-size:12.5px;color:#7f1d1d;margin-top:5px;line-height:1.6">Order <strong>'+bellEsc(c.order_ref)+'</strong> on <strong>'+bellEsc(c.site_url||'')+'</strong> — the published link is no longer live. Restore it by <strong>'+dl.toLocaleString('en-GB')+'</strong>. If it is not live by then, <strong>$'+Number(c.amount||0).toFixed(2)+'</strong> will be deducted from your balance. If your balance goes negative, your future earnings will first cover it.</div>'
+      +(c.live_url?'<div style="font-size:12px;margin-top:6px">Published URL: <a href="'+bellEsc(c.live_url)+'" target="_blank" rel="noopener" style="color:#b91c1c;font-weight:700">'+bellEsc(c.live_url)+'</a></div>':'')
+      +(c.status==='notified'
+        ? '<button onclick="claimLinkRestored(\''+c.id+'\',this)" style="margin-top:10px;background:#16a34a;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">✅ I restored the link</button>'
+        : '<div style="margin-top:10px;font-size:12.5px;font-weight:700;color:#92400e">⏳ Restore claimed — admin verification pending. Deduction will not run while verification is pending.</div>')
+      +'</div>';
+  }).join('');
+}
+async function claimLinkRestored(id,btn){
+  btn.disabled=true; btn.textContent='…';
+  try{
+    var h=bellHeaders(); h['Prefer']='return=minimal';
+    var r=await fetch(_SB_URL2+'/rest/v1/link_removal_cases?id=eq.'+encodeURIComponent(id),
+      {method:'PATCH',headers:h,body:JSON.stringify({status:'restore_claimed',updated_at:new Date().toISOString()})});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    toast('✅ Restore claim bhej diya — admin verify karega, deduction ruk gayi hai.','#16a34a');
+    loadLinkRemovalCases();
+  }catch(e){ toast('⚠️ '+e.message,'#ef4444'); btn.disabled=false; btn.textContent='✅ I restored the link'; }
+}
+setTimeout(loadLinkRemovalCases,1500);
+setInterval(loadLinkRemovalCases,120000);
 
 // ── BELL POLLING ENGINE (13 Dec 2026) ──
 // Har publisher account: site approve/reject, new order, order update aur
