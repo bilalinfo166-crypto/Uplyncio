@@ -227,7 +227,13 @@ tr:hover td{background:rgba(255,255,255,.025)}
           <input id="ordSearch" placeholder="🔎 Search tracking ID, site or email…" oninput="renderOrders()">
           <select id="ordStatus" onchange="renderOrders()"><option value="">All statuses</option></select>
         </div>
-        <div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordTbody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div>
+        <div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Date</th><th>Link</th></tr></thead><tbody id="ordTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+      </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>⚠️ Link removal cases</h2><div class="psub">Link remove ho to publisher ko bell + email jati hai, 3 din mein restore na kare to link amount balance se cut jata hai (balance minus mein ja sakta hai, future earnings se katega).</div>
+        <div class="searchRow"><button class="btnSm btnNo" onclick="processLinkRemovals(this)">⏰ Process overdue deductions</button><button class="btnSm" onclick="loadLinkCases()">↻ Refresh cases</button></div>
+        <div id="linkCases"><div class="empty">Loading…</div></div>
       </div>
     </section>
 
@@ -381,7 +387,7 @@ function showPage(p,el){
 /* ---------- data ---------- */
 async function loadAll(manual){
  if(manual)toast('↻ Refreshing live data…');
- var jobs=[loadStats(),loadOrders(),loadSites(),loadUsers(),loadClaims(),loadWithdrawals(),loadEmailQ()];
+ var jobs=[loadStats(),loadOrders(),loadSites(),loadUsers(),loadClaims(),loadWithdrawals(),loadEmailQ(),loadLinkCases()];
  await Promise.allSettled(jobs);
  renderActivity();
  if(manual)toast('✅ Data refreshed');
@@ -440,12 +446,13 @@ function renderOrders(){
   if(!s)return true;
   return JSON.stringify(o).toLowerCase().indexOf(s)>=0});
  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their tracking ID.')+'</td></tr>';return}
- tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr class="clickRow" onclick="openDetail(\''+esc(u.email)+'\')">'+
+ tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr>'+
   '<td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td>'+
   '<td>'+esc(o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
   '<td>'+esc(o.buyer_email||o.buyer||'—')+'</td>'+
   '<td>'+esc(o.publisher_email||o.publisher||'—')+'</td>'+
-  '<td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('');
+  '<td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td>'+
+  '<td style="white-space:nowrap">'+(/complete|live|deliver|approv/i.test(o.status||'')?'<button class="btnSm btnNo" onclick="flagLinkRemoved(\''+esc(o.id)+'\',this)">⚠️ Link removed</button>':'<span style="opacity:.4">—</span>')+'</td></tr>'}).join('');
 }
 var siteTimer=null;
 function setSiteTab(st){document.getElementById('siteStatus').value=st;syncSiteTabs();loadSitesNow()}
@@ -547,6 +554,88 @@ async function moderate(id,status,btn){
   toast(status==='Live'?'✅ Site is now LIVE — publisher notified (bell + email)':'🚫 Site rejected / unlisted — publisher notified (bell + email)');
   loadSitesNow();loadStats();
  }catch(e){toast('⚠️ Action failed: '+e.message);btn.disabled=false;btn.textContent='Retry'}
+}
+
+/* ---------- LINK REMOVAL SYSTEM (15 Dec 2026) ----------
+   Link remove -> publisher bell + email, 3 din deadline.
+   Restore na ho -> amount balance se cut (minus allowed,
+   future earnings pehle minus cover karengi). */
+async function flagLinkRemoved(orderId,btn){
+ var o=(D.orders||[]).filter(function(x){return String(x.id)===String(orderId)})[0];
+ if(!o){toast('⚠️ Order nahi mila');return}
+ var ref=o.tracking_id||o.order_id||o.id;
+ var amount=Number(o.publisher_price!=null?o.publisher_price:(o.price!=null?o.price:ordAmount(o)))||0;
+ var email=String(o.publisher_email||o.publisher||'').toLowerCase();
+ if(!confirm('Order '+ref+' ka link removed mark karun?\nPublisher ('+(email||'—')+') ko bell + email jayegi. 3 din mein link live na hua to $'+amount.toFixed(2)+' balance se cut jayega.'))return;
+ btn.disabled=true;btn.textContent='…';
+ var deadline=new Date(Date.now()+3*86400000);
+ try{
+  var body={order_ref:String(ref),order_uuid:String(o.id),publisher_id:o.publisher_id?String(o.publisher_id):null,
+   publisher_email:email||null,publisher_name:o.publisher_name||null,
+   site_url:o.site_url||o.site_domain||o.domain||o.site||null,live_url:o.live_url||o.published_url||null,
+   target_url:o.target_url||null,anchor_text:o.anchor_text||null,amount:amount,
+   status:'notified',notified_at:new Date().toISOString(),deadline_at:deadline.toISOString()};
+  var r=await fetch(SB+'/rest/v1/link_removal_cases',{method:'POST',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(body)});
+  if(!r.ok){var t=await r.text();throw new Error(r.status===409?'Is order ka open case pehle se hai':('HTTP '+r.status+' '+t.slice(0,120)+' — LINK_REMOVAL_SYSTEM.sql Supabase mein run karo'))}
+  try{
+   var uuid=/^[0-9a-f-]{36}$/i.test(String(o.publisher_id||''))?o.publisher_id:null;
+   if(!uuid&&email){var u=await q('users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1').catch(function(){return[]});if(u&&u[0])uuid=u[0].id}
+   if(uuid)await fetch(SB+'/rest/v1/notifications',{method:'POST',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),
+    body:JSON.stringify({user_id:uuid,title:'⚠️ Link removed — restore within 3 days',
+     message:'Order '+ref+' ('+(body.site_url||'')+'): your published link is no longer live. Restore it by '+deadline.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', otherwise $'+amount.toFixed(2)+' will be deducted from your balance. If your balance goes negative, future earnings will first cover it.',
+     icon:'⚠️'})});
+  }catch(e){}
+  try{
+   if(email&&window.UplyncioEmail)UplyncioEmail.queue('link_removed_warning',email,{
+    name:o.publisher_name||email.split('@')[0],order_id:ref,site_url:body.site_url||'—',
+    published_url:body.live_url||'—',target_url:body.target_url||'—',anchor_text:body.anchor_text||'—',
+    deadline:deadline.toLocaleString('en-GB'),amount:'$'+amount.toFixed(2)});
+  }catch(e){}
+  toast('⚠️ Link removal case ban gaya — publisher ko bell + email bhej di, deadline '+deadline.toLocaleDateString('en-GB'));
+  loadLinkCases();
+ }catch(e){toast('⚠️ '+e.message)}
+ btn.disabled=false;btn.textContent='⚠️ Link removed';
+}
+async function loadLinkCases(){
+ var box=document.getElementById('linkCases');if(!box)return;
+ try{
+  var rows=await q('link_removal_cases?select=*&order=created_at.desc&limit=100');
+  if(!rows.length){box.innerHTML='<div class="empty">Koi link removal case nahi 🎉</div>';return}
+  box.innerHTML='<div class="tblWrap"><table><thead><tr><th>Order</th><th>Site</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Deadline</th><th></th></tr></thead><tbody>'+
+   rows.map(function(c){return '<tr><td><b style="color:var(--teal)">'+esc(c.order_ref)+'</b></td><td>'+esc(c.site_url||'—')+'</td><td>'+esc(c.publisher_email||'—')+'</td><td><b>'+money(c.amount)+'</b></td><td>'+pill(c.status)+'</td><td>'+dstr(c.deadline_at)+'</td>'+
+    '<td style="white-space:nowrap">'+((c.status==='notified'||c.status==='restore_claimed')?'<button class="btnSm btnOk" onclick="restoreLinkCase(\''+c.id+'\',this)">✅ Link live hai</button>'+(c.status==='restore_claimed'?' <button class="btnSm btnNo" onclick="rejectRestoreClaim(\''+c.id+'\',this)">❌ Live nahi</button>':''):'<span style="opacity:.4">—</span>')+'</td></tr>'}).join('')+
+   '</tbody></table></div>';
+ }catch(e){box.innerHTML='<div class="empty">⚠️ Cases load nahi hue — LINK_REMOVAL_SYSTEM.sql Supabase SQL Editor mein run karo, phir refresh.</div>'}
+}
+async function restoreLinkCase(id,btn){
+ if(!confirm('Confirm karo ke link dobara live hai? Case band ho jayega, koi deduction nahi hogi.'))return;
+ btn.disabled=true;btn.textContent='…';
+ try{
+  var r=await fetch(SB+'/rest/v1/link_removal_cases?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),
+   body:JSON.stringify({status:'restored',restored_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  toast('✅ Case restored — deduction nahi hogi');loadLinkCases();
+ }catch(e){toast('⚠️ '+e.message);btn.disabled=false;btn.textContent='✅ Link live hai'}
+}
+
+async function rejectRestoreClaim(id,btn){
+ if(!confirm('Link abhi bhi live nahi hai? Case wapas notified ho jayega aur deadline guzar chuki ho to deduction process hogi.'))return;
+ btn.disabled=true;btn.textContent='…';
+ try{
+  var r=await fetch(SB+'/rest/v1/link_removal_cases?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),
+   body:JSON.stringify({status:'notified',updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  toast('⚠️ Restore claim reject — case wapas notified');loadLinkCases();
+ }catch(e){toast('⚠️ '+e.message);btn.disabled=false;btn.textContent='❌ Live nahi'}
+}
+async function processLinkRemovals(btn){
+ btn.disabled=true;btn.textContent='…';
+ try{
+  var r=await fetch(SB+'/rest/v1/rpc/process_link_removals',{method:'POST',headers:hdrs({'Content-Type':'application/json'}),body:'{}'});
+  var t=await r.text();if(!r.ok)throw new Error('HTTP '+r.status+' — LINK_REMOVAL_SYSTEM.sql run karo');
+  toast('⏰ Overdue deductions process ho gayin: '+t+' case(s)');loadLinkCases();loadUsers();
+ }catch(e){toast('⚠️ '+e.message)}
+ btn.disabled=false;btn.textContent='⏰ Process overdue deductions';
 }
 async function loadUsers(){
  try{D.users=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,orders_completed,balance,reserved,total_earned,account_status,badge,created_at&order=created_at.desc&limit=1000')}
