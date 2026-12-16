@@ -861,8 +861,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <div class="sb-section">
 <div class="sb-section-title">Categories</div>
 </div>
-<div class="sb-cat-list" id="catList">
-</div>
+<div class="sb-cat-list" id="catList"><div class="sb-cat-item" data-cat="Tech" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Tech</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Business" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Business</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="News" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>News</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Sports" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Sports</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Education" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Education</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Finance" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Finance</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Marketing" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Marketing</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Real Estate" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Real Estate</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Travel" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Travel</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Health" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Health</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="SaaS" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>SaaS</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Lifestyle" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Lifestyle</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Food" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Food</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Crypto" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Crypto</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Law" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Law</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="General" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>General</span><span class="sb-count">…</span></div></div>
 <a class="upl-sidebar-back-menu" href="/?home" aria-label="Back to main menu">&#8592; Back to Menu</a>
 </aside>
 <div class="main-wrap"><div id="buyerMobileBar"><button type="button" aria-label="Open buyer menu" aria-expanded="false" onclick="toggleBuyerMobileMenu(this)">☰</button><div style="min-width:0"><strong>Buyer Menu</strong><br><span>All Sites · Orders · Saved · Campaigns</span></div></div><div id="buyerMobileOverlay" onclick="closeBuyerMobileMenu()"></div> <div style="padding:0 18px 0">
@@ -1043,7 +1042,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
 <div class="fgroup"><label class="flbl">Moz DA</label><div style="display:flex;gap:4px"><input class="fi" id="fDAMin" type="number" placeholder="1"  style="width:100%" oninput="applyFiltersDebounced()" aria-label="Minimum DA"><input class="fi" id="fDAMax" type="number" placeholder="100"  style="width:100%" oninput="applyFiltersDebounced()" aria-label="Maximum DA"></div></div>
 <div class="fgroup"><label class="flbl">Spam Score</label><div style="display:flex;gap:4px"><input class="fi" id="fSpamMin" type="number" placeholder="1" style="width:100%" oninput="applyFiltersDebounced()" aria-label="Minimum spam score"><input class="fi" id="fSpamMax" type="number" placeholder="100" style="width:100%" oninput="applyFiltersDebounced()" aria-label="Maximum spam score"></div></div>
-<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="filterByCategory(this.value)" style="cursor:pointer" aria-label="Category"><option value="">Nothing selected</option></select></div>
+<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="filterByCategory(this.value)" style="cursor:pointer" aria-label="Category"><option value="">Nothing selected</option><option>Tech</option><option>Business</option><option>News</option><option>Sports</option><option>Education</option><option>Finance</option><option>Marketing</option><option>Real Estate</option><option>Travel</option><option>Health</option><option>SaaS</option><option>Lifestyle</option><option>Food</option><option>Crypto</option><option>Law</option><option>General</option></select></div>
 <div class="fgroup"><label class="flbl">Link Type</label><select class="fi" id="fLinkType" onchange="applyFilters()" style="cursor:pointer" aria-label="Link type"><option value="">All types</option><option>Dofollow</option><option>Nofollow</option><option>Sponsored</option></select></div>
 <div class="fgroup"><label class="flbl">Google Indexed</label><select class="fi" id="fIndexed" onchange="applyFilters()" style="cursor:pointer" aria-label="Google indexed"><option value="">All</option><option value="yes">Indexed Only</option></select></div>
 </div>
@@ -1309,7 +1308,7 @@ if(/k$/.test(ts)) return Math.round(parseFloat(ts)*1000);
 return parseFloat(ts.replace(/[^0-9.]/g,''))||0;
 })(s.traffic),
 semT:0, refD:0,
-cats: String(s.category||s.cat||'').split(',').map(function(c){return c.trim();}).filter(Boolean),
+cats: (function(raw){var known={'tech':'Tech','business':'Business','news':'News','sports':'Sports','education':'Education','finance':'Finance','marketing':'Marketing','real estate':'Real Estate','travel':'Travel','health':'Health','saas':'SaaS','lifestyle':'Lifestyle','food':'Food','crypto':'Crypto','law':'Law','general':'General'};var out=[];String(raw||'').split(/[,;]/).forEach(function(c){c=c.trim();if(!c)return;c=known[c.toLowerCase()]||c;if(out.indexOf(c)<0)out.push(c);});return out.length?out:['General'];})(s.category||s.cat||''),
 linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
@@ -1393,44 +1392,59 @@ function fetchSitesFromSupabase(){
 if('requestIdleCallback' in window)requestIdleCallback(function(){_loadVerifiedPublishers();},{timeout:5000});else setTimeout(_loadVerifiedPublishers,2000);
 if(_sbFetching) return;
 _sbFetching = true;
+window.__uplSitesFullyLoaded=false;
 var _sbAll = [];
-var _sbOffset = 0;
-var _sbFirst = true;
 // Stale-while-revalidate: render last visit's first sites instantly
 if(_allSites.length===0){try{var _c=JSON.parse(localStorage.getItem('uplyncio_sites_cache_v1')||'[]');if(_c.length)_processSBSites(_c);}catch(e){}}
-var _firstBatchRendered = false;
 var loadEl = document.getElementById('sitesLoading');
 if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;font-size:13px">Fetching sites...</div>';
-
-function _fetchPage(){
-var _lim=_sbFirst?60:1000;
-_sbSitesFetch('limit='+_lim+'&offset='+_sbOffset)
-
-.then(function(res){
-var sites = (res.success && Array.isArray(res.sites)) ? res.sites : [];
-_sbAll = _sbAll.concat(sites);
-if(_sbFirst && sites.length){try{localStorage.setItem('uplyncio_sites_cache_v1',JSON.stringify(_sbAll.slice(0,200)));}catch(e){}}
-if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:12px;color:#4f7cff;font-size:13px;font-weight:600">⏳ Loading sites... '+_sbAll.length+' loaded</div>';
-// Render first batch immediately; full list processed once at the end
-// (re-processing the growing array every batch was O(n^2) CPU on mobile)
-if(_sbAll.length > 0 && _sbFirst){
-try { _processSBSites(_sbAll); } catch(e) {}
+function _loading(){if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:12px;color:#4f7cff;font-size:13px;font-weight:600">⏳ Loading sites... '+_sbAll.length.toLocaleString()+' loaded</div>';}
+function _finish(){
+ _sbFetching=false; window.__uplSitesFullyLoaded=true;
+ if(_sbAll.length>0){if(loadEl)loadEl.remove();try{_processSBSites(_sbAll);}catch(e){}}
+ else if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px">No sites found</div>';
 }
-if(sites.length === _lim){
-_sbOffset += _lim; _sbFirst = false;
-if(_sbFirst){setTimeout(_fetchPage,100);}else if(!window.__uplFullSitesStarted){window.__uplFullSitesStarted=true;var _went=false;var _go=function(){if(_went)return;_went=true;setTimeout(_fetchPage,250);};if(document.readyState==='complete'){if('requestIdleCallback' in window)requestIdleCallback(_go,{timeout:6000});else setTimeout(_go,3000);}else{window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(_go,{timeout:6000});else setTimeout(_go,3000);});setTimeout(function(){if(_sbFetching&&_sbAll.length<=60)_go();},9000);}}else{setTimeout(_fetchPage,250);}
-} else {
-_sbFetching = false;
-if(loadEl) loadEl.remove();
-if(_sbAll.length > 0) { try { _processSBSites(_sbAll); } catch(e) { if(loadEl) loadEl.innerHTML = '<div style="color:red;padding:20px">Error: '+e.message+'</div>'; } }
-else if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px">No sites found</div>';
-}
+// Bilal 16Dec: sites fast load. First 60 render immediately, then the rest
+// loads in parallel waves (6 x 1000) with no idle/250ms delays, processing
+// progressively so sites + every category appear as soon as possible.
+_sbSitesFetch('limit=60&offset=0').then(function(res){
+ var first=(res.success&&Array.isArray(res.sites))?res.sites:[];
+ _sbAll=_sbAll.concat(first);
+ if(first.length){try{localStorage.setItem('uplyncio_sites_cache_v1',JSON.stringify(_sbAll.slice(0,200)));}catch(e){}}
+ _loading();
+ if(first.length){try{_processSBSites(_sbAll);}catch(e){}}
+ if(first.length<60){_finish();return;}
+ var offset=60, wave=0;
+ function _wave(){
+  var offsets=[]; for(var i=0;i<6;i++)offsets.push(offset+i*1000);
+  Promise.all(offsets.map(function(off){
+   return _sbSitesFetch('limit=1000&offset='+off).then(function(r){
+    return {off:off,sites:(r.success&&Array.isArray(r.sites))?r.sites:[]};
+   }).catch(function(){return {off:off,sites:[]};});
+  })).then(function(pages){
+   pages.sort(function(a,b){return a.off-b.off;});
+   var ended=false;
+   pages.forEach(function(pg){
+    if(ended)return;
+    _sbAll=_sbAll.concat(pg.sites);
+    if(pg.sites.length<1000)ended=true;
+   });
+   offset+=6000; wave++;
+   _loading();
+   if(ended){_finish();return;}
+   // Progressive render every wave; full category counts keep updating.
+   try{_processSBSites(_sbAll);}catch(e){}
+   _wave();
+  }).catch(function(e){
+   _sbFetching=false;
+   if(loadEl)loadEl.innerHTML='<div style="color:red;padding:20px">Fetch error: '+e.message+'</div>';
+  });
+ }
+ _wave();
 }).catch(function(e){
-if(loadEl) loadEl.innerHTML = '<div style="color:red;padding:20px">Fetch error: '+e.message+'</div>';
-_sbFetching = false;
+ if(loadEl)loadEl.innerHTML='<div style="color:red;padding:20px">Fetch error: '+e.message+'</div>';
+ _sbFetching=false;
 });
-}
-_fetchPage();
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
@@ -1502,29 +1516,37 @@ updateLiveSiteCount();
 // ═══════════════════════════════════
 // BUILD CATEGORY SIDEBAR
 // ═══════════════════════════════════
-var _catSidebarCount = -1;
+var _catSidebarSig = '';
+var _UPL_ALL_CATEGORIES=['Tech','Business','News','Sports','Education','Finance','Marketing','Real Estate','Travel','Health','SaaS','Lifestyle','Food','Crypto','Law','General'];
 function buildCatSidebar(all){
 var totalEl = document.getElementById('cnt-all');
 if(totalEl) totalEl.textContent = all.length;
-// Only rebuild if site count changed (expensive DOM op)
-if(all.length === _catSidebarCount) return;
-_catSidebarCount = all.length;
 var catMap = {};
+_UPL_ALL_CATEGORIES.forEach(function(c){catMap[c]=0;});
 all.forEach(function(s){
-(s.cats||['General']).forEach(function(c){ catMap[c] = (catMap[c]||0) + 1; });
+var cs=(s.cats&&s.cats.length)?s.cats:['General'];
+cs.forEach(function(c){ catMap[c] = (catMap[c]||0) + 1; });
 });
-var cats = Object.keys(catMap).sort(function(a,b){ return catMap[b]-catMap[a]; });
+var cats = Object.keys(catMap).sort(function(a,b){
+ if(catMap[b]!==catMap[a])return catMap[b]-catMap[a];
+ var ai=_UPL_ALL_CATEGORIES.indexOf(a), bi=_UPL_ALL_CATEGORIES.indexOf(b);
+ return (ai<0?999:ai)-(bi<0?999:bi);
+});
+var sig=cats.map(function(c){return c+':'+catMap[c];}).join('|')+'#'+currentCat+'#'+(window.__uplSitesFullyLoaded?1:0);
+if(sig===_catSidebarSig)return;
+_catSidebarSig=sig;
 var html = cats.map(function(c){
 var esc = c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+var count=catMap[c]>0?catMap[c].toLocaleString():(window.__uplSitesFullyLoaded?'0':'…');
 return '<div class="sb-cat-item'+(currentCat===c?' active':'')+'" data-cat="'+esc.replace(/"/g,'&quot;')+'" onclick="filterByCategory(this.getAttribute(\'data-cat\'))">'
-+'<span>'+esc+'</span><span class="sb-count">'+catMap[c].toLocaleString()+'</span></div>';
++'<span>'+esc+'</span><span class="sb-count">'+count+'</span></div>';
 }).join('');
-document.getElementById('catList').innerHTML = html;
-// Also populate category filter dropdown
+var listEl=document.getElementById('catList'); if(listEl)listEl.innerHTML = html;
+// Also populate category filter dropdown with every category
 var catSel = document.getElementById('fCategory');
 if(catSel){
-var curVal = catSel.value;
-catSel.innerHTML = '<option value="">Nothing selected</option>' + cats.map(function(c){ return '<option'+(c===curVal?' selected':'')+'>'+c+'</option>'; }).join('');
+var curVal = catSel.value || currentCat;
+catSel.innerHTML = '<option value="">Nothing selected</option>' + cats.map(function(c){ return '<option'+(c===curVal?' selected':'')+'>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'; }).join('');
 }
 }
 function filterByCategory(cat){
