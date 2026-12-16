@@ -7847,7 +7847,9 @@ body.upl-orders-open .nav{z-index:10090!important}
   if(om) injectInto(om.querySelector('.ord-sheet'));
   var cm=document.getElementById('campaignsModal');
   if(cm) injectInto(cm.querySelector('.modal'));
-  ['balanceModal','cpFormModal'].forEach(function(id){
+  /* cpFormModal yahan nahi: us ka form Order Content page ke andar mount
+     hota hai aur page ka apna footer hai — warna duplicate footer aata hai. */
+  ['balanceModal'].forEach(function(id){
    var m=document.getElementById(id); if(m) injectInto(m.firstElementChild);
   });
   injectInto(document.getElementById('settingsPage'));
@@ -8159,6 +8161,7 @@ function mountContentForm(){
  var formModal=document.getElementById('cpFormModal');
  if(!host||!formModal) return;
  var inner=formModal.firstElementChild;
+ if(inner) inner.querySelectorAll(':scope > .upl-view-footer').forEach(function(f){f.remove();});
  if(inner&&inner.parentNode!==host) host.appendChild(inner);
  formModal.style.display='none';
 }
