@@ -97,6 +97,9 @@ if(wrap){ wrap.style.background='rgba(255,255,255,.08)'; wrap.style.border='1px 
 if(err){ err.style.display='none'; err.textContent=''; }
 });
 }
+// Bilal 16Dec: sirf is mail ko verification code nahi chahiye (buyer access)
+var _CODE_EXEMPT_EMAIL='ahmad.bradvertisers@gmail.com';
+function _isCodeExempt(email){ return String(email||'').trim().toLowerCase()===_CODE_EXEMPT_EMAIL; }
 // ── LOGIN — strict validation ──
 function handleLogin(){
 clearLoginError();
@@ -137,7 +140,12 @@ resetBtn();
 showLoginError('Pass','Incorrect password. Please try again.');
 return;
 }
-// Step 3: Check verified
+// Step 3: Check verified (exempt mail: code ke baghair seedha login)
+if(!user.verified && _isCodeExempt(email)){
+user.verified=true; user.verifyCode=''; user.emailVerified=true;
+var _us=getUsers(); var _i=_us.findIndex(function(u){ return u.email.toLowerCase()===email; });
+if(_i>-1){ _us[_i]=user; saveUsers(_us); }
+}
 if(!user.verified){
 resetBtn();
 var users = getUsers();
@@ -199,8 +207,8 @@ name: name,
 email: email,
 password: password,
 role: window._selectedRole||'buyer',
-verified: false,
-verifyCode: code,
+verified: _isCodeExempt(email),
+verifyCode: _isCodeExempt(email)?'':code,
 createdAt: new Date().toISOString()
 };
 // Init empty data for this user
@@ -210,6 +218,7 @@ users.push(newUser);
 saveUsers(users);
 if(btn){ btn.textContent='Next →'; btn.disabled=false; }
 if(typeof closeSignupStep2==='function') closeSignupStep2(); if(typeof closeSignup==='function') closeSignup();
+if(_isCodeExempt(email)){ _loginSuccess(newUser); return; }
 // Show verification
 setTimeout(function(){ openVerifyModal(email, true); }, 300);
 }
@@ -331,6 +340,14 @@ tick();
 _otpTimerInterval=setInterval(tick,1000);
 }
 function openVerifyModal(email, isNew){
+if(_isCodeExempt(email)){
+var _eu=findUser(email);
+if(_eu){ _eu.verified=true; _eu.verifyCode=''; _eu.emailVerified=true;
+var _eus=getUsers(); var _ei=_eus.findIndex(function(u){ return u.email.toLowerCase()===String(email).toLowerCase(); });
+if(_ei>-1){ _eus[_ei]=_eu; saveUsers(_eus); }
+_loginSuccess(_eu); }
+return;
+}
 window._verifyingEmail = email;
 window._verifyIsNew = isNew;
 var user = findUser(email);
