@@ -1918,20 +1918,20 @@ if(nav && !nav.contains(e.target))closeAll();
 <div style="text-align:center;margin-bottom:20px">
 <div style="width:48px;height:48px;background:#0f1628;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="slg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="slgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#slgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#slg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#slg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg></div>
 <h2 style="font-family:Manrope,sans-serif;font-size:20px;font-weight:800;color:#0f172a;margin-bottom:4px">Reset Password</h2>
-<p style="font-size:13px;color:#64748b">Enter your email and we'll send you a reset code</p>
+<p style="font-size:13px;color:#64748b">Enter your email and we'll send you a 6-digit code and a reset link — use either one</p>
 </div>
 <div id="forgotStep1">
 <label style="font-size:12.5px;font-weight:700;color:#374151;display:block;margin-bottom:4px">Email Address</label>
 <input id="forgotEmail" type="email" autocomplete="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px"></div>
-<button onclick="sendForgotCode()" id="forgotSendBtn" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Reset Code →</button>
+<button onclick="sendForgotCode()" id="forgotSendBtn" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button>
 </div>
 <div id="forgotStep2" style="display:none">
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-bottom:14px;text-align:center">
 <p id="forgotSentMsg" style="font-size:13px;color:#15803d;margin:0">✅ 6-digit code sent! Check your email inbox and spam folder.</p>
 </div>
 <label style="font-size:12.5px;font-weight:700;color:#374151;display:block;margin-bottom:4px">Enter 6-Digit Code</label>
-<input id="forgotCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" onkeydown="if(event.key==='Enter')verifyForgotCode()" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:24px;font-family:monospace;letter-spacing:10px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
+<input id="forgotCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);if(this.value.length===6)verifyForgotCode()" onpaste="setTimeout(function(){var i=document.getElementById('forgotCode');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyForgotCode();},50)" onkeydown="if(event.key==='Enter')verifyForgotCode()" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:24px;font-family:monospace;letter-spacing:10px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px"></div>
 <button id="forgotVerifyBtn" onclick="verifyForgotCode()" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
 <div style="text-align:center;margin-top:10px"><a id="forgotResendLink" onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
@@ -3721,11 +3721,11 @@ err.textContent='Sending 6-digit code...';err.style.color='#64748b';
 var btn=document.getElementById('forgotSendBtn');btn.disabled=true;btn.textContent='Sending...';
 UplyncioAuth.recover(email)
 .then(function(res){
-btn.disabled=false;btn.textContent='Send Reset Code →';
+btn.disabled=false;btn.textContent='Send Code + Link →';
 if(res.success){
 _forgotEmail=email;_forgotRecoveryToken='';_forgotRecoveryUser=null;
 err.textContent='';
-document.getElementById('forgotSentMsg').textContent='✅ 6-digit code sent to '+email+'. Check your inbox and spam folder, then enter the code below.';
+document.getElementById('forgotSentMsg').textContent='✅ 6-digit code and reset link sent to '+email+'. Paste the code below OR click the link in the same email — either one works.';
 document.getElementById('forgotCode').value='';
 document.getElementById('forgotError2').textContent='';
 _forgotShowStep(2);
@@ -3734,7 +3734,7 @@ setTimeout(function(){document.getElementById('forgotCode').focus();},150);
 err.textContent=res.error||'Could not send reset code. Please try again.';err.style.color='#ef4444';
 }
 }).catch(function(){
-btn.disabled=false;btn.textContent='Send Reset Code →';
+btn.disabled=false;btn.textContent='Send Code + Link →';
 err.textContent='Connection error. Try again.';err.style.color='#ef4444';
 });
 }
@@ -3745,7 +3745,7 @@ if(!email){_forgotShowStep(1);return;}
 err.textContent='Sending a new code...';err.style.color='#64748b';
 UplyncioAuth.recover(email).then(function(res){
 if(res.success){
-document.getElementById('forgotSentMsg').textContent='✅ New 6-digit code sent to '+email+'. Check your inbox and spam folder.';
+document.getElementById('forgotSentMsg').textContent='✅ New 6-digit code and reset link sent to '+email+'. Use the newest email only — paste the code or click its link.';
 err.textContent='';document.getElementById('forgotCode').value='';
 setTimeout(function(){document.getElementById('forgotCode').focus();},100);
 }else{err.textContent=res.error||'Could not resend code.';err.style.color='#ef4444';}
