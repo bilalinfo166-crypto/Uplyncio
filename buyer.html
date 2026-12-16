@@ -777,7 +777,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 </div>
 <div style="background:#f4f8fb;border:1px solid #dbe7f2;border-radius:12px;padding:14px">
 <h2 style="color:#06121f;font-size:13.5px;margin:0 0 8px">Tracking, Guarantee and Fees</h2>
-<p style="color:#33475c;font-size:12.5px;line-height:1.65;margin:0">Every order gets one tracking ID, and you are notified by email when the publisher accepts, when the post goes live, and if anything needs your attention. Links are dofollow by default and covered by a 12-month replacement guarantee — if a published link is removed within 12 months, it is replaced free. Listing prices are shown per post up front; a 6% buyer payment fee applies when you add funds.</p>
+<p style="color:#33475c;font-size:12.5px;line-height:1.65;margin:0">Every order gets one Order ID (UPL-2026-…), and you are notified by email when the publisher accepts, when the post goes live, and if anything needs your attention. Links are dofollow by default and covered by a 12-month replacement guarantee — if a published link is removed within 12 months, it is replaced free. Listing prices are shown per post up front; a 6% buyer payment fee applies when you add funds.</p>
 </div>
 </div>
 <p style="color:#33475c;font-size:12.5px;line-height:1.8;max-width:860px;margin:0">Prefer a managed option instead of picking sites yourself in the guest posts marketplace? Compare our <a href="guest-posting-packages.html" style="color:#0a7c6c;font-weight:600">guest posting packages</a>, read about the <a href="guest-posting.html" style="color:#0a7c6c;font-weight:600">guest posting service</a> and <a href="link-building.html" style="color:#0a7c6c;font-weight:600">link building service</a>, see <a href="high-authority-guest-posts.html" style="color:#0a7c6c;font-weight:600">high-authority guest posts</a>, or go back to the <a href="/" style="color:#0a7c6c;font-weight:600">Uplyncio homepage</a>. Running a site of your own? <a href="publisher.html" style="color:#0a7c6c;font-weight:600">Become a publisher</a> and earn from guest post orders.</p>
@@ -2088,7 +2088,7 @@ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders));
 closeModal();
 var totalDays = Math.min(10, selectedSite.tat||7);
 var delivDays = Math.max(1, totalDays-3);
-showToast('✅ Order placed! Task ID: '+id+' · Publisher has 3 days to accept, '+delivDays+' days to deliver');
+showToast('✅ Order placed! Order ID: '+id+' · Publisher has 3 days to accept, '+delivDays+' days to deliver');
 }
 function showToast(msg){
 var t=document.getElementById('toast');
@@ -2236,7 +2236,7 @@ var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 var txs = orders.map(function(o){
 return {
 type:'order', date:o.date, 
-desc:'Order placed for <strong>'+o.site+'</strong> · Task ID: '+o.id,
+desc:'Order placed for <strong>'+o.site+'</strong> · Order ID: '+o.id,
 amount: -parseFloat(o.price||0),
 balance: 0
 };
@@ -2498,7 +2498,7 @@ modal.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max
 + '<button class="ord-tab" onclick="filterOrders(this,\'Revision Requested\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">📝 Improvement</button>'
 + '<button class="ord-tab" onclick="filterOrders(this,\'Completed\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">✅ Completed</button>'
 + '</div>'
-+ '<div style="padding:14px 24px 0"><input id="ordersSearch" type="text" placeholder="🔍 Search by Tracking ID (UPL-2026-…) or site" oninput="renderOrders()" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none"></div><div id="ordersList" style="padding:20px 24px;min-height:200px"></div>'
++ '<div style="padding:14px 24px 0"><input id="ordersSearch" type="text" placeholder="🔍 Search by Order ID (UPL-2026-…) or site" oninput="renderOrders()" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none"></div><div id="ordersList" style="padding:20px 24px;min-height:200px"></div>'
 + '</div>';
 document.body.appendChild(modal);
 }
@@ -2608,7 +2608,7 @@ filtered.forEach(function(o){
 var sc = statusColors[o.status]||'#94a3b8';
 var displayDate = o.created_at||o.date ? new Date(o.created_at||o.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
 var prog = {Pending:10,Accepted:35,'In Progress':50,Delivered:75,Completed:100,Rejected:0,Cancelled:0,Disputed:50}[o.status]||10;
-var oid = o.tracking_id||o.order_id||o.id||'';
+var oid = window.UplOrderId ? UplOrderId.display(o) : (o.tracking_id||o.order_id||o.id||'');
 var siteDisplay = o.site_url||o.site||o.domain||'Unknown Site';
 
 // Action buttons based on status
@@ -2641,7 +2641,7 @@ html += '<div style="background:#fff;border-radius:14px;padding:18px 20px;margin
 +'<span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:'+sc+'22;color:'+sc+'">'+o.status+'</span>'
 +'</div>'
 +'<div style="font-size:12.5px;color:#64748b;margin-bottom:4px">📋 '+(o.service_type||o.type||'Article Posting')+' &nbsp;🗓 '+displayDate+'</div>'
-+'<div style="display:inline-block;font-size:12px;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;border-radius:7px;padding:3px 9px;margin-bottom:6px">Tracking ID: '+(oid||'—')+'</div>'
++'<div style="display:inline-block;font-size:12px;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;border-radius:7px;padding:3px 9px;margin-bottom:6px">Order ID: '+(oid||'—')+'</div>'
 +(o.anchor_text?'<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">🎯 Anchor: <strong>'+o.anchor_text+'</strong></div>':'')
 +(o.target_url?'<div style="font-size:12px;color:#94a3b8">🔗 Target: '+o.target_url.substring(0,50)+'</div>':'')
 +'</div>'
@@ -3036,27 +3036,27 @@ if(emEl && ns.email) emEl.value = ns.email;
 // ── NOTIFICATION SYSTEM ──
 var notifTypes = {
 new_order: {
-wa: function(name, o){ return 'Hi *'+name+'*! 👋\n\nYou have received a *new order* on Uplyncio.\n\n📋 *Task ID:* #'+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n💰 *Amount:* $'+o.price+'\n📝 *Type:* '+o.type+'\n\nPlease log in to review and accept the order within *3 business days*.\n\n🔗 uplyncio.com/publisher'; },
+wa: function(name, o){ return 'Hi *'+name+'*! 👋\n\nYou have received a *new order* on Uplyncio.\n\n📋 *Order ID:* '+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n💰 *Amount:* $'+o.price+'\n📝 *Type:* '+o.type+'\n\nPlease log in to review and accept the order within *3 business days*.\n\n🔗 uplyncio.com/publisher'; },
 email_subj: 'New Order Received — #',
-email_body: function(name, o){ return 'Hello <strong>'+name+'</strong>,<br><br>Great news! You have received a <strong>new order</strong> on Uplyncio. Please review and accept within <strong>3 business days</strong>.<br><br>📋 Task ID: <strong>#'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br>💰 Amount: <strong>$'+o.price+'</strong><br>📝 Type: <strong>'+o.type+'</strong><br><br><a href="https://uplyncio.com/publisher" style="background:#4f7cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">View Order →</a>'; },
+email_body: function(name, o){ return 'Hello <strong>'+name+'</strong>,<br><br>Great news! You have received a <strong>new order</strong> on Uplyncio. Please review and accept within <strong>3 business days</strong>.<br><br>📋 Order ID: <strong>'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br>💰 Amount: <strong>$'+o.price+'</strong><br>📝 Type: <strong>'+o.type+'</strong><br><br><a href="https://uplyncio.com/publisher" style="background:#4f7cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">View Order →</a>'; },
 icon: '📦', color: '#4f7cff', label: 'New Order'
 },
 order_completed: {
-wa: function(name, o){ return 'Hi *'+name+'*! ✅\n\nYour order has been *completed and approved* by the client!\n\n📋 *Task ID:* #'+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n💰 *Payment:* $'+o.price+' added to your balance\n\nThank you for your great work! 🎉\n\n🔗 uplyncio.com/publisher'; },
+wa: function(name, o){ return 'Hi *'+name+'*! ✅\n\nYour order has been *completed and approved* by the client!\n\n📋 *Order ID:* '+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n💰 *Payment:* $'+o.price+' added to your balance\n\nThank you for your great work! 🎉\n\n🔗 uplyncio.com/publisher'; },
 email_subj: 'Order Completed & Payment Released — #',
-email_body: function(name, o){ return 'Hello <strong>'+name+'</strong>,<br><br>🎉 Your order has been <strong>completed and approved</strong> by the client!<br><br>📋 Task ID: <strong>#'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br>💰 <strong>$'+o.price+'</strong> has been added to your main balance<br><br>Keep up the great work! You can request a withdrawal from your Balance page.<br><br><a href="https://uplyncio.com/publisher" style="background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">View Balance →</a>'; },
+email_body: function(name, o){ return 'Hello <strong>'+name+'</strong>,<br><br>🎉 Your order has been <strong>completed and approved</strong> by the client!<br><br>📋 Order ID: <strong>'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br>💰 <strong>$'+o.price+'</strong> has been added to your main balance<br><br>Keep up the great work! You can request a withdrawal from your Balance page.<br><br><a href="https://uplyncio.com/publisher" style="background:#16a34a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">View Balance →</a>'; },
 icon: '✅', color: '#16a34a', label: 'Order Completed'
 },
 improvement: {
-wa: function(name, o, note){ return 'Hi *'+name+'*! 📝\n\nThe client has requested an *improvement* on your order.\n\n📋 *Task ID:* #'+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n\n📌 *Client note:* '+(note||'Please check the order for details')+'\n\nPlease log in to review and resubmit.\n\n🔗 uplyncio.com/publisher'; },
+wa: function(name, o, note){ return 'Hi *'+name+'*! 📝\n\nThe client has requested an *improvement* on your order.\n\n📋 *Order ID:* '+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n\n📌 *Client note:* '+(note||'Please check the order for details')+'\n\nPlease log in to review and resubmit.\n\n🔗 uplyncio.com/publisher'; },
 email_subj: 'Improvement Requested — #',
-email_body: function(name, o, note){ return 'Hello <strong>'+name+'</strong>,<br><br>The client has requested an <strong>improvement</strong> on your submitted order.<br><br>📋 Task ID: <strong>#'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br><br>📌 <strong>Client note:</strong><br><div style="background:#fef3c7;border-left:3px solid #f59e0b;padding:10px 14px;border-radius:4px;margin:10px 0">'+(note||'Please check the order for details')+'</div><br><a href="https://uplyncio.com/publisher" style="background:#f59e0b;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">Review & Resubmit →</a>'; },
+email_body: function(name, o, note){ return 'Hello <strong>'+name+'</strong>,<br><br>The client has requested an <strong>improvement</strong> on your submitted order.<br><br>📋 Order ID: <strong>'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br><br>📌 <strong>Client note:</strong><br><div style="background:#fef3c7;border-left:3px solid #f59e0b;padding:10px 14px;border-radius:4px;margin:10px 0">'+(note||'Please check the order for details')+'</div><br><a href="https://uplyncio.com/publisher" style="background:#f59e0b;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">Review & Resubmit →</a>'; },
 icon: '📝', color: '#d97706', label: 'Improvement Requested'
 },
 new_message: {
-wa: function(name, o, msg){ return 'Hi *'+name+'*! 💬\n\nYou have a *new message* from a client on Uplyncio.\n\n📋 *Order:* #'+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n\n💬 *Message:* '+(msg||'Check your inbox for the message')+'\n\nReply in your Uplyncio inbox.\n\n🔗 uplyncio.com/publisher'; },
+wa: function(name, o, msg){ return 'Hi *'+name+'*! 💬\n\nYou have a *new message* from a client on Uplyncio.\n\n📋 *Order:* '+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n\n💬 *Message:* '+(msg||'Check your inbox for the message')+'\n\nReply in your Uplyncio inbox.\n\n🔗 uplyncio.com/publisher'; },
 email_subj: 'New Message from Client — #',
-email_body: function(name, o, msg){ return 'Hello <strong>'+name+'</strong>,<br><br>You have received a <strong>new message</strong> from a client on Uplyncio.<br><br>📋 Order: <strong>#'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br><br>💬 <strong>Message:</strong><br><div style="background:#f0f4ff;border-left:3px solid #4f7cff;padding:10px 14px;border-radius:4px;margin:10px 0">'+(msg||'Check your inbox')+'</div><br><a href="https://uplyncio.com/publisher" style="background:#4f7cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">Reply in Inbox →</a>'; },
+email_body: function(name, o, msg){ return 'Hello <strong>'+name+'</strong>,<br><br>You have received a <strong>new message</strong> from a client on Uplyncio.<br><br>📋 Order: <strong>'+o.taskId+'</strong><br>🌐 Site: <strong>'+o.siteUrl+'</strong><br><br>💬 <strong>Message:</strong><br><div style="background:#f0f4ff;border-left:3px solid #4f7cff;padding:10px 14px;border-radius:4px;margin:10px 0">'+(msg||'Check your inbox')+'</div><br><a href="https://uplyncio.com/publisher" style="background:#4f7cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:700">Reply in Inbox →</a>'; },
 icon: '💬', color: '#4f7cff', label: 'New Message'
 }
 };
@@ -3097,7 +3097,7 @@ emailHtml = '<div style="padding:12px 14px">'+
 '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'+
 '<div style="width:28px;height:28px;border-radius:50%;background:'+conf.color+';display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">'+conf.icon+'</div>'+
 '<div>'+
-'<div style="font-size:12px;font-weight:800;color:#0f172a">Email: '+conf.email_subj+'#'+order.taskId+'</div>'+
+'<div style="font-size:12px;font-weight:800;color:#0f172a">Email: '+conf.email_subj+''+order.taskId+'</div>'+
 '<div style="font-size:10px;color:#94a3b8">From: Uplyncio &lt;info@uplyncio.com&gt; → '+ns.email+'</div>'+
 '</div>'+
 '</div>'+
@@ -3653,7 +3653,7 @@ return '<div style="background:var(--wh);border:1px solid var(--br);border-radiu
 '</div>'+
 '<div style="font-size:12px;color:var(--mu)">'+r.reviewer+' · '+fmtDateShort(r.date)+'</div>'+
 '</div>'+
-'<div style="text-align:right;font-size:11px;color:var(--mu)">Order #'+r.taskId+'<br>'+r.site+'</div>'+
+'<div style="text-align:right;font-size:11px;color:var(--mu)">Order '+r.taskId+'<br>'+r.site+'</div>'+
 '</div>'+
 '<div style="font-size:13.5px;color:var(--t2);line-height:1.7">'+r.text+'</div>'+
 '</div>';
@@ -4405,7 +4405,7 @@ body.innerHTML = '<div style="background:#f0f4ff;border:1px solid #c7d7ff;border
 +'<div id="bulkPreview"></div>'
 +(bulkOrders.length ? '<div style="margin-top:20px;font-size:13px;font-weight:700;color:#1a202c;margin-bottom:10px">Previous Bulk Orders</div>' + bulkOrders.map(function(bo,i){
 return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px">'
-+'<div><span style="font-weight:700;font-size:13px;color:#1a202c">Batch #'+(i+1)+'</span> <span style="font-size:12px;color:#94a3b8">'+bo.count+' orders • '+bo.date+'</span></div>'
++'<div><span style="font-weight:700;font-size:13px;color:#1a202c">Batch '+(i+1)+'</span> <span style="font-size:12px;color:#94a3b8">'+bo.count+' orders • '+bo.date+'</span></div>'
 +'<span style="padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;background:'+(bo.status==='Processed'?'#d1fae5;color:#065f46':'#fef3c7;color:#92400e')+'">'+bo.status+'</span>'
 +'</div>';
 }).join('') : '');
@@ -5106,7 +5106,7 @@ var anchor = c.anchorTexts[i % c.anchorTexts.length];
 var urlsArr = (c.targetUrls && c.targetUrls.length) ? c.targetUrls : [c.targetUrl];
 var targetUrl = urlsArr[i % urlsArr.length];
 var price = site._orderPrice;
-var orderId = '#OR'+Math.floor(10000+Math.random()*90000);
+var orderId = window.UplOrderId ? UplOrderId.localNext() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
 var now = new Date().toISOString();
 var requirements = c.contentSource==='buyer'
 ? (c.articleInputType==='link'
@@ -5114,7 +5114,7 @@ var requirements = c.contentSource==='buyer'
 : 'Campaign article (provided by buyer):\n\n'+c.articleContent+(c.specialRequirements?'\n\nSpecial requirements:\n'+c.specialRequirements:''))
 : 'Campaign brief for publisher to write:\n\nTopic: '+c.topicBrief+'\nAudience: '+c.targetAudience+'\nTone: '+c.tone;
 var orderData = {
-id: orderId, order_id: orderId,
+id: orderId, order_id: orderId, tracking_id: orderId,
 buyer_id: uid, buyer_email: userData.email||'', buyer_name: userData.name||'',
 publisher_id: site.publisherUid||'',
 site_url: site.url, site_da: site.da||0, site_dr: site.dr||0,
@@ -5610,7 +5610,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 </div>
 <div style="padding:10px 20px;border-bottom:1px solid #f1f5f9;background:#fafbff">
-<input placeholder="🔍  Search by Task ID or description..." style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;font-family:inherit;background:#fff" id="txSearch" oninput="renderTxHistory()">
+<input placeholder="🔍  Search by Order ID or description..." style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:12.5px;outline:none;font-family:inherit;background:#fff" id="txSearch" oninput="renderTxHistory()">
 </div>
 <div style="display:grid;grid-template-columns:100px 1fr 130px 90px;gap:0;padding:10px 20px;background:#f8faff;border-bottom:1px solid #f1f5f9">
 <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px">Date</div>
