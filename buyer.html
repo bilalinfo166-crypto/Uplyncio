@@ -560,9 +560,9 @@ localStorage.setItem('uplyncio_orders', JSON.stringify(userData.orders||[]));
 }catch(ex){}
 try{closeVerifyModal();}catch(e){} try{closeLogin();}catch(e){} try{closeSignup();}catch(e){} try{closeSignupStep2();}catch(e){} try{closeRoleModal();}catch(e){} if(typeof onBuyerLogin==='function') onBuyerLogin(user);
 }
-function googleLogin(){ alert('Google login requires backend setup. Please use Email/Password.'); }
+function googleLogin(role){ role=(role==='publisher')?'publisher':'buyer'; window._selectedRole=role; try{ localStorage.setItem('uplyncio_oauth_role',role); localStorage.setItem('uplyncio_oauth_role_explicit','1'); }catch(e){} var redirect='https://uplyncio.com/oauth-bridge.html'; window.location.href='https://ridafwpazwqjhimecyyl.supabase.co/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect); }
 function facebookLogin(){ alert('Facebook login requires backend setup. Please use Email/Password.'); }
-function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else facebookLogin(); }
+function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; } var terms=document.getElementById('su2Terms'); var err=document.getElementById('su2Err'); if(!terms||!terms.checked){ if(err){ err.textContent='Please tick the Terms & Conditions first.'; err.style.display='block'; } if(terms){ try{terms.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){} setTimeout(function(){try{terms.focus();}catch(e){}},250); } return; } if(err){ err.style.display='none'; err.textContent=''; } googleLogin('buyer'); }
 </script> <link rel="preload" as="style" href="/shared.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/shared.css"></noscript>
 <script type="application/ld+json">
 {
@@ -3638,7 +3638,7 @@ var btn = document.getElementById('oauthContinueBtn');
 var desc = document.getElementById('oauthDesc');
 var perms = document.getElementById('oauthPerms');
 if(provider==='google'){
-title.textContent = 'Sign in with Google';
+title.textContent = 'Continue with Google';
 icon.innerHTML = '<svg width="32" height="32" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.02 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-3.52-13.47-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>';
 desc.textContent = 'Connect your Google account to Uplyncio Publisher Portal';
 perms.innerHTML =
@@ -5471,7 +5471,7 @@ restoreBuyerState();
 </div>
 <h2 style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:#fff;text-align:center;margin-bottom:22px;letter-spacing:-1px">Log In</h2>
 <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:20px">
-<button onclick="googleLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:12px 16px;cursor:pointer;font-size:13px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">
+<button type="button" id="buyerGoogleLoginBtn" onclick="googleLogin('buyer')" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:12px 16px;cursor:pointer;font-size:13px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">
 <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
       Continue with Google
     </button>
@@ -5514,7 +5514,9 @@ restoreBuyerState();
 <button onclick="closeSignup()" aria-label="Close" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:15px;color:#64748b;display:flex;align-items:center;justify-content:center">✕</button>
 <div style="text-align:center;margin-bottom:10px"><div style="display:inline-flex;align-items:center;gap:9px"><img src="/logo128.png" alt="Uplyncio" width="44" height="44" style="display:block;border-radius:11px"><span style="font-family:'Manrope',sans-serif;font-size:27px;font-weight:900;color:#fff;letter-spacing:-0.8px">Uplyncio</span></div></div>
 <h2 style="font-family:'Manrope',sans-serif;font-size:24px;font-weight:800;color:#0a1628;text-align:center;margin:0 0 6px;letter-spacing:-0.5px">Create Buyer Account</h2>
-<p style="text-align:center;font-size:13px;color:#718096;margin:0 0 20px">Enter your name, email and password — then verify the code sent to your email.</p>
+<p style="text-align:center;font-size:13px;color:#718096;margin:0 0 16px">Continue with Google or enter your name, email and password.</p>
+<button type="button" id="buyerGoogleSignupBtn" onclick="completeSignupSocial('google')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 16px;cursor:pointer;font-size:14px;font-weight:800;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;min-height:50px;box-sizing:border-box" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg> Continue with Google</button>
+<div style="display:flex;align-items:center;gap:12px;margin:16px 0 14px"><div style="flex:1;height:1px;background:rgba(255,255,255,.14)"></div><span style="font-size:12px;color:rgba(255,255,255,.55)">or create account with email</span><div style="flex:1;height:1px;background:rgba(255,255,255,.14)"></div></div>
 <label style="display:block;font-size:12.5px;font-weight:700;color:#374151;margin-bottom:4px">Full Name</label>
 <input id="su2Name" type="text" placeholder="Enter your name" autocomplete="name" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:16px;font-family:inherit;color:#1a202c;outline:none;box-sizing:border-box;margin-bottom:12px">
 <label style="display:block;font-size:12.5px;font-weight:700;color:#374151;margin-bottom:4px">Email</label>
