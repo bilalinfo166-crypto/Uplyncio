@@ -6852,7 +6852,7 @@ input::placeholder,textarea::placeholder{color:#5b6b82!important;opacity:1!impor
 .live-badge{background:#15803d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .plat-card .plat-name{color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important}
 .plat-card .plat-tag,.plat-card .plat-lbl{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
-</style><script id="upl-contrast-js">
+</style><script id="upl-mobile-contrast-guard-2026-12-16">/* Mobile smooth: contrast fix pehli dafa chale, har render par poora page dobara scan na kare (scroll jank). Desktop untouched. */(function(){try{if(window.innerWidth>768)return;window.__uplRealMO=window.MutationObserver;window.MutationObserver=function(){return{observe:function(){},disconnect:function(){},takeRecords:function(){return[]}}};}catch(e){}})();</script><script id="upl-contrast-js">
 (function(){
 function lum(r,g,b){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
 function parse(c){if(!c)return null;var m=c.match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(function(x){return parseFloat(x)});return[p[0],p[1],p[2],p.length>3?p[3]:1]}
@@ -6931,6 +6931,7 @@ try{
 }catch(e){}
 })();
 </script>
+<script id="upl-mobile-contrast-restore-2026-12-16">(function(){try{if(window.__uplRealMO){window.MutationObserver=window.__uplRealMO;delete window.__uplRealMO;}}catch(e){}})();</script>
 <style id="upl-buyer-mobile-perf">/* Buyer mobile speed + a11y 2026-12-16 */
 @media(max-width:900px){
  .nav-btn,.svc-tab,.qchip,.clear-btn,.sb-link,.sb-cat-item,button{min-height:44px}
@@ -6968,6 +6969,55 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMo
  function init(){moveFooter();addBack('loginModal','closeLogin');addBack('signupModal','closeSignup');}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.addEventListener('resize',moveFooter);
+})();
+</script>
+
+<style id="buyer-mobile-smooth-2026-12-16">
+/* Bilal 16Dec: mobile screen hile na, bilkul smooth. Sirf mobile; desktop untouched. */
+@media(max-width:768px){
+ html,body{width:100%!important;max-width:100%!important;overflow:hidden!important;overscroll-behavior:none!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+ .nav{height:54px!important;min-height:54px!important;max-width:100%!important;backface-visibility:hidden!important}
+ .layout{left:0!important;right:0!important;top:54px!important;bottom:0!important;width:100%!important;max-width:100%!important;overflow:hidden!important;backface-visibility:hidden!important}
+ .main-wrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;overflow-y:auto!important;overflow-x:hidden!important;overflow-x:clip!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:none!important;scroll-behavior:auto!important;overflow-anchor:none!important;touch-action:pan-y!important}
+ .main-wrap>*{max-width:100%!important;min-width:0!important;overflow-anchor:none!important}
+ .content,.sites-list{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-anchor:none!important}
+ .filter-bar,.tabs-bar{max-width:calc(100% - 20px)!important;box-sizing:border-box!important}
+ .filter-bar{box-shadow:0 2px 10px rgba(15,23,42,.06)!important}
+ #siteFooter{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ #buyerMobileBar{max-width:100%!important;box-sizing:border-box!important;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #buyerMobileOverlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .modal-bg,#loginModal,#signupModal,#forgotModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .site-card,.listing-card{width:100%!important;max-width:100%!important;box-sizing:border-box!important;content-visibility:visible!important;contain-intrinsic-size:none!important;overflow-anchor:none!important;transition:none!important;box-shadow:0 2px 10px rgba(15,23,42,.06)!important}
+ .site-card,.site-card *,#ace-launcher,#ace-btn,.ace-btn{animation:none!important}
+ .site-card *{transition:none!important}
+ .site-card:hover,.btn-buy:hover,.btn-li:hover,button:hover{transform:none!important}
+ #quickChips,.tabs-bar,.tabs,.utabs,.tab-bar{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;touch-action:pan-x!important;scroll-behavior:auto!important}
+ img,svg,iframe,video{max-width:100%!important}
+ .sidebar{will-change:transform!important;backface-visibility:hidden!important}
+}
+</style>
+<script id="buyer-mobile-smooth-js-2026-12-16">
+/* Background data refresh/render par mobile scroll position jump/shake na kare.
+   User khud filter/page change kare to normal behaviour rehta hai. Desktop untouched. */
+(function(){
+ try{
+  if(window.innerWidth>768)return;
+  var mw=document.querySelector('.main-wrap');
+  if(!mw||typeof window.renderSites!=='function'||window.__uplSmoothRender)return;
+  window.__uplSmoothRender=true;
+  var lastUserAction=0;
+  ['click','change','input'].forEach(function(ev){
+    document.addEventListener(ev,function(){lastUserAction=Date.now();},true);
+  });
+  var originalRender=window.renderSites;
+  window.renderSites=function(){
+    var y=mw.scrollTop||0;
+    var keep=y>120&&(Date.now()-lastUserAction>900);
+    var result=originalRender.apply(this,arguments);
+    if(keep&&Math.abs((mw.scrollTop||0)-y)>1)mw.scrollTop=y;
+    return result;
+  };
+ }catch(e){}
 })();
 </script>
 </body>
