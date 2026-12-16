@@ -2178,14 +2178,11 @@ av.textContent = initials.toUpperCase();
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">
 <button class="opill on" onclick="setOTab(this,'all')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:2px solid var(--ac);background:#f0f4ff;color:var(--ac);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">All <span id="oTabAll" style="background:var(--ac);color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:100px">0</span></button>
 <button class="opill" onclick="setOTab(this,'acceptance')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">⏳ Acceptance <span id="oTabAcc" style="background:#fef3c7;color:#d97706;font-size:10px;font-weight:800;padding:1px 7px;border-radius:100px">0</span></button>
-<button class="opill" onclick="setOTab(this,'review')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">🔍 Task Review</button>
 <button class="opill" onclick="setOTab(this,'progress')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">⚙️ In Progress</button>
 <button class="opill" onclick="setOTab(this,'approval')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">✋ Approval</button>
 <button class="opill" onclick="setOTab(this,'improvement')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">📝 Improvement</button>
-<button class="opill" onclick="setOTab(this,'guarantee')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">🛡️ Guarantee</button>
 <button class="opill" onclick="setOTab(this,'completed')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">✅ Completed <span id="oTabDone" style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:800;padding:1px 7px;border-radius:100px">0</span></button>
 <button class="opill" onclick="setOTab(this,'rejected')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">❌ Rejected <span id="oTabRej" style="background:#fee2e2;color:#ef4444;font-size:10px;font-weight:800;padding:1px 7px;border-radius:100px">0</span></button>
-<button class="opill" onclick="setOTab(this,'archived')" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">📦 Archived</button>
 </div>
 <div id="ordersList"></div>
 </div>
@@ -6963,11 +6960,28 @@ window.loadPublisherOrdersFromDb = async function(){
   var uid=''; var email='';
   try{ uid=localStorage.getItem('uplyncio_currentUid')||''; }catch(e){}
   try{ email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase(); }catch(e){}
+  if(!email){ try{ email=(JSON.parse(localStorage.getItem('uplyncio_settings')||'{}').settEmail||'').toLowerCase(); }catch(e){} }
+  /* Team account ka local uid 'uplyncio_team_official' hai jo UUID nahi —
+     orders.publisher_id uuid column hai, ghalat uid query mein jaye to poori
+     query 400 ho jati thi aur order DB mein hote hue bhi show nahi hota tha.
+     Sirf asal UUID bhejo; email se real UUID resolve karke bhi add karo. */
+  var _isUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var ors=[];
-  if(uid && uid!=='guest') ors.push('publisher_id.eq.'+uid);
+  if(_isUuid.test(uid)) ors.push('publisher_id.eq.'+uid);
   if(email) ors.push('publisher_email.eq.'+email);
   if(!ors.length) return false;
   _ordersDbBusy=true;
+  try{
+    if(email && !_isUuid.test(uid)){
+      if(!window._pubRealUuid){
+        var _tok=''; try{ _tok=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
+        var _ur=await fetch(_SB_URL2+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1',{headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(_tok||_SB_KEY2)}});
+        var _ud=await _ur.json().catch(function(){return null;});
+        if(Array.isArray(_ud)&&_ud[0]&&_isUuid.test(_ud[0].id)) window._pubRealUuid=_ud[0].id;
+      }
+      if(window._pubRealUuid) ors.unshift('publisher_id.eq.'+window._pubRealUuid);
+    }
+  }catch(e){}
   try{
     var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
     var r=await fetch(_SB_URL2+'/rest/v1/orders?select=*&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
@@ -7028,6 +7042,8 @@ window.loadPublisherOrdersFromDb = async function(){
     if(window.OrderManager) OrderManager.save(sampleOrders);
     if(typeof updateBalance==='function') updateBalance();
     if(typeof updateOrderCounts==='function') updateOrderCounts();
+    var _op=document.getElementById('ordersPage');
+    if(_op && _op.style.display!=='none' && typeof renderOrders==='function') renderOrders();
     return true;
   }catch(e){ console.log('Orders DB sync error:',e.message); return false; }
   finally{ _ordersDbBusy=false; }
@@ -7113,9 +7129,9 @@ var q3=(document.getElementById('oFilterAnchor')||{value:''}).value.toLowerCase(
 var q0=(document.getElementById('oFilterTracking')||{value:''}).value.toLowerCase();
 var filtered=sampleOrders.filter(function(o){
 if(q0&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.taskId||'')).toLowerCase().indexOf(q0)<0)return false;
-if(q1&&!(o.siteUrl||'').toLowerCase().includes(q1))return false;
-if(q2&&!o.promotedUrl.toLowerCase().includes(q2))return false;
-if(q3&&!o.anchor.toLowerCase().includes(q3))return false;
+if(q1&&!(o.siteUrl||o.site||'').toLowerCase().includes(q1))return false;
+if(q2&&!(o.promotedUrl||o.targetUrl||'').toLowerCase().includes(q2))return false;
+if(q3&&!(o.anchor||o.anchorText||'').toLowerCase().includes(q3))return false;
 if(currentOTab!=='all'&&o.status!==currentOTab)return false;
 return true;
 });
@@ -8280,7 +8296,7 @@ async function loadLinkRemovalCases(){
   try{
     var idn = bellIdentity();
     var ors = [];
-    if(idn.uid && idn.uid!=='guest') ors.push('publisher_id.eq.'+idn.uid);
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idn.uid||'')) ors.push('publisher_id.eq.'+idn.uid);
     if(idn.email) ors.push('publisher_email.eq.'+idn.email);
     if(!ors.length) return;
     var r = await fetch(_SB_URL2+'/rest/v1/link_removal_cases?select=*&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=50',{headers:bellHeaders()});
@@ -8377,7 +8393,7 @@ async function bellPoll(){
     if(firstRun) snap = {sites:{}, orders:{}};
     snap.sites = snap.sites||{}; snap.orders = snap.orders||{};
     var ors = [];
-    if(idn.uid && idn.uid!=='guest') ors.push('publisher_id.eq.'+idn.uid);
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idn.uid||'')) ors.push('publisher_id.eq.'+idn.uid);
     if(idn.email) ors.push('publisher_email.eq.'+idn.email);
     var orParam = encodeURIComponent('('+ors.join(',')+')');
     // 1) Sites: approve / reject
