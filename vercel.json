@@ -166,5 +166,11 @@
       "destination": "/",
       "statusCode": 301
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/orders?action=sweep",
+      "schedule": "0 6 * * *"
+    }
   ]
 }
