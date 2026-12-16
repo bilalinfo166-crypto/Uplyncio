@@ -49,10 +49,10 @@ async function refundBuyer(o){
 async function autoReject(o, reason){
   await sb('orders?order_id=eq.'+o.order_id,'PATCH',{ status:'Rejected', rejection_reason:reason, updated_at:new Date().toISOString() });
   await refundBuyer(o);
-  sendBuyerOrderRejected({ to:o.buyer_email, name:o.buyer_name, orderId:o.order_id, siteUrl:o.site_url, reason, price:o.price }).catch(()=>{});
+  sendBuyerOrderRejected({ to:o.buyer_email, name:o.buyer_name, orderId:o.tracking_id||o.order_id, siteUrl:o.site_url, reason, price:o.price }).catch(()=>{});
   notify(o.buyer_id, 'Order Auto-Rejected', 'Your order '+o.order_id+' for '+o.site_url+' was auto-rejected: '+reason+' $'+o.price+' refunded to your balance.', 'warning').catch(()=>{});
   if (o.publisher_id) notify(o.publisher_id, 'Order Auto-Rejected', 'Order '+o.order_id+' for '+o.site_url+' was auto-rejected: '+reason, 'warning').catch(()=>{});
-  if (o.publisher_email) sendPublisherOrderCancelled({ to:o.publisher_email, name:o.publisher_name, orderId:o.order_id, siteUrl:o.site_url, reason, price:o.publisher_price||o.price }).catch(()=>{});
+  if (o.publisher_email) sendPublisherOrderCancelled({ to:o.publisher_email, name:o.publisher_name, orderId:o.tracking_id||o.order_id, siteUrl:o.site_url, reason, price:o.publisher_price||o.price }).catch(()=>{});
 }
 // Sweep deadlines. Runs on a daily cron and lazily whenever orders are listed.
 async function sweepDeadlines(){
@@ -173,8 +173,10 @@ export default async function handler(req, res) {
       if (!b.buyer_id||!b.site_url||!b.target_url||!b.anchor_text||!b.price)
         return apiError(res,400,'Missing required fields');
       const deadline = new Date(Date.now()+(parseInt(b.tat||7))*86400000).toISOString();
+      const suppliedId = String(b.tracking_id || b.order_id || '');
+      const singleOrderId = /^UPL-\d{4}-\d+$/i.test(suppliedId) ? suppliedId.toUpperCase() : ordId();
       const order = {
-        order_id:ordId(), buyer_id:b.buyer_id, buyer_email:b.buyer_email||'',
+        order_id:singleOrderId, tracking_id:singleOrderId, buyer_id:b.buyer_id, buyer_email:b.buyer_email||'',
         buyer_name:b.buyer_name||'Buyer', publisher_id:b.publisher_id||'',
         publisher_email:b.publisher_email||'', publisher_name:b.publisher_name||'Publisher',
         site_url:b.site_url, site_da:parseInt(b.site_da)||0, site_dr:parseInt(b.site_dr)||0,
@@ -186,7 +188,7 @@ export default async function handler(req, res) {
         improvement_count:0, invoice_number:invNum(), created_at:new Date().toISOString(), updated_at:new Date().toISOString()
       };
       let { data,ok } = await sb('orders','POST',order);
-      if (!ok) { const o2={...order}; delete o2.acceptance_deadline; delete o2.improvement_count; ({ data,ok } = await sb('orders','POST',o2)); }
+      if (!ok) { const o2={...order}; delete o2.acceptance_deadline; delete o2.improvement_count; delete o2.tracking_id; ({ data,ok } = await sb('orders','POST',o2)); }
       if (!ok) return apiError(res,500,'Failed to create order');
       // Deduct buyer balance
       if (b.buyer_id) {
@@ -220,7 +222,7 @@ export default async function handler(req, res) {
       const deliveryDeadline = plusDays(Date.now(), DELIVER_DAYS);
       let acc = await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'In Progress', accepted_at:new Date().toISOString(), deadline:deliveryDeadline, delivery_deadline:deliveryDeadline, updated_at:new Date().toISOString() });
       if (!acc.ok) await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'In Progress', accepted_at:new Date().toISOString(), deadline:deliveryDeadline, updated_at:new Date().toISOString() });
-      sendBuyerOrderAccepted({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, publisherName:o.publisher_name, deadline:fmt(deliveryDeadline) }).catch(()=>{});
+      sendBuyerOrderAccepted({ to:o.buyer_email, name:o.buyer_name, orderId:o.tracking_id||order_id, siteUrl:o.site_url, publisherName:o.publisher_name, deadline:fmt(deliveryDeadline) }).catch(()=>{});
       notify(o.buyer_id, 'Order Accepted', o.publisher_name+' accepted your order '+order_id+' for '+o.site_url, 'success').catch(()=>{});
       return res.status(200).json({ success:true });
     }
@@ -241,7 +243,7 @@ export default async function handler(req, res) {
           await sb('users?id=eq.'+o.buyer_id,'PATCH',{ balance:parseFloat(u.balance||0)+o.price, reserved:Math.max(0,parseFloat(u.reserved||0)-o.price) });
         }
       }
-      sendBuyerOrderRejected({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, reason:b.reason||'Publisher rejected', price:o.price }).catch(()=>{});
+      sendBuyerOrderRejected({ to:o.buyer_email, name:o.buyer_name, orderId:o.tracking_id||order_id, siteUrl:o.site_url, reason:b.reason||'Publisher rejected', price:o.price }).catch(()=>{});
       notify(o.buyer_id, "Order Rejected", "Your order "+order_id+" for "+o.site_url+" was rejected. $"+o.price+" refunded.", "warning").catch(()=>{});
       return res.status(200).json({ success:true });
     }
@@ -258,7 +260,7 @@ export default async function handler(req, res) {
       const check = await verifyLiveLink(b.live_url, o.target_url, o.anchor_text);
       if (!check.ok) return res.status(422).json({ success:false, verified:false, problems:check.problems, error:check.problems[0] });
       await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Delivered', live_url:b.live_url, delivery_note:b.note||'', delivered_at:new Date().toISOString(), updated_at:new Date().toISOString() });
-      sendBuyerOrderDelivered({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, liveUrl:b.live_url, publisherName:o.publisher_name }).catch(()=>{});
+      sendBuyerOrderDelivered({ to:o.buyer_email, name:o.buyer_name, orderId:o.tracking_id||order_id, siteUrl:o.site_url, liveUrl:b.live_url, publisherName:o.publisher_name }).catch(()=>{});
       notify(o.buyer_id, "Order Delivered — Link Live", "Your order "+order_id+" for "+o.site_url+" is live: "+b.live_url+" — please check it in your dashboard and approve it, or request an improvement.", "success").catch(()=>{});
       return res.status(200).json({ success:true, verified:true });
     }
@@ -284,7 +286,7 @@ export default async function handler(req, res) {
         const br = await sb('users?id=eq.'+o.buyer_id+'&select=reserved');
         if (Array.isArray(br.data)&&br.data[0]) await sb('users?id=eq.'+o.buyer_id,'PATCH',{ reserved:Math.max(0,parseFloat(br.data[0].reserved||0)-o.price) });
       }
-      sendPublisherOrderComplete({ to:o.publisher_email, name:o.publisher_name, orderId:order_id, siteUrl:o.site_url, price:o.publisher_price||o.price, liveUrl:o.live_url }).catch(()=>{});
+      sendPublisherOrderComplete({ to:o.publisher_email, name:o.publisher_name, orderId:o.tracking_id||order_id, siteUrl:o.site_url, price:o.publisher_price||o.price, liveUrl:o.live_url }).catch(()=>{});
       notify(o.publisher_id, "Payment Released", "Order "+order_id+" completed! $"+(o.publisher_price||o.price)+" added to your balance.", "success").catch(()=>{});
       // Save review
       if (b.rating) await sb('reviews','POST',{ order_id, buyer_id:o.buyer_id, publisher_id:o.publisher_id, site_url:o.site_url, rating:parseInt(b.rating)||5, review:b.review||'', created_at:new Date().toISOString() }).catch(()=>{});
@@ -329,7 +331,7 @@ export default async function handler(req, res) {
           await sb('users?id=eq.'+o.buyer_id,'PATCH',{ balance:parseFloat(u.balance||0)+o.price, reserved:Math.max(0,parseFloat(u.reserved||0)-o.price) });
         }
       }
-      sendBuyerOrderCancelled({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, reason:b.reason, price:o.price }).catch(()=>{});
+      sendBuyerOrderCancelled({ to:o.buyer_email, name:o.buyer_name, orderId:o.tracking_id||order_id, siteUrl:o.site_url, reason:b.reason, price:o.price }).catch(()=>{});
       notify(o.buyer_id, "Order Cancelled", "Order "+order_id+" for "+o.site_url+" has been cancelled. $"+o.price+" refunded.", "warning").catch(()=>{});
       return res.status(200).json({ success:true });
     }
