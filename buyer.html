@@ -5406,7 +5406,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <div style="text-align:center;font-size:13px;color:rgba(255,255,255,.35)">
       Didn't receive the code?
       <a href="#" id="resendLink" onclick="resendCode();return false" style="color:#4f7cff;font-weight:700;text-decoration:none;transition:opacity .2s">Resend Code</a>
-</div>
+</div><div style="text-align:center;margin-top:12px"><a onclick="closeVerifyModal()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 <div id="forgotModal" onclick="if(event.target===this)closeForgotModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:10002;align-items:center;justify-content:center;backdrop-filter:blur(8px)">
@@ -5420,14 +5420,14 @@ if(nav && !nav.contains(e.target))closeAll();
 <div style="font-size:13px;color:#64748b;margin-bottom:14px;text-align:center">Enter your email — we will send a 6-digit code and a reset link. Use either one.</div>
 <input id="forgotEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;color:#0f172a;outline:none;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button>
+<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><a onclick="closeForgotModal();openLogin()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 <div id="forgotStep2" style="display:none">
 <div id="forgotCodeBox"></div>
 <input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);if(this.value.length===6)verifyResetCode()" onpaste="setTimeout(function(){var i=document.getElementById('resetCodeInput');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyResetCode();},50)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;font-size:22px;font-family:monospace;letter-spacing:8px;color:#0f172a;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
 <button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
-<div style="text-align:center;margin-top:10px"><a onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
+<div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(1)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
 </div>
 <div id="forgotStep3" style="display:none">
 <div style="font-size:13px;color:#64748b;margin-bottom:14px;text-align:center">Enter your new password</div>
@@ -5440,7 +5440,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <button onclick="togglePwd('newPass2',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
 </div>
 <div id="forgotError3" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotResetBtn" onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button>
+<button id="forgotResetBtn" onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button><div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(2)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 </div>
