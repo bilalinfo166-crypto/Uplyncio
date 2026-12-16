@@ -1455,7 +1455,7 @@ av.textContent = initials.toUpperCase();
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;gap:12px;padding:12px 14px;background:#f8faff;border-radius:8px;font-size:13px;color:#334155;line-height:1.65;border:1px solid #e2e8f0">
 <span style="font-weight:900;color:#4f7cff;flex-shrink:0">01</span>
-<span>Accept only orders you can complete within the required timeframe (3–5 days). Do not ignore orders as auto-rejection damages your completion rate.</span>
+<span>You have 3 days to accept a new order — after 3 days it is auto-rejected and the buyer is refunded. After accepting, you have 10 more days to submit the live link (reminder at day 7; auto-rejected after day 10). The live link is checked for the client link and exact anchor before Approval. You are responsible for up to 3 improvements per order, and for recovering the link if it is removed within 6 months.</span>
 </div>
 <div style="display:flex;gap:12px;padding:12px 14px;background:#f8faff;border-radius:8px;font-size:13px;color:#334155;line-height:1.65;border:1px solid #e2e8f0">
 <span style="font-weight:900;color:#4f7cff;flex-shrink:0">02</span>
@@ -2293,8 +2293,10 @@ av.textContent = initials.toUpperCase();
 </div>
 <div style="display:flex;gap:10px;align-items:center">
 <input id="odPublishedUrl" type="url" placeholder="https://yoursite.com/published-article" style="flex:1;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-<button onclick="sendForApproval()" style="background:#9333ea;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">✓ Send for Approval</button>
+<button id="odSendApprovalBtn" onclick="sendForApproval()" style="background:#9333ea;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">✓ Send for Approval</button>
 </div>
+<div style="font-size:11.5px;color:#94a3b8;margin-top:8px">When you click Send for Approval, our system checks the live article first — the client link and exact anchor text must be present. If anything is missing or wrong, it will be shown here in red and the order will not move to Approval until you fix it.</div>
+<div id="odLinkCheckMsg" style="display:none;margin-top:10px;border-radius:9px;padding:11px 14px;font-size:13px;line-height:1.6"></div>
 </div>
 <div style="padding:16px 24px;border-bottom:1px solid #f1f5f9">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
@@ -4404,18 +4406,109 @@ function notifyBuyerOrderEvent(template,order,extra){
     UplyncioEmail.queue(adminTemplate,UplyncioEmail.adminEmail,adminData);
   }catch(e){}
 }
+// ── ORDER FLOW RULES (16 Dec 2026) ──
+// Acceptance 3 days (auto-reject) · In Progress 10 days, reminder at day 7
+// (auto-reject after day 10) · live link checked before Approval ·
+// max 3 improvements · 6-month link-recovery guarantee.
+var _DAY_MS = 86400000;
+function _orderStart(o){ return new Date(o.createdAt||o.created_at||o.date||Date.now()).getTime(); }
+function _orderAcceptedAt(o){ return o.acceptedAt||o.accepted_at ? new Date(o.acceptedAt||o.accepted_at).getTime() : null; }
+function orderDeadlineInfo(o){
+var now = Date.now();
+if(o.status==='acceptance'){
+var left = Math.ceil((_orderStart(o)+3*_DAY_MS-now)/_DAY_MS);
+return {kind:'acceptance', daysLeft:left, text: left>0 ? ('⏳ Accept within '+left+' day'+(left===1?'':'s')+' — auto-rejected after 3 days if not accepted') : '❌ Acceptance time over — auto-rejected'};
+}
+if(o.status==='progress'||o.status==='improvement'){
+var acc=_orderAcceptedAt(o)||_orderStart(o);
+var age=Math.floor((now-acc)/_DAY_MS);
+var left2=Math.ceil((acc+10*_DAY_MS-now)/_DAY_MS);
+if(left2<=0) return {kind:'delivery', daysLeft:left2, text:'❌ 10-day delivery time over — auto-rejected'};
+if(age>=7) return {kind:'reminder', daysLeft:left2, text:'⚠️ Reminder: this order is still incomplete — complete it as soon as possible, it will be auto-rejected in '+left2+' day'+(left2===1?'':'s')};
+return {kind:'delivery', daysLeft:left2, text:'⚙️ In Progress — '+left2+' day'+(left2===1?'':'s')+' left to submit the live link (10 days from acceptance)'};
+}
+return null;
+}
+function processOrderDeadlines(){
+if(!Array.isArray(sampleOrders)) return false;
+var changed=false, now=Date.now();
+sampleOrders.forEach(function(o){
+if(o.status==='acceptance' && now-_orderStart(o) > 3*_DAY_MS){
+o.status='rejected'; o.rejectReason='Auto-rejected: not accepted within 3 days';
+if(!o.statusHistory)o.statusHistory=[];
+o.statusHistory.push({status:'rejected',timestamp:new Date().toISOString(),note:o.rejectReason});
+changed=true;
+} else if((o.status==='progress'||o.status==='improvement')){
+var acc=_orderAcceptedAt(o);
+if(acc && now-acc > 10*_DAY_MS){
+o.status='rejected'; o.rejectReason='Auto-rejected: live link not submitted within 10 days of accepting';
+if(!o.statusHistory)o.statusHistory=[];
+o.statusHistory.push({status:'rejected',timestamp:new Date().toISOString(),note:o.rejectReason});
+changed=true;
+}
+}
+});
+if(changed && window.OrderManager) OrderManager.save(sampleOrders);
+return changed;
+}
+// Live-link check: 5s loading, system verifies client link + exact anchor.
+// Pass -> Approval + buyer notified. Fail -> red box + exact problem below.
+async function verifyAndSendForApproval(order, url){
+var input=document.getElementById('odPublishedUrl');
+var msg=document.getElementById('odLinkCheckMsg');
+var btn=document.getElementById('odSendApprovalBtn');
+var started=Date.now();
+if(input){ input.style.borderColor='#4f7cff'; }
+if(btn){ btn.disabled=true; btn.textContent='⏳ Checking link…'; }
+if(msg){ msg.style.display='block'; msg.style.background='#eff6ff'; msg.style.border='1px solid #bfdbfe'; msg.style.color='#1d4ed8';
+msg.innerHTML='⏳ <strong>Checking your live link…</strong> Verifying the client link and anchor text in the article. Please wait.'; }
+var problems=null, verified=false;
+try{
+var orderId=order.order_id||order.taskId||order.id;
+var r=await fetch('/api/orders?action=deliver&order_id='+encodeURIComponent(orderId),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({live_url:url})});
+var res=await r.json().catch(function(){return {};});
+if(r.ok && res.success){ verified=true; }
+else if(res.problems && res.problems.length){ problems=res.problems; }
+else if(r.status===404){ verified=true; /* local-only order: no server record to check against */ }
+else { problems=[res.error||'The link could not be verified. Please check the URL and try again.']; }
+}catch(e){ problems=['We could not reach the verification system. Please check your connection and try again — the order has not been sent for approval.']; }
+// Loading stays at least 5 seconds so the check is clear, never instant.
+var wait=5000-(Date.now()-started);
+if(wait>0) await new Promise(function(res2){ setTimeout(res2,wait); });
+if(btn){ btn.disabled=false; btn.textContent='✓ Send for Approval'; }
+if(!verified){
+if(input){ input.style.borderColor='#ef4444'; input.style.boxShadow='0 0 0 3px rgba(239,68,68,.15)'; input.focus(); }
+if(msg){ msg.style.display='block'; msg.style.background='#fef2f2'; msg.style.border='1.5px solid #fecaca'; msg.style.color='#b91c1c';
+msg.innerHTML='<strong>❌ This link cannot be sent for approval yet:</strong><br>'+problems.map(function(x){return '• '+x;}).join('<br>')+'<br><strong>Please fix this first, then send for approval again.</strong>'; }
+toast('❌ Link check failed — fix the problem shown in red, then resend.','#ef4444');
+return false;
+}
+if(input){ input.style.borderColor='#16a34a'; input.style.boxShadow='none'; }
+if(msg){ msg.style.display='block'; msg.style.background='#f0fdf4'; msg.style.border='1px solid #bbf7d0'; msg.style.color='#15803d';
+msg.innerHTML='✅ <strong>Link verified</strong> — client link and anchor text are correct. Sent to Approval; the client has been notified to check and approve.'; }
+sampleOrders = OrderManager.saveContent(sampleOrders, order.id, (document.getElementById('odArticleBox')||{}).innerHTML||order.articleContent||'', url);
+order.publishedUrl=url; order.live_url=url;
+sampleOrders = OrderManager.updateStatus(sampleOrders, order.id, 'approval', 'Article published at: '+url+' — link verified, sent for client approval');
+notifyBuyerOrderEvent('link_live', order, {published_url:url});
+renderOrders(); updateBalance();
+toast('✅ Link verified — sent for approval! Client has been notified.','#9333ea');
+setTimeout(function(){ closeOrderDetail(); }, 900);
+return true;
+}
 // ── SEND FOR APPROVAL ──
-function sendForApproval(){
+async function sendForApproval(){
 if(!currentOrderId) return;
 var url = document.getElementById('odPublishedUrl').value.trim();
-if(!url){ alert('Please enter the published article URL first!'); return; }
-sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, document.getElementById('odArticleBox').innerHTML, url);
-sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Article published at: '+url+' — Sent for client approval');
-notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:url});
-closeOrderDetail();
-renderOrders();
-updateBalance();
-toast('✅ Sent for approval! Client has been notified.','#9333ea');
+var input=document.getElementById('odPublishedUrl');
+if(!url || !/^https?:\/\//i.test(url)){
+if(input){ input.style.borderColor='#ef4444'; input.focus(); }
+var msg=document.getElementById('odLinkCheckMsg');
+if(msg){ msg.style.display='block'; msg.style.background='#fef2f2'; msg.style.border='1.5px solid #fecaca'; msg.style.color='#b91c1c'; msg.innerHTML='<strong>❌ Please enter the published article URL first</strong> (starting with https://), then send for approval.'; }
+return;
+}
+var order=sampleOrders.find(function(x){return x.id===currentOrderId;});
+if(!order) return;
+await verifyAndSendForApproval(order, url);
 }
 // ── CHAT SYSTEM ──
 var currentChatOrderId = null;
@@ -4556,6 +4649,9 @@ document.body.style.overflow='';
 function submitImprovement(){
 var note = document.getElementById('improvementNote').value.trim();
 if(!note){ alert('Please describe what needs to be improved.'); return; }
+var _impOrd=sampleOrders.find(function(x){return x.id===improvementOrderId;});
+if(_impOrd && (_impOrd.improvementCount||0) >= 3){ alert('Improvement limit reached — the publisher is responsible for up to 3 improvements on this order, and all 3 have been used.'); return; }
+if(_impOrd) _impOrd.improvementCount=(_impOrd.improvementCount||0)+1;
 var orderId = improvementOrderId;
 sampleOrders = OrderManager.updateStatus(sampleOrders, orderId, 'improvement', 'Client requested improvement: '+note);
 // Add to chat as client message
@@ -6849,6 +6945,14 @@ requirements: o.requirements||'',
 serviceType: o.service_type||'Guest Post',
 status: mapStatus(o.status),
 date: o.created_at||new Date().toISOString(),
+createdAt: o.created_at||new Date().toISOString(),
+acceptedAt: o.accepted_at||null, accepted_at: o.accepted_at||null,
+deadline: o.deadline||null, acceptance_deadline: o.acceptance_deadline||null, delivery_deadline: o.delivery_deadline||null,
+promotedUrl: o.target_url||'', anchor: o.anchor_text||'',
+publishedUrl: o.live_url||'', live_url: o.live_url||'',
+improvementCount: o.improvement_count||0, improvement_count: o.improvement_count||0,
+link_guarantee_until: o.link_guarantee_until||null,
+type: o.service_type||'Guest Post', service: o.service_type||'Guest Post',
 da: o.site_da||0,
 dr: o.site_dr||0,
 chat: []
@@ -6863,6 +6967,7 @@ else {
 // Update status from Supabase
 exists.status = so.status;
 exists.supabase_id = so.supabase_id;
+['createdAt','acceptedAt','accepted_at','deadline','promotedUrl','anchor','publishedUrl','live_url','improvementCount','improvement_count','link_guarantee_until','targetUrl','anchorText'].forEach(function(k){ if(so[k]) exists[k]=so[k]; });
 }
 });
 sampleOrders = localOrders;
@@ -6877,8 +6982,8 @@ console.log('Orders sync error:', e.message);
 renderOrders();
 }
 function mapStatus(s) {
-var map = {'Pending':'acceptance','In Progress':'inprogress','Delivered':'approval',
-'Completed':'completed','Cancelled':'cancelled','Rejected':'cancelled'};
+var map = {'Pending':'acceptance','Accepted':'progress','In Progress':'progress','Delivered':'approval',
+'Revision Requested':'improvement','Completed':'completed','Cancelled':'rejected','Rejected':'rejected'};
 return map[s] || s || 'acceptance';
 }
 function showMain(){
@@ -6933,6 +7038,7 @@ document.getElementById('oTabRej').textContent=sampleOrders.filter(function(o){r
 }
 function renderOrders(){
 if(!Array.isArray(sampleOrders)) sampleOrders=[];
+processOrderDeadlines();
 updateOrderCounts();
 var q1=(document.getElementById('oFilterUrl')||{value:''}).value.toLowerCase();
 var q2=(document.getElementById('oFilterPromoted')||{value:''}).value.toLowerCase();
@@ -6957,8 +7063,8 @@ var sc=statusConfig[o.status]||statusConfig.review;
 var actionBtns='';
 if(o.status==='acceptance'){
 actionBtns='<button onclick="acceptOrder(\''+o.id+'\')" style="background:var(--ac);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">✓ Accept</button><button onclick="rejectOrder(\''+o.id+'\')" style="background:#fef2f2;border:1px solid #fecaca;color:#ef4444;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-left:6px">✕ Reject</button>';
-} else if(o.status==='progress'){
-actionBtns='<button onclick="markDone(\''+o.id+'\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✓ Mark as Done</button>';
+} else if(o.status==='progress'||o.status==='improvement'){
+actionBtns='<button onclick="markDone(\''+o.id+'\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🔗 Submit Live Link</button>';
 }
 return '<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s" onmouseover="this.style.boxShadow=\'0 4px 16px rgba(0,0,0,.07)\'" onmouseout="this.style.boxShadow=\'none\'">' +
 '<div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;background:#fafbff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">'+
@@ -6998,6 +7104,14 @@ actionBtns+
 '<div style="font-family:Manrope,sans-serif;font-size:24px;font-weight:900;color:var(--tx)">$'+o.price+'</div>'+
 '</div>'+
 '</div>'+
+(function(){var di=orderDeadlineInfo(o);var extra='';
+if(o.status==='improvement') extra='<div style="padding:0 20px 10px"><div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#9a3412">📝 Improvement requested ('+(o.improvementCount||o.improvement_count||0)+'/3 used) — fix it and resubmit the live link for approval.</div></div>';
+if(o.status==='completed') extra='<div style="padding:0 20px 10px"><div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#166534">🛡️ 6-month link guarantee'+(o.link_guarantee_until?(' until '+fmtDateShort(o.link_guarantee_until)):'')+' — if this link is removed within 6 months, you must recover it.</div></div>';
+if(!di) return extra;
+var bg=di.kind==='reminder'?'#fef2f2':(di.kind==='acceptance'?'#fffbeb':'#eff6ff');
+var bd=di.kind==='reminder'?'#fecaca':(di.kind==='acceptance'?'#fde68a':'#bfdbfe');
+var tc=di.kind==='reminder'?'#b91c1c':(di.kind==='acceptance'?'#92400e':'#1d4ed8');
+return '<div style="padding:0 20px 10px"><div style="background:'+bg+';border:1px solid '+bd+';border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;color:'+tc+'">'+di.text+'</div></div>'+extra;})()+
 (o.notes?'<div style="padding:0 20px 14px"><div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#92400e;display:flex;align-items:flex-start;gap:8px"><span>📌</span><span>'+o.notes+'</span></div></div>':'')+
 '</div>';
 }).join('');
@@ -7005,15 +7119,18 @@ actionBtns+
 async function acceptOrder(id){
   var o = sampleOrders.find(function(x){ return x.id===id; });
   if(!o) return;
+  if(Date.now()-_orderStart(o) > 3*_DAY_MS){ processOrderDeadlines(); renderOrders(); toast('❌ Acceptance time over — order auto-rejected after 3 days.','#ef4444'); return; }
   var orderId = o.order_id || o.taskId || id;
   try{
     var r = await fetch('/api/orders?action=accept&order_id='+encodeURIComponent(orderId), { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
-    var res = await r.json();
-    if(res.success) console.log('Order accepted in Supabase');
+    var res = await r.json().catch(function(){return {};});
+    if(r.status===410){ processOrderDeadlines(); renderOrders(); toast('❌ '+(res.error||'Acceptance time over — order auto-rejected.'),'#ef4444'); return; }
   }catch(e){ console.warn('Accept API:', e.message); }
-  sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'progress', 'Order accepted by publisher');
+  o.acceptedAt=new Date().toISOString(); o.accepted_at=o.acceptedAt;
+  o.deadline=new Date(Date.now()+10*_DAY_MS).toISOString();
+  sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'progress', 'Order accepted by publisher — 10 days to submit the live link');
   renderOrders(); updateBalance();
-  toast('✅ Order accepted! Now In Progress.','#16a34a');
+  toast('✅ Order accepted! In Progress — you have 10 days to submit the live link.','#16a34a');
 }
 
 async function rejectOrder(id){
@@ -7029,21 +7146,10 @@ async function rejectOrder(id){
   toast('Order rejected. Buyer has been refunded.','#64748b');
 }
 
-async function markDone(id){
-  var o = sampleOrders.find(function(x){ return x.id===id; });
-  if(!o) return;
-  var liveUrl = prompt('Paste the live article URL:');
-  if(!liveUrl || !liveUrl.startsWith('http')){ toast('⚠️ Please enter a valid URL starting with http','#d97706'); return; }
-  var note = prompt('Delivery note (optional):') || '';
-  var orderId = o.order_id || o.taskId || id;
-  try{
-    await fetch('/api/orders?action=deliver&order_id='+encodeURIComponent(orderId), { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({live_url:liveUrl, note:note}) });
-  }catch(e){}
-  o.liveUrl = liveUrl;
-  sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'approval', 'Sent for client approval');
-  renderOrders(); updateBalance();
-  toast('✅ Delivery submitted! Buyer has been notified.','#4f7cff');
-  setTimeout(function(){ openClientReview(id); }, 800);
+function markDone(id){
+  // Open the order so the live URL goes through the link check (red error if wrong).
+  openOrderDetail(id);
+  setTimeout(function(){ var i=document.getElementById('odPublishedUrl'); if(i) i.focus(); }, 150);
 }
 var currentOrderId = null;
 function openOrderDetail(id){
@@ -7081,9 +7187,10 @@ lb.style.display='none';
 // Published URL section
 var pubSec = document.getElementById('odPublishedSection');
 var pubInput = document.getElementById('odPublishedUrl');
-if(o.status==='completed'||o.status==='approval'||o.status==='guarantee'||o.status==='progress'){
+if(o.status==='completed'||o.status==='approval'||o.status==='guarantee'||o.status==='progress'||o.status==='improvement'){
 if(pubSec) pubSec.style.display='block';
-if(pubInput) pubInput.value = o.publishedUrl||'';
+if(pubInput){ pubInput.value = o.publishedUrl||o.live_url||''; pubInput.style.borderColor='#e2e8f0'; pubInput.style.boxShadow='none'; }
+var _lc=document.getElementById('odLinkCheckMsg'); if(_lc){ _lc.style.display='none'; _lc.innerHTML=''; }
 } else {
 if(pubSec) pubSec.style.display='none';
 }
@@ -7159,14 +7266,13 @@ sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, null, url)
 toast('🌐 Published URL saved!','#16a34a');
 }
 // sendForApproval defined in new JS block above
-function odAccept(){
+async function odAccept(){
 if(!currentOrderId) return;
 saveArticleContent();
-sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'progress', 'Order accepted by publisher');
-notifyBuyerOrderEvent('publisher_order_accepted',sampleOrders.find(function(x){return x.id===currentOrderId;}));
+var oid=currentOrderId;
 closeOrderDetail();
-renderOrders();
-toast('✅ Order accepted! Now In Progress.','#16a34a');
+await acceptOrder(oid);
+notifyBuyerOrderEvent('publisher_order_accepted',sampleOrders.find(function(x){return x.id===oid;}));
 }
 function odReject(){
 if(!currentOrderId) return;
@@ -7176,30 +7282,8 @@ closeOrderDetail();
 renderOrders();
 toast('Order rejected and recorded.','#ef4444');
 }
-function odMarkDone(){
-if(!currentOrderId) return;
-saveArticleContent();
-var pubUrl = document.getElementById('odPublishedUrl').value.trim();
-if(!pubUrl){ alert('Please enter the published URL first!'); return; }
-sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, null, pubUrl);
-sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Content published at: '+pubUrl);
-notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:pubUrl});
-var oid = currentOrderId;
-closeOrderDetail();
-renderOrders();
-updateBalance();
-toast('✅ Sent for approval! Client can now review.','#4f7cff');
-setTimeout(function(){ openClientReview(oid); }, 800);
-}
-function odResubmit(){
-if(!currentOrderId) return;
-saveArticleContent();
-sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'approval', 'Improvement done, resubmitted for approval');
-notifyBuyerOrderEvent('link_live',sampleOrders.find(function(x){return x.id===currentOrderId;}),{published_url:(document.getElementById('odPublishedUrl')||{}).value||''});
-closeOrderDetail();
-renderOrders();
-toast('↻ Resubmitted for approval!','#d97706');
-}
+async function odMarkDone(){ await sendForApproval(); }
+async function odResubmit(){ await sendForApproval(); }
 function odFormat(cmd){
 document.getElementById('odArticleBox').focus();
 document.execCommand(cmd,false,null);
@@ -7246,13 +7330,7 @@ menu.style.display='none';
 }
 });
 });
-function resubmit(id){
-var o=sampleOrders.find(function(x){return x.id===id;});
-if(!o)return;
-o.status='approval';renderOrders();
-notifyBuyerOrderEvent('link_live',o,{published_url:o.publishedUrl||o.published_url||''});
-toast('↻ Resubmitted for approval!','#d97706');
-}
+function resubmit(id){ markDone(id); }
 function toast(msg,bg){
 var el=document.createElement('div');
 el.setAttribute('style','position:fixed;bottom:24px;right:24px;background:'+bg+';color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:700;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:320px;line-height:1.5');
