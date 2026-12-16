@@ -5452,7 +5452,7 @@ restoreBuyerState();
 <div id="signupModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:16px;overflow-y:auto" onclick="if(event.target===this)closeSignup()">
 <div style="background:#fff;border-radius:24px;width:420px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:30px 28px 24px;position:relative;box-shadow:0 40px 80px rgba(0,0,0,.3);box-sizing:border-box;margin:auto">
 <button onclick="closeSignup()" aria-label="Close" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:15px;color:#64748b;display:flex;align-items:center;justify-content:center">✕</button>
-<div style="text-align:center;margin-bottom:6px"><img src="/logo128.png" alt="Uplyncio" width="44" height="44" style="border-radius:11px"></div>
+<div style="text-align:center;margin-bottom:10px"><div style="display:inline-flex;align-items:center;gap:9px"><img src="/logo128.png" alt="Uplyncio" width="44" height="44" style="display:block;border-radius:11px"><span style="font-family:'Manrope',sans-serif;font-size:27px;font-weight:900;color:#fff;letter-spacing:-0.8px">Uplyncio</span></div></div>
 <h2 style="font-family:'Manrope',sans-serif;font-size:24px;font-weight:800;color:#0a1628;text-align:center;margin:0 0 6px;letter-spacing:-0.5px">Create Buyer Account</h2>
 <p style="text-align:center;font-size:13px;color:#718096;margin:0 0 20px">Enter your name, email and password — then verify the code sent to your email.</p>
 <label style="display:block;font-size:12.5px;font-weight:700;color:#374151;margin-bottom:4px">Full Name</label>
@@ -6338,7 +6338,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 </div>
 </div>
-<div id="siteFooter"><div class="upl-social-bar" aria-label="Uplyncio social accounts">
+<div id="siteFooter"><div class="upl-social-bar" aria-label="Uplyncio social accounts" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important;gap:9px!important;width:100%!important;max-width:100%!important;margin:0 auto!important;box-sizing:border-box!important;text-align:center!important">
 <a href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
 <a href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
 <a href="https://x.com/uplyncio" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3l-6.7 7.7L22 21h-6.2l-4.8-6.3L5.4 21h-3l7.2-8.2L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.1h1.7L7.4 4.8H5.6l11.1 14.3z"/></svg></a>
@@ -6484,7 +6484,7 @@ if(m){ m.style.display='flex'; m.onclick=function(e){if(e.target===m)m.style.dis
 }
 </script>
 <style>/* Lio bot above the fixed footer bar so Privacy/Contact stay visible */#ace-launcher{bottom:84px!important}#ace-box{bottom:156px!important}</style>
-<script>(function(){var done=false;function load(){if(done)return;done=true;var sc=document.createElement('script');sc.src='/chatbot.js?v=14';sc.defer=true;document.body.appendChild(sc);}['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if(document.readyState==='complete'){setTimeout(load,2500);}else{window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,2500);});}setTimeout(load,9000);})();</script>
+<script>(function(){var done=false;function load(){if(done)return;done=true;var sc=document.createElement('script');sc.src='/chatbot.js?v=15';sc.defer=true;document.body.appendChild(sc);}['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if(document.readyState==='complete'){setTimeout(load,2500);}else{window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:4000});else setTimeout(load,2500);});}setTimeout(load,9000);})();</script>
 
 <style>
 .bulk-btn{display:none}
@@ -7094,6 +7094,14 @@ function buyerSignupNext(){
 .add-cart-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important}
 .add-cart-btn .cart-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:18px!important;height:18px!important;flex:0 0 18px!important;color:#fff!important;line-height:0!important}
 .add-cart-btn .cart-svg{display:block!important;width:18px!important;height:18px!important;color:#fff!important}
+</style>
+<style id="upl-social-auth-size-2026-12-16e">
+/* Bilal: social icons horizontal left-right, dono sides se barabar center; login/signup cards baray */
+#siteFooter .upl-social-bar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important;gap:9px!important;width:100%!important;max-width:100%!important;margin:0 auto!important;box-sizing:border-box!important}
+#siteFooter .upl-social-bar a{margin:0!important;float:none!important}
+#loginModal>div,#signupModal>div{width:min(440px,calc(100vw - 20px))!important;max-width:440px!important;height:min(700px,calc(100dvh - 20px))!important;max-height:calc(100dvh - 20px)!important;padding:30px 26px 24px!important}
+#loginModal,#signupModal{padding:10px!important}
+@media(max-width:380px){#siteFooter .upl-social-bar{gap:6px!important}}
 </style>
 </body>
 </html>
