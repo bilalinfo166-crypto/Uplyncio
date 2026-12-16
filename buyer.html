@@ -485,17 +485,17 @@ function verifyResetCode(){
 var inp=document.getElementById('resetCodeInput');
 var code=inp?inp.value.replace(/[^0-9]/g,''):'';
 var err=document.getElementById('forgotError2');
-if(code.length!==6){if(err)err.textContent='Please enter the 6-digit code from your email.';return;}
+if(code.length!==6){if(inp)inp.classList.add('upl-code-bad','upl-shake');setTimeout(function(){document.getElementById('resetCodeInput').classList.remove('upl-shake');},350);if(err){err.textContent='❌ Please enter the full 6-digit code from your email.';err.style.color='#ef4444';err.style.fontWeight='700';}return;}
 if(err){err.textContent='Verifying code...';err.style.color='#94a3b8';}
 var btn=document.getElementById('forgotVerifyBtn');if(btn){btn.disabled=true;btn.textContent='Verifying...';}
 UplyncioAuth.verifyRecovery(window._resetEmail||'',code).then(function(res){
 if(btn){btn.disabled=false;btn.textContent='Verify Code →';}
 if(res.success){
 _forgotRecoveryToken=res.access_token;
-if(err)err.textContent='';
+if(inp)inp.classList.remove('upl-code-bad');if(err)err.textContent='';
 _forgotShowStep(3);
 setTimeout(function(){document.getElementById('newPass1').focus();},150);
-}else if(err){err.textContent=res.error||'Invalid code. Please try again.';err.style.color='#f87171';}
+}else{if(inp)inp.classList.add('upl-code-bad','upl-shake');setTimeout(function(){document.getElementById('resetCodeInput').classList.remove('upl-shake');},350);if(err){err.textContent='❌ Wrong code. Please check the 6-digit code in your email and try again.';err.style.color='#ef4444';err.style.fontWeight='700';}}
 }).catch(function(){
 if(btn){btn.disabled=false;btn.textContent='Verify Code →';}
 if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}
@@ -595,7 +595,7 @@ function completeSignupSocial(pr){ if(pr==='google') googleLogin(); else faceboo
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<style id="upl-pwd-popup-unify">/* Bilal 16Dec: password popups chota, round, homepage blur bg; login popup untouched */#forgotModal,#verifyModal{align-items:center!important;justify-content:center!important;background:rgba(15,23,42,.42)!important;backdrop-filter:blur(8px) saturate(1.15)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important}#forgotModal>div,#verifyModal>div{box-shadow:0 24px 60px rgba(15,23,42,.28)!important;border:1px solid rgba(226,232,240,.9)!important;width:360px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;border-radius:24px!important;box-sizing:border-box!important;margin:auto!important}#forgotModal>div{padding:22px 22px 20px!important;background:#fff!important}#verifyModal>div{padding:22px 22px 20px!important}#verifyModal .otp-box{width:42px!important;height:48px!important}</style>
+<style id="upl-pwd-popup-unify">/* Bilal 16Dec: password popups chota, round, homepage blur bg; login popup untouched */#forgotModal,#verifyModal{align-items:center!important;justify-content:center!important;background:rgba(15,23,42,.42)!important;backdrop-filter:blur(8px) saturate(1.15)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important}#forgotModal>div,#verifyModal>div{box-shadow:0 24px 60px rgba(15,23,42,.28)!important;border:1px solid rgba(226,232,240,.9)!important;width:360px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;border-radius:24px!important;box-sizing:border-box!important;margin:auto!important}#forgotModal>div{padding:22px 22px 20px!important;background:#fff!important}#verifyModal>div{padding:22px 22px 20px!important}#verifyModal .otp-box{width:42px!important;height:48px!important}/* Bilal 16Dec: dono popup ek size (fixed height) + galat code red box */#forgotModal>div,#forgotPwdModal>div,#verifyModal>div,#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{height:min(520px,calc(100dvh - 32px))!important}.upl-code-bad{border-color:#ef4444!important;background:#fef2f2!important;box-shadow:0 0 0 3px rgba(239,68,68,.18)!important;color:#b91c1c!important}@keyframes uplShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.upl-shake{animation:uplShake .3s ease}</style>
 </head>
 <body>
 <script>
@@ -5424,7 +5424,7 @@ if(nav && !nav.contains(e.target))closeAll();
 </div>
 <div id="forgotStep2" style="display:none">
 <div id="forgotCodeBox"></div>
-<input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);if(this.value.length===6)verifyResetCode()" onpaste="setTimeout(function(){var i=document.getElementById('resetCodeInput');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyResetCode();},50)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;font-size:22px;font-family:monospace;letter-spacing:8px;color:#0f172a;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
+<input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);this.classList.remove('upl-code-bad');var _e=document.getElementById('forgotError2');if(_e)_e.textContent='';if(this.value.length===6)verifyResetCode()" onpaste="setTimeout(function(){var i=document.getElementById('resetCodeInput');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyResetCode();},50)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;font-size:22px;font-family:monospace;letter-spacing:8px;color:#0f172a;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
 <button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
 <div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(1)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
