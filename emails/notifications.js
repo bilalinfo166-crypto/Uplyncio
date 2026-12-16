@@ -45,6 +45,15 @@ var THEMES={
  ownership_claim_approved:['🏆','#059669','#d97706','#ecfdf5','CLAIM APPROVED'],
  ownership_claim_rejected:['📋','#ea580c','#dc2626','#fff7ed','CLAIM UPDATE']
 };
+
+/* Bulk site notifications (Bilal 16 Dec 2026): 1-2 sites = alag email har site ki,
+   3+ sites ek saath hon to sirf EK combined email jis mein saari sites hon. */
+TEMPLATES.compete_lost_bulk=["{{count}} of your listings were taken over by lower prices","You lost {{count}} listings to competing publishers","Another publisher offered lower prices for these domains, so the listings below have moved to their account. This is one combined update for all of them — you can win any of them back any time by offering a price lower than the winning price.",[["Listings taken over","{{count}}"],["Sites (your price → winning price)","{{sites_list}}"]],"Compete again","https://uplyncio.com/publisher.html"];
+TEMPLATES.site_approved_bulk=["{{count}} of your sites are approved and live on Uplyncio","{{count}} sites approved 🎉","Great news — the sites below passed review and are now live in the Uplyncio marketplace. Buyers can now place orders for them. This is one combined update for all of them.",[["Sites approved","{{count}}"],["Sites (your price)","{{sites_list}}"],["Status","Live"]],"View publisher dashboard","https://uplyncio.com/publisher.html"];
+TEMPLATES.site_rejected_bulk=["Update on {{count}} of your site submissions","{{count}} sites not approved","The sites below could not be approved at this time. Please review the reasons, fix the issues, and submit again. This is one combined update for all of them.",[["Sites not approved","{{count}}"],["Sites (reason)","{{sites_list}}"]],"Fix and resubmit","https://uplyncio.com/publisher.html"];
+THEMES.compete_lost_bulk=['⚔️','#7c3aed','#db2777','#f5f3ff','PRICE UPDATE'];
+THEMES.site_approved_bulk=['🌐','#059669','#0ea5a4','#ecfdf5','SITES LIVE'];
+THEMES.site_rejected_bulk=['📝','#ea580c','#dc2626','#fff7ed','SITE REVIEW'];
 function themeFor(key){if(THEMES[key])return THEMES[key];if(key.indexOf('admin_')===0)return ['🛎️','#334155','#0ea5a4','#f1f5f9','ADMIN ALERT'];return ['🔔','#2563eb','#0ea5a4','#eff6ff','UPLYNIO UPDATE'];}
 function render(key,data){var t=TEMPLATES[key];if(!t)throw new Error('Unknown email template: '+key);data=Object.assign({},data||{});if(data.tracking_id||data.order_id){data.order_id=shortOrderId(String(data.tracking_id||'')+' '+String(data.order_id||''));data.tracking_id=data.order_id;}if(!data.name)data.name='there';
  var th=themeFor(key),emoji=th[0],c1=th[1],c2=th[2],soft=th[3],chip=th[4];
@@ -167,12 +176,61 @@ function render(key,data){var t=TEMPLATES[key];if(!t)throw new Error('Unknown em
  var text=emoji+' '+fill(t[1],data)+'\n\nHi '+data.name+',\n'+fill(t[2],data)+'\n\n'+t[3].map(function(r){return r[0]+': '+fill(r[1],data);}).join('\n')+stepsText+(typeof authText!=='undefined'?authText:'')+'\n\n'+ctaLabel+': '+url+'\n\nUplyncio · '+ADMIN+' · '+SITE;
  return {subject:subject,html:html,text:text};
 }
-function queue(key,to,data,meta){if(!to||String(to).indexOf('@')<1)return Promise.resolve(false);var m=render(key,data||{});
+function queueNow(key,to,data,meta){if(!to||String(to).indexOf('@')<1)return Promise.resolve(false);var m=render(key,data||{});
  var rec={to_email:to,subject:m.subject,html:m.html,summary:Object.assign({template:key,text:m.text},meta||{}),status:'pending'};
  try{var q=JSON.parse(localStorage.getItem('uplyncio_email_queue')||'[]');q.push(rec);localStorage.setItem('uplyncio_email_queue',JSON.stringify(q.slice(-50)));}catch(e){}
  var token='';try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
  var key2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
  return fetch('https://ridafwpazwqjhimecyyl.supabase.co/rest/v1/email_queue',{method:'POST',headers:{apikey:key2,Authorization:'Bearer '+(token||key2),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(rec)}).then(function(r){return r.ok;}).catch(function(){return false;});
+}
+
+/* ── Bulk batching: site notifications jo ek saath bulk mein fire hon
+   (compete transfer, bulk approve/reject) recipient+type ke hisaab se
+   jama hoti hain. 1-2 sites hon to har site ki alag email (pehle jaisi),
+   3+ hon to sirf EK combined email saari sites ke saath. Same site
+   dobara aaye to duplicate email nahi banti. ── */
+var BATCHABLE={compete_lost:'compete_lost_bulk',site_approved:'site_approved_bulk',site_rejected:'site_rejected_bulk'};
+var _batches={};
+function _batchLine(key,d){
+  var site=String((d&&d.site_url)||'—');
+  if(key==='compete_lost')return site+' ('+(d.your_price||'—')+' → '+(d.winning_price||'—')+')';
+  if(key==='site_approved')return site+(d.price&&d.price!=='—'?' ('+d.price+')':'');
+  if(key==='site_rejected')return site+(d.reason?' ('+d.reason+')':'');
+  return site;
+}
+function _flushBatch(id){
+  var b=_batches[id];if(!b)return;delete _batches[id];
+  clearTimeout(b.timer);clearTimeout(b.maxTimer);
+  var items=b.items;
+  if(items.length<=2){
+    items.forEach(function(it){it.resolve(queueNow(b.key,b.to,it.data,it.meta));});
+    return;
+  }
+  var lines=items.map(function(it){return _batchLine(b.key,it.data||{});});
+  var shown=lines.slice(0,300);
+  if(lines.length>shown.length)shown.push('…and '+(lines.length-shown.length)+' more — see your dashboard');
+  var first=items[0].data||{};
+  var data={name:first.name||'Publisher',count:String(items.length),sites_list:shown.join('  •  ')};
+  var meta=Object.assign({},items[0].meta||{},{bulk_count:items.length,bulk_sites:items.map(function(it){return String((it.data||{}).site_url||'');})});
+  var sent=queueNow(BATCHABLE[b.key],b.to,data,meta);
+  items.forEach(function(it){it.resolve(sent);});
+}
+function queue(key,to,data,meta){
+  if(!BATCHABLE[key]||typeof window==='undefined'||!to||String(to).indexOf('@')<1)return queueNow(key,to,data,meta);
+  var id=key+'|'+String(to).toLowerCase();
+  var b=_batches[id];
+  if(!b){b=_batches[id]={key:key,to:to,items:[],seen:{},timer:null,maxTimer:null};
+    b.maxTimer=setTimeout(function(){_flushBatch(id);},60000);}
+  var siteKey=String((data&&data.site_url)||'').toLowerCase();
+  return new Promise(function(resolve){
+    if(siteKey&&b.seen[siteKey]){ /* same site dobara: duplicate email nahi */
+      b.items[b.seen[siteKey]-1].data=data;resolve(true);return;
+    }
+    b.items.push({data:data||{},meta:meta,resolve:resolve});
+    if(siteKey)b.seen[siteKey]=b.items.length;
+    clearTimeout(b.timer);
+    b.timer=setTimeout(function(){_flushBatch(id);},8000);
+  });
 }
 function welcomeOnce(u){try{if(!u||!u.email)return Promise.resolve(false);var guard='uplyncio_welcome_sent_'+(u.id||u.email);try{if(localStorage.getItem(guard))return Promise.resolve(false);}catch(e){}
 var created=u.created_at?Date.parse(u.created_at):NaN;var fresh=isNaN(created)||(Date.now()-created<7*24*3600*1000);if(!fresh)return Promise.resolve(false);
