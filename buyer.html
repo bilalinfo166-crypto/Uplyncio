@@ -7313,5 +7313,38 @@ function buyerSignupNext(){
  .main-wrap #siteFooter .upl-licence-in-footer strong{color:#0a1628!important}
 }
 </style>
+<style id="upl-mobile-header-logo-fit-2026-12-16">
+/* Bilal 16Dec: mobile logged-in header mein logo hide/clip ho raha tha.
+   Logo bilkul chota nahi kiya — icon 30px aur text 20px waisa hi hai,
+   sirf right side (balance/Add Funds/bell/avatar) compact karke
+   poora header ek hi row mein fit kiya hai. Desktop untouched. */
+@media(max-width:768px){
+ .nav{padding:0 10px!important;gap:6px!important}
+ .nav-logo{flex:0 0 auto!important;flex-shrink:0!important;gap:8px!important;font-size:20px!important;overflow:visible!important}
+ .nav-logo svg{width:30px!important;height:32px!important;flex:0 0 30px!important}
+ .nav-logo .logo-txt{white-space:nowrap!important;overflow:visible!important}
+ .nav-right{flex:1 1 auto!important;min-width:0!important;gap:5px!important;justify-content:flex-end!important}
+ #userNav{gap:5px!important;min-width:0!important}
+ #userNav .bal-wrap{gap:5px!important;padding:3px 6px!important;flex:0 0 auto!important;min-width:0!important}
+ #userNav .bal-item{min-width:0!important}
+ #userNav .bal-lbl{font-size:8px!important;line-height:1.15!important}
+ #userNav .bal-val{font-size:11px!important;line-height:1.15!important;white-space:nowrap!important}
+ #userNav>.btn-accent{padding:8px 9px!important;font-size:12px!important;white-space:nowrap!important;flex:0 0 auto!important}
+ #buyerNotifBell{flex:0 0 auto!important}
+ #buyerNotifBell>div{width:30px!important;height:36px!important;font-size:15px!important}
+ #userNav .nav-avatar{width:30px!important;height:30px!important;flex:0 0 30px!important}
+}
+@media(max-width:399px){
+ .nav{padding:0 8px!important;gap:4px!important}
+ #userNav{gap:4px!important}
+ #userNav>.btn-accent{font-size:0!important;padding:8px 8px!important}
+ #userNav>.btn-accent::after{content:"+ Funds";font-size:11.5px!important;font-weight:700!important;color:#fff!important}
+}
+@media(max-width:374px){
+ #userNav .bal-wrap{gap:4px!important;padding:3px 5px!important}
+ #buyerNotifBell>div{width:28px!important}
+ #userNav .nav-avatar{width:28px!important;height:28px!important;flex-basis:28px!important}
+}
+</style>
 </body>
 </html>
