@@ -907,6 +907,15 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div onclick="closeBuyerMenu();openOrdersPage()" class="bmenu-item">
 <span>📦</span> My Orders
             </div>
+<div onclick="closeBuyerMenu();if(requireBuyerLogin())window.location.href='cart.html#saved'" class="bmenu-item">
+<span>❤️</span> Saved Sites
+            </div>
+<div onclick="closeBuyerMenu();openContentPurchase()" class="bmenu-item">
+<span>✍️</span> Order Content
+            </div>
+<div onclick="closeBuyerMenu();openCampaigns()" class="bmenu-item">
+<span>📊</span> Campaigns
+            </div>
 <div onclick="closeBuyerMenu();showBuyerSettings()" class="bmenu-item">
 <span>⚙️</span> Account Settings
             </div>
@@ -957,7 +966,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div class="sb-section-title">Categories</div>
 </div>
 <div class="sb-cat-list" id="catList"><div class="sb-cat-item" data-cat="Tech" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Tech</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Business" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Business</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="News" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>News</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Sports" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Sports</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Education" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Education</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Finance" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Finance</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Marketing" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Marketing</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Real Estate" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Real Estate</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Travel" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Travel</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Health" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Health</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="SaaS" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>SaaS</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Lifestyle" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Lifestyle</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Food" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Food</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Crypto" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Crypto</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Law" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Law</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="General" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>General</span><span class="sb-count">…</span></div></div>
-<a class="upl-sidebar-back-menu" href="/?home" aria-label="Back to main menu">&#8592; Back to Menu</a>
+<a class="upl-sidebar-back-menu" href="buyer.html" aria-label="Back to buyer menu">&#8592; Back to Menu</a>
 </aside>
 <div class="main-wrap"><div id="buyerMobileBar"><button type="button" aria-label="Open buyer menu" aria-expanded="false" onclick="toggleBuyerMobileMenu(this)">☰</button><div style="min-width:0"><strong>Buyer Menu</strong><br><span>All Sites · Orders · Saved · Campaigns</span></div></div><div id="buyerMobileOverlay" onclick="closeBuyerMobileMenu()"></div> <div style="padding:0 18px 0">
 <div class="bc" style="margin:10px 0 8px"><a href="/" style="color:#94a3b8;text-decoration:none;cursor:pointer">Home</a><span>&rsaquo;</span><span class="cu">Marketplace</span></div>
@@ -1194,7 +1203,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <a href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener" aria-label="Pinterest"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.6 19.3c-.1-.8-.2-2 .1-2.9l1.2-4.9s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.8 0-2.5-1.8-4.3-4.4-4.3a4.6 4.6 0 00-4.7 4.6c0 .9.3 1.9.8 2.4.1.1.1.2.1.3l-.3 1.1c0 .2-.2.2-.4.1-1.2-.6-2-2.3-2-3.8 0-3.1 2.2-5.9 6.5-5.9 3.4 0 6 2.4 6 5.7 0 3.4-2.1 6.1-5.1 6.1-1 0-1.9-.5-2.3-1.1l-.6 2.4c-.2.9-.8 2-1.3 2.6A10 10 0 1012 2z"/></svg></a>
 <a href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 3c.4 2 1.8 3.6 3.9 3.9v3c-1.5 0-2.9-.5-4-1.3v6.6a5.9 5.9 0 11-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.8 2.8 0 102 2.7V3h3z"/></svg></a>
 </div><div class="upl-footer-row">
-<a class="upl-footer-menu" href="/?home">☰ Menu</a>
+<a class="upl-footer-menu" href="buyer.html">☰ Menu</a>
 <div class="upl-pay"><span>VISA</span><span>Mastercard</span><span>Maestro</span><span>AMEX</span></div>
 <span class="upl-footer-mail">info@uplyncio.com</span>
 <nav class="upl-footer-links"><a href="terms.html">Terms</a><a href="marketplace-rules.html">Marketplace Rules</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></nav>
@@ -4263,6 +4272,7 @@ sessionStorage.setItem('buyer_page_state', JSON.stringify(state));
 }catch(e){}
 }
 function restoreBuyerState(){
+if(location.hash) return; // direct relevant page (hash) hamesha jeetega
 if(!isBuyerSignedIn()) return;
 try{
 var raw = sessionStorage.getItem('buyer_page_state');
@@ -8475,6 +8485,34 @@ document.addEventListener('click',function(e){
 },true);
 ensureContentPage();
 ensureCampaignsPage();
+/* Navigation seedha relevant page par — home/marketplace par nahi girna.
+   buyer.html#orders / #content / #campaigns / #balance / #settings /
+   #add-funds direct wahi page kholta hai (cart/saved se bhi). */
+function uplSetHash(h){ try{ history.replaceState(null,'',h?('#'+h):location.pathname+location.search); }catch(e){} }
+var _origOpenOrders=window.openOrdersPage, _origCloseOrders=window.closeOrdersPage;
+if(_origOpenOrders) window.openOrdersPage=function(){ closeContentPage(); closeCampaigns(); _origOpenOrders(); uplSetHash('orders'); };
+if(_origCloseOrders) window.closeOrdersPage=function(){ _origCloseOrders(); if(location.hash==='#orders') uplSetHash(''); };
+var _ocp=window.openContentPurchase;
+window.openContentPurchase=function(){ closeCampaigns(); if(_origCloseOrders) _origCloseOrders(); _ocp(); uplSetHash('content'); };
+var _occ=window.closeContentPage;
+window.closeContentPage=function(){ _occ(); if(location.hash==='#content') uplSetHash(''); };
+var _ocamp=window.openCampaigns;
+window.openCampaigns=function(){ _occ(); if(_origCloseOrders) _origCloseOrders(); _ocamp(); uplSetHash('campaigns'); };
+var _ocampClose=window.closeCampaigns;
+window.closeCampaigns=function(){ _ocampClose(); if(location.hash==='#campaigns') uplSetHash(''); };
+function uplOpenFromHash(){
+ var h=(location.hash||'').replace('#','').toLowerCase();
+ if(h==='orders') openOrdersPage();
+ else if(h==='content') openContentPurchase();
+ else if(h==='campaigns') openCampaigns();
+ else if(h==='balance'&&typeof openBalancePage==='function') openBalancePage();
+ else if(h==='settings'&&typeof showBuyerSettings==='function') showBuyerSettings();
+ else if(h==='add-funds'||h==='addfunds'){ if(typeof openAddFunds==='function') openAddFunds(); }
+ else if(h==='saved') window.location.href='cart.html#saved';
+}
+window.addEventListener('hashchange',uplOpenFromHash);
+if(location.hash){ try{ sessionStorage.removeItem('buyer_page_state'); }catch(e){} }
+if(location.hash) setTimeout(uplOpenFromHash,60);
 })();
 </script>
 
