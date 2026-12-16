@@ -123,7 +123,37 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 .uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
 .uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
 @media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
-</style></head>
+</style>
+<style id="buyer-mobile-menu-footer-2026-12-16">
+#buyerMobileFooter{display:none}
+@media(max-width:768px){
+ :root{--upl-buyer-footer-h:66px}
+ body{padding-bottom:calc(var(--upl-buyer-footer-h) + 14px)!important}
+ nav{padding:0 12px!important}
+ .tabs-wrap{padding:0 10px!important;overflow-x:auto!important;scrollbar-width:none!important}
+ .tab-btn{flex:0 0 auto!important;min-height:48px!important;padding:12px 16px!important}
+ .page{padding:12px 10px 24px!important}
+ .page-main,.page-side{min-width:0!important;width:100%!important}
+ .card,.saved-card,.sb-card,.empty{border:1px solid #dbe7f2!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(15,23,42,.08)!important;padding:14px!important;margin:0 0 12px!important;background:linear-gradient(180deg,#fff,#fbfdff)!important;overflow-wrap:anywhere!important}
+ .card,.saved-card{align-items:flex-start!important;flex-wrap:wrap!important}
+ .card-body{flex:1 1 180px!important;min-width:0!important}
+ .card-title{overflow-wrap:anywhere!important}
+ .card-meta{flex-wrap:wrap!important}
+ .card-price{margin-left:auto!important}
+ .card-del{width:44px!important;height:44px!important;flex:0 0 44px!important}
+ .btn-browse,.btn-checkout,button{min-height:44px!important}
+ .uplh-footer{display:none!important}
+ #buyerMobileFooter{position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:var(--upl-buyer-footer-h)!important;z-index:10070!important;display:flex!important;align-items:stretch!important;background:rgba(255,255,255,.98)!important;border-top:1px solid #dbe7f2!important;box-shadow:0 -8px 24px rgba(15,23,42,.10)!important;padding:0 8px calc(env(safe-area-inset-bottom,0px))!important;font-family:inherit!important;overflow:hidden!important}
+ #buyerMobileFooter>a{flex:0 0 auto;max-width:82px;display:flex;align-items:center;gap:5px;padding:8px;font-size:11px;line-height:1.15;font-weight:600;color:#64748b;text-decoration:none;border-right:1px solid #e2e8f0}
+ #buyerMobileFooter>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px 6px 8px}
+ #buyerMobileFooter .pay{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+ #buyerMobileFooter .pay span{font-size:9px;font-weight:700;background:#fff;border:1px solid #e2e8f0;border-radius:5px;padding:2px 6px;color:#64748b;white-space:nowrap}
+ #buyerMobileFooter .links{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+ #buyerMobileFooter .links a{font-size:11px;line-height:1.2;color:#64748b;text-decoration:none;padding:3px 0}
+ #ace-btn,.ace-btn{bottom:calc(var(--upl-buyer-footer-h) + 12px)!important}
+}
+</style>
+</head>
 <body>
 <nav class="uplh-nav" role="navigation" aria-label="Main navigation">
 <a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
@@ -462,5 +492,5 @@ try{
 .uplh-fbot p,.uplh-fextra{font-size:12px!important}
 }
 </style>
-</body>
+<div id="buyerMobileFooter"><a href="/?home"><span>←</span> Back to Main Site</a><div><div class="pay"><span>VISA</span><span>Mastercard</span><span>Maestro</span><span>AMEX</span></div><div class="links"><a href="terms.html">Terms</a><a href="marketplace-rules.html">Marketplace Rules</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></div></div></body>
 </html>
