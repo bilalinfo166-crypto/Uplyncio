@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Uplyncio Admin — Control Room</title>
+<script src="/order-id.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <style>
 :root{--bg:#050d1d;--bg2:#081426;--panel:#0a1a33;--panel2:#0d2142;--line:rgba(45,212,191,.16);--teal:#14e0c8;--teal2:#0bbfa8;--text:#e8f1fb;--muted:#8fa8c4;--amber:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa}
@@ -214,7 +215,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
         <div class="panel"><h2>👥 Community</h2><div class="psub">Buyers vs publishers</div><div id="userBars"><div class="empty">Loading…</div></div></div>
       </div>
       <div class="grid2">
-        <div class="panel"><h2>🛎️ Latest orders</h2><div class="psub">Newest first, with tracking IDs</div><div id="ovOrders"><div class="empty">Loading…</div></div></div>
+        <div class="panel"><h2>🛎️ Latest orders</h2><div class="psub">Newest first, with Order IDs (UPL-2026-…)</div><div id="ovOrders"><div class="empty">Loading…</div></div></div>
         <div class="panel"><h2>⚡ Recent activity</h2><div class="psub">Latest signups &amp; site submissions</div><div id="ovActivity"><div class="empty">Loading…</div></div></div>
       </div>
     </section>
@@ -222,12 +223,12 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <!-- ORDERS -->
     <section class="page" id="page-orders">
       <div class="panel">
-        <h2>🛎️ All orders</h2><div class="psub">Search by tracking ID (UPL-2026-…), site, buyer or publisher email.</div>
+        <h2>🛎️ All orders</h2><div class="psub">Search by Order ID (UPL-2026-…), site, buyer or publisher email.</div>
         <div class="searchRow">
-          <input id="ordSearch" placeholder="🔎 Search tracking ID, site or email…" oninput="renderOrders()">
+          <input id="ordSearch" placeholder="🔎 Search Order ID, site or email…" oninput="renderOrders()">
           <select id="ordStatus" onchange="renderOrders()"><option value="">All statuses</option></select>
         </div>
-        <div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Date</th><th>Link</th></tr></thead><tbody id="ordTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
+        <div class="tblWrap"><table><thead><tr><th>Order ID</th><th>Site</th><th>Buyer</th><th>Publisher</th><th>Amount</th><th>Status</th><th>Date</th><th>Link</th></tr></thead><tbody id="ordTbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
       </div>
       </div>
       <div class="panel" style="margin-top:16px">
@@ -416,7 +417,7 @@ function enterApp(){
  document.getElementById('whoEmail').textContent=session.email;
  loadAll();
 }
-var TITLES={overview:['📊 Overview','Everything on Uplyncio, live in one place.'],orders:['🛎️ Orders','Every order with its tracking ID.'],sites:['🌐 Sites','Moderate publisher site listings.'],users:['👥 All Users','Buyers and publishers together.'],buyers:['🛒 Buyers','Har buyer ka pura record — click karke kholo.'],publishers:['📰 Publishers','Har publisher ka pura record — click karke kholo.'],claims:['🏷️ Ownership Claims','Real owners claiming their sites.'],withdraw:['💰 Withdrawals','Publisher payout requests.'],emailq:['✉️ Email Queue','Notification email status.'],activity:['⚡ Activity','Latest happenings across Uplyncio.']};
+var TITLES={overview:['📊 Overview','Everything on Uplyncio, live in one place.'],orders:['🛎️ Orders','Every order with its one Order ID (UPL-2026-…).'],sites:['🌐 Sites','Moderate publisher site listings.'],users:['👥 All Users','Buyers and publishers together.'],buyers:['🛒 Buyers','Har buyer ka pura record — click karke kholo.'],publishers:['📰 Publishers','Har publisher ka pura record — click karke kholo.'],claims:['🏷️ Ownership Claims','Real owners claiming their sites.'],withdraw:['💰 Withdrawals','Publisher payout requests.'],emailq:['✉️ Email Queue','Notification email status.'],activity:['⚡ Activity','Latest happenings across Uplyncio.']};
 function showPage(p,el){
  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on')});
  document.getElementById('page-'+p).classList.add('on');
@@ -474,7 +475,7 @@ function renderOvOrders(){
  var box=document.getElementById('ovOrders');
  if(!D.orders.length){box.innerHTML='<div class="empty"><span class="big">🛎️</span>No orders yet.<br>New orders will appear here the moment a buyer checks out.</div>';return}
  box.innerHTML=D.orders.slice(0,6).map(function(o){
-  return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(o.tracking_id||o.order_id||'Order')+'</b> · '+esc(o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
+  return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'Order'))+'</b> · '+esc(o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
 }
 async function loadOrders(){
  try{var o=await q('orders?select=*&order=created_at.desc&limit=500');D.orders=Array.isArray(o)?o:[]}
@@ -492,9 +493,9 @@ function renderOrders(){
   if(st&&o.status!==st)return false;
   if(!s)return true;
   return JSON.stringify(o).toLowerCase().indexOf(s)>=0});
- if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their tracking ID.')+'</td></tr>';return}
+ if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their Order ID (UPL-2026-…).')+'</td></tr>';return}
  tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr>'+
-  '<td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td>'+
+  '<td><b style="color:var(--teal)">'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'—'))+'</b></td>'+
   '<td>'+esc(o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
   '<td>'+esc(o.buyer_email||o.buyer||'—')+'</td>'+
   '<td>'+esc(o.publisher_email||o.publisher||'—')+'</td>'+
@@ -610,7 +611,7 @@ async function moderate(id,status,btn){
 async function flagLinkRemoved(orderId,btn){
  var o=(D.orders||[]).filter(function(x){return String(x.id)===String(orderId)})[0];
  if(!o){toast('⚠️ Order nahi mila');return}
- var ref=o.tracking_id||o.order_id||o.id;
+ var ref=window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||o.id);
  var amount=Number(o.publisher_price!=null?o.publisher_price:(o.price!=null?o.price:ordAmount(o)))||0;
  var email=String(o.publisher_email||o.publisher||'').toLowerCase();
  if(!confirm('Order '+ref+' ka link removed mark karun?\nPublisher ('+(email||'—')+') ko bell + email jayegi. 3 din mein link live na hua to $'+amount.toFixed(2)+' balance se cut jayega.'))return;
@@ -757,7 +758,7 @@ async function loadEmailQ(){
 async function renderActivity(){
  var items=[];
  D.users.slice(0,15).forEach(function(u){items.push({ic:u.role==='publisher'?'📰':'🛒',t:'<b>'+esc(u.name||u.email)+'</b> joined as '+esc(u.role),w:u.created_at})});
- D.orders.slice(0,15).forEach(function(o){items.push({ic:'🛎️',t:'Order <b>'+esc(o.tracking_id||o.order_id||'')+'</b> · '+esc(o.site_domain||o.domain||'')+' · '+money(ordAmount(o)),w:o.created_at})});
+ D.orders.slice(0,15).forEach(function(o){items.push({ic:'🛎️',t:'Order <b>'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||''))+'</b> · '+esc(o.site_domain||o.domain||'')+' · '+money(ordAmount(o)),w:o.created_at})});
  try{
   var sites=await q('publisher_sites?select=domain,status,price,created_at&order=created_at.desc&limit=15');
   sites.forEach(function(s){items.push({ic:'🌐',t:'Site <b>'+esc(s.domain)+'</b> submitted · '+money(s.price)+' · '+esc(s.status),w:s.created_at})});
@@ -818,8 +819,8 @@ function topSites(orders){
  return Object.values(m).sort(function(a,b){return b.n-a.n||b.sum-a.sum}).slice(0,8)}
 function ordersTable(orders,otherKey,otherLbl){
  if(!orders.length)return '<div class="empty"><span class="big">🛎️</span>No orders yet — abhi koi order record nahi.</div>';
- return '<div class="tblWrap"><table><thead><tr><th>Tracking ID</th><th>Site</th><th>'+otherLbl+'</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'
-  +orders.slice(0,50).map(function(o){return '<tr><td><b style="color:var(--teal)">'+esc(o.tracking_id||o.order_id||'—')+'</b></td><td>'+esc(ordDomain(o))+'</td><td>'+esc(o[otherKey]||'—')+'</td><td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('')
+ return '<div class="tblWrap"><table><thead><tr><th>Order ID</th><th>Site</th><th>'+otherLbl+'</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'
+  +orders.slice(0,50).map(function(o){return '<tr><td><b style="color:var(--teal)">'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'—'))+'</b></td><td>'+esc(ordDomain(o))+'</td><td>'+esc(o[otherKey]||'—')+'</td><td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td></tr>'}).join('')
   +'</tbody></table></div>'+(orders.length>50?'<div class="psub" style="margin-top:8px">Latest 50 of '+fmt(orders.length)+' orders dikh rahe hain.</div>':'')}
 async function openDetail(email){
  var wrap=document.getElementById('drawerWrap'),dr=document.getElementById('drawer');
