@@ -2934,15 +2934,22 @@ try{ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders.slice(0,
 
 // Summary cards: total / running / live / rejected
 var total=orders.length;
+var pending=orders.filter(function(o){return _ordStatus(o)==='Pending';}).length;
 var running=orders.filter(_ordIsRunning).length;
+var improvement=orders.filter(function(o){return _ordStatus(o)==='Revision Requested';}).length;
 var live=orders.filter(_ordIsLive).length;
-var rejected=orders.filter(function(o){return _ordStatus(o)==='Rejected';}).length;
+var completed=orders.filter(function(o){return _ordStatus(o)==='Completed';}).length;
+var rejected=orders.filter(function(o){return ['Rejected','Cancelled'].indexOf(_ordStatus(o))>=0;}).length;
+function _ordStat(filter,cls,icon,num,label){return '<button class="ord-stat '+cls+(_ordersFilter===filter?' active':'')+'" onclick="filterOrders(this,\''+filter+'\')" aria-pressed="'+(_ordersFilter===filter)+'"><div class="ic">'+icon+'</div><div class="num">'+num+'</div><div class="lbl">'+label+'</div></button>';}
 var statsEl=document.getElementById('ordersStats');
 if(statsEl) statsEl.innerHTML=
- '<button class="ord-stat total" onclick="filterOrders(this,\'all\')"><div class="ic">🧾</div><div class="num">'+total+'</div><div class="lbl">Total Orders</div></button>'
-+'<button class="ord-stat running" onclick="filterOrders(this,\'running\')"><div class="ic">⚙️</div><div class="num">'+running+'</div><div class="lbl">Running</div></button>'
-+'<button class="ord-stat live" onclick="filterOrders(this,\'live\')"><div class="ic">🚀</div><div class="num">'+live+'</div><div class="lbl">Live</div></button>'
-+'<button class="ord-stat rejected" onclick="filterOrders(this,\'Rejected\')"><div class="ic">❌</div><div class="num">'+rejected+'</div><div class="lbl">Rejected</div></button>';
+ _ordStat('all','total','🧾',total,'Total Orders')
++_ordStat('Pending','pending','⏳',pending,'Pending')
++_ordStat('running','running','⚙️',running,'Running')
++_ordStat('Revision Requested','improvement','📝',improvement,'Improvement')
++_ordStat('live','live','🚀',live,'Live')
++_ordStat('Completed','completed','✅',completed,'Completed')
++_ordStat('Rejected','rejected','❌',rejected,'Rejected');
 
 // Filter tabs with counts
 var tabs=[['all','All'],['Pending','⏳ Acceptance'],['In Progress','⚙️ In Progress'],['Delivered','✋ Approval'],['Revision Requested','📝 Improvement'],['Completed','✅ Completed'],['Rejected','❌ Rejected']];
@@ -7485,6 +7492,52 @@ function buyerSignupNext(){
  #addFundsModal .af-method{font-size:12.5px!important;min-height:50px!important}
  #userNav .bal-wrap,#userNav>.btn-accent,#buyerNotifBell>div,#userNav .nav-avatar{height:36px!important}
  #buyerNotifBell>div,#userNav .nav-avatar{width:36px!important;flex-basis:36px!important}
+}
+</style>
+
+<style id="upl-buyer-orders-desktop-side-menu-2026-12-16">
+/* Bilal 16Dec: laptop My Orders mobile jaisa khoobsurat; desktop side menu,
+   mobile par bhi wahi order menu upar compact cards/tabs mein. */
+#ordersModal .ord-stat.pending{border-top:4px solid #f59e0b}
+#ordersModal .ord-stat.improvement{border-top:4px solid #8b5cf6}
+#ordersModal .ord-stat.completed{border-top:4px solid #16a34a}
+#ordersModal .ord-stat.active{border-color:#4f7cff!important;background:linear-gradient(135deg,#eef4ff,#ecfdf5)!important;box-shadow:0 10px 24px rgba(79,124,255,.20)!important}
+@media(min-width:769px){
+ #ordersModal{padding:18px!important;align-items:center!important;justify-content:center!important}
+ #ordersModal .ord-sheet{display:grid!important;grid-template-columns:292px minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;width:min(1240px,96vw)!important;max-width:1240px!important;height:calc(100dvh - 36px)!important;max-height:calc(100dvh - 36px)!important;margin:auto!important;border-radius:28px!important;overflow:hidden!important}
+ #ordersModal .ord-head{grid-column:1/-1!important;grid-row:1!important;padding:22px 26px 18px!important}
+ #ordersModal .ord-title{font-size:28px!important}
+ #ordersModal .ord-sub{font-size:13px!important}
+ #ordersModal .ord-stats{grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:18px 16px 10px!important;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.28))!important;border-right:1px solid #dbe7f2!important;align-content:start!important}
+ #ordersModal .ord-stat{min-height:92px!important;padding:13px 7px 11px!important;border-radius:19px!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}
+ #ordersModal .ord-stat:hover{transform:translateY(-2px)!important;border-color:#93c5fd!important;box-shadow:0 12px 26px rgba(15,50,100,.12)!important}
+ #ordersModal .ord-stat.total{grid-column:1/-1!important;min-height:104px!important;background:linear-gradient(135deg,#0b1f3f,#123a72 58%,#0d766e)!important;border-color:transparent!important;color:#fff!important}
+ #ordersModal .ord-stat.total .num{color:#fff!important;font-size:34px!important}
+ #ordersModal .ord-stat.total .lbl{color:#bfdbfe!important}
+ #ordersModal .ord-stat .num{font-size:27px!important}
+ #ordersModal .ord-tabs{grid-column:1!important;grid-row:3!important;display:flex!important;flex-direction:column!important;gap:8px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 16px 18px!important;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.58))!important;border-right:1px solid #dbe7f2!important;scrollbar-width:thin!important}
+ #ordersModal .ord-tab{width:100%!important;min-height:46px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;text-align:left!important;padding:11px 14px!important;border-radius:15px!important;font-size:13px!important}
+ #ordersModal .ord-tab .cnt{margin-left:auto!important}
+ #ordersModal .ord-search{grid-column:2!important;grid-row:2!important;padding:18px 20px 10px!important;align-self:center!important}
+ #ordersModal .ord-search input{min-height:52px!important;border-radius:16px!important;padding:13px 16px!important;background:#fff!important;box-shadow:0 8px 22px rgba(15,50,100,.06)!important}
+ #ordersList{grid-column:2!important;grid-row:3!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px 20px 20px!important;scrollbar-width:thin!important}
+ #ordersModal .ord-card{border-radius:22px!important;padding:19px 20px 18px 23px!important;margin-bottom:14px!important}
+ #ordersModal .ord-site{font-size:19px!important}
+ #ordersModal .ord-price{font-size:25px!important}
+}
+@media(max-width:768px){
+ /* Mobile order menu: total/pending/running/improvement/live/completed/rejected
+    sab ek compact 3-column menu mein, neeche status tabs scrollable. */
+ #ordersModal .ord-stats{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:13px 11px 2px!important}
+ #ordersModal .ord-stat{min-height:78px!important;padding:10px 4px 8px!important;border-radius:16px!important}
+ #ordersModal .ord-stat .ic{font-size:17px!important}
+ #ordersModal .ord-stat .num{font-size:21px!important}
+ #ordersModal .ord-stat .lbl{font-size:8.5px!important;letter-spacing:.02em!important}
+ #ordersModal .ord-tabs{padding:12px 11px 3px!important}
+}
+@media(max-width:374px){
+ #ordersModal .ord-stats{gap:6px!important;padding-left:8px!important;padding-right:8px!important}
+ #ordersModal .ord-stat .lbl{font-size:8px!important}
 }
 </style>
 </body>
