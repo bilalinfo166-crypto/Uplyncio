@@ -876,7 +876,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div style="width:1px;height:18px;background:#e2e8f0"></div>
 <div class="bal-item"><div class="bal-lbl">Reserved</div><div class="bal-val">$0.00</div></div>
 </div>
-<button class="nav-btn btn-accent" onclick="openAddFunds()">+ Add Funds</button>
+<button class="nav-btn btn-accent" onclick="openAddFunds()"><span class="af-full">+ Add Funds</span><span class="af-short">+ Funds</span></button>
 <div style="position:relative;cursor:pointer" id="buyerNotifBell" onclick="toggleBuyerNotifPanel()" title="Notifications">
 <div style="width:36px;height:36px;border-radius:9px;background:#f8faff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .15s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8faff'">🔔</div>
 <span id="buyerNotifDot" style="display:none;position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;font-family:Arial,sans-serif;font-size:9px;font-weight:700;color:#fff;text-align:center;line-height:14px"></span>
@@ -2835,6 +2835,8 @@ modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:10080;align-i
 modal.innerHTML = '<div class="ord-sheet">'
 + '<div class="ord-head"><div><div class="ord-title">📦 My Orders</div><div class="ord-sub">Track every order — running, live, completed and rejected</div></div>'
 + '<button class="ord-close" onclick="closeOrdersPage()" aria-label="Close orders">✕</button></div>'
++ '<div class="ord-menubar"><button type="button" class="ord-menu-btn" aria-label="Open menu" aria-expanded="false" onclick="toggleOrdersMenu(this)">\u2630</button><div class="ord-menu-title"><strong>Menu</strong><span>\ud83d\udce6 My Orders \u00b7 All options</span></div><button type="button" class="ord-menu-close" onclick="closeOrdersPage()" aria-label="Close orders">\u2715</button></div>'
++ '<div class="ord-navopts" aria-label="Buyer menu options"><button type="button" onclick="ordersNavGo(\'sites\')">\ud83c\udf10 All Sites</button><button type="button" class="active" onclick="toggleOrdersMenu()">\ud83d\udce6 My Orders</button><button type="button" onclick="ordersNavGo(\'saved\')">\u2764\ufe0f Saved Sites</button><button type="button" onclick="ordersNavGo(\'content\')">\u270d\ufe0f Order Content</button><button type="button" onclick="ordersNavGo(\'campaigns\')">\ud83d\udcca Campaigns</button></div>'
 + '<div class="ord-stats" id="ordersStats"></div>'
 + '<div class="ord-tabs" id="ordersTabs"></div>'
 + '<div class="ord-search"><input id="ordersSearch" type="text" placeholder="🔍 Search by Order ID (UPL-2026-…) or site" oninput="renderOrders()"></div>'
@@ -2843,11 +2845,16 @@ modal.innerHTML = '<div class="ord-sheet">'
 document.body.appendChild(modal);
 modal.addEventListener('click',function(e){ if(e.target===modal) closeOrdersPage(); });
 }
+if(!modal.querySelector('.ord-menubar')){ modal.remove(); return openOrdersPage(); }
+var _ordSheet=modal.querySelector('.ord-sheet'); if(_ordSheet) _ordSheet.classList.remove('menu-open');
+document.body.classList.add('upl-orders-open');
 modal.style.display='flex';
 document.body.style.overflow='hidden';
 renderOrders();
 }
 function closeOrdersPage(){
+document.body.classList.remove('upl-orders-open');
+var _cs=document.querySelector('#ordersModal .ord-sheet'); if(_cs) _cs.classList.remove('menu-open');
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='block';
 saveBuyerState('browse');
 var modal=document.getElementById('ordersModal');
@@ -2856,7 +2863,22 @@ document.body.style.overflow='';
 }
 function filterOrders(btn, status){
 _ordersFilter = status;
+var _fs=document.querySelector('#ordersModal .ord-sheet'); if(_fs) _fs.classList.remove('menu-open');
 renderOrders();
+}
+function toggleOrdersMenu(btn){
+var sheet=document.querySelector('#ordersModal .ord-sheet'); if(!sheet) return;
+var open=!sheet.classList.contains('menu-open');
+sheet.classList.toggle('menu-open',open);
+var b=(btn&&btn.classList&&btn.classList.contains('ord-menu-btn'))?btn:sheet.querySelector('.ord-menu-btn');
+if(b) b.setAttribute('aria-expanded',open?'true':'false');
+}
+function ordersNavGo(where){
+var sheet=document.querySelector('#ordersModal .ord-sheet'); if(sheet) sheet.classList.remove('menu-open');
+if(where==='sites'){ closeOrdersPage(); }
+else if(where==='saved'){ if(requireBuyerLogin()) window.location.href='cart.html#saved'; }
+else if(where==='content'){ closeOrdersPage(); if(typeof openContentPurchase==='function') openContentPurchase(); }
+else if(where==='campaigns'){ closeOrdersPage(); if(typeof openCampaigns==='function') openCampaigns(); }
 }
 function _ordEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function _ordStatus(o){
@@ -4241,7 +4263,11 @@ setTimeout(function(){ showBuyerSettings(); }, 300);
 } else if(page === 'cart'){
 setTimeout(function(){ window.location.href='cart.html'; }, 100);
 } else if(page === 'orders'){
-setTimeout(function(){ showMyOrders(); }, 300);
+setTimeout(function(){ openOrdersPage(); }, 300);
+} else if(page === 'content'){
+setTimeout(function(){ openContentPurchase(); }, 300);
+} else if(page === 'campaigns'){
+setTimeout(function(){ openCampaigns(); }, 300);
 }
 }catch(e){}
 }
@@ -7671,5 +7697,119 @@ function buyerSignupNext(){
  #ordersModal .ord-card:hover{transform:none!important}
 }
 </style>
+
+<style id="upl-orders-header-menu-2026-12-16">
+/* Bilal 16Dec: My Orders mein pehle buyer wala header, phir niche menu button,
+   saaray options menu ke andar show honge. Desktop side menu waisa hi. */
+body.upl-orders-open .nav{z-index:10090!important}
+#ordersModal{top:54px!important}
+#ordersModal .ord-menubar,#ordersModal .ord-navopts{display:none}
+@media(min-width:769px){
+ #ordersModal .ord-sheet{height:calc(100dvh - 90px)!important;max-height:calc(100dvh - 90px)!important}
+}
+@media(min-width:769px) and (max-width:1100px){
+ #ordersModal .ord-sheet{height:calc(100dvh - 78px)!important;max-height:calc(100dvh - 78px)!important}
+}
+@media(max-width:768px){
+ #ordersModal{padding:0!important;align-items:stretch!important;background:#eef2f7!important;overflow-anchor:none!important}
+ #ordersModal .ord-sheet{display:block!important;width:100%!important;max-width:100%!important;min-height:calc(100dvh - 54px)!important;border-radius:0!important;margin:0!important;overflow:visible!important}
+ #ordersModal .ord-head{display:none!important}
+ #ordersModal .ord-menubar{display:flex;flex:0 0 auto;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #dbe7f2;padding:8px 10px}
+ #ordersModal .ord-menu-btn{width:46px;height:46px;flex:0 0 46px;border:1px solid #c7d7ff;border-radius:13px;background:linear-gradient(135deg,#eef4ff,#eafaf5);color:#0f172a;font-size:24px;line-height:1;cursor:pointer;font-family:inherit}
+ #ordersModal .ord-menu-title{flex:1;min-width:0;display:flex;flex-direction:column}
+ #ordersModal .ord-menu-title strong{font-size:15px;color:#0f172a;line-height:1.25}
+ #ordersModal .ord-menu-title span{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #ordersModal .ord-menu-close{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid #dbe7f2;background:#fff;color:#334155;font-size:16px;cursor:pointer;font-family:inherit}
+ /* Saaray options sirf menu khulne par show honge */
+ #ordersModal .ord-navopts,#ordersModal .ord-stats,#ordersModal .ord-tabs{display:none!important}
+ #ordersModal .ord-sheet.menu-open .ord-navopts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:12px 11px 2px}
+ #ordersModal .ord-navopts button{min-height:48px;border:1px solid #dbe7f2;background:#fff;border-radius:14px;font-family:inherit;font-size:13.5px;font-weight:700;color:#0f172a;cursor:pointer;text-align:left;padding:10px 12px}
+ #ordersModal .ord-navopts button.active{border-color:#4f7cff;background:linear-gradient(135deg,#eef4ff,#ecfdf5)}
+ #ordersModal .ord-sheet.menu-open .ord-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:12px 11px 2px!important}
+ #ordersModal .ord-sheet.menu-open .ord-tabs{display:flex!important;flex-wrap:wrap;gap:7px;padding:12px 11px 8px!important;overflow:visible!important}
+ #ordersModal .ord-search{padding:12px 11px 2px!important}
+ #ordersList{padding:12px 11px 24px!important}
+}
+#userNav>.btn-accent .af-short{display:none}
+@media(max-width:399px){
+ #userNav>.btn-accent{font-size:11.5px!important}
+ #userNav>.btn-accent::after{content:none!important}
+ #userNav>.btn-accent .af-full{display:none!important}
+ #userNav>.btn-accent .af-short{display:inline!important}
+}
+</style>
+
+<style id="upl-buyer-desktop-same-header-footer-2026-12-16">
+/* Bilal 16Dec desktop: buyer header upar, side menu apni jagah, filters apni
+   jagah, order cards; sab buyer pages par same header + same footer. */
+.upl-view-footer{display:none}
+@media(min-width:769px){
+ body.upl-buyer-view-open .nav{z-index:10090!important}
+ #ordersModal,#campaignsModal,#cpWarningModal,#cpFormModal,#balanceModal,#settingsPage{top:54px!important;left:220px!important}
+ #ordersModal .ord-sheet{width:min(1240px,calc(100vw - 256px))!important;grid-template-rows:auto auto minmax(0,1fr) auto!important}
+ #campaignsModal .modal,#balanceModal>div,#cpFormModal>div{max-height:calc(100dvh - 90px)!important;overflow-y:auto!important}
+ .upl-view-footer{display:block!important;width:100%!important;box-sizing:border-box!important;background:#fff!important;border-top:1px solid #dbe7f2!important;margin-top:18px!important}
+ #ordersModal .upl-view-footer{grid-column:1/-1!important;margin-top:0!important}
+ .upl-view-footer .upl-social-bar{padding:10px 8px 2px!important}
+ .upl-view-footer .upl-social-bar a{width:34px!important;height:34px!important;flex-basis:34px!important}
+ .upl-view-footer .upl-footer-menu{display:none!important}
+ .upl-view-footer .upl-footer-row{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:6px 18px 4px!important;text-align:left!important}
+ .upl-view-footer .upl-pay,.upl-view-footer .upl-footer-links{flex-wrap:nowrap!important;gap:6px!important}
+ .upl-view-footer .upl-footer-links{gap:14px!important}
+ .upl-view-footer .upl-licence-in-footer{display:flex!important;padding:3px 18px 9px!important;margin:0!important;font-size:11.5px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#475569!important}
+ .upl-view-footer .upl-licence-in-footer strong{color:#0a1628!important}
+}
+@media(min-width:769px) and (max-width:1100px){
+ #ordersModal .ord-sheet{width:calc(100vw - 244px)!important}
+}
+</style>
+<script id="upl-buyer-desktop-same-header-footer-js-2026-12-16">
+(function(){
+ var VIEW_IDS=['ordersModal','campaignsModal','cpWarningModal','cpFormModal','balanceModal','settingsPage'];
+ function isVisible(el){return el&&el.style.display&&el.style.display!=='none';}
+ function sync(){
+  try{
+   var any=VIEW_IDS.some(function(id){return isVisible(document.getElementById(id));});
+   document.body.classList.toggle('upl-buyer-view-open',any);
+   injectFooters();
+  }catch(e){}
+ }
+ function makeFooter(){
+  var src=document.getElementById('siteFooter'); if(!src) return null;
+  var f=src.cloneNode(true); f.removeAttribute('id'); f.classList.add('upl-view-footer');
+  f.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});
+  return f;
+ }
+ function injectInto(el){
+  if(!el||el.querySelector(':scope > .upl-view-footer')) return;
+  var f=makeFooter(); if(f) el.appendChild(f);
+ }
+ function injectFooters(){
+  var om=document.getElementById('ordersModal');
+  if(om) injectInto(om.querySelector('.ord-sheet'));
+  var cm=document.getElementById('campaignsModal');
+  if(cm) injectInto(cm.querySelector('.modal'));
+  ['balanceModal','cpFormModal'].forEach(function(id){
+   var m=document.getElementById(id); if(m) injectInto(m.firstElementChild);
+  });
+  injectInto(document.getElementById('settingsPage'));
+ }
+ function closeViews(){
+  VIEW_IDS.forEach(function(id){
+   var el=document.getElementById(id); if(el) el.style.display='none';
+  });
+  document.body.classList.remove('upl-orders-open','upl-buyer-view-open');
+  document.body.style.overflow='';
+  var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='block';
+ }
+ document.addEventListener('click',function(e){
+  if(window.innerWidth<=768) return;
+  if(e.target.closest('.sidebar .sb-link,.sidebar .sb-cat-item')) closeViews();
+ },true);
+ var obs=new MutationObserver(sync);
+ obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
+})();
+</script>
 </body>
 </html>
