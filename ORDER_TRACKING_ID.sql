@@ -1,7 +1,9 @@
 -- ═══════════════════════════════════════════════════════════════════
--- Uplyncio Order Tracking ID — run whole file in Supabase SQL Editor
--- Format: UPL-YYYY-NNNNN  (e.g. UPL-2026-10482)
--- One unique ID per order, shared by buyer + publisher + admin.
+-- Uplyncio Order ID — run whole file in Supabase SQL Editor
+-- Format: UPL-YYYY-NNNNN  (e.g. UPL-2026-10485)
+-- ONE order ID everywhere: email titles/templates + buyer (client),
+-- publisher and admin dashboards. Re-running also converts any legacy
+-- ORD-style order_id values to the same UPL ID.
 -- Safe: adds a column/sequence/function/trigger and backfills IDs
 -- for existing orders. Deletes nothing.
 -- ═══════════════════════════════════════════════════════════════════
@@ -35,9 +37,11 @@ BEGIN
   END LOOP;
 END $$;
 
--- Keep order_id in sync when it is empty (tracking ID is the identity)
+-- Keep order_id in sync: it must be the same UPL ID (also converts
+-- legacy ORD-style order_id values, e.g. the sample order, to UPL).
 UPDATE public.orders SET order_id = tracking_id
- WHERE (order_id IS NULL OR order_id = '') AND tracking_id IS NOT NULL;
+ WHERE tracking_id IS NOT NULL
+   AND (order_id IS NULL OR order_id = '' OR order_id !~ '^UPL-[0-9]{4}-[0-9]+$');
 
 CREATE UNIQUE INDEX IF NOT EXISTS orders_tracking_id_unique
   ON public.orders (tracking_id);
@@ -49,7 +53,8 @@ BEGIN
   IF NEW.tracking_id IS NULL OR NEW.tracking_id = '' THEN
     NEW.tracking_id := public.next_order_tracking_id();
   END IF;
-  IF NEW.order_id IS NULL OR NEW.order_id = '' THEN
+  IF NEW.order_id IS NULL OR NEW.order_id = ''
+     OR NEW.order_id !~ '^UPL-[0-9]{4}-[0-9]+$' THEN
     NEW.order_id := NEW.tracking_id;
   END IF;
   RETURN NEW;
