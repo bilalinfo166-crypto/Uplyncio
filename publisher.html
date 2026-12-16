@@ -1912,7 +1912,7 @@ av.textContent = initials.toUpperCase();
 <input id="rp2" type="password" placeholder="Confirm new password" style="width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 50px 11px 13px;font-size:14px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <button onclick="togglePwdPub('rp2',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
 </div>
-<button onclick="submitResetPassword()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Update Password</button>
+<button onclick="submitResetPassword()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Update Password</button><div style="text-align:center;margin-top:12px"><a onclick="closeResetPwdModal()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px">
@@ -7723,7 +7723,7 @@ setTimeout(function(){el.remove();},3000);
 <div style="text-align:right;margin-bottom:16px">
 <a onclick="closeChangePass();openForgotFromSettings()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Forgot password?</a>
 </div>
-<button onclick="verifyOldPassword()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify & Continue →</button>
+<button onclick="verifyOldPassword()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify & Continue →</button><div style="text-align:center;margin-top:12px"><a onclick="closeChangePass()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 <div id="cpStep2" style="display:none;padding:20px 22px">
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">NEW PASSWORD</label>
@@ -7736,7 +7736,7 @@ setTimeout(function(){el.remove();},3000);
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">CONFIRM NEW PASSWORD</label>
 <input id="cpConfPass" type="password" placeholder="Repeat new password" style="width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:12px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="cpNewErr" style="font-size:12px;color:#ef4444;margin-bottom:10px;min-height:16px"></div>
-<button onclick="submitNewPasswordSecure()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Update Password ✓</button>
+<button onclick="submitNewPasswordSecure()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Update Password ✓</button><div style="text-align:center;margin-top:12px"><a onclick="document.getElementById('cpStep2').style.display='none';document.getElementById('cpStep1').style.display='block'" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 </div>
@@ -8053,7 +8053,7 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">YOUR EMAIL ADDRESS</label>
 <input id="sfEmail" type="email" placeholder="Enter your registered email" style="width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:10px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfSendCode()">
 <div id="sfStatus" style="font-size:12px;min-height:16px;margin-bottom:12px"></div>
-<button id="sfSendBtn" onclick="sfSendCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button>
+<button id="sfSendBtn" onclick="sfSendCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><a onclick="closeSettForgot()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 <div id="sfStep2" style="display:none;padding:20px 22px">
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;margin-bottom:16px;text-align:center">
@@ -8063,7 +8063,7 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 <input id="sfCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);if(this.value.length===6)sfVerifyCode()" onpaste="setTimeout(function(){var i=document.getElementById('sfCode');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)sfVerifyCode();},50)" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:22px;font-family:monospace;letter-spacing:8px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfVerifyCode()">
 <div id="sfCodeErr" style="font-size:12px;min-height:16px;margin-bottom:12px"></div>
 <button onclick="sfVerifyCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Verify Code →</button>
-<div style="text-align:center"><a onclick="sfSendCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Resend code</a></div>
+<div style="text-align:center;margin-top:12px"><a onclick="document.getElementById('sfStep2').style.display='none';document.getElementById('sfStep1').style.display='block'" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a onclick="sfSendCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Resend code</a></div>
 </div>
 <div id="sfStep3" style="display:none;padding:20px 22px">
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">NEW PASSWORD</label>
@@ -8076,7 +8076,7 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">CONFIRM PASSWORD</label>
 <input id="sfConfPass" type="password" placeholder="Repeat new password" style="width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="sfPassErr" style="font-size:12px;min-height:16px;margin-bottom:12px"></div>
-<button onclick="sfSubmitNewPass()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Reset Password ✓</button>
+<button onclick="sfSubmitNewPass()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Reset Password ✓</button><div style="text-align:center;margin-top:12px"><a onclick="document.getElementById('sfStep3').style.display='none';document.getElementById('sfStep2').style.display='block'" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 </div> <script>
