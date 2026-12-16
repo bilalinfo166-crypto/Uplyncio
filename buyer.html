@@ -7155,5 +7155,15 @@ function buyerSignupNext(){
  .upl-licence-in-footer{display:none!important}
 }
 </style>
+<style id="upl-buyer-desktop-footer-visible-2026-12-16h">
+/* Bilal 16Dec: desktop footer card nazar nahi aa raha tha.
+   .main-wrap flex column hai; overflow:hidden wala footer flex-shrink se
+   16px ki patti ban raha tha. Desktop par footer shrink nahi hoga.
+   Mobile bilkul untouched. */
+@media(min-width:769px){
+ .main-wrap #siteFooter{flex:0 0 auto!important;flex-shrink:0!important;height:auto!important;min-height:max-content!important;width:calc(100% - 8px)!important;max-width:calc(100% - 8px)!important}
+ .main-wrap #siteFooter>.upl-social-bar,.main-wrap #siteFooter>.upl-footer-row,.main-wrap #siteFooter>.upl-licence-in-footer{flex-shrink:0!important}
+}
+</style>
 </body>
 </html>
