@@ -4451,6 +4451,30 @@ changed=true;
 if(changed && window.OrderManager) OrderManager.save(sampleOrders);
 return changed;
 }
+// Fallback link check in the browser (used only if the API route is unavailable):
+// reads the published page and confirms client link + exact anchor. Never bypasses.
+async function _clientLinkCheck(order,url){
+var target=order.targetUrl||order.target_url||order.promotedUrl||'';
+var anchorT=order.anchorText||order.anchor_text||order.anchor||'';
+if(!target) return ['This order has no client target URL saved, so the link cannot be verified. Please contact Uplyncio support.'];
+var text='';
+try{
+var r=await fetch('https://r.jina.ai/'+url,{headers:{'Accept':'text/plain'}});
+if(!r.ok) return ['The published URL could not be opened (HTTP '+r.status+'). Please check the URL is live and public, then try again.'];
+text=await r.text();
+}catch(e){ return ['We could not open this URL to verify it. Please make sure the article is live and publicly accessible, then try again.']; }
+function nu(u){ try{var x=new URL(u);return (x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')).toLowerCase();}catch(e){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'');} }
+function nt(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); }
+var links=[], m, re=/\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
+while((m=re.exec(text))!==null) links.push({text:nt(m[1]),href:m[2]});
+var re2=/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+while((m=re2.exec(text))!==null) links.push({text:nt(m[2]),href:m[1]});
+var toTarget=links.filter(function(a){return nu(a.href)===nu(target);});
+if(!toTarget.length) return ['Client link is missing: no link to '+target+' was found in this article. Please add the client link first, then send for approval.'];
+if(anchorT && !toTarget.some(function(a){return a.text===nt(anchorT);}))
+return ['Anchor text is wrong: the link to '+target+' uses "'+(toTarget[0].text||'(no text)')+'" but the client anchor is "'+anchorT+'". Please fix the anchor text exactly, then send for approval.'];
+return [];
+}
 // Live-link check: 5s loading, system verifies client link + exact anchor.
 // Pass -> Approval + buyer notified. Fail -> red box + exact problem below.
 async function verifyAndSendForApproval(order, url){
@@ -4469,9 +4493,9 @@ var r=await fetch('/api/orders?action=deliver&order_id='+encodeURIComponent(orde
 var res=await r.json().catch(function(){return {};});
 if(r.ok && res.success){ verified=true; }
 else if(res.problems && res.problems.length){ problems=res.problems; }
-else if(r.status===404){ verified=true; /* local-only order: no server record to check against */ }
+else if(r.status===404){ problems=await _clientLinkCheck(order,url); verified=!problems.length; }
 else { problems=[res.error||'The link could not be verified. Please check the URL and try again.']; }
-}catch(e){ problems=['We could not reach the verification system. Please check your connection and try again — the order has not been sent for approval.']; }
+}catch(e){ problems=await _clientLinkCheck(order,url); verified=!problems.length; }
 // Loading stays at least 5 seconds so the check is clear, never instant.
 var wait=5000-(Date.now()-started);
 if(wait>0) await new Promise(function(res2){ setTimeout(res2,wait); });
