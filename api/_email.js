@@ -94,8 +94,31 @@ function maskUrl(url, len=25) {
   return clean.substring(0,len)+'...';
 }
 
+// Keep email titles short: one order ID only (prefer the UPL tracking ID).
+function shortOrderId(value) {
+  const s = String(value || '');
+  const upl = s.match(/UPL-\d{4}-\d+/i);
+  if (upl) return upl[0].toUpperCase();
+  const ord = s.match(/#?ORD-[A-Z0-9]+/i);
+  if (ord) return ord[0].replace(/^#/, '').toUpperCase();
+  return s.trim();
+}
+function cleanEmailSubject(subject) {
+  let s = String(subject || '');
+  const upl = s.match(/UPL-\d{4}-\d+/i);
+  if (upl) {
+    s = s.replace(/\(?\s*#?ORD-[A-Z0-9]+\s*\)?/gi, ' ')
+         .replace(/\(\s*(UPL-\d{4}-\d+)\s*\)/gi, '$1');
+  } else {
+    s = s.replace(/#(ORD-[A-Z0-9]+)/gi, '$1');
+  }
+  return s.replace(/\s{2,}/g, ' ').replace(/\s+([—-])/g, ' $1').trim();
+}
+
 // ── SEND via Resend ──
 async function send(to, subject, html) {
+  subject = cleanEmailSubject(subject);
+  html = String(html || '').replace(/#?ORD-[A-Z0-9]+\s*\(\s*(UPL-\d{4}-\d+)\s*\)/gi, '$1');
   if (!RESEND_KEY) return { ok: false, error: 'No RESEND_API_KEY' };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -938,7 +961,7 @@ export async function sendBuyerOrderInvoice({ to, name, invoiceNum, date, orderI
     ctaBtn(`${SITE}/buyer.html`, 'Track Your Order →', '#4f7cff') +
     sign() + footer()
   );
-  return send(to, `Invoice ${invoiceNum} — Order ${orderId} on ${siteUrl}`, html);
+  return send(to, `Invoice — Order ${shortOrderId(orderId)} on ${siteUrl}`, html);
 }
 
 // ─────────────────────────────────────────
@@ -965,7 +988,7 @@ export async function sendBuyerRefundInvoice({ to, name, invoiceNum, date, order
     ctaBtn(`${SITE}/buyer.html`, 'Browse Publisher Sites →', '#4f7cff') +
     sign() + footer()
   );
-  return send(to, `Refund ${invoiceNum} — $${refundAmount} processed for Order ${orderId}`, html);
+  return send(to, `Refund $${refundAmount} processed — Order ${shortOrderId(orderId)}`, html);
 }
 
 // ─────────────────────────────────────────
@@ -1362,7 +1385,7 @@ export async function sendOrderPaymentInvoice({ to, name, invoiceNum, date, orde
     ctaBtn(SITE + '/buyer.html', 'View Order in Dashboard →', '#4f7cff') +
     sign() + footer()
   );
-  return send(to, 'Invoice ' + invoiceNum + ' — Order ' + orderId + ' on ' + siteUrl, html);
+  return send(to, 'Invoice — Order ' + shortOrderId(orderId) + ' on ' + siteUrl, html);
 }
 // F9: Buyer — Refund Invoice
 // ─────────────────────────────────────────
@@ -1391,7 +1414,7 @@ export async function sendRefundInvoice({ to, name, refundId, date, orderId, sit
     ctaBtn(`${SITE}/buyer.html`, 'Browse Publisher Sites →', '#4f7cff') +
     sign() + footer()
   );
-  return send(to, `Refund ${refundId} — $${refundAmount} processing for Order ${orderId}`, html);
+  return send(to, `Refund $${refundAmount} processing — Order ${shortOrderId(orderId)}`, html);
 }
 
 
@@ -1787,7 +1810,7 @@ export async function sendDisputeRaised({ to, name, role, disputeId, orderId, si
     </table>` +
     sign() + footer()
   );
-  return send(to, `Dispute ${disputeId} Opened — Order ${orderId} Under Review`, html);
+  return send(to, `Dispute opened — Order ${shortOrderId(orderId)} under review`, html);
 }
 
 // ─────────────────────────────────────────
@@ -1828,7 +1851,7 @@ export async function sendDisputeResolved({ to, name, role, disputeId, orderId, 
     </table>` +
     sign() + footer()
   );
-  return send(to, `Dispute ${disputeId} Resolved — Final Decision Issued`, html);
+  return send(to, `Dispute resolved — Order ${shortOrderId(orderId)}`, html);
 }
 
 // ─────────────────────────────────────────
