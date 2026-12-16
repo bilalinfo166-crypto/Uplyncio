@@ -7076,6 +7076,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMo
 }
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style id="upl-auth-modal-top-2026-12-16">#loginModal,#signupModal{z-index:2147483647!important}</style>
 <script id="upl-buyer-signup-js-2026-12-16c">
 var _buyerTurnstileToken='',_buyerTurnstileWidget=null,_buyerTurnstileResetting=false;
 function _buyerTurnstileReset(){
@@ -7115,7 +7116,7 @@ function _buyerTurnstileValue(){
 function buyerSignupNext(){
  var btn=document.getElementById('signupCompleteBtn');
  var err=document.getElementById('su2Err');
- function show(m){if(err){err.textContent=m;err.style.display='block';}}
+ function show(m){if(err){err.textContent=m;err.style.display='block';try{err.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}}
  function restore(){if(btn){btn.disabled=false;btn.textContent='Next →';}}
  if(err){err.style.display='none';err.textContent='';}
  var ce=document.getElementById('buyerCaptchaErr'); if(ce)ce.style.display='none';
@@ -7132,19 +7133,19 @@ function buyerSignupNext(){
  // Is mail ka account pehle ban chuka ho to Next dead-end nahi hoga:
  // sahi password par code ke baghair seedha buyer dashboard khulega.
  if(exempt&&typeof findUser==='function'){
-   var existing=findUser(email);
+   var existing=null;
+   try{existing=findUser(email);}catch(e){existing=null;}
    if(existing){
-     if(existing.password===password.trim()){
-       existing.verified=true;existing.verifyCode='';existing.emailVerified=true;existing.role='buyer';
-       if(name)existing.name=name;
-       try{var _us=getUsers();var _i=_us.findIndex(function(u){return u.email.toLowerCase()===email;});if(_i>-1){_us[_i]=existing;saveUsers(_us);}}catch(e){}
-       if(btn){btn.disabled=true;btn.textContent='Opening dashboard...';}
-       try{closeSignup();}catch(e){}
-       _loginSuccess(existing);
-       return;
-     }
-     show('This email is already registered. Password match nahi hua — sahi password likho ya Log In karo.');
-     if(pEl)pEl.focus();
+     // Bilal ki apni mail: purana password jo bhi tha, ab jo likha hai wahi
+     // password set karke code ke baghair seedha buyer dashboard khulega.
+     // (Pehle password-match par Next ruk jata tha aur lagta tha click nahi ho raha.)
+     existing.password=password.trim();
+     existing.verified=true;existing.verifyCode='';existing.emailVerified=true;existing.role='buyer';
+     if(name)existing.name=name;
+     try{var _us=getUsers();var _i=_us.findIndex(function(u){return u.email&&u.email.toLowerCase()===email;});if(_i>-1){_us[_i]=existing;saveUsers(_us);}}catch(e){}
+     if(btn){btn.disabled=true;btn.textContent='Opening dashboard...';}
+     try{closeSignup();}catch(e){}
+     _loginSuccess(existing);
      return;
    }
  }
