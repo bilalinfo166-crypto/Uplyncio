@@ -2969,8 +2969,22 @@ function copyOrderLink(btn,url){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('Copy live link:',url);});}
  else prompt('Copy live link:',url);
 }
+function _ordRejectReason(o,st){
+ // Valid reason: auto-rejected by system ya publisher ne khud reject kiya.
+ var raw=String(o.rejection_reason||o.rejectReason||o.reject_reason||'').trim();
+ var created=o.created_at||o.date?new Date(o.created_at||o.date).getTime():0;
+ var accepted=o.accepted_at?new Date(o.accepted_at).getTime():0;
+ var ended=o.rejected_at||o.updated_at?new Date(o.rejected_at||o.updated_at).getTime():0;
+ var DAY=86400000;
+ if(/auto[- ]?reject/i.test(raw)) return 'Auto-rejected by the system — '+raw.replace(/^auto[- ]?rejected[:\s-]*/i,'');
+ if(raw&&!/^publisher rejected( the order)?\.?$/i.test(raw)) return 'Rejected by the publisher — '+raw;
+ if(accepted&&ended&&ended-accepted>10*DAY) return 'Auto-rejected by the system — publisher accepted the order but did not submit the live link within 10 days.';
+ if(!accepted&&created&&ended&&ended-created>3*DAY) return 'Auto-rejected by the system — publisher did not accept the order within 3 days.';
+ if(accepted) return 'Rejected by the publisher after accepting the order'+(raw?' — '+raw:' (no reason was given by the publisher)')+'.';
+ return 'Rejected by the publisher (no reason was given by the publisher).';
+}
 function _ordDetailsHtml(o,st,oid,siteDisplay,sc){
- var acceptedTxt=st==='Pending'?'Not accepted yet — waiting for publisher (3 days)':st==='Rejected'?'No — rejected by publisher':st==='Cancelled'?'No — order cancelled':('Yes — accepted'+(o.accepted_at?(' on '+_ordDate(o.accepted_at,true)):''));
+ var acceptedTxt=st==='Pending'?'Not accepted yet — waiting for publisher (3 days)':st==='Rejected'?(o.accepted_at?('Yes — accepted on '+_ordDate(o.accepted_at,true)+', then rejected'):'No — never accepted') :st==='Cancelled'?'No — order cancelled':('Yes — accepted'+(o.accepted_at?(' on '+_ordDate(o.accepted_at,true)):''));
  var statusTxt={'Pending':'Acceptance — waiting for publisher','In Progress':'Accepted — In Progress','Delivered':'Live — waiting for your Approval','Revision Requested':'Improvement requested','Completed':'Completed — Live','Rejected':'Rejected','Cancelled':'Cancelled','Disputed':'Disputed'}[st]||st;
  var liveUrl=_ordSafeUrl(o.live_url||o.live_link||o.published_url||'');
  var targetUrl=_ordSafeUrl(o.target_url||o.url||'');
@@ -2996,7 +3010,8 @@ function _ordDetailsHtml(o,st,oid,siteDisplay,sc){
  if(o.updated_at&&o.updated_at!==o.created_at) h+=item('Last updated',_ordEsc(_ordDate(o.updated_at,true)));
  if(st==='Revision Requested'||parseInt(o.improvement_count||0)>0) h+=item('Improvements used',_ordEsc(parseInt(o.improvement_count||0))+' / 3');
  if(o.link_guarantee_until) h+=item('Link guarantee until',_ordEsc(_ordDate(o.link_guarantee_until,false)));
- if(o.rejection_reason) h+=item('Rejection reason',_ordEsc(o.rejection_reason),true);
+ if(st==='Rejected') h+=item('Rejection reason','<span style="color:#dc2626;font-weight:700">'+_ordEsc(_ordRejectReason(o,st))+'</span>',true);
+ else if(st==='Cancelled') h+=item('Cancellation reason',_ordEsc(String(o.rejection_reason||o.rejectReason||'').trim()||'Order was cancelled before completion.'),true);
  h+=item('Live link',liveUrl?('<a href="'+_ordEsc(liveUrl)+'" target="_blank" rel="noopener">🔗 '+_ordEsc(liveUrl)+'</a><br><button type="button" class="ord-copy" onclick="copyOrderLink(this,\''+liveUrl.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Copy live link</button>'):'Not live yet — the clickable live link will appear here once the publisher submits it.',true);
  if(targetUrl) h+=item('Your target URL','<a href="'+_ordEsc(targetUrl)+'" target="_blank" rel="noopener">'+_ordEsc(targetUrl)+'</a>',true);
  if(o.anchor_text||o.anchor) h+=item('Anchor text',_ordEsc(o.anchor_text||o.anchor),true);
@@ -3043,23 +3058,25 @@ var orders=Object.keys(byKey).map(function(k){return byKey[k];});
 orders.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
 try{ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders.slice(0,200))); }catch(e){}
 
-// Side menu (buyer sites wali bar jaisa): All Orders / Pending / Completed /
-// Rejected / Improvement — baray count cards nahi, sirf list options.
+// Side menu (buyer sites wali bar jaisa): All Orders / Acceptance (jo abi
+// accept nahi hue) / Pending / Completed / Rejected / Improvement.
 var total=orders.length;
 function _ordGroup(o){
   var st=_ordStatus(o);
+  if(st==='Pending') return 'acceptance'; // abi accept nahi hua
   if(st==='Completed') return 'Completed';
   if(st==='Rejected'||st==='Cancelled') return 'Rejected';
   if(st==='Revision Requested') return 'Revision Requested';
-  return 'pending'; // Pending + In Progress + Delivered (Approval) + Disputed
+  return 'pending'; // accepted: In Progress + Delivered (Approval) + Disputed
 }
-var _ordCounts={all:total,pending:0,Completed:0,Rejected:0,'Revision Requested':0};
+var _ordCounts={all:total,acceptance:0,pending:0,Completed:0,Rejected:0,'Revision Requested':0};
 orders.forEach(function(o){ _ordCounts[_ordGroup(o)]++; });
-if(['all','pending','Completed','Rejected','Revision Requested'].indexOf(_ordersFilter)<0){
-  _ordersFilter=(['Pending','In Progress','Delivered','running','live'].indexOf(_ordersFilter)>=0)?'pending':'all';
+if(['all','acceptance','pending','Completed','Rejected','Revision Requested'].indexOf(_ordersFilter)<0){
+  _ordersFilter=(_ordersFilter==='Pending')?'acceptance':(['In Progress','Delivered','running','live'].indexOf(_ordersFilter)>=0)?'pending':'all';
 }
 var _ordOpts=[
   ['all','📦','All Orders'],
+  ['acceptance','🕐','Acceptance'],
   ['pending','⏳','Pending'],
   ['Completed','✅','Completed'],
   ['Rejected','❌','Rejected'],
@@ -3117,7 +3134,7 @@ else if(st==='In Progress') info='⚙️ Publisher accepted — they have 10 day
 else if(st==='Delivered') info='🚀 Your article/link is live and waiting in Approval — check the live link, then Approve it or send it for Improvement (max 3).';
 else if(st==='Revision Requested') info='📝 Improvement requested ('+parseInt(o.improvement_count||0)+'/3 used) — publisher will fix it and resubmit for your approval.';
 else if(st==='Completed') info='🛡️ Completed & live. 6-month link guarantee'+(o.link_guarantee_until?(' until '+new Date(o.link_guarantee_until).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})):'')+' — if the link is removed within 6 months, the publisher must recover it.';
-else if(st==='Rejected') info='❌ Rejected'+(o.rejection_reason?(' — '+_ordEsc(o.rejection_reason)):'')+'. Refund returned to your balance.';
+else if(st==='Rejected') info='❌ '+_ordEsc(_ordRejectReason(o,st))+' Refund returned to your balance.';
 else if(st==='Cancelled') info='🚫 This order was cancelled. Any refundable amount returns to your balance.';
 
 html+='<article class="ord-card" style="--sc:'+sc+'" tabindex="0" role="button" aria-expanded="false" aria-label="Order '+_ordEsc(oid||'')+' — click to view full details" onclick="toggleOrderCard(event,this)" onkeydown="ordCardKey(event,this)">'
