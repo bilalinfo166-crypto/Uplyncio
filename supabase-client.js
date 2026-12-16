@@ -257,14 +257,14 @@ window.UplyncioDB = UplyncioDB;
     if(document.getElementById('uplyncioRecovery')) return;
     if(isVerify || (errDesc && !isRecovery)){
       var v=document.createElement('div');v.id='uplyncioRecovery';
-      v.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(3,10,24,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Segoe UI,system-ui,sans-serif');
+      v.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.42);backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;font-family:Segoe UI,system-ui,sans-serif');
       var good=!!token&&!errDesc;
-      v.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(160deg,#0d2142,#0a1a33);border:1px solid rgba(45,212,191,.25);border-radius:22px;padding:36px 32px;text-align:center;color:#e8f1fb;box-shadow:0 30px 80px rgba(0,0,0,.55)">'
-        +'<div style="font-size:30px;font-weight:800">Up<span style="color:#14e0c8">lyncio</span></div>'
-        +'<div style="font-size:44px;margin:18px 0 6px">'+(good?'✅':'⚠️')+'</div>'
-        +'<h2 style="margin:0 0 10px;font-size:22px">'+(good?'Email verified!':'Verification link expired')+'</h2>'
-        +'<p style="color:#a8bde0;font-size:14px;line-height:1.6;margin:0 0 22px">'+(good?'Your email is verified. Continue to your Uplyncio dashboard.':'This link is invalid, expired or already used. Please request a fresh code/link and use the newest email only.')+'</p>'
-        +'<button id="verifyContinueBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#14e0c8,#0ea5e9);color:#04222b;font-size:15px;font-weight:800;cursor:pointer">'+(good?'Continue →':'Request a new code')+'</button></div>';
+      v.innerHTML='<div style="width:360px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:22px 22px 20px;text-align:center;color:#0f172a;box-shadow:0 24px 60px rgba(15,23,42,.25);margin:auto">'
+        +'<div style="font-size:24px;font-weight:800;color:#0f172a">Up<span style="color:#00b894">lyncio</span></div>'
+        +'<div style="font-size:36px;margin:12px 0 4px">'+(good?'✅':'⚠️')+'</div>'
+        +'<h2 style="margin:0 0 8px;font-size:19px;color:#0f172a">'+(good?'Email verified!':'Verification link expired')+'</h2>'
+        +'<p style="color:#64748b;font-size:13px;line-height:1.55;margin:0 0 16px">'+(good?'Your email is verified. Continue to your Uplyncio dashboard.':'This link is invalid, expired or already used. Please request a fresh code/link and use the newest email only.')+'</p>'
+        +'<button id="verifyContinueBtn" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;font-size:14px;font-weight:700;cursor:pointer">'+(good?'Continue →':'Request a new code')+'</button></div>';
       document.body.appendChild(v);
       document.getElementById('verifyContinueBtn').onclick=async function(){
         if(!good){v.remove();if(typeof openForgotModal==='function')openForgotModal();else location.href='https://uplyncio.com/';return;}
@@ -281,18 +281,18 @@ window.UplyncioDB = UplyncioDB;
     }
     var wrap=document.createElement('div');
     wrap.id='uplyncioRecovery';
-    wrap.setAttribute('style','position:fixed;inset:0;z-index:99999;background:radial-gradient(900px 500px at 85% -10%,rgba(20,224,200,.16),transparent 60%),#050d1d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif');
-    var inp='width:100%;padding:13px 15px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;color:#e8f1fb;font-size:15px;outline:none;box-sizing:border-box;margin-top:7px';
-    var lbl='display:block;font-size:12px;font-weight:700;color:#8fa8c4;letter-spacing:1px;text-transform:uppercase;margin-top:16px';
-    wrap.innerHTML='<div style="width:100%;max-width:420px;background:linear-gradient(160deg,#0d2142,#0a1a33);border:1px solid rgba(45,212,191,.2);border-radius:22px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.55);color:#e8f1fb">'
-      +'<div style="text-align:center;font-size:30px;font-weight:800">Up<span style="color:#14e0c8">lyncio</span></div>'
-      +'<div style="text-align:center;color:#8fa8c4;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;margin:6px 0 8px">Set new password</div>'
-      +'<p style="text-align:center;color:#8fa8c4;font-size:14px;margin:0">Choose a new password for your account.</p>'
+    wrap.setAttribute('style','position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.42);backdrop-filter:blur(8px) saturate(1.15);-webkit-backdrop-filter:blur(8px) saturate(1.15);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;font-family:Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif');
+    var inp='width:100%;padding:11px 13px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;color:#0f172a;font-size:14px;outline:none;box-sizing:border-box;margin-top:5px';
+    var lbl='display:block;font-size:12.5px;font-weight:700;color:#374151;margin-top:14px';
+    wrap.innerHTML='<div style="width:360px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:22px 22px 20px;box-shadow:0 24px 60px rgba(15,23,42,.25);color:#0f172a;margin:auto">'
+      +'<div style="text-align:center;font-size:24px;font-weight:800;color:#0f172a">Up<span style="color:#00b894">lyncio</span></div>'
+      +'<div style="text-align:center;color:#64748b;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;margin:4px 0 6px;font-weight:700">Set new password</div>'
+      +'<p style="text-align:center;color:#64748b;font-size:13px;margin:0">Choose a new password for your account.</p>'
       +'<label style="'+lbl+'">New password</label><input id="recPass1" type="password" placeholder="Min 8 chars, uppercase, number, special" autocomplete="new-password" style="'+inp+'">'
       +'<label style="'+lbl+'">Confirm password</label><input id="recPass2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="'+inp+'">'
-      +'<div id="recErr" style="display:none;margin-top:14px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#fda4af;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
-      +'<div id="recOk" style="display:none;margin-top:14px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
-      +'<button id="recBtn" style="width:100%;margin-top:24px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#14e0c8,#0ea5e9);color:#04222b;font-size:15px;font-weight:800;cursor:pointer">🔐 Set password &amp; login</button>'
+      +'<div id="recErr" style="display:none;margin-top:14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
+      +'<div id="recOk" style="display:none;margin-top:14px;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
+      +'<button id="recBtn" style="width:100%;margin-top:18px;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;font-size:14px;font-weight:700;cursor:pointer">🔐 Set password &amp; login</button>'
       +'</div>';
     document.body.appendChild(wrap);
     var err=document.getElementById('recErr'),ok=document.getElementById('recOk'),btn=document.getElementById('recBtn');
