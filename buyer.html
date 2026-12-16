@@ -8519,5 +8519,18 @@ if(location.hash) setTimeout(uplOpenFromHash,60);
 })();
 </script>
 
+<style id="upl-content-footer-bottom-2026-12-16">
+/* Bilal 16Dec: Order Content footer hamesha bottom par.
+   Desktop: footer ke ooper wala 18px gap khatam, footer main section ke
+   bilkul neeche flush. Mobile: list khaali/choti ho to footer screen ke
+   bottom par chipka rahe, neeche khaali jagah na bache; list lambi ho to
+   footer content ke baad scroll par aye (fixed nahi). */
+#contentPageModal .upl-view-footer{margin-top:0!important}
+@media(max-width:768px){
+ #contentPageModal .upl-page-sheet{display:flex!important;flex-direction:column!important}
+ #contentPageModal .upl-page-sheet>*{flex-shrink:0!important}
+ #contentPageModal .upl-view-footer{margin-top:auto!important}
+}
+</style>
 </body>
 </html>
