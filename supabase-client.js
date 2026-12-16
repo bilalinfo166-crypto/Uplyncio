@@ -78,7 +78,26 @@ const UplyncioAuth = {
   },
   async recover(email){
     var res=await _sbAuth('recover',{email:email});
-    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset email')};
+    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset code')};
+  },
+  async verifyRecovery(email, code){
+    var res=await _sbAuth('verify',{type:'recovery',email:email,token:code});
+    var d=res.data||{};
+    if(!res.ok || !d.access_token){
+      var msg=_sbErr(d,'Invalid code. Please try again.');
+      if(/expired|invalid|otp|token/i.test(msg)) msg='Invalid or expired code. Please check the 6-digit code in your email, or resend a new code.';
+      return {success:false,error:msg};
+    }
+    return {success:true,access_token:d.access_token,refresh_token:d.refresh_token||'',
+      user:_sbUser(d.user||d)};
+  },
+  async updatePassword(accessToken, password){
+    var r=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',
+      headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
+      body:JSON.stringify({password:password})});
+    var d={}; try{d=await r.json();}catch(e){}
+    if(!r.ok) return {success:false,error:_sbErr(d,'Could not update password. Please request a new code.')};
+    return {success:true,user:_sbUser(d)};
   },
   async login(email, password) {
     var res=await _sbAuth('token?grant_type=password',{email:email,password:password});
