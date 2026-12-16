@@ -555,7 +555,7 @@ if(user.role==='publisher'){ window.location.replace('publisher.html'); return; 
 var userData = getUserData(user.uid);
 localStorage.setItem('uplyncio_orders', JSON.stringify(userData.orders||[]));
 }catch(ex){}
-try{closeVerifyModal();}catch(e){} try{closeLogin();}catch(e){} try{closeSignupStep2();}catch(e){} try{closeRoleModal();}catch(e){} if(typeof onBuyerLogin==='function') onBuyerLogin(user);
+try{closeVerifyModal();}catch(e){} try{closeLogin();}catch(e){} try{closeSignup();}catch(e){} try{closeSignupStep2();}catch(e){} try{closeRoleModal();}catch(e){} if(typeof onBuyerLogin==='function') onBuyerLogin(user);
 }
 function googleLogin(){ alert('Google login requires backend setup. Please use Email/Password.'); }
 function facebookLogin(){ alert('Facebook login requires backend setup. Please use Email/Password.'); }
@@ -2392,6 +2392,9 @@ function openSignup(){
 window._selectedRole='buyer';
 var m=document.getElementById('signupModal');
 if(m){ m.style.display='flex'; document.body.style.overflow='hidden'; }
+var _sb=document.getElementById('signupCompleteBtn'); if(_sb){_sb.disabled=false;_sb.textContent='Next →';}
+var _se=document.getElementById('su2Err'); if(_se){_se.style.display='none';_se.textContent='';}
+var _ce=document.getElementById('buyerCaptchaErr'); if(_ce)_ce.style.display='none';
 if(typeof renderBuyerTurnstile==='function') renderBuyerTurnstile();
 }
 function openLogin(){
@@ -5520,7 +5523,7 @@ restoreBuyerState();
 <div id="buyerCaptchaErr" style="display:none;font-size:12px;color:#ef4444;font-weight:600;text-align:center;margin-bottom:8px">Please complete the Cloudflare verification.</div>
 <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 14px;cursor:pointer;font-size:12.5px;color:#475569;line-height:1.5"><input type="checkbox" id="su2Terms" style="width:17px;height:17px;margin-top:1px;accent-color:#4f7cff;flex-shrink:0;cursor:pointer"><span>I agree to <a href="/terms.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Privacy Policy</a></span></label>
 <div id="su2Err" style="display:none;font-size:12.5px;color:#ef4444;font-weight:600;text-align:center;margin-bottom:10px"></div>
-<button id="signupCompleteBtn" onclick="buyerSignupNext()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:100px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif">Next →</button>
+<button type="button" id="signupCompleteBtn" onclick="buyerSignupNext()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:100px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">Next →</button>
 <p style="text-align:center;margin:14px 0 0;font-size:13px;color:#718096">Already have an account? <a href="#" onclick="closeSignup();openLogin();return false" style="color:#4f7cff;font-weight:700;text-decoration:none">Log In</a></p>
 </div>
 </div>
@@ -7074,26 +7077,113 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMo
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script id="upl-buyer-signup-js-2026-12-16c">
-var _buyerTurnstileToken='',_buyerTurnstileWidget=null;
+var _buyerTurnstileToken='',_buyerTurnstileWidget=null,_buyerTurnstileResetting=false;
+function _buyerTurnstileReset(){
+  _buyerTurnstileToken='';
+  if(_buyerTurnstileResetting)return;
+  try{
+    if(typeof turnstile!=='undefined'&&_buyerTurnstileWidget!==null){
+      _buyerTurnstileResetting=true;
+      turnstile.reset(_buyerTurnstileWidget);
+      setTimeout(function(){_buyerTurnstileResetting=false;},600);
+    }
+  }catch(e){_buyerTurnstileResetting=false;}
+}
 function renderBuyerTurnstile(){try{
  var el=document.getElementById('buyerTurnstile');if(!el)return;
  if(typeof turnstile==='undefined'){setTimeout(renderBuyerTurnstile,400);return;}
  if(_buyerTurnstileWidget!==null)return;
- _buyerTurnstileWidget=turnstile.render(el,{sitekey:'0x4AAAAAAD32w6fkSeefvWAa',callback:function(t){_buyerTurnstileToken=t;var e=document.getElementById('buyerCaptchaErr');if(e)e.style.display='none';},'expired-callback':function(){_buyerTurnstileToken='';},'error-callback':function(){_buyerTurnstileToken='';}});
+ _buyerTurnstileWidget=turnstile.render(el,{sitekey:'0x4AAAAAAD32w6fkSeefvWAa',
+  callback:function(t){_buyerTurnstileToken=t||'';var e=document.getElementById('buyerCaptchaErr');if(e)e.style.display='none';},
+  'expired-callback':function(){_buyerTurnstileReset();},
+  'error-callback':function(){_buyerTurnstileReset();}});
 }catch(e){}}
+function _buyerTurnstileValue(){
+ if(_buyerTurnstileToken)return _buyerTurnstileToken;
+ try{
+   if(typeof turnstile!=='undefined'&&_buyerTurnstileWidget!==null){
+     var v=turnstile.getResponse(_buyerTurnstileWidget)||'';
+     if(v){_buyerTurnstileToken=v;return v;}
+   }
+ }catch(e){}
+ try{
+   var inp=document.querySelector('#buyerTurnstile input[name="cf-turnstile-response"], #signupModal input[name="cf-turnstile-response"]');
+   if(inp&&inp.value){_buyerTurnstileToken=inp.value;return inp.value;}
+ }catch(e){}
+ return '';
+}
 function buyerSignupNext(){
- var err=document.getElementById('su2Err');function show(m){if(err){err.textContent=m;err.style.display='block';}}
- if(err)err.style.display='none';
+ var btn=document.getElementById('signupCompleteBtn');
+ var err=document.getElementById('su2Err');
+ function show(m){if(err){err.textContent=m;err.style.display='block';}}
+ function restore(){if(btn){btn.disabled=false;btn.textContent='Next →';}}
+ if(err){err.style.display='none';err.textContent='';}
+ var ce=document.getElementById('buyerCaptchaErr'); if(ce)ce.style.display='none';
+ var nEl=document.getElementById('su2Name'),eEl=document.getElementById('su2Email'),pEl=document.getElementById('su2Pass');
+ var name=nEl?nEl.value.trim():'';
+ var email=eEl?eEl.value.trim().toLowerCase():'';
+ var password=pEl?pEl.value:'';
+ if(!name){show('Please enter your full name.');if(nEl)nEl.focus();return;}
+ if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show('Please enter a valid email address.');if(eEl)eEl.focus();return;}
+ if(!password||password.trim().length<8){show('Password must be at least 8 characters.');if(pEl)pEl.focus();return;}
  var terms=document.getElementById('su2Terms');
  if(!terms||!terms.checked){show('Please tick the Terms & Conditions first.');if(terms)terms.focus();return;}
- if(!_buyerTurnstileToken){
-   try{if(typeof turnstile!=='undefined'&&_buyerTurnstileWidget!==null)_buyerTurnstileToken=turnstile.getResponse(_buyerTurnstileWidget)||'';}catch(e){}
+ var exempt=(typeof _isCodeExempt==='function'&&_isCodeExempt(email));
+ // Is mail ka account pehle ban chuka ho to Next dead-end nahi hoga:
+ // sahi password par code ke baghair seedha buyer dashboard khulega.
+ if(exempt&&typeof findUser==='function'){
+   var existing=findUser(email);
+   if(existing){
+     if(existing.password===password.trim()){
+       existing.verified=true;existing.verifyCode='';existing.emailVerified=true;existing.role='buyer';
+       if(name)existing.name=name;
+       try{var _us=getUsers();var _i=_us.findIndex(function(u){return u.email.toLowerCase()===email;});if(_i>-1){_us[_i]=existing;saveUsers(_us);}}catch(e){}
+       if(btn){btn.disabled=true;btn.textContent='Opening dashboard...';}
+       try{closeSignup();}catch(e){}
+       _loginSuccess(existing);
+       return;
+     }
+     show('This email is already registered. Password match nahi hua — sahi password likho ya Log In karo.');
+     if(pEl)pEl.focus();
+     return;
+   }
  }
- if(!_buyerTurnstileToken){var ce=document.getElementById('buyerCaptchaErr');if(ce)ce.style.display='block';renderBuyerTurnstile();return;}
+ // Sirf exempt mail ko Cloudflare token ki rukawat bhi nahi hogi;
+ // baqi sab ke liye Cloudflare lazmi hai, token expire ho to fresh challenge ayega.
+ if(!exempt&&!_buyerTurnstileValue()){
+   if(ce)ce.style.display='block';
+   show('Please complete the Cloudflare verification again, then tap Next.');
+   _buyerTurnstileReset();
+   renderBuyerTurnstile();
+   return;
+ }
  window._selectedRole='buyer';
- completeSignup();
+ if(btn){btn.disabled=true;btn.textContent='Creating account...';}
+ try{
+   completeSignup();
+ }catch(e){
+   restore();
+   show('Account create nahi ho saka. Dobara Next dabao.');
+   return;
+ }
+ // completeSignup ke baad agar modal abhi bhi khula hai (duplicate/error),
+ // button wapas clickable karo taake user phansa na rahe.
+ var m=document.getElementById('signupModal');
  var vm=document.getElementById('verifyModal');
- if(vm&&vm.style.display==='flex')closeSignup();
+ if(vm&&vm.style.display==='flex'){restore();try{closeSignup();}catch(e){}return;}
+ if(m&&m.style.display!=='none'){
+   // Exempt mail par account ban gaya ho lekin modal band na hua ho to force close + dashboard
+   if(exempt&&typeof findUser==='function'){
+     var created=findUser(email);
+     if(created&&created.password===password.trim()){
+       created.verified=true;created.verifyCode='';created.emailVerified=true;
+       try{closeSignup();}catch(e){}
+       _loginSuccess(created);
+       return;
+     }
+   }
+   restore();
+ }
 }
 </script>
 <style id="upl-auth-footer-fix-2026-12-16d">
