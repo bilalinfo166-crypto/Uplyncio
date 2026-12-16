@@ -1,5 +1,6 @@
-// Uplyncio Order Tracking ID — format UPL-YYYY-NNNNN (e.g. UPL-2026-10482)
-// One unique ID per order, shared by buyer, publisher and admin.
+// Uplyncio Order ID — format UPL-YYYY-NNNNN (e.g. UPL-2026-10485)
+// ONE order ID everywhere: email titles/templates, buyer (client),
+// publisher and admin dashboards all show this same UPL ID.
 // DB sequence via RPC next_order_tracking_id() when ORDER_TRACKING_ID.sql
 // has been run; local sequence fallback until then.
 (function(){
@@ -34,11 +35,20 @@
     }catch(e){}
     return localNext();
   }
+  function clean(v){
+    var s=String(v||'');
+    var m=s.match(/UPL-\d{4}-\d+/i);
+    return m?m[0].toUpperCase():s.trim();
+  }
   function display(o){
     if(!o)return '';
-    var v=o.tracking_id||o.order_id||o.id||o.taskId||'';
-    return String(v);
+    // Prefer the UPL ID from whichever field carries it (legacy rows may
+    // still hold an old ORD value in order_id) — never show two IDs.
+    var all=[o.tracking_id,o.order_id,o.id,o.taskId].join(' ');
+    var m=all.match(/UPL-\d{4}-\d+/i);
+    if(m)return m[0].toUpperCase();
+    return String(o.tracking_id||o.order_id||o.id||o.taskId||'');
   }
   window.UplOrderId={format:fmt,isValid:function(v){return RE.test(String(v||''));},
-    next:next,localNext:localNext,display:display};
+    next:next,localNext:localNext,display:display,clean:clean};
 })();
