@@ -187,8 +187,25 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <li><a href="/blog.html">Blog</a></li>
 </ul>
 <div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+<div class="upl-buyer-head-right">
+<a class="upl-bh-ghost" href="#" onclick="showTab('cart');return false">🛒 Cart</a>
+<a class="upl-bh-ghost" href="#" onclick="showTab('saved');return false">❤️ Saved</a>
+<div class="upl-bh-bal"><div><span>Balance</span><strong class="green" id="uplBhBalance">$0.00</strong></div><div class="upl-bh-sep"></div><div><span>Reserved</span><strong id="uplBhReserved">$0.00</strong></div></div>
+<button type="button" class="upl-bh-accent" onclick="uplCartGo('addFunds')">+ Add Funds</button>
+<button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="location.href='buyer.html'">🔔</button>
+<button type="button" class="upl-bh-avatar" id="uplBhAvatar" aria-label="Account settings" onclick="uplCartGo('settings')">A</button>
+</div>
 </nav>
 
+<aside class="upl-buyer-side" aria-label="Buyer menu">
+<div class="upl-bs-title">BROWSE</div>
+<button type="button" onclick="location.href='buyer.html'"><span>🌐</span> All Sites</button>
+<button type="button" onclick="uplCartGo('orders')"><span>📦</span> My Orders</button>
+<button type="button" id="uplBsSaved" onclick="showTab('saved')"><span>❤️</span> Saved Sites</button>
+<button type="button" onclick="uplCartGo('content')"><span>✍️</span> Order Content</button>
+<button type="button" onclick="uplCartGo('campaigns')"><span>📊</span> Campaigns</button>
+<a class="upl-bs-back" href="/?home">&#8592; Back to Menu</a>
+</aside>
 <div class="tabs-wrap">
 <button class="tab-btn act" id="tabCart" onclick="showTab('cart')">My Cart <span id="cntCart" style="background:var(--ac);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">0</span></button>
 <button class="tab-btn" id="tabSaved" onclick="showTab('saved')">Saved Sites <span id="cntSaved" style="background:var(--mu);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">0</span></button>
@@ -559,5 +576,62 @@ html,body{overscroll-behavior:none;overflow-x:clip}
 }
 @media(max-width:768px){#buyerMobileFooter .upl-cart-mail,#buyerMobileFooter .upl-cart-licence{display:none!important}}
 </style>
+
+<style id="upl-cart-desktop-buyer-header-side-2026-12-16">
+/* Bilal 16Dec desktop: cart/saved par bhi buyer wala header, side menu apni
+   jagah, cards, aur same buyer footer. Mobile bilkul waisa hi. */
+.upl-buyer-head-right,.upl-buyer-side{display:none}
+@media(min-width:769px){
+ body{padding-top:54px!important;padding-left:220px!important}
+ .uplh-nav{position:fixed!important;top:0!important;left:0!important;right:0!important;height:54px!important;padding:0 18px!important;background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 1px 3px rgba(0,0,0,.05)!important;backdrop-filter:none!important;z-index:10090!important}
+ .uplh-logo span{color:#1a202c!important;font-size:20px!important}
+ .uplh-logo span em{color:#00a98a!important;font-style:normal!important}
+ .uplh-logo svg{width:30px!important;height:32px!important;filter:none!important}
+ .uplh-links,.uplh-right,.uplh-burger{display:none!important}
+ .upl-buyer-head-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+ .upl-bh-ghost{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#64748b;background:#f8faff;border:1px solid #e2e8f0;text-decoration:none;white-space:nowrap}
+ .upl-bh-bal{display:flex;gap:10px;align-items:center;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;padding:4px 12px;height:38px;box-sizing:border-box}
+ .upl-bh-bal>div{display:flex;flex-direction:column;align-items:center;min-width:50px}
+ .upl-bh-bal span{font-size:10px;color:#94a3b8;font-weight:500;white-space:nowrap;line-height:1.15}
+ .upl-bh-bal strong{font-size:13px;color:#1a202c;line-height:1.15;white-space:nowrap}
+ .upl-bh-bal strong.green{color:#16a34a}
+ .upl-bh-bal .upl-bh-sep{width:1px;height:18px;background:#e2e8f0;min-width:1px}
+ .upl-bh-accent{height:38px;padding:8px 14px;border:0;border-radius:11px;background:#4f7cff;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+ .upl-bh-bell{width:38px;height:38px;border:1px solid #e2e8f0;border-radius:11px;background:#f8faff;font-size:16px;cursor:pointer}
+ .upl-bh-avatar{width:38px;height:38px;border:0;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+ .upl-buyer-side{display:flex;flex-direction:column;position:fixed;left:0;top:54px;bottom:0;width:220px;box-sizing:border-box;background:#fff;border-right:1px solid #e2e8f0;padding:14px 12px 0;z-index:9000;overflow:hidden}
+ .upl-bs-title{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin:0 8px 8px}
+ .upl-buyer-side button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;font-family:inherit;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;text-align:left}
+ .upl-buyer-side button span{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+ .upl-buyer-side button:hover{background:#f0f4ff;color:#4f7cff}
+ .upl-buyer-side button.active{background:#eff6ff;color:#4f7cff}
+ .upl-bs-back{margin-top:auto;display:flex;align-items:center;justify-content:center;width:calc(100% + 24px);margin-left:-12px;box-sizing:border-box;padding:13px 14px;background:#fff;border-top:1px solid #e2e8f0;color:#0a1628;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 -8px 20px rgba(15,23,42,.06)}
+ .upl-bs-back:hover{background:#eef4ff;color:#4f7cff}
+ .tabs-wrap{padding:0 24px!important}
+ /* Same buyer footer, licence overlap fix */
+ #buyerMobileFooter .upl-cart-licence{flex:0 0 100%!important}
+}
+</style>
+<script id="upl-cart-desktop-buyer-header-js-2026-12-16">
+function uplCartGo(page){
+ try{sessionStorage.setItem('buyer_page_state',JSON.stringify({page:page,data:{},ts:Date.now()}));}catch(e){}
+ location.href='buyer.html';
+}
+(function(){
+ try{
+  var bal=parseFloat(localStorage.getItem('uplyncio_balance')||'0')||0;
+  var orders=[]; try{orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){}
+  if(!Array.isArray(orders)) orders=[];
+  var reserved=orders.filter(function(o){return o&&['Pending','In Progress'].indexOf(o.status)>=0;})
+   .reduce(function(sum,o){return sum+(parseFloat(o.price)||0);},0);
+  var b=document.getElementById('uplBhBalance'); if(b) b.textContent='$'+bal.toFixed(2);
+  var r=document.getElementById('uplBhReserved'); if(r) r.textContent='$'+reserved.toFixed(2);
+  var user={}; try{user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');}catch(e){}
+  var av=document.getElementById('uplBhAvatar');
+  if(av){var nm=String(user.name||user.email||'A').trim(); av.textContent=(nm[0]||'A').toUpperCase();}
+  if(location.hash==='#saved'){var sv=document.getElementById('uplBsSaved'); if(sv) sv.classList.add('active');}
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
