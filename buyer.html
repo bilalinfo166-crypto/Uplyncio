@@ -4897,9 +4897,12 @@ body.innerHTML = '<div style="background:#f0f4ff;border:1px solid #c7d7ff;border
 +'</div>'
 +'<div id="bulkPreview"></div>'
 +(bulkOrders.length ? '<div style="margin-top:20px;font-size:13px;font-weight:700;color:#1a202c;margin-bottom:10px">Previous Bulk Orders</div>' + bulkOrders.map(function(bo,i){
-return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px">'
-+'<div><span style="font-weight:700;font-size:13px;color:#1a202c">Batch '+(i+1)+'</span> <span style="font-size:12px;color:#94a3b8">'+bo.count+' orders • '+bo.date+'</span></div>'
-+'<span style="padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;background:'+(bo.status==='Processed'?'#d1fae5;color:#065f46':'#fef3c7;color:#92400e')+'">'+bo.status+'</span>'
+var _bEsc=(typeof _ordEsc==='function')?_ordEsc:function(v){return String(v==null?'':v);};
+var _bRows=(bo.orders||[]).map(function(r){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #f1f5f9;font-size:12px"><span style="font-weight:700;color:#2563eb;overflow-wrap:anywhere">'+_bEsc(r.domain||'')+'</span><span style="color:#475569;overflow-wrap:anywhere;text-align:right">'+_bEsc(r.anchor||'')+' → '+_bEsc(r.targetUrl||'')+'</span></div>';}).join('');
+return '<div style="background:#f8faff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:8px">'
++'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><span style="font-weight:700;font-size:13px;color:#1a202c">Batch '+(i+1)+'</span> <span style="font-size:12px;color:#94a3b8">'+bo.count+' orders • '+bo.date+'</span></div>'
++'<span style="padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;background:'+(bo.status==='Processed'?'#d1fae5;color:#065f46':'#fef3c7;color:#92400e')+'">'+bo.status+'</span></div>'
++(_bRows?'<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#2563eb">View batch rows</summary><div style="margin-top:6px">'+_bRows+'</div></details>':'')
 +'</div>';
 }).join('') : '');
 }
@@ -4977,6 +4980,7 @@ if(!body) return;
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 var data = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
 var orders = data.orders || [];
+try{ var _bo = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]'); if(Array.isArray(_bo)&&_bo.length) orders = _bo; }catch(e){}
 if(!orders.length){
 body.innerHTML = '<div style="text-align:center;padding:50px 20px;color:#94a3b8"><div style="font-size:44px;margin-bottom:14px;opacity:.3">📦</div><div style="font-size:15px;font-weight:700;color:#374151;margin-bottom:6px">No orders yet</div><div style="font-size:13px">Your order history will appear here after your first purchase.</div></div>';
 return;
@@ -4984,8 +4988,8 @@ return;
 var html = '<div style="max-height:500px;overflow-y:auto">';
 orders.slice().reverse().forEach(function(o){
 var sc = {Pending:'#f59e0b',Accepted:'#4f7cff',Delivered:'#7c3aed',Completed:'#16a34a',Disputed:'#ef4444',Cancelled:'#94a3b8'};
-html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f8faff">'
-+'<div><div style="font-size:13px;font-weight:700;color:#1a202c">'+(o.siteUrl||o.site_url||'—')+'</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">'+(o.orderId||o.order_id||'')+ ' • '+(o.createdAt?new Date(o.createdAt).toLocaleDateString():'')+'</div></div>'
+html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #f8faff">'
++'<div style="min-width:0"><div style="font-size:13px;font-weight:700;color:#1a202c;overflow-wrap:anywhere">'+(o.siteUrl||o.site_url||o.site||o.domain||'—')+'</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">'+(window.UplOrderId?UplOrderId.display(o):(o.orderId||o.order_id||o.tracking_id||''))+ ' • '+((o.createdAt||o.created_at||o.date)?new Date(o.createdAt||o.created_at||o.date).toLocaleDateString():'')+(o.campaign_id?' • 📊 Campaign order':'')+'</div></div>'
 +'<div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700;font-size:13px">$'+(o.price||0)+'</span>'
 +'<span style="padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;background:'+(sc[o.status]||'#94a3b8')+'22;color:'+(sc[o.status]||'#94a3b8')+'">'+(o.status||'Pending')+'</span></div>'
 +'</div>';
@@ -5008,6 +5012,7 @@ var body = document.getElementById('campModalBody');
 if(!body) return;
 var campaigns = getCampaigns().map(resetMonthlyIfNeeded);
 saveCampaignsLocal(campaigns);
+if(typeof uplRenderCampSide==='function') uplRenderCampSide(campaigns);
 var helpHTML = '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:16px;overflow:hidden">'
 +'<div onclick="toggleCampHelp()" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;background:#f8faff">'
 +'<div style="display:flex;align-items:center;gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#4f7cff;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">?</span>'
@@ -5028,10 +5033,19 @@ var balanceHTML = '<div style="display:flex;align-items:center;justify-content:s
 +'<button onclick="closeCampaigns();openAddFunds();" style="padding:9px 16px;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">+ Add Funds</button>'
 +'</div>';
 var listHTML = '';
+var _cf = window._campStatusFilter || 'all';
+var _cq = ((document.getElementById('campSearch')||{}).value||'').toLowerCase();
+var _shownCamps = campaigns.filter(function(c){
+  if(_cf!=='all' && String(c.status||'Active')!==_cf) return false;
+  if(_cq && String((c.name||'')+' '+(c.category||'')+' '+(c.companyName||'')).toLowerCase().indexOf(_cq)<0) return false;
+  return true;
+});
 if(!campaigns.length){
-listHTML = '<div style="text-align:center;padding:50px 20px;color:#94a3b8"><div style="font-size:44px;margin-bottom:14px;opacity:.3">📊</div><div style="font-size:15px;font-weight:700;color:#374151;margin-bottom:6px">No campaigns yet</div><div style="font-size:13px">Set your link building goal once, and let it run on autopilot.</div></div>';
+listHTML = '<div class="ord-empty"><div style="font-size:52px;opacity:.35">📊</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">No campaigns yet</div><div style="font-size:13px;line-height:1.6">Set your link building goal once — niche, budget and content — and let it run.</div><button onclick="openNewCampaignForm()" style="margin-top:18px;padding:12px 26px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit">+ Create your first campaign</button></div>';
+} else if(!_shownCamps.length){
+listHTML = '<div class="ord-empty"><div style="font-size:52px;opacity:.35">📊</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">No campaigns in this section</div><div style="font-size:13px;line-height:1.6">Try another option from the side menu, or clear the search.</div></div>';
 } else {
-campaigns.forEach(function(c){ listHTML += campaignCardHTML(c); });
+_shownCamps.forEach(function(c){ listHTML += campaignCardHTML(c); });
 }
 body.innerHTML = helpHTML
 + balanceHTML
@@ -5054,7 +5068,23 @@ var budgetPct = c.monthlyBudget>0 ? Math.min(100, Math.round((c.spentThisMonth/c
 var linksPct = c.linksPerMonth>0 ? Math.min(100, Math.round((c.linksPlacedThisMonth/c.linksPerMonth)*100)) : 0;
 var modeLabel = c.mode==='auto' ? '⚡ Auto' : '👆 Manual';
 var srcLabel = c.contentSource==='publisher' ? '✍️ Publisher writes' : '📝 You provide article';
-return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px">'
+var _escC = (typeof _ordEsc==='function') ? _ordEsc : function(v){return String(v==null?'':v);};
+var _campUrls = (c.targetUrls&&c.targetUrls.length)?c.targetUrls:(c.targetUrl?[c.targetUrl]:[]);
+var _campDetail = '<div class="ord-details" onclick="event.stopPropagation()"><div class="ord-dgrid">'
++ '<div class="ord-ditem"><div class="ord-dlbl">Status</div><div class="ord-dval" style="color:'+sc+'">'+_escC(c.status||'Active')+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Mode</div><div class="ord-dval">'+modeLabel+(c.mode==='auto'?' — matching orders placed when you run it':' — you approve matches first')+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Category / niche</div><div class="ord-dval">'+_escC(c.category||'Any niche')+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Min DA / Min DR</div><div class="ord-dval">'+_escC(c.minDA||0)+' / '+_escC(c.minDR||0)+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Monthly budget</div><div class="ord-dval">$'+_escC(c.monthlyBudget||0)+' · spent this month $'+_escC(c.spentThisMonth||0)+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Links per month</div><div class="ord-dval">'+_escC(c.linksPlacedThisMonth||0)+' / '+_escC(c.linksPerMonth||0)+' placed this month</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">Content</div><div class="ord-dval">'+srcLabel+'</div></div>'
++ '<div class="ord-ditem"><div class="ord-dlbl">All time</div><div class="ord-dval">'+_escC(c.totalLinks||0)+' links · $'+_escC(c.totalSpent||0)+' spent</div></div>'
++ (_campUrls.length?'<div class="ord-ditem wide"><div class="ord-dlbl">Your target URL(s)</div><div class="ord-dval">'+_campUrls.map(function(u){var su=(typeof _ordSafeUrl==='function')?_ordSafeUrl(u):u;return su?'<a href="'+_escC(su)+'" target="_blank" rel="noopener">🔗 '+_escC(u)+'</a>':_escC(u);}).join('<br>')+'</div></div>':'')
++ ((c.anchorTexts&&c.anchorTexts.length)?'<div class="ord-ditem wide"><div class="ord-dlbl">Anchor texts (rotate automatically)</div><div class="ord-dval">'+c.anchorTexts.map(function(a){return _escC(a);}).join(' · ')+'</div></div>':'')
++ ((c.excludeDomains&&c.excludeDomains.length)?'<div class="ord-ditem wide"><div class="ord-dlbl">Excluded domains</div><div class="ord-dval">'+_escC(c.excludeDomains.join(', '))+'</div></div>':'')
++ '<div class="ord-ditem wide"><div class="ord-dlbl">Orders placed from this campaign</div><div class="ord-dval">'+((c.orderHistory||[]).length)+' order(s) — open View for the full site-by-site record.</div></div>'
++ '</div></div>';
+return '<div class="ord-card camp-card" style="--sc:'+sc+';background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:18px 20px;margin-bottom:14px" tabindex="0" role="button" aria-expanded="false" aria-label="Campaign '+_escC(c.name||'')+' — click to view full details" onclick="toggleOrderCard(event,this)" onkeydown="ordCardKey(event,this)">'
 +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px">'
 +'<div>'
 +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">'
@@ -5076,7 +5106,8 @@ return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;
 +'<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#94a3b8;font-weight:600">Links this month</span><span style="font-size:11px;color:#1a202c;font-weight:700">'+(c.linksPlacedThisMonth||0)+' / '+(c.linksPerMonth||0)+'</span></div>'
 +'<div style="height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden"><div style="height:100%;background:#16a34a;width:'+linksPct+'%"></div></div></div>'
 +'</div>'
-+'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#94a3b8">All time: <strong style="color:#475569">'+(c.totalLinks||0)+' links placed</strong> &nbsp;•&nbsp; <strong style="color:#475569">$'+(c.totalSpent||0)+' spent</strong></div>'
++'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:11.5px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>All time: <strong style="color:#475569">'+(c.totalLinks||0)+' links placed</strong> &nbsp;•&nbsp; <strong style="color:#475569">$'+(c.totalSpent||0)+' spent</strong></span><span class="ord-toggle"><span class="ord-toggle-txt">View details</span><span class="chev">⌄</span></span></div>'
++ _campDetail
 +'</div>';
 }
 function pauseResumeCampaign(id){
@@ -7910,5 +7941,542 @@ body.upl-orders-open .nav{z-index:10090!important}
  #ordersModal .upl-view-footer .upl-footer-mail{display:none!important}
 }
 </style>
+
+<style id="upl-content-campaigns-pages-2026-12-16">
+/* Bilal 16Dec: Order Content + Campaigns bhi My Orders/Saved jaisay proper
+   pages — buyer header upar, side menu left (mobile par menu button),
+   cards right, slim footer sirf main section ke neeche, Back to Menu. */
+body.upl-page-open .nav{z-index:10090!important}
+.upl-page-modal{display:none;position:fixed;inset:0;top:54px;z-index:10080;background:#eef2f7}
+#campaignsModal.upl-page-modal,#contentPageModal.upl-page-modal{left:0!important;right:0!important;top:54px!important;padding:0!important;align-items:stretch!important}
+#campaignsModal.upl-page-modal>div,#contentPageModal.upl-page-modal>div{width:100%!important;max-width:100%!important;max-height:none!important;border-radius:0!important;margin:0!important}
+.upl-page-sheet{display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;width:100%;height:calc(100dvh - 54px);background:linear-gradient(180deg,#f4f8ff,#eef6f4);overflow:hidden}
+.upl-page-head{grid-column:1/-1;grid-row:1;padding:9px 20px;background:linear-gradient(135deg,#0b1f3f,#123a72 58%,#0d766e);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.upl-page-head>div{display:flex;align-items:baseline;gap:12px;min-width:0}
+.upl-page-title{font-family:Manrope,sans-serif;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.upl-page-sub{font-size:11.5px;color:#bfdbfe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upl-page-close{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:15px;font-family:inherit}
+.upl-page-menubar{display:none}
+.upl-page-side{grid-column:1;grid-row:2/5;display:flex;flex-direction:column;gap:4px;background:#fff;border-right:1px solid #dbe7f2;padding:14px 14px 8px;overflow-y:auto;min-height:0}
+.upl-page-side-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b;padding:2px 14px 6px}
+.upl-page-side-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:46px;padding:10px 14px;border:none;border-radius:11px;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:#475569;text-align:left;cursor:pointer}
+.upl-page-side-item:hover{background:#f1f5f9;color:#0f172a}
+.upl-page-side-item.active{background:#eaf2ff;color:#123a72;font-weight:700}
+.upl-page-side-ic{width:24px;flex:0 0 24px;text-align:center;font-size:17px;line-height:1}
+.upl-page-side-lbl{flex:1;min-width:0}
+.upl-page-side-cnt{margin-left:auto;font-size:14px;font-weight:500;color:#64748b}
+.upl-page-side-item.active .upl-page-side-cnt{color:#123a72;font-weight:700}
+.upl-page-side-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;margin:2px 0 12px;padding:12px 14px;border:none;border-radius:13px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(79,124,255,.25)}
+.upl-page-side-divider{height:1px;background:#e2e8f0;margin:14px 4px 4px}
+.upl-page-side-back{margin-top:auto;width:100%;box-sizing:border-box;min-height:44px;padding:10px 14px;border:none;border-top:1px solid #e2e8f0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:800;color:#0f172a;text-align:center;cursor:pointer}
+.upl-page-side-back:hover{color:#2563eb}
+.upl-page-search{grid-column:2;grid-row:2;padding:12px 20px 6px}
+.upl-page-search input{width:100%;box-sizing:border-box;border:1.5px solid #dbe7f5;border-radius:14px;padding:10px 14px;min-height:44px;font-size:16px;font-family:inherit;outline:none;background:#fff}
+.upl-page-search input:focus{border-color:#4f7cff;box-shadow:0 0 0 4px rgba(79,124,255,.12)}
+.upl-page-main{grid-column:2;grid-row:3;overflow-y:auto;overflow-x:hidden;min-height:0;padding:6px 20px 14px}
+.upl-page-modal .upl-view-footer{grid-column:2;grid-row:4;display:flex!important;flex-wrap:wrap;align-items:center;background:#fff;border-top:1px solid #dbe7f2;margin:0}
+.upl-page-modal .upl-view-footer .upl-social-bar{flex:0 1 232px;width:auto;max-width:232px;margin:0;padding:6px 0 6px 14px;gap:6px;justify-content:flex-start}
+.upl-page-modal .upl-view-footer .upl-social-bar a{width:26px;height:26px;flex-basis:26px}
+.upl-page-modal .upl-view-footer .upl-social-bar a svg{width:14px;height:14px}
+.upl-page-modal .upl-view-footer .upl-footer-menu{display:none!important}
+.upl-page-modal .upl-view-footer .upl-footer-row{display:flex;flex:1 1 0;width:auto;min-width:0;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px}
+.upl-page-modal .upl-view-footer .upl-pay,.upl-page-modal .upl-view-footer .upl-footer-links{flex-wrap:nowrap;gap:6px}
+.upl-page-modal .upl-view-footer .upl-pay span{padding:2px 5px;font-size:9.5px}
+.upl-page-modal .upl-view-footer .upl-footer-mail{font-size:11px}
+.upl-page-modal .upl-view-footer .upl-footer-links{gap:12px}
+.upl-page-modal .upl-view-footer .upl-footer-links a{font-size:11px}
+.upl-page-modal .upl-view-footer .upl-licence-in-footer{display:flex;flex:1 1 100%;justify-content:center;padding:0 14px 7px;margin:0;font-size:10.5px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#475569}
+.upl-page-modal .upl-view-footer .upl-licence-in-footer strong{color:#0a1628}
+/* My Orders walay cards hi dono pages par */
+.upl-page-modal .ord-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 10px 26px rgba(15,50,100,.07);overflow:hidden;position:relative;cursor:pointer}
+.upl-page-modal .ord-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sc,#94a3b8)}
+.upl-page-modal .ord-card:focus-visible{outline:3px solid rgba(79,124,255,.45);outline-offset:2px}
+.upl-page-modal .ord-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.upl-page-modal .ord-site{font-family:Manrope,sans-serif;font-size:17px;font-weight:900;color:#0f172a;overflow-wrap:anywhere}
+.upl-page-modal .ord-price{font-family:Manrope,sans-serif;font-size:22px;font-weight:900;color:#0f172a;white-space:nowrap}
+.upl-page-modal .ord-pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:900;margin-top:6px}
+.upl-page-modal .ord-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.upl-page-modal .ord-chip{background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;color:#475569;overflow-wrap:anywhere}
+.upl-page-modal .ord-id{background:#ccfbf1;border-color:#5eead4;color:#0f766e}
+.upl-page-modal .ord-info{margin-top:12px;background:linear-gradient(135deg,#f8fbff,#f0fdf9);border:1px solid #e2e8f0;border-radius:14px;padding:11px 13px;font-size:12.5px;color:#475569;line-height:1.6}
+.upl-page-modal .ord-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #eef2f7}
+.upl-page-modal .ord-actions a,.upl-page-modal .ord-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:800;text-decoration:none;font-family:inherit;cursor:pointer}
+.upl-page-modal .ord-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:11px;font-weight:900;white-space:nowrap}
+.upl-page-modal .ord-toggle .chev{display:inline-block;transition:transform .2s ease;font-size:13px;line-height:1}
+.upl-page-modal .ord-card.open .ord-toggle .chev{transform:rotate(180deg)}
+.upl-page-modal .ord-details{display:none;margin-top:13px;border-top:1.5px dashed #dbe7f5;padding-top:13px;cursor:default}
+.upl-page-modal .ord-card.open .ord-details{display:block;animation:fadeSlide .2s ease}
+.upl-page-modal .ord-dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.upl-page-modal .ord-ditem{background:#f8fbff;border:1px solid #e2e8f0;border-radius:13px;padding:9px 11px;min-width:0}
+.upl-page-modal .ord-ditem.wide{grid-column:1/-1}
+.upl-page-modal .ord-dlbl{font-size:10px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.upl-page-modal .ord-dval{font-size:13px;font-weight:700;color:#1e293b;line-height:1.55;overflow-wrap:anywhere}
+.upl-page-modal .ord-dval a{color:#2563eb;font-weight:900;text-decoration:none;overflow-wrap:anywhere}
+.upl-page-modal .ord-dval a:hover{text-decoration:underline}
+.upl-page-modal .ord-article{margin-top:10px;background:#fff;border:1.5px solid #dbe7f5;border-radius:15px;padding:12px 13px}
+.upl-page-modal .ord-article .ord-dlbl{color:#0f766e}
+.upl-page-modal .ord-article-box{max-height:260px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.75;color:#334155;background:#f8fafc;border:1px solid #eef2f7;border-radius:11px;padding:11px 12px}
+.upl-page-modal .ord-copy{margin-top:8px;min-height:38px;padding:8px 13px;border-radius:11px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+.upl-page-modal .ord-empty{text-align:center;padding:44px 18px;color:#94a3b8;background:#fff;border:1.5px dashed #cbd5e1;border-radius:20px}
+.upl-page-modal details.ord-timeline-wrap{margin-top:10px;background:#f8fafc;border:1px solid #eef2f7;border-radius:14px;padding:10px 12px}
+.upl-page-modal details.ord-timeline-wrap summary{cursor:pointer;font-size:12.5px;font-weight:900;color:#2563eb}
+/* Content form page ke andar saaf card */
+#contentFormHost{max-width:780px;margin:0 auto}
+#contentFormHost>div{width:100%!important;max-width:100%!important;border:1px solid #dbe7f2;border-radius:20px!important;box-shadow:0 10px 26px rgba(15,50,100,.07)!important}
+.upl-content-note{max-width:780px;margin:0 auto 14px;background:#fff;border:1px solid #dbe7f2;border-left:5px solid #00b894;border-radius:16px;padding:14px 16px;font-size:13px;color:#334155;line-height:1.65}
+.upl-content-note strong{color:#0f172a}
+#campaignsModal .upl-page-main>div{padding:0!important}
+@media(min-width:769px) and (max-width:1100px){
+ .upl-page-sheet{grid-template-columns:232px minmax(0,1fr)}
+ .upl-page-side{padding:12px 10px 8px}
+ .upl-page-side-item{font-size:14px;padding:10px 12px}
+ .upl-page-head{padding:8px 16px}
+ .upl-page-title{font-size:19px}
+ .upl-page-sub{display:none}
+ .upl-page-search{padding:10px 15px 5px}
+ .upl-page-main{padding:5px 15px 12px}
+ .upl-page-modal .upl-view-footer .upl-footer-mail{display:none}
+}
+@media(max-width:768px){
+ .upl-page-modal{top:54px}
+ .upl-page-sheet{display:block;height:calc(100dvh - 54px);overflow-y:auto;overflow-x:hidden}
+ .upl-page-head{display:none}
+ .upl-page-menubar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #dbe7f2;padding:8px 10px}
+ .upl-page-menu-btn{width:46px;height:46px;flex:0 0 46px;border:1px solid #c7d7ff;border-radius:13px;background:linear-gradient(135deg,#eef4ff,#eafaf5);color:#0f172a;font-size:24px;line-height:1;cursor:pointer;font-family:inherit}
+ .upl-page-menu-title{flex:1;min-width:0;display:flex;flex-direction:column}
+ .upl-page-menu-title strong{font-size:15px;color:#0f172a;line-height:1.25}
+ .upl-page-menu-title span{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-page-menu-close{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid #dbe7f2;background:#fff;color:#334155;font-size:16px;cursor:pointer;font-family:inherit}
+ .upl-page-side{display:none;border-right:0;border-bottom:1px solid #dbe7f2;padding:16px 12px 12px}
+ .upl-page-sheet.menu-open .upl-page-side{display:flex}
+ .upl-page-side-item{min-height:54px;font-size:15.5px}
+ .upl-page-side-back{margin-top:6px}
+ .upl-page-search{padding:12px 11px 2px}
+ .upl-page-main{overflow:visible;padding:12px 11px 18px}
+ .upl-page-modal .ord-card{padding:15px 14px 15px 17px;border-radius:19px}
+ .upl-page-modal .ord-actions a,.upl-page-modal .ord-actions button{flex:1 1 calc(50% - 8px);min-height:44px}
+ .upl-page-modal input,.upl-page-modal select,.upl-page-modal textarea{font-size:16px!important;max-width:100%}
+ .upl-page-modal .cp-type-btn{min-height:44px;display:flex;align-items:center;justify-content:center}
+ #campaignsModal div[style*="grid-template-columns"],#contentFormHost div[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+ #campaignsModal .camp-card>div:first-child{flex-wrap:wrap!important}
+ #campaignsModal .camp-card>div:first-child>div:first-child{flex:1 1 180px!important;min-width:180px!important}
+ #campaignsModal .camp-card>div:first-child>div:last-child{flex:1 1 100%!important;justify-content:flex-start!important}
+ #campaignsModal .camp-card button{min-height:44px!important}
+ #contentFormHost div[style*="padding:22px 28px"]{padding:16px 14px!important}
+ .upl-page-modal .upl-view-footer{display:block!important}
+ .upl-page-modal .upl-view-footer .upl-social-bar{max-width:none;justify-content:center;padding:10px 8px 2px;gap:8px}
+ .upl-page-modal .upl-view-footer .upl-social-bar a{width:34px;height:34px;flex-basis:34px}
+ .upl-page-modal .upl-view-footer .upl-footer-row{flex-wrap:wrap;justify-content:center;text-align:center;padding:6px 12px 4px}
+ .upl-page-modal .upl-view-footer .upl-licence-in-footer{padding:2px 12px 10px}
+}
+@media(max-width:560px){.upl-page-modal .ord-dgrid{grid-template-columns:1fr}.upl-page-modal .ord-ditem.wide{grid-column:auto}}
+</style>
+<script id="upl-content-campaigns-pages-js-2026-12-16">
+(function(){
+function esc(v){return (typeof _ordEsc==='function')?_ordEsc(v):String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function safeUrl(v){return (typeof _ordSafeUrl==='function')?_ordSafeUrl(v):'';}
+function makeFooter(){
+ var src=document.getElementById('siteFooter'); if(!src) return '';
+ var f=src.cloneNode(true); f.removeAttribute('id'); f.classList.add('upl-view-footer');
+ f.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});
+ return f.outerHTML;
+}
+function shellHTML(o){
+ return '<div class="upl-page-sheet" id="'+o.sheetId+'">'
+ + '<div class="upl-page-head"><div><div class="upl-page-title">'+o.icon+' '+o.title+'</div><div class="upl-page-sub">'+o.sub+'</div></div>'
+ + '<button class="upl-page-close" onclick="'+o.closeFn+'()" aria-label="Close '+o.title+'">✕</button></div>'
+ + '<div class="upl-page-menubar"><button type="button" class="upl-page-menu-btn" aria-label="Open menu" aria-expanded="false" onclick="uplTogglePageMenu(this)">☰</button>'
+ + '<div class="upl-page-menu-title"><strong>Menu</strong><span>'+o.icon+' '+o.title+' · All options</span></div>'
+ + '<button type="button" class="upl-page-menu-close" onclick="'+o.closeFn+'()" aria-label="Close '+o.title+'">✕</button></div>'
+ + '<aside class="upl-page-side" id="'+o.sideId+'" aria-label="'+o.title+' options"></aside>'
+ + '<div class="upl-page-search"><input id="'+o.searchId+'" type="text" placeholder="'+o.searchPh+'" oninput="'+o.searchFn+'"></div>'
+ + '<div class="upl-page-main" id="'+o.mainId+'">'+(o.mainHTML||'')+'</div>'
+ + makeFooter()
+ + '</div>';
+}
+window.uplTogglePageMenu=function(btn){
+ var sheet=btn.closest('.upl-page-sheet'); if(!sheet) return;
+ var open=!sheet.classList.contains('menu-open');
+ sheet.classList.toggle('menu-open',open);
+ btn.setAttribute('aria-expanded',open?'true':'false');
+};
+function closeSheetMenu(modal){var sh=modal&&modal.querySelector('.upl-page-sheet'); if(sh) sh.classList.remove('menu-open');}
+function sideHTML(title,newBtn,opts,active,counts,clickFn,closeFn){
+ return '<div class="upl-page-side-title">'+title+'</div>'
+ + (newBtn?'<button type="button" class="upl-page-side-new" onclick="'+newBtn[1]+'">'+newBtn[0]+'</button>':'')
+ + opts.map(function(t){
+     var act=active===t[0];
+     return '<button type="button" class="upl-page-side-item'+(act?' active':'')+'" aria-pressed="'+act+'" onclick="'+clickFn+'(\''+t[0]+'\')"><span class="upl-page-side-ic">'+t[1]+'</span><span class="upl-page-side-lbl">'+t[2]+'</span>'+(counts?'<span class="upl-page-side-cnt">'+(counts[t[0]]||0).toLocaleString('en-US')+'</span>':'')+'</button>';
+   }).join('')
+ + '<div class="upl-page-side-divider"></div>'
+ + '<button type="button" class="upl-page-side-back" onclick="'+closeFn+'()">&#8592; Back to Menu</button>';
+}
+
+/* ═════════ ORDER CONTENT PAGE ═════════ */
+var _contentFilter='all';
+var _contentView='list'; // list | new
+function getContentOrders(){
+ try{ var a=JSON.parse(localStorage.getItem('uplyncio_content_orders')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function saveContentOrders(a){ try{ localStorage.setItem('uplyncio_content_orders',JSON.stringify(a)); }catch(e){} }
+function contentStatus(o){
+ var st=String((o&&o.status)||'Pending Review').trim().toLowerCase().replace(/[_-]+/g,' ');
+ if(st==='pending'||st==='pending review'||st==='review') return 'Pending Review';
+ if(st==='in progress'||st==='writing'||st==='accepted') return 'In Progress';
+ if(st==='improvement'||st==='revision'||st==='revision requested') return 'Improvement';
+ if(st==='delivered'||st==='approval') return 'Delivered';
+ if(st==='completed'||st==='complete'||st==='done') return 'Completed';
+ if(st==='rejected'||st==='declined') return 'Rejected';
+ if(st==='cancelled'||st==='canceled') return 'Cancelled';
+ return (o&&o.status)||'Pending Review';
+}
+function ensureContentPage(){
+ var modal=document.getElementById('contentPageModal');
+ if(modal) return modal;
+ modal=document.createElement('div');
+ modal.id='contentPageModal'; modal.className='upl-page-modal';
+ modal.innerHTML=shellHTML({sheetId:'contentSheet',sideId:'contentSide',searchId:'contentSearch',mainId:'contentMain',
+  icon:'✍️',title:'Order Content',sub:'Professional content by the Uplyncio team — track every content order',
+  closeFn:'closeContentPage',searchPh:'🔍 Search by Order ID (UPL-2026-…) or topic',searchFn:'renderContentOrders()',
+  mainHTML:'<div id="contentList"></div><div id="contentNewWrap" style="display:none">'
+   +'<div class="upl-content-note">✍️ <strong>Content only:</strong> our professional writers write the content from your brief. It is <strong>not placed on any site</strong> — if you want writing <em>and</em> placement, browse the site listings instead. 🔒 Handled exclusively by the <strong>Uplyncio team</strong>, no third-party publishers.</div>'
+   +'<div id="contentFormHost"></div></div>'});
+ document.body.appendChild(modal);
+ return modal;
+}
+function mountContentForm(){
+ var host=document.getElementById('contentFormHost');
+ var formModal=document.getElementById('cpFormModal');
+ if(!host||!formModal) return;
+ var inner=formModal.firstElementChild;
+ if(inner&&inner.parentNode!==host) host.appendChild(inner);
+ formModal.style.display='none';
+}
+function renderContentSide(orders){
+ var side=document.getElementById('contentSide'); if(!side) return;
+ var counts={all:orders.length,'Pending Review':0,'In Progress':0,Improvement:0,Delivered:0,Completed:0,Rejected:0};
+ orders.forEach(function(o){ var st=contentStatus(o); if(st==='Cancelled') counts.Rejected++; else if(counts[st]!=null) counts[st]++; });
+ var opts=[['all','✍️','All Content Orders'],['Pending Review','🕐','Pending Review'],['In Progress','⚙️','In Progress'],['Improvement','📝','Improvement'],['Delivered','🚀','Delivered'],['Completed','✅','Completed'],['Rejected','❌','Rejected / Cancelled']];
+ side.innerHTML=sideHTML('Content Orders',['+ New Content Order','showContentNew()'],opts,_contentView==='new'?'__new':_contentFilter,counts,'filterContentOrders','closeContentPage');
+}
+window.filterContentOrders=function(f){
+ _contentFilter=f; _contentView='list';
+ var modal=document.getElementById('contentPageModal'); closeSheetMenu(modal);
+ renderContentOrders();
+};
+window.showContentNew=function(){
+ _contentView='new';
+ var modal=ensureContentPage(); closeSheetMenu(modal);
+ mountContentForm();
+ var list=document.getElementById('contentList'), wrap=document.getElementById('contentNewWrap'), search=document.getElementById('contentSearch');
+ if(list) list.style.display='none';
+ if(wrap) wrap.style.display='block';
+ if(search) search.parentNode.style.display='none';
+ renderContentSide(getContentOrders());
+ if(typeof updateCPPrice==='function') updateCPPrice();
+ var main=document.getElementById('contentMain'); if(main) main.scrollTop=0;
+};
+function contentTracker(st){
+ var steps=['Submitted','Review','Writing','Delivered','Completed'];
+ var map={'Pending Review':1,'In Progress':2,'Improvement':2,'Delivered':3,'Completed':4};
+ var cur=map[st]; if(cur==null) return '';
+ var w=Math.min(100,(cur/(steps.length-1))*100);
+ var h='<div class="order-tracker"><div class="track-bar" style="width:calc('+w+'% - 24px)"></div>';
+ steps.forEach(function(s,i){
+  var cls=i<cur?'done':i===cur?'active':'';
+  h+='<div class="track-step"><div class="track-dot '+cls+'">'+(i<cur?'✓':(i+1))+'</div><div class="track-label '+cls+'">'+s+'</div></div>';
+ });
+ return h+'</div>';
+}
+function contentDetails(o,st,oid,sc){
+ function item(lbl,val,wide){return '<div class="ord-ditem'+(wide?' wide':'')+'"><div class="ord-dlbl">'+lbl+'</div><div class="ord-dval">'+val+'</div></div>';}
+ var dateTxt=(typeof _ordDate==='function')?_ordDate(o.date||o.created_at,true):'';
+ var productUrl=safeUrl(o.productUrl||o.target_url||'');
+ var delivered=String(o.delivered_content||o.deliveredContent||'').trim();
+ var h='<div class="ord-details" onclick="event.stopPropagation()"><div class="ord-dgrid">';
+ h+=item('Order ID',esc(oid||'—'));
+ h+=item('Order date',esc(dateTxt||'—'));
+ h+=item('Category',esc(o.category||'Content'));
+ h+=item('Current status','<span style="color:'+sc+'">'+esc(st)+'</span>');
+ h+=item('Word count',esc(o.wordCount||'—'));
+ h+=item('Language',esc(o.language||'English'));
+ h+=item('Deadline',esc(o.deadline||'5 days'));
+ h+=item('Estimated price','$'+esc(o.price!=null?Number(o.price).toFixed(2):'—')+' · final price confirmed after review');
+ if(o.goal) h+=item('Content goal',esc(o.goal));
+ if(o.audience) h+=item('Target audience',esc(o.audience));
+ if(o.keywords) h+=item('Target keywords',esc(o.keywords),true);
+ if(productUrl) h+=item('Promoted product URL','<a href="'+esc(productUrl)+'" target="_blank" rel="noopener">🔗 '+esc(productUrl)+'</a>',true);
+ if(o.anchor) h+=item('Anchor text',esc(o.anchor),true);
+ if(st==='Rejected'||st==='Cancelled') h+=item(st==='Rejected'?'Rejection reason':'Cancellation reason','<span style="color:#dc2626;font-weight:700">'+esc(String(o.rejection_reason||o.rejectReason||'').trim()||(st==='Cancelled'?'Cancelled before writing started.':'Our team could not take this brief — please contact us for details.'))+'</span>',true);
+ h+='</div>';
+ if(o.brief) h+='<div class="ord-article"><div class="ord-dlbl">📋 Your brief</div><div class="ord-article-box">'+esc(o.brief)+'</div></div>';
+ if(o.sample) h+='<div class="ord-article"><div class="ord-dlbl">🎨 Sample / style reference</div><div class="ord-article-box">'+esc(o.sample)+'</div></div>';
+ if(delivered){
+  h+='<div class="ord-article"><div class="ord-dlbl">✅ Delivered content</div><div class="ord-article-box">'+esc(delivered)+'</div>'
+   +'<button type="button" class="ord-copy" onclick="copyOrderLink(this,this.parentNode.querySelector(\'.ord-article-box\').textContent)">Copy content</button></div>';
+ } else if(st==='Delivered'||st==='Completed'){
+  h+='<div class="ord-article"><div class="ord-dlbl">✅ Delivered content</div><div class="ord-article-box">Your content was delivered by our team. If you cannot find it, message us and we will resend it.</div></div>';
+ }
+ h+='<details class="ord-timeline-wrap"><summary>View order timeline</summary><div class="order-timeline">'
+  +[['📦','Order submitted',true],['🕐','Team review — writer assigned within 24 hours',['In Progress','Improvement','Delivered','Completed'].indexOf(st)>=0],['✍️','Writing in progress',['Delivered','Completed'].indexOf(st)>=0],['🚀','Content delivered',['Delivered','Completed'].indexOf(st)>=0],['🎉','Completed',st==='Completed']]
+   .map(function(t){return '<div class="tl-row"><div class="tl-icon '+(t[2]?'done':'pending')+'">'+t[0]+'</div><div><div class="tl-text">'+t[1]+'</div></div></div>';}).join('')
+  +'</div></details>';
+ h+='</div>';
+ return h;
+}
+window.renderContentOrders=function(){
+ var modal=ensureContentPage();
+ var orders=getContentOrders().slice().sort(function(a,b){return new Date(b.date||b.created_at||0)-new Date(a.date||a.created_at||0);});
+ renderContentSide(orders);
+ if(_contentView==='new') return;
+ var list=document.getElementById('contentList'), wrap=document.getElementById('contentNewWrap'), search=document.getElementById('contentSearch');
+ if(list) list.style.display='block';
+ if(wrap) wrap.style.display='none';
+ if(search) search.parentNode.style.display='block';
+ if(!list) return;
+ var q=((search||{}).value||'').toLowerCase();
+ var filtered=orders.filter(function(o){
+  var st=contentStatus(o);
+  if(_contentFilter!=='all'){
+   if(_contentFilter==='Rejected'){ if(st!=='Rejected'&&st!=='Cancelled') return false; }
+   else if(st!==_contentFilter) return false;
+  }
+  if(q&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.topic||'')+' '+(o.keywords||'')+' '+(o.category||'')).toLowerCase().indexOf(q)<0) return false;
+  return true;
+ });
+ if(!filtered.length){
+  var has=orders.length>0;
+  list.innerHTML='<div class="ord-empty"><div style="font-size:52px;opacity:.35">✍️</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">'+(has?'No content orders in this section':'No content orders yet')+'</div><div style="font-size:13px;line-height:1.6">'+(has?'Try another option from the side menu, or clear the search.':'Order professional content from the Uplyncio team — blog posts, articles, product descriptions and more.')+'</div><button onclick="showContentNew()" style="margin-top:18px;padding:12px 26px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit">+ New Content Order</button></div>';
+  return;
+ }
+ var colors={'Pending Review':'#f59e0b','In Progress':'#3b82f6','Improvement':'#8b5cf6','Delivered':'#0d9488','Completed':'#16a34a','Rejected':'#ef4444','Cancelled':'#64748b'};
+ var labels={'Pending Review':'🕐 Pending Review','In Progress':'⚙️ In Progress','Improvement':'📝 Improvement','Delivered':'🚀 Delivered','Completed':'✅ Completed','Rejected':'❌ Rejected','Cancelled':'🚫 Cancelled'};
+ var html='';
+ filtered.forEach(function(o){
+  var st=contentStatus(o), sc=colors[st]||'#94a3b8';
+  var oid=o.tracking_id||o.order_id||o.id||'';
+  var oidJs=String(oid).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  var title=o.topic||o.keywords||o.category||'Content order';
+  var dateTxt=(o.date||o.created_at)?new Date(o.date||o.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+  var info='';
+  if(st==='Pending Review') info='🕐 Our team is reviewing your brief — a writer is assigned within 24 hours and the final price is confirmed before writing starts.';
+  else if(st==='In Progress') info='⚙️ Your content is being written by the Uplyncio team. Deadline: '+esc(o.deadline||'5 days')+' from confirmation.';
+  else if(st==='Improvement') info='📝 Improvement requested — our writer is revising your content.';
+  else if(st==='Delivered') info='🚀 Your content is delivered — open the card to read/copy it, then approve it or request an improvement.';
+  else if(st==='Completed') info='✅ Completed. Thank you — reorder anytime with the same brief in one click.';
+  else if(st==='Rejected') info='❌ '+esc(String(o.rejection_reason||o.rejectReason||'').trim()||'Our team could not take this brief — please contact us for details.');
+  else if(st==='Cancelled') info='🚫 This content order was cancelled before writing started.';
+  var actions='';
+  if(st==='Pending Review') actions+='<button onclick="cancelContentOrder(\''+oidJs+'\')" style="background:#fee2e2;color:#dc2626;border:none">Cancel Order</button>';
+  if(st==='Delivered'){
+   actions+='<button onclick="approveContentOrder(\''+oidJs+'\')" style="background:#16a34a;color:#fff;border:none">✅ Approve</button>';
+   actions+='<button onclick="improveContentOrder(\''+oidJs+'\')" style="background:#8b5cf6;color:#fff;border:none">📝 Improvement</button>';
+  }
+  actions+='<button onclick="reorderContent(\''+oidJs+'\')" style="background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe">🔁 Reorder</button>';
+  actions+='<a href="mailto:info@uplyncio.com?subject='+encodeURIComponent('Content order '+oid)+'" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0">💬 Message Team</a>';
+  html+='<article class="ord-card" style="--sc:'+sc+'" tabindex="0" role="button" aria-expanded="false" aria-label="Content order '+esc(oid)+' — click to view full details" onclick="toggleOrderCard(event,this)" onkeydown="ordCardKey(event,this)">'
+   +'<div class="ord-top"><div style="min-width:0"><div class="ord-site">'+esc(title)+'</div>'
+   +'<span class="ord-pill" style="background:'+sc+'22;color:'+sc+'">'+(labels[st]||esc(st))+'</span></div>'
+   +'<div style="text-align:right"><div class="ord-price">$'+esc(o.price!=null?Number(o.price).toFixed(2):'—')+'</div><span class="ord-toggle"><span class="ord-toggle-txt">View details</span><span class="chev">⌄</span></span></div></div>'
+   +'<div class="ord-meta"><span class="ord-chip ord-id">Order ID: '+esc(oid||'—')+'</span>'
+   +'<span class="ord-chip">✍️ '+esc(o.category||'Content')+'</span>'
+   +'<span class="ord-chip">📄 '+esc(o.wordCount||'—')+'</span>'
+   +'<span class="ord-chip">🌐 '+esc(o.language||'English')+'</span>'
+   +'<span class="ord-chip">⏱ '+esc(o.deadline||'5 days')+'</span>'
+   +'<span class="ord-chip">🗓 '+dateTxt+'</span></div>'
+   +(info?'<div class="ord-info">'+info+'</div>':'')
+   +contentTracker(st)
+   +contentDetails(o,st,oid,sc)
+   +'<div class="ord-actions">'+actions+'</div>'
+   +'</article>';
+ });
+ list.innerHTML=html;
+};
+function updateContentOrder(id,fn){
+ var orders=getContentOrders();
+ orders=orders.map(function(o){ if(String(o.tracking_id||o.order_id||o.id)===String(id)) fn(o); return o; });
+ saveContentOrders(orders);
+ renderContentOrders();
+}
+window.cancelContentOrder=function(id){
+ if(!confirm('Cancel this content order? Writing has not started yet.')) return;
+ updateContentOrder(id,function(o){o.status='Cancelled';});
+ showToast('Content order cancelled.');
+};
+window.approveContentOrder=function(id){
+ if(!confirm('Approve this content and mark the order completed?')) return;
+ updateContentOrder(id,function(o){o.status='Completed';});
+ showToast('✅ Content approved. Order completed!');
+};
+window.improveContentOrder=function(id){
+ var note=prompt('What improvement do you want? Write a message for our writer:');
+ if(!note) return;
+ updateContentOrder(id,function(o){o.status='Improvement';o.improvement_note=note;});
+ showToast('📝 Improvement sent to our team.');
+};
+window.reorderContent=function(id){
+ var o=getContentOrders().find(function(x){return String(x.tracking_id||x.order_id||x.id)===String(id);});
+ showContentNew();
+ if(!o) return;
+ function set(id2,v){var el=document.getElementById(id2); if(el&&v!=null) el.value=v;}
+ set('cpTopic',o.topic); set('cpKeywords',o.keywords); set('cpInstructions',o.brief);
+ set('cpGoal',o.goal); set('cpAudience',o.audience); set('cpWordCount',o.wordCount);
+ set('cpLang',o.language); set('cpSample',o.sample); set('cpProductUrl',o.productUrl); set('cpAnchor',o.anchor);
+ if(o.category&&typeof selectCPType==='function'){
+  document.querySelectorAll('#cpTypeGrid .cp-type-btn').forEach(function(b){
+   if(b.textContent.indexOf(String(o.category).split(' ')[0])>=0) selectCPType(b,o.category);
+  });
+ }
+ if(o.deadline&&typeof selectCPDeadline==='function'){
+  document.querySelectorAll('#cpDeadlineGrid .cp-type-btn').forEach(function(b){
+   if(b.textContent.toLowerCase().indexOf(String(o.deadline).split(' ')[0])>=0) selectCPDeadline(b,o.deadline);
+  });
+ }
+ if(typeof updateCPPrice==='function') updateCPPrice();
+ showToast('Brief loaded — check it and submit your new order.');
+};
+window.openContentPurchase=function(){
+ if(!requireBuyerLogin()) return;
+ if(typeof closeBuyerMobileMenu==='function') closeBuyerMobileMenu();
+ var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
+ if(typeof saveBuyerState==='function') saveBuyerState('content');
+ var modal=ensureContentPage();
+ closeSheetMenu(modal);
+ _contentView='list'; _contentFilter='all';
+ modal.style.display='block';
+ document.body.classList.add('upl-page-open');
+ document.body.style.overflow='hidden';
+ renderContentOrders();
+};
+window.closeContentPage=function(){
+ var modal=document.getElementById('contentPageModal');
+ if(modal) modal.style.display='none';
+ document.body.classList.remove('upl-page-open');
+ var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='block';
+ if(typeof saveBuyerState==='function') saveBuyerState('browse');
+ document.body.style.overflow='';
+};
+window.openContentForm=function(){
+ var w=document.getElementById('cpWarningModal'); if(w) w.style.display='none';
+ openContentPurchase(); showContentNew();
+};
+var _origCloseCPForm=window.closeCPForm;
+window.closeCPForm=function(){
+ var modal=document.getElementById('contentPageModal');
+ if(modal&&modal.style.display!=='none'){ _contentView='list'; renderContentOrders(); return; }
+ if(_origCloseCPForm) _origCloseCPForm();
+};
+var _origSubmitCPOrder=window.submitCPOrder;
+window.submitCPOrder=function(){
+ var before=getContentOrders().length;
+ if(_origSubmitCPOrder) _origSubmitCPOrder();
+ var after=getContentOrders();
+ if(after.length>before){
+  _contentView='list'; _contentFilter='all';
+  var modal=ensureContentPage();
+  if(modal.style.display==='none'){ modal.style.display='block'; document.body.classList.add('upl-page-open'); document.body.style.overflow='hidden'; }
+  renderContentOrders();
+  var main=document.getElementById('contentMain'); if(main) main.scrollTop=0;
+ }
+};
+
+/* ═════════ CAMPAIGNS PAGE ═════════ */
+window._campStatusFilter='all';
+var _campView='campaigns'; // campaigns | bulk | history
+function ensureCampaignsPage(){
+ var modal=document.getElementById('campaignsModal');
+ if(modal&&modal.querySelector('.upl-page-sheet')) return modal;
+ if(modal) modal.remove();
+ modal=document.createElement('div');
+ modal.id='campaignsModal'; modal.className='upl-page-modal';
+ modal.innerHTML=shellHTML({sheetId:'campSheet',sideId:'campSide',searchId:'campSearch',mainId:'campMain',
+  icon:'📊',title:'Campaigns',sub:'Set your link building goal once — track every campaign and order',
+  closeFn:'closeCampaigns',searchPh:'🔍 Search campaign by name or niche',searchFn:'uplCampSearch()',
+  mainHTML:'<div id="campModalBody"></div><div id="campBulkBody" style="display:none"></div><div id="campHistoryBody" style="display:none"></div>'});
+ document.body.appendChild(modal);
+ return modal;
+}
+window.uplRenderCampSide=function(campaigns){
+ var side=document.getElementById('campSide'); if(!side) return;
+ campaigns=campaigns||((typeof getCampaigns==='function')?getCampaigns():[]);
+ var counts={all:campaigns.length,Active:0,Paused:0,Completed:0};
+ campaigns.forEach(function(c){ var st=String(c.status||'Active'); if(counts[st]!=null) counts[st]++; });
+ var bulkCount=0;
+ try{ bulkCount=(JSON.parse(localStorage.getItem('uplyncio_bulk_orders_'+(localStorage.getItem('uplyncio_currentUid')||''))||'[]')||[]).length; }catch(e){}
+ counts.bulk=bulkCount;
+ try{ counts.history=(JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]')||[]).length; }catch(e){ counts.history=0; }
+ var active=_campView==='bulk'?'bulk':_campView==='history'?'history':window._campStatusFilter;
+ var opts=[['all','📊','All Campaigns'],['Active','▶️','Active'],['Paused','⏸','Paused'],['Completed','✅','Completed'],['bulk','📦','Bulk Orders'],['history','🧾','Order History']];
+ side.innerHTML=sideHTML('Campaigns',['+ New Campaign','uplCampNew()'],opts,active,counts,'uplCampSideGo','closeCampaigns');
+};
+window.uplCampSideGo=function(where){
+ var modal=document.getElementById('campaignsModal'); closeSheetMenu(modal);
+ if(where==='bulk'){ switchCampTab('bulk'); return; }
+ if(where==='history'){ switchCampTab('history'); return; }
+ window._campStatusFilter=where;
+ switchCampTab('campaigns');
+ renderCampaignsList();
+};
+window.uplCampNew=function(){
+ var modal=document.getElementById('campaignsModal'); closeSheetMenu(modal);
+ switchCampTab('campaigns');
+ openNewCampaignForm();
+ var main=document.getElementById('campMain'); if(main) main.scrollTop=0;
+};
+window.uplCampSearch=function(){
+ if(_campView!=='campaigns') switchCampTab('campaigns');
+ renderCampaignsList();
+};
+var _origSwitchCampTab=window.switchCampTab;
+window.switchCampTab=function(tab){
+ _campView=tab;
+ ['campaigns','bulk','history'].forEach(function(t){
+  var body=document.getElementById(t==='campaigns'?'campModalBody':t==='bulk'?'campBulkBody':'campHistoryBody');
+  if(body) body.style.display=t===tab?'block':'none';
+ });
+ var search=document.getElementById('campSearch');
+ if(search) search.parentNode.style.display=tab==='campaigns'?'block':'none';
+ if(typeof uplRenderCampSide==='function') uplRenderCampSide();
+};
+var _origOpenCampaigns=window.openCampaigns;
+window.openCampaigns=function(){
+ if(!requireBuyerLogin()) return;
+ if(typeof closeBuyerMobileMenu==='function') closeBuyerMobileMenu();
+ if(typeof saveBuyerState==='function') saveBuyerState('campaigns');
+ var modal=ensureCampaignsPage();
+ closeSheetMenu(modal);
+ window._campStatusFilter='all';
+ var search=document.getElementById('campSearch'); if(search) search.value='';
+ if(_origOpenCampaigns) _origOpenCampaigns();
+ modal.style.display='block';
+ document.body.classList.add('upl-page-open');
+ document.body.style.overflow='hidden';
+ switchCampTab('campaigns');
+ renderCampaignsList();
+};
+var _origCloseCampaigns=window.closeCampaigns;
+window.closeCampaigns=function(){
+ if(_origCloseCampaigns) _origCloseCampaigns();
+ var modal=document.getElementById('campaignsModal');
+ if(modal) modal.style.display='none';
+ document.body.classList.remove('upl-page-open');
+ if(typeof saveBuyerState==='function') saveBuyerState('browse');
+ document.body.style.overflow='';
+};
+/* Sidebar click par khula page band ho (desktop), jaisa My Orders par hota hai */
+document.addEventListener('click',function(e){
+ if(window.innerWidth<=768) return;
+ if(e.target.closest&&e.target.closest('.sidebar .sb-link,.sidebar .sb-cat-item')){
+  ['contentPageModal','campaignsModal'].forEach(function(id){
+   var el=document.getElementById(id); if(el) el.style.display='none';
+  });
+  document.body.classList.remove('upl-page-open');
+ }
+},true);
+ensureContentPage();
+ensureCampaignsPage();
+})();
+</script>
+
 </body>
 </html>
