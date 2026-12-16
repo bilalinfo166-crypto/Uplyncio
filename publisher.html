@@ -67,7 +67,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<style id="upl-pwd-popup-unify">/* Bilal 16Dec: password popups chota, round, homepage blur bg; login popup untouched */#settForgotModal,#resetPwdModal,#changePassModal{align-items:center!important;justify-content:center!important;background:rgba(15,23,42,.42)!important;backdrop-filter:blur(8px) saturate(1.15)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important}#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{box-shadow:0 24px 60px rgba(15,23,42,.28)!important;border:1px solid rgba(226,232,240,.9)!important;width:360px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;border-radius:24px!important;box-sizing:border-box!important;margin:auto!important}#resetPwdModal>div{padding:22px 22px 20px!important}</style>
+<style id="upl-pwd-popup-unify">/* Bilal 16Dec: password popups chota, round, homepage blur bg; login popup untouched */#settForgotModal,#resetPwdModal,#changePassModal{align-items:center!important;justify-content:center!important;background:rgba(15,23,42,.42)!important;backdrop-filter:blur(8px) saturate(1.15)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important}#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{box-shadow:0 24px 60px rgba(15,23,42,.28)!important;border:1px solid rgba(226,232,240,.9)!important;width:360px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;border-radius:24px!important;box-sizing:border-box!important;margin:auto!important}#resetPwdModal>div{padding:22px 22px 20px!important}/* Bilal 16Dec: dono popup ek size (fixed height) + galat code red box */#forgotModal>div,#forgotPwdModal>div,#verifyModal>div,#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{height:min(520px,calc(100dvh - 32px))!important}.upl-code-bad{border-color:#ef4444!important;background:#fef2f2!important;box-shadow:0 0 0 3px rgba(239,68,68,.18)!important;color:#b91c1c!important}@keyframes uplShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.upl-shake{animation:uplShake .3s ease}</style>
 </head>
 <body>
 <script>
@@ -7916,18 +7916,18 @@ st.textContent='Connection error. Try again.';st.style.color='#ef4444';
 async function sfVerifyCode(){
 var code=document.getElementById('sfCode').value.replace(/[^0-9]/g,'');
 var errEl=document.getElementById('sfCodeErr');
-if(code.length!==6){errEl.textContent='Please enter the 6-digit code from your email';errEl.style.color='#ef4444';return;}
+if(code.length!==6){document.getElementById('sfCode').classList.add('upl-code-bad','upl-shake');setTimeout(function(){document.getElementById('sfCode').classList.remove('upl-shake');},350);errEl.textContent='❌ Please enter the full 6-digit code from your email.';errEl.style.color='#ef4444';errEl.style.fontWeight='700';return;}
 errEl.textContent='Verifying code...';errEl.style.color='#64748b';
 try{
 var res=await UplyncioAuth.verifyRecovery(window._sfEmail||'',code);
 if(res.success){
 _sfRecoveryToken=res.access_token;
-errEl.textContent='';
+document.getElementById('sfCode').classList.remove('upl-code-bad');errEl.textContent='';
 document.getElementById('sfStep2').style.display='none';
 document.getElementById('sfStep3').style.display='block';
 setTimeout(function(){document.getElementById('sfNewPass').focus();},200);
-}else{errEl.textContent='⚠ '+(res.error||'Incorrect code');errEl.style.color='#ef4444';}
-}catch(e){errEl.textContent='Connection error. Try again.';errEl.style.color='#ef4444';}
+}else{document.getElementById('sfCode').classList.add('upl-code-bad','upl-shake');setTimeout(function(){document.getElementById('sfCode').classList.remove('upl-shake');},350);errEl.textContent='❌ Wrong code. Please check the 6-digit code in your email and try again.';errEl.style.color='#ef4444';errEl.style.fontWeight='700';}
+}catch(e){document.getElementById('sfCode').classList.add('upl-code-bad');errEl.textContent='❌ Connection error. Try again.';errEl.style.color='#ef4444';errEl.style.fontWeight='700';}
 }
 async function sfSubmitNewPass(){
 var p1=document.getElementById('sfNewPass').value;
@@ -8060,7 +8060,7 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 <p style="font-size:13px;color:#15803d;margin:0">📧 Code sent! Check your inbox and spam folder.</p>
 </div>
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">ENTER 6-DIGIT CODE</label>
-<input id="sfCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);if(this.value.length===6)sfVerifyCode()" onpaste="setTimeout(function(){var i=document.getElementById('sfCode');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)sfVerifyCode();},50)" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:22px;font-family:monospace;letter-spacing:8px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfVerifyCode()">
+<input id="sfCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);this.classList.remove('upl-code-bad');var _e=document.getElementById('sfCodeErr');if(_e)_e.textContent='';if(this.value.length===6)sfVerifyCode()" onpaste="setTimeout(function(){var i=document.getElementById('sfCode');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)sfVerifyCode();},50)" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:22px;font-family:monospace;letter-spacing:8px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfVerifyCode()">
 <div id="sfCodeErr" style="font-size:12px;min-height:16px;margin-bottom:12px"></div>
 <button onclick="sfVerifyCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Verify Code →</button>
 <div style="text-align:center;margin-top:12px"><a onclick="document.getElementById('sfStep2').style.display='none';document.getElementById('sfStep1').style.display='block'" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a onclick="sfSendCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Resend code</a></div>
