@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://uplyncio.com/cart">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="upl-direct-saved-css">html.upl-direct-saved #viewCart{display:none!important}html.upl-direct-saved #viewSaved{display:flex!important}html.upl-direct-saved #tabCart{color:var(--mu)!important;border-bottom-color:transparent!important;background:none!important}html.upl-direct-saved #tabSaved{color:var(--ac)!important;border-bottom-color:var(--ac)!important}</style><script id="upl-direct-saved-js">(function(){try{if(location.hash==='#saved')document.documentElement.classList.add('upl-direct-saved');}catch(e){}})();</script>
 <meta name="robots" content="noindex, nofollow">
 <title>My Cart — Uplyncio</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -192,7 +193,7 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <a class="upl-bh-ghost" href="#" onclick="showTab('saved');return false">❤️ Saved</a>
 <div class="upl-bh-bal"><div><span>Balance</span><strong class="green" id="uplBhBalance">$0.00</strong></div><div class="upl-bh-sep"></div><div><span>Reserved</span><strong id="uplBhReserved">$0.00</strong></div></div>
 <button type="button" class="upl-bh-accent" onclick="uplCartGo('addFunds')">+ Add Funds</button>
-<button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="location.href='buyer.html#orders'">🔔</button>
+<button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="uplCartGo('orders')">🔔</button>
 <button type="button" class="upl-bh-avatar" id="uplBhAvatar" aria-label="Account settings" onclick="uplCartGo('settings')">A</button>
 </div>
 </nav>
@@ -200,12 +201,12 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 
 <aside class="upl-buyer-side" id="uplCartSide" aria-label="Buyer menu">
 <div class="upl-bs-title">BROWSE</div>
-<button type="button" onclick="location.href='buyer.html'"><span>🌐</span> All Sites</button>
+<button type="button" onclick="try{sessionStorage.removeItem('buyer_page_state')}catch(e){}location.href='buyer.html'"><span>🌐</span> All Sites</button>
 <button type="button" onclick="uplCartGo('orders')"><span>📦</span> My Orders</button>
 <button type="button" id="uplBsSaved" onclick="showTab('saved')"><span>❤️</span> Saved Sites</button>
 <button type="button" onclick="uplCartGo('content')"><span>✍️</span> Order Content</button>
 <button type="button" onclick="uplCartGo('campaigns')"><span>📊</span> Campaigns</button>
-<a class="upl-bs-back" href="buyer.html">&#8592; Back to Menu</a>
+<a class="upl-bs-back" href="buyer.html" onclick="try{sessionStorage.removeItem('buyer_page_state')}catch(e){}">&#8592; Back to Menu</a>
 </aside>
 <div class="tabs-wrap">
 <button class="tab-btn act" id="tabCart" onclick="showTab('cart')">My Cart <span id="cntCart" style="background:var(--ac);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">0</span></button>
@@ -308,6 +309,7 @@ alert('To complete your order, use your wallet balance or contact info@uplyncio.
 // Init
 if(window.location.hash==='#saved') showTab('saved');
 else showTab('cart');
+document.documentElement.classList.remove('upl-direct-saved');
 </script>
 <script src="/chatbot.js?v=16" defer></script>
 <link rel="stylesheet" href="/mobile.css?v=3"><footer class="uplh-footer" role="contentinfo">
@@ -618,6 +620,10 @@ function uplCartGo(page){
  /* Seedha relevant buyer page — home/marketplace par nahi */
  try{sessionStorage.setItem('buyer_page_state',JSON.stringify({page:page,data:{},ts:Date.now()}));}catch(e){}
  var hash={orders:'orders',content:'content',campaigns:'campaigns',settings:'settings',addFunds:'add-funds',balance:'balance'}[page]||'';
+ var label={orders:'Loading My Orders\u2026',content:'Loading Order Content\u2026',campaigns:'Loading Campaigns\u2026',settings:'Loading Settings\u2026',addFunds:'Loading Add Funds\u2026',balance:'Loading Balance\u2026'}[page]||'Loading\u2026';
+ var o=document.getElementById('uplNavOverlay');
+ if(!o){o=document.createElement('div');o.id='uplNavOverlay';o.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(238,243,249,.96);display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:15px;font-weight:800;color:#334155';document.body.appendChild(o);}
+ o.textContent=label;o.style.display='flex';
  location.href='buyer.html'+(hash?('#'+hash):'');
 }
 (function(){
