@@ -455,7 +455,7 @@ async function loadStats(){
  }
  var live=v(0,0),pend=v(1,0),total=v(2,0),buyers=v(3,0),pubs=v(4,0),verif=v(5,0),orders=v(6,[]);
  D.orders=Array.isArray(orders)?orders:[];
- var revenue=D.orders.reduce(function(s,o){return s+Number(o.amount||o.total||o.price||0)},0);
+ var revenue=D.orders.reduce(function(s,o){return s+Number(ordAmount(o)||0)},0);
  var active=D.orders.filter(function(o){return !/complete|cancel|reject/i.test(o.status||'')}).length;
  document.getElementById('statGrid').innerHTML=
   statCard('🌐',fmt(live),'Live sites',fmt(total)+' total listings')+
@@ -470,12 +470,13 @@ async function loadStats(){
  document.getElementById('userBars').innerHTML=bar('🛒 Buyers',buyers,ut)+bar('📰 Publishers',pubs,ut)+bar('👑 Verified',verif,Math.max(pubs,1));
  renderOrders();renderOvOrders();
 }
-function ordAmount(o){return o.amount!=null?o.amount:(o.total!=null?o.total:o.price)}
+function ordAmount(o){return o.publisher_price!=null?o.publisher_price:(o.amount!=null?o.amount:(o.total!=null?o.total:o.price))}
+function ordBuyerAmount(o){return o.price!=null?o.price:(o.amount!=null?o.amount:o.total)}
 function renderOvOrders(){
  var box=document.getElementById('ovOrders');
  if(!D.orders.length){box.innerHTML='<div class="empty"><span class="big">🛎️</span>No orders yet.<br>New orders will appear here the moment a buyer checks out.</div>';return}
  box.innerHTML=D.orders.slice(0,6).map(function(o){
-  return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'Order'))+'</b> · '+esc(o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
+  return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'Order'))+'</b> · '+esc(o.site_url||o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
 }
 async function loadOrders(){
  try{var o=await q('orders?select=*&order=created_at.desc&limit=500');D.orders=Array.isArray(o)?o:[]}
@@ -496,10 +497,10 @@ function renderOrders(){
  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="empty"><span class="big">🛎️</span>'+(D.orders.length?'No orders match your search.':'No orders yet — new buyer orders will land here with their Order ID (UPL-2026-…).')+'</td></tr>';return}
  tb.innerHTML=rows.slice(0,200).map(function(o){return '<tr>'+
   '<td><b style="color:var(--teal)">'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'—'))+'</b></td>'+
-  '<td>'+esc(o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
+  '<td>'+esc(o.site_url||o.site_domain||o.domain||o.site||o.url||'—')+'</td>'+
   '<td>'+esc(o.buyer_email||o.buyer||'—')+'</td>'+
   '<td>'+esc(o.publisher_email||o.publisher||'—')+'</td>'+
-  '<td><b>'+money(ordAmount(o))+'</b></td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td>'+
+  '<td><b>'+money(ordAmount(o))+'</b>'+(ordBuyerAmount(o)!=null&&Number(ordBuyerAmount(o))!==Number(ordAmount(o))?'<div style="font-size:11px;opacity:.65">Buyer '+money(ordBuyerAmount(o))+'</div>':'')+'</td><td>'+pill(o.status)+'</td><td>'+dstr(o.created_at)+'</td>'+
   '<td style="white-space:nowrap">'+(/complete|live|deliver|approv/i.test(o.status||'')?'<button class="btnSm btnNo" onclick="flagLinkRemoved(\''+esc(o.id)+'\',this)">⚠️ Link removed</button>':'<span style="opacity:.4">—</span>')+'</td></tr>'}).join('');
 }
 var siteTimer=null;
