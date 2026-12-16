@@ -44,9 +44,12 @@ window.__uplyncioSignedOut = true; // never bounce a visitor on a storage error
 </style>
 <script>
 // ── UPLYNCIO AUTH SYSTEM v3 ──
-function getUsers(){ 
-try{ return JSON.parse(localStorage.getItem('uplyncio_users')||'[]'); }
-catch(e){ return []; }
+function getUsers(){
+try{
+var _u=JSON.parse(localStorage.getItem('uplyncio_users')||'[]');
+if(!Array.isArray(_u)) return [];
+return _u.filter(function(x){ return x&&typeof x==='object'&&typeof x.email==='string'&&x.email.indexOf('@')>-1; });
+}catch(e){ return []; }
 }
 function saveUsers(u){ 
 try{ localStorage.setItem('uplyncio_users', JSON.stringify(u)); }
@@ -54,8 +57,8 @@ catch(e){}
 }
 function findUser(email){ 
 if(!email) return null;
-return getUsers().find(function(u){ 
-return u.email.toLowerCase()===email.toLowerCase().trim(); 
+return getUsers().find(function(u){
+return u&&typeof u.email==='string'&&u.email.toLowerCase()===String(email).toLowerCase().trim();
 })||null; 
 }
 function genCode(){ 
@@ -7164,7 +7167,7 @@ function buyerSignupNext(){
    completeSignup();
  }catch(e){
    restore();
-   show('Account create nahi ho saka. Dobara Next dabao.');
+   show('Could not create your account. Please tap Next again.');
    return;
  }
  // completeSignup ke baad agar modal abhi bhi khula hai (duplicate/error),
