@@ -675,6 +675,8 @@ function fix(){
       if(!fg||fg[3]<0.4)return;
       var op=parseFloat(cs.opacity);if(op===0)return;
       var bg=bgOf(el);
+      /* Blue buttons: text hamesha white (Bilal 2026-12-16) */
+      if(el.closest('button,a,[role="button"]')&&bg[2]>140&&bg[2]>bg[0]+40&&bg[2]>=bg[1]+10){el.style.setProperty('color','#ffffff','important');el.style.setProperty('-webkit-text-fill-color','#ffffff','important');return;}
       var eff=fg[3]<1||op<1?blend([fg[0],fg[1],fg[2],fg[3]*op],bg):fg;
       var size=parseFloat(cs.fontSize),weight=parseInt(cs.fontWeight)||400;
       var need=(size>=24||(size>=18.66&&weight>=700))?3:4.5;
