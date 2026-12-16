@@ -7540,5 +7540,45 @@ function buyerSignupNext(){
  #ordersModal .ord-stat .lbl{font-size:8px!important}
 }
 </style>
+
+<style id="upl-orders-mobile-laptop-tablet-cards-2026-12-16">
+/* Bilal 16Dec: mobile, laptop aur tablet — sab par order card style same khoobsurat. */
+#ordersModal .ord-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease!important}
+#ordersModal .ord-card:hover{border-color:#bfdbfe!important;box-shadow:0 16px 36px rgba(15,50,100,.12)!important}
+@media(min-width:769px) and (max-width:1100px){
+ /* Tablet: side menu compact, order cards ko zyada jagah */
+ #ordersModal{padding:12px!important}
+ #ordersModal .ord-sheet{grid-template-columns:238px minmax(0,1fr)!important;width:min(1060px,97vw)!important;height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;border-radius:24px!important}
+ #ordersModal .ord-head{padding:18px 20px 15px!important}
+ #ordersModal .ord-title{font-size:25px!important}
+ #ordersModal .ord-stats{gap:8px!important;padding:14px 12px 8px!important}
+ #ordersModal .ord-stat{min-height:78px!important;padding:10px 5px 8px!important;border-radius:16px!important}
+ #ordersModal .ord-stat.total{min-height:88px!important}
+ #ordersModal .ord-stat.total .num{font-size:29px!important}
+ #ordersModal .ord-stat .ic{font-size:18px!important}
+ #ordersModal .ord-stat .num{font-size:23px!important}
+ #ordersModal .ord-stat .lbl{font-size:9px!important}
+ #ordersModal .ord-tabs{gap:7px!important;padding:7px 12px 14px!important}
+ #ordersModal .ord-tab{min-height:43px!important;padding:10px 12px!important;border-radius:14px!important;font-size:12.5px!important}
+ #ordersModal .ord-search{padding:14px 15px 8px!important}
+ #ordersList{padding:7px 15px 16px!important}
+ #ordersModal .ord-card{padding:17px 17px 16px 20px!important;border-radius:20px!important;margin-bottom:12px!important}
+ #ordersModal .ord-site{font-size:18px!important}
+ #ordersModal .ord-price{font-size:23px!important}
+}
+@media(min-width:769px) and (max-width:860px){
+ /* Choti tablet / bari mobile landscape: menu aur compact, cards full readable */
+ #ordersModal .ord-sheet{grid-template-columns:214px minmax(0,1fr)!important}
+ #ordersModal .ord-stats{padding-left:10px!important;padding-right:10px!important}
+ #ordersModal .ord-tabs{padding-left:10px!important;padding-right:10px!important}
+ #ordersModal .ord-stat .lbl{font-size:8.5px!important}
+ #ordersModal .ord-actions a,#ordersModal .ord-actions button{flex:1 1 calc(50% - 8px)!important}
+}
+@media(max-width:768px){
+ /* Mobile par bhi wahi card style, menu upar aur cards neeche */
+ #ordersModal .ord-card{box-shadow:0 10px 26px rgba(15,50,100,.08)!important}
+ #ordersModal .ord-card:hover{transform:none!important}
+}
+</style>
 </body>
 </html>
