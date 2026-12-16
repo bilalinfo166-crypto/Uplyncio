@@ -3072,7 +3072,7 @@ if(sideEl) sideEl.innerHTML='<div class="ord-side-title">Orders</div>'
       return '<button type="button" class="ord-side-item'+(act?' active':'')+'" aria-pressed="'+act+'" onclick="filterOrders(this,\''+t[0]+'\')"><span class="ord-side-ic">'+t[1]+'</span><span class="ord-side-lbl">'+t[2]+'</span><span class="ord-side-cnt">'+_ordCounts[t[0]].toLocaleString('en-US')+'</span></button>';
     }).join('')
   +'<div class="ord-side-divider"></div>'
-  +'<button type="button" class="ord-side-back" onclick="closeOrdersPage()">&#8592; Back to Sites</button>';
+  +'<button type="button" class="ord-side-back" onclick="closeOrdersPage()">&#8592; Back to Menu</button>';
 
 var _oq=((document.getElementById('ordersSearch')||{}).value||'').toLowerCase();
 var filtered = orders.filter(function(o){
@@ -7848,6 +7848,49 @@ body.upl-orders-open .nav{z-index:10090!important}
  #ordersModal .ord-sheet.menu-open .ord-side{display:flex!important;padding:16px 12px 12px!important;border-bottom:1px solid #dbe7f2!important}
  #ordersModal .ord-side-item{min-height:54px!important;font-size:15.5px!important}
  #ordersModal .ord-side-back{margin-top:6px!important}
+}
+</style>
+
+<style id="upl-orders-slim-head-footer-2026-12-16">
+/* Bilal 16Dec: My Orders top bar + footer patla, orders section ko zyada
+   jagah; footer sirf orders section ke neeche, side menu full height aur
+   us ke neeche sirf Back to Menu. Mobile design untouched. */
+@media(min-width:769px){
+ /* Patli top bar: title + sub ek line mein, kam padding */
+ #ordersModal .ord-head{padding:9px 20px!important;gap:12px!important}
+ #ordersModal .ord-head>div{display:flex!important;align-items:baseline!important;gap:12px!important;min-width:0!important}
+ #ordersModal .ord-title{font-size:20px!important;line-height:1.2!important;white-space:nowrap!important}
+ #ordersModal .ord-sub{font-size:11.5px!important;margin-top:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #ordersModal .ord-close{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:15px!important}
+ /* Side menu poori height: footer ke barabar neeche tak, Back to Menu sab se neeche */
+ #ordersModal .ord-side{grid-row:2/5!important;padding:14px 14px 8px!important}
+ #ordersModal .ord-side-title{padding-bottom:6px!important}
+ #ordersModal .ord-side-item{min-height:46px!important;padding:10px 14px!important}
+ #ordersModal .ord-side-back{min-height:44px!important;padding:10px 14px!important}
+ /* Search + list compact, orders ko zyada jagah */
+ #ordersModal .ord-search{padding:12px 20px 6px!important}
+ #ordersModal .ord-search input{min-height:44px!important;padding:10px 14px!important;border-radius:14px!important}
+ #ordersList{padding:6px 20px 14px!important}
+ #ordersModal .ord-empty{padding:36px 18px!important}
+ /* Patla footer, sirf orders section (right column) ke neeche cover */
+ #ordersModal .upl-view-footer{grid-column:2!important;grid-row:4!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;margin-top:0!important}
+ #ordersModal .upl-view-footer .upl-social-bar{flex:0 1 232px!important;width:auto!important;max-width:232px!important;margin:0!important;padding:6px 0 6px 14px!important;gap:6px!important;justify-content:flex-start!important}
+ #ordersModal .upl-view-footer .upl-social-bar a{width:26px!important;height:26px!important;flex-basis:26px!important}
+ #ordersModal .upl-view-footer .upl-social-bar a svg{width:14px!important;height:14px!important}
+ #ordersModal .upl-view-footer .upl-footer-row{flex:1 1 0!important;width:auto!important;min-width:0!important;padding:6px 14px!important;gap:12px!important}
+ #ordersModal .upl-view-footer .upl-pay span{padding:2px 5px!important;font-size:9.5px!important}
+ #ordersModal .upl-view-footer .upl-footer-mail{font-size:11px!important}
+ #ordersModal .upl-view-footer .upl-footer-links{gap:12px!important}
+ #ordersModal .upl-view-footer .upl-footer-links a{font-size:11px!important}
+ #ordersModal .upl-view-footer .upl-licence-in-footer{flex:1 1 100%!important;justify-content:center!important;padding:0 14px 7px!important;font-size:10.5px!important}
+}
+@media(min-width:769px) and (max-width:1100px){
+ #ordersModal .ord-head{padding:8px 16px!important}
+ #ordersModal .ord-title{font-size:19px!important}
+ #ordersModal .ord-sub{display:none!important}
+ #ordersModal .ord-search{padding:10px 15px 5px!important}
+ #ordersList{padding:5px 15px 12px!important}
+ #ordersModal .upl-view-footer .upl-footer-mail{display:none!important}
 }
 </style>
 </body>
