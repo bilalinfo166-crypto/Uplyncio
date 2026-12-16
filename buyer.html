@@ -2836,16 +2836,14 @@ modal.innerHTML = '<div class="ord-sheet">'
 + '<div class="ord-head"><div><div class="ord-title">📦 My Orders</div><div class="ord-sub">Track every order — running, live, completed and rejected</div></div>'
 + '<button class="ord-close" onclick="closeOrdersPage()" aria-label="Close orders">✕</button></div>'
 + '<div class="ord-menubar"><button type="button" class="ord-menu-btn" aria-label="Open menu" aria-expanded="false" onclick="toggleOrdersMenu(this)">\u2630</button><div class="ord-menu-title"><strong>Menu</strong><span>\ud83d\udce6 My Orders \u00b7 All options</span></div><button type="button" class="ord-menu-close" onclick="closeOrdersPage()" aria-label="Close orders">\u2715</button></div>'
-+ '<div class="ord-navopts" aria-label="Buyer menu options"><button type="button" onclick="ordersNavGo(\'sites\')">\ud83c\udf10 All Sites</button><button type="button" class="active" onclick="toggleOrdersMenu()">\ud83d\udce6 My Orders</button><button type="button" onclick="ordersNavGo(\'saved\')">\u2764\ufe0f Saved Sites</button><button type="button" onclick="ordersNavGo(\'content\')">\u270d\ufe0f Order Content</button><button type="button" onclick="ordersNavGo(\'campaigns\')">\ud83d\udcca Campaigns</button></div>'
-+ '<div class="ord-stats" id="ordersStats"></div>'
-+ '<div class="ord-tabs" id="ordersTabs"></div>'
++ '<aside class="ord-side" id="ordersSide" aria-label="Order options"></aside>'
 + '<div class="ord-search"><input id="ordersSearch" type="text" placeholder="🔍 Search by Order ID (UPL-2026-…) or site" oninput="renderOrders()"></div>'
 + '<div id="ordersList"></div>'
 + '</div>';
 document.body.appendChild(modal);
 modal.addEventListener('click',function(e){ if(e.target===modal) closeOrdersPage(); });
 }
-if(!modal.querySelector('.ord-menubar')){ modal.remove(); return openOrdersPage(); }
+if(!modal.querySelector('.ord-side')){ modal.remove(); return openOrdersPage(); }
 var _ordSheet=modal.querySelector('.ord-sheet'); if(_ordSheet) _ordSheet.classList.remove('menu-open');
 document.body.classList.add('upl-orders-open');
 modal.style.display='flex';
@@ -3045,45 +3043,47 @@ var orders=Object.keys(byKey).map(function(k){return byKey[k];});
 orders.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
 try{ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders.slice(0,200))); }catch(e){}
 
-// Summary cards: total / running / live / rejected
+// Side menu (buyer sites wali bar jaisa): All Orders / Pending / Completed /
+// Rejected / Improvement — baray count cards nahi, sirf list options.
 var total=orders.length;
-var pending=orders.filter(function(o){return _ordStatus(o)==='Pending';}).length;
-var running=orders.filter(_ordIsRunning).length;
-var improvement=orders.filter(function(o){return _ordStatus(o)==='Revision Requested';}).length;
-var live=orders.filter(_ordIsLive).length;
-var completed=orders.filter(function(o){return _ordStatus(o)==='Completed';}).length;
-var rejected=orders.filter(function(o){return ['Rejected','Cancelled'].indexOf(_ordStatus(o))>=0;}).length;
-function _ordStat(filter,cls,icon,num,label){return '<button class="ord-stat '+cls+(_ordersFilter===filter?' active':'')+'" onclick="filterOrders(this,\''+filter+'\')" aria-pressed="'+(_ordersFilter===filter)+'"><div class="ic">'+icon+'</div><div class="num">'+num+'</div><div class="lbl">'+label+'</div></button>';}
-var statsEl=document.getElementById('ordersStats');
-if(statsEl) statsEl.innerHTML=
- _ordStat('all','total','🧾',total,'Total Orders')
-+_ordStat('Pending','pending','⏳',pending,'Pending')
-+_ordStat('running','running','⚙️',running,'Running')
-+_ordStat('Revision Requested','improvement','📝',improvement,'Improvement')
-+_ordStat('live','live','🚀',live,'Live')
-+_ordStat('Completed','completed','✅',completed,'Completed')
-+_ordStat('Rejected','rejected','❌',rejected,'Rejected');
-
-// Filter tabs with counts
-var tabs=[['all','All'],['Pending','⏳ Acceptance'],['In Progress','⚙️ In Progress'],['Delivered','✋ Approval'],['Revision Requested','📝 Improvement'],['Completed','✅ Completed'],['Rejected','❌ Rejected']];
-function _count(f){ if(f==='all')return total; if(f==='running')return running; if(f==='live')return live; if(f==='Rejected')return orders.filter(function(o){return ['Rejected','Cancelled'].indexOf(_ordStatus(o))>=0;}).length; return orders.filter(function(o){return _ordStatus(o)===f;}).length; }
-var tabsEl=document.getElementById('ordersTabs');
-if(tabsEl) tabsEl.innerHTML=tabs.map(function(t){return '<button class="ord-tab'+(_ordersFilter===t[0]?' active':'')+'" onclick="filterOrders(this,\''+t[0]+'\')">'+t[1]+'<span class="cnt">'+_count(t[0])+'</span></button>';}).join('');
+function _ordGroup(o){
+  var st=_ordStatus(o);
+  if(st==='Completed') return 'Completed';
+  if(st==='Rejected'||st==='Cancelled') return 'Rejected';
+  if(st==='Revision Requested') return 'Revision Requested';
+  return 'pending'; // Pending + In Progress + Delivered (Approval) + Disputed
+}
+var _ordCounts={all:total,pending:0,Completed:0,Rejected:0,'Revision Requested':0};
+orders.forEach(function(o){ _ordCounts[_ordGroup(o)]++; });
+if(['all','pending','Completed','Rejected','Revision Requested'].indexOf(_ordersFilter)<0){
+  _ordersFilter=(['Pending','In Progress','Delivered','running','live'].indexOf(_ordersFilter)>=0)?'pending':'all';
+}
+var _ordOpts=[
+  ['all','📦','All Orders'],
+  ['pending','⏳','Pending'],
+  ['Completed','✅','Completed'],
+  ['Rejected','❌','Rejected'],
+  ['Revision Requested','📝','Improvement']
+];
+var sideEl=document.getElementById('ordersSide');
+if(sideEl) sideEl.innerHTML='<div class="ord-side-title">Orders</div>'
+  +_ordOpts.map(function(t){
+      var act=_ordersFilter===t[0];
+      return '<button type="button" class="ord-side-item'+(act?' active':'')+'" aria-pressed="'+act+'" onclick="filterOrders(this,\''+t[0]+'\')"><span class="ord-side-ic">'+t[1]+'</span><span class="ord-side-lbl">'+t[2]+'</span><span class="ord-side-cnt">'+_ordCounts[t[0]].toLocaleString('en-US')+'</span></button>';
+    }).join('')
+  +'<div class="ord-side-divider"></div>'
+  +'<button type="button" class="ord-side-back" onclick="closeOrdersPage()">&#8592; Back to Sites</button>';
 
 var _oq=((document.getElementById('ordersSearch')||{}).value||'').toLowerCase();
 var filtered = orders.filter(function(o){
-  var st=_ordStatus(o);
-  if(_ordersFilter==='running'&&!_ordIsRunning(o)) return false;
-  if(_ordersFilter==='live'&&!_ordIsLive(o)) return false;
-  if(_ordersFilter==='Rejected'&&['Rejected','Cancelled'].indexOf(st)<0) return false;
-  if(['all','running','live','Rejected'].indexOf(_ordersFilter)<0&&st!==_ordersFilter) return false;
+  if(_ordersFilter!=='all'&&_ordGroup(o)!==_ordersFilter) return false;
   if(_oq&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.site_url||o.site||o.domain||'')).toLowerCase().indexOf(_oq)<0) return false;
   return true;
 });
 
 if(!filtered.length){
 var emptyTitle=total?'No orders in this section':'No orders yet';
-var emptyText=total?'Try another tab or search.':'Browse sites and place your first order — it will appear here for live tracking.';
+var emptyText=total?'Try another option from the side menu, or clear the search.':'Browse sites and place your first order — it will appear here for live tracking.';
 list.innerHTML='<div class="ord-empty"><div style="font-size:52px;opacity:.35">📦</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">'+emptyTitle+'</div><div style="font-size:13px;line-height:1.6">'+emptyText+'</div><button onclick="closeOrdersPage()" style="margin-top:18px;padding:12px 26px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit">Browse Sites</button></div>';
 return;
 }
@@ -7811,5 +7811,44 @@ body.upl-orders-open .nav{z-index:10090!important}
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
 })();
 </script>
+
+<style id="upl-orders-side-menu-options-2026-12-16">
+/* Bilal 16Dec: My Orders mein buyer sites wali bar (side menu) — All Orders,
+   Pending, Completed, Rejected, Improvement. Baray count cards (ss2) khatam. */
+#ordersModal .ord-stats,#ordersModal .ord-tabs,#ordersModal .ord-navopts{display:none!important}
+#ordersModal .ord-side{display:flex;flex-direction:column;gap:4px;background:#fff}
+#ordersModal .ord-side-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b;padding:2px 14px 10px}
+#ordersModal .ord-side-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:50px;padding:12px 14px;border:none;border-radius:11px;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:#475569;text-align:left;cursor:pointer}
+#ordersModal .ord-side-item:hover{background:#f1f5f9;color:#0f172a}
+#ordersModal .ord-side-item.active{background:#eaf2ff;color:#123a72;font-weight:700}
+#ordersModal .ord-side-ic{width:24px;flex:0 0 24px;text-align:center;font-size:17px;line-height:1}
+#ordersModal .ord-side-lbl{flex:1;min-width:0}
+#ordersModal .ord-side-cnt{margin-left:auto;font-size:14px;font-weight:500;color:#64748b}
+#ordersModal .ord-side-item.active .ord-side-cnt{color:#123a72;font-weight:700}
+#ordersModal .ord-side-divider{height:1px;background:#e2e8f0;margin:14px 4px 4px}
+#ordersModal .ord-side-back{margin-top:auto;width:100%;box-sizing:border-box;min-height:48px;padding:12px 14px;border:none;border-top:1px solid #e2e8f0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:800;color:#0f172a;text-align:center;cursor:pointer}
+#ordersModal .ord-side-back:hover{color:#2563eb}
+@media(min-width:769px){
+ /* Ek hi bar: orders view full width, buyer sites wali bar ki jagah
+    orders wali bar left par flush — doosri (All Sites/Saved) bar nahi. */
+ #ordersModal{left:0!important;padding:0!important;align-items:stretch!important}
+ #ordersModal .ord-sheet{grid-template-columns:264px minmax(0,1fr)!important;width:100%!important;max-width:none!important;height:calc(100dvh - 54px)!important;max-height:calc(100dvh - 54px)!important;border-radius:0!important;margin:0!important}
+ #ordersModal .ord-side{grid-column:1!important;grid-row:2/4!important;padding:20px 14px 10px!important;border-right:1px solid #dbe7f2!important;overflow-y:auto!important;min-height:0!important}
+ #ordersModal .ord-search{grid-column:2!important;grid-row:2!important}
+ #ordersList{grid-column:2!important;grid-row:3!important}
+}
+@media(min-width:769px) and (max-width:1100px){
+ #ordersModal .ord-sheet{grid-template-columns:232px minmax(0,1fr)!important;width:100%!important;height:calc(100dvh - 54px)!important;max-height:calc(100dvh - 54px)!important}
+ #ordersModal .ord-side{padding:16px 10px 8px!important}
+ #ordersModal .ord-side-item{font-size:14px!important;padding:11px 12px!important}
+}
+@media(max-width:768px){
+ /* Mobile: menu button dabane par wahi side menu list khulti hai */
+ #ordersModal .ord-side{display:none!important}
+ #ordersModal .ord-sheet.menu-open .ord-side{display:flex!important;padding:16px 12px 12px!important;border-bottom:1px solid #dbe7f2!important}
+ #ordersModal .ord-side-item{min-height:54px!important;font-size:15.5px!important}
+ #ordersModal .ord-side-back{margin-top:6px!important}
+}
+</style>
 </body>
 </html>
