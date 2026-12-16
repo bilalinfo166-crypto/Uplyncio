@@ -2492,9 +2492,11 @@ modal.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max
 + '</div>'
 + '<div style="display:flex;gap:0;border-bottom:1px solid #e2e8f0;padding:0 24px">'
 + '<button class="ord-tab" onclick="filterOrders(this,\'all\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#4f7cff;border:none;background:none;cursor:pointer;border-bottom:2px solid #4f7cff;font-family:inherit">All</button>'
-+ '<button class="ord-tab" onclick="filterOrders(this,\'Pending\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">Pending</button>'
-+ '<button class="ord-tab" onclick="filterOrders(this,\'In Progress\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">In Progress</button>'
-+ '<button class="ord-tab" onclick="filterOrders(this,\'Completed\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">Completed</button>'
++ '<button class="ord-tab" onclick="filterOrders(this,\'Pending\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">⏳ Acceptance</button>'
++ '<button class="ord-tab" onclick="filterOrders(this,\'In Progress\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">⚙️ In Progress</button>'
++ '<button class="ord-tab" onclick="filterOrders(this,\'Delivered\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">✋ Approval</button>'
++ '<button class="ord-tab" onclick="filterOrders(this,\'Revision Requested\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">📝 Improvement</button>'
++ '<button class="ord-tab" onclick="filterOrders(this,\'Completed\')" style="padding:12px 16px;font-size:13px;font-weight:700;color:#94a3b8;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit">✅ Completed</button>'
 + '</div>'
 + '<div style="padding:14px 24px 0"><input id="ordersSearch" type="text" placeholder="🔍 Search by Tracking ID (UPL-2026-…) or site" oninput="renderOrders()" style="width:100%;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none"></div><div id="ordersList" style="padding:20px 24px;min-height:200px"></div>'
 + '</div>';
@@ -2593,7 +2595,7 @@ if(uid && uid !== 'guest'){
 if(!orders.length) orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 
 var _oq=((document.getElementById('ordersSearch')||{}).value||'').toLowerCase();
-var filtered = orders.filter(function(o){ if(_ordersFilter!=='all'&&(o.status||'').toLowerCase()!==_ordersFilter.toLowerCase())return false; if(_oq&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.site_url||o.site||'')).toLowerCase().indexOf(_oq)<0)return false; return true; });
+var filtered = orders.filter(function(o){ if(_ordersFilter!=='all'){ var _st=(o.status||'').toLowerCase(); var _ok=_st===_ordersFilter.toLowerCase()||(_ordersFilter==='In Progress'&&_st==='accepted'); if(!_ok)return false; } if(_oq&&String((o.tracking_id||'')+' '+(o.order_id||'')+' '+(o.id||'')+' '+(o.site_url||o.site||'')).toLowerCase().indexOf(_oq)<0)return false; return true; });
 
 if(!filtered.length){
 list.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#94a3b8"><div style="font-size:48px;margin-bottom:16px;opacity:.3">📦</div><div style="font-size:16px;font-weight:600;color:#374151;margin-bottom:8px">No orders yet</div><div style="font-size:13px">Browse sites and place your first order!</div><button onclick="closeOrdersPage()" style="margin-top:18px;padding:10px 24px;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit">Browse Sites</button></div>';
@@ -2612,8 +2614,11 @@ var siteDisplay = o.site_url||o.site||o.domain||'Unknown Site';
 // Action buttons based on status
 var actions = '';
 if(o.status==='Delivered'){
-  actions += '<button onclick="buyerConfirmDelivery(\''+oid+'\')" style="padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">✅ Confirm Delivery</button>';
-  actions += '<button onclick="buyerRequestRevision(\''+oid+'\')" style="padding:7px 14px;background:#8b5cf6;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">🔄 Revision</button>';
+  var _impUsed=parseInt(o.improvement_count||0);
+  if(o.live_url) actions += '<a href="'+o.live_url+'" target="_blank" style="display:inline-block;padding:7px 14px;background:#f3e8ff;color:#9333ea;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;margin-right:6px">🔗 Check Live Link</a>';
+  actions += '<button onclick="buyerConfirmDelivery(\''+oid+'\')" style="padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">✅ Approve</button>';
+  if(_impUsed<3) actions += '<button onclick="buyerRequestRevision(\''+oid+'\')" style="padding:7px 14px;background:#8b5cf6;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">📝 Improvement ('+_impUsed+'/3 used)</button>';
+  else actions += '<span style="display:inline-block;padding:7px 14px;background:#f1f5f9;color:#64748b;border-radius:8px;font-size:12px;font-weight:700;margin-right:6px">📝 Improvements used 3/3</span>';
 }
 if(o.status==='Pending'||o.status==='Accepted'){
   actions += '<button onclick="buyerCancelOrder(\''+oid+'\')" style="padding:7px 14px;background:#fee2e2;color:#ef4444;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px">Cancel</button>';
@@ -2644,6 +2649,16 @@ html += '<div style="background:#fff;border-radius:14px;padding:18px 20px;margin
 +'<div style="font-family:Manrope,sans-serif;font-size:20px;font-weight:800;color:#1a202c">$'+(o.price||'—')+'</div>'
 +'</div>'
 +'</div>'
++(function(){
+  var info='';
+  if(o.status==='Pending') info='⏳ Waiting for publisher acceptance — publisher has 3 days to accept, otherwise the order is auto-rejected and you are refunded.';
+  else if(o.status==='Accepted'||o.status==='In Progress') info='⚙️ Publisher accepted — they have 10 days from acceptance to submit the live link'+(o.deadline?(' (by '+new Date(o.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+')'):'')+'. Reminder is sent at day 7; auto-rejected after day 10.';
+  else if(o.status==='Delivered') info='✋ Your article/link is live and waiting in Approval — check the live link, then Approve it or send it for Improvement with a message for the publisher (max 3 improvements).';
+  else if(o.status==='Revision Requested') info='📝 Improvement requested ('+parseInt(o.improvement_count||0)+'/3 used) — publisher will fix it and resubmit for your approval.';
+  else if(o.status==='Completed') info='🛡️ 6-month link guarantee'+(o.link_guarantee_until?(' until '+new Date(o.link_guarantee_until).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})):'')+' — if the link is removed within 6 months, the publisher must recover it.';
+  else if(o.status==='Rejected') info='❌ Rejected'+(o.rejection_reason?(' — '+o.rejection_reason):'')+'. Refund returned to your balance.';
+  return info?'<div style="margin-top:12px;background:#f8faff;border:1px solid #e2e8f0;border-radius:9px;padding:10px 13px;font-size:12.5px;color:#475569;line-height:1.6">'+info+'</div>':'';
+})()
 +getOrderTracker(o.status)
 +getOrderTimeline(o)
 +(actions?'<div style="margin-top:14px;padding-top:14px;border-top:1px solid #f1f5f9">'+actions+'</div>':'')
@@ -2668,18 +2683,20 @@ renderOrders();
 }
 
 async function buyerRequestRevision(orderId){
-var note = prompt('What needs to be revised?');
+var note = prompt('What improvement do you want? Write a message for the publisher (e.g. fix the anchor text / change the paragraph):');
 if(!note) return;
 try{
-  await fetch('/api/orders?action=revision&order_id='+encodeURIComponent(orderId),{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({note:note}) });
+  var _rr=await fetch('/api/orders?action=revision&order_id='+encodeURIComponent(orderId),{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({note:note}) });
+  var _rj=await _rr.json().catch(function(){return {};});
+  if(!_rr.ok){ toast('⚠️ '+(_rj.error||'Improvement could not be sent.'),'#d97706'); return; }
 }catch(e){}
 var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 var _ro=orders.find(function(o){return (o.tracking_id||o.order_id||o.id)===orderId;})||{};
-orders = orders.map(function(o){ if((o.tracking_id||o.order_id||o.id)===orderId) o.status='Revision Requested'; return o; });
+orders = orders.map(function(o){ if((o.tracking_id||o.order_id||o.id)===orderId){ o.status='Revision Requested'; o.improvement_count=parseInt(o.improvement_count||0)+1; } return o; });
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders));
 try{if(window.UplyncioEmail){var _rd={name:_ro.publisher_name||'Publisher',order_id:orderId,site_url:_ro.site_url||_ro.site||_ro.domain||'',revision_notes:note,deadline:_ro.deadline||'',buyer_email:_ro.buyer_email||'',publisher_email:_ro.publisher_email||''};if(_ro.publisher_email)UplyncioEmail.queue('order_revision_requested',_ro.publisher_email,_rd);UplyncioEmail.queue('admin_revision_requested',UplyncioEmail.adminEmail,_rd);}}catch(e){}
 _pubNotify(_ro.publisher_id,_ro.publisher_email,'💬 Client message — revision requested','Order '+orderId+' · '+(_ro.site_url||_ro.site||_ro.domain||'')+'\n\n'+note,'💬');
-toast('🔄 Revision requested. Publisher will be notified.','#8b5cf6');
+toast('📝 Improvement sent to publisher with your message.','#8b5cf6');
 renderOrders();
 }
 
