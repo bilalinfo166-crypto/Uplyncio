@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://uplyncio.com/cart">
-<meta name="viewport" content="width=1280">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>My Cart — Uplyncio</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -196,8 +196,9 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <button type="button" class="upl-bh-avatar" id="uplBhAvatar" aria-label="Account settings" onclick="uplCartGo('settings')">A</button>
 </div>
 </nav>
+<button type="button" id="uplCartMenuBtn" aria-expanded="false" aria-controls="uplCartSide"><span class="upl-cmb-ico">&#9776;</span><span class="upl-cmb-txt"><strong>Menu</strong><small id="uplCartMenuSub">Saved Sites</small></span><span class="upl-cmb-chev" id="uplCartMenuChev">&#9662;</span></button>
 
-<aside class="upl-buyer-side" aria-label="Buyer menu">
+<aside class="upl-buyer-side" id="uplCartSide" aria-label="Buyer menu">
 <div class="upl-bs-title">BROWSE</div>
 <button type="button" onclick="location.href='buyer.html'"><span>🌐</span> All Sites</button>
 <button type="button" onclick="uplCartGo('orders')"><span>📦</span> My Orders</button>
@@ -675,6 +676,114 @@ function uplCartGo(page){
   var licence=footer.querySelector('.upl-cart-licence');
   if(licence) wrap.appendChild(licence);
  }catch(e){}
+})();
+</script>
+
+<style id="upl-saved-cart-mobile-2026-12-16">
+/* Bilal 16Dec: Saved Sites / Cart mobile friendly — buyer wala header,
+   Menu button ke neeche options, full-width cards. Desktop untouched. */
+#uplCartMenuBtn{display:none}
+@media(max-width:768px){
+ html,body{overflow-x:clip!important;max-width:100vw!important}
+ body{padding:0!important;background:#eef3f9!important}
+ /* Buyer header mobile: logo pura, Balance/Reserved, + Funds, bell, avatar */
+ .uplh-nav{height:54px!important;padding:0 10px!important;gap:5px!important;background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 1px 3px rgba(15,23,42,.05)!important;backdrop-filter:none!important}
+ .uplh-logo{flex:0 0 auto!important;gap:6px!important;margin-right:0!important}
+ .uplh-logo svg{width:28px!important;height:28px!important;filter:none!important}
+ .uplh-logo span{font-size:17px!important;color:#1a202c!important;letter-spacing:-.4px!important;white-space:nowrap!important}
+ .uplh-logo span em{color:#00a98a!important}
+ .uplh-links,.uplh-right,.uplh-burger{display:none!important}
+ .upl-buyer-head-right{display:flex!important;align-items:center!important;gap:5px!important;margin-left:auto!important;min-width:0!important}
+ .upl-bh-ghost{display:none!important}
+ .upl-bh-bal{display:flex!important;gap:6px!important;align-items:center!important;background:#f8faff!important;border:1px solid #e2e8f0!important;border-radius:9px!important;padding:3px 7px!important;height:36px!important;box-sizing:border-box!important}
+ .upl-bh-bal>div{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important}
+ .upl-bh-bal span{font-size:8.5px!important;color:#94a3b8!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important}
+ .upl-bh-bal strong{font-size:11px!important;color:#1a202c!important;line-height:1.15!important;white-space:nowrap!important}
+ .upl-bh-bal strong.green{color:#16a34a!important}
+ .upl-bh-bal .upl-bh-sep{width:1px!important;height:16px!important;background:#e2e8f0!important}
+ .upl-bh-accent{height:36px!important;padding:0 8px!important;border:0!important;border-radius:10px!important;background:#4f7cff!important;color:#fff!important;font-family:inherit!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important;cursor:pointer!important}
+ .upl-bh-bell{width:34px!important;height:34px!important;min-height:34px!important;flex:0 0 34px!important;border:1px solid #e2e8f0!important;border-radius:10px!important;background:#f8faff!important;font-size:14px!important;cursor:pointer!important;padding:0!important}
+ .upl-bh-avatar{width:34px!important;height:34px!important;min-height:34px!important;flex:0 0 34px!important;border:0!important;border-radius:10px!important;background:linear-gradient(135deg,#4f7cff,#00d4aa)!important;color:#fff!important;font-family:inherit!important;font-size:12px!important;font-weight:800!important;cursor:pointer!important;padding:0!important}
+ /* Menu button + drawer */
+ #uplCartMenuBtn{display:flex!important;align-items:center!important;gap:10px!important;width:calc(100% - 20px)!important;margin:10px 10px 0!important;min-height:50px!important;padding:7px 14px!important;background:#fff!important;border:1px solid #dbe7f2!important;border-radius:14px!important;box-shadow:0 6px 18px rgba(15,23,42,.06)!important;font-family:inherit!important;cursor:pointer!important;text-align:left!important}
+ .upl-cmb-ico{width:34px!important;height:34px!important;flex:0 0 34px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#eff6ff!important;color:#4f7cff!important;border-radius:10px!important;font-size:17px!important}
+ .upl-cmb-txt{display:flex!important;flex-direction:column!important;line-height:1.15!important}
+ .upl-cmb-txt strong{font-size:15px!important;color:#0f172a!important}
+ .upl-cmb-txt small{font-size:11.5px!important;color:#64748b!important;font-weight:600!important}
+ .upl-cmb-chev{margin-left:auto!important;color:#64748b!important;font-size:15px!important;transition:transform .2s!important}
+ #uplCartMenuBtn.open .upl-cmb-chev{transform:rotate(180deg)!important}
+ .upl-buyer-side{display:none!important}
+ .upl-buyer-side.open{display:flex!important;flex-direction:column!important;gap:2px!important;margin:8px 10px 0!important;padding:8px!important;background:#fff!important;border:1px solid #dbe7f2!important;border-radius:14px!important;box-shadow:0 10px 26px rgba(15,23,42,.08)!important}
+ .upl-bs-title{font-size:10px!important;font-weight:800!important;color:#94a3b8!important;letter-spacing:.8px!important;margin:2px 8px 6px!important}
+ .upl-buyer-side button{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:48px!important;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:none!important;font-family:inherit!important;font-size:15px!important;font-weight:700!important;color:#334155!important;cursor:pointer!important;text-align:left!important}
+ .upl-buyer-side button span{width:32px!important;height:32px!important;flex:0 0 32px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:16px!important;background:#f1f5f9!important;border-radius:9px!important}
+ .upl-buyer-side button.active{background:#eff6ff!important;color:#4f7cff!important}
+ .upl-bs-back{display:flex!important;align-items:center!important;justify-content:center!important;min-height:46px!important;margin-top:6px!important;border-top:1px solid #e2e8f0!important;color:#0a1628!important;font-size:14px!important;font-weight:800!important;text-decoration:none!important}
+ /* Tabs: My Cart / Saved Sites barabar */
+ .tabs-wrap{display:flex!important;margin:10px 10px 0!important;padding:4px!important;background:#fff!important;border:1px solid #dbe7f2!important;border-radius:14px!important;box-shadow:0 6px 18px rgba(15,23,42,.05)!important;overflow:visible!important}
+ .tab-btn{flex:1 1 0!important;justify-content:center!important;min-height:46px!important;padding:10px 6px!important;font-size:14px!important;font-weight:800!important;border-radius:10px!important;border-bottom:0!important;margin:0!important;color:#64748b!important}
+ .tab-btn.act{background:linear-gradient(135deg,#4f7cff,#00b894)!important;color:#fff!important}
+ /* Page + cards full width */
+ .page{flex-direction:column!important;width:100%!important;max-width:100%!important;padding:12px 10px 6px!important;gap:12px!important}
+ .page-main{width:100%!important;min-width:0!important}
+ .sidebar{width:100%!important;position:static!important}
+ .card,.saved-card{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;padding:14px!important;margin:0 0 12px!important;border-radius:16px!important}
+ .card-icon{width:42px!important;height:42px!important;flex:0 0 42px!important}
+ .card-body{flex:1 1 150px!important;min-width:0!important}
+ .card-title{font-size:15px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ .card-meta{font-size:12.5px!important;gap:8px!important}
+ .card-price{font-size:18px!important;margin:0!important}
+ .btn-sm{min-height:44px!important;font-size:13.5px!important;border-radius:11px!important}
+ .btn-add{flex:1 1 140px!important;background:#4f7cff!important;color:#fff!important}
+ .btn-rm{flex:0 0 46px!important;width:46px!important}
+ .card-del{width:44px!important;height:44px!important;flex:0 0 44px!important}
+ .empty{padding:38px 18px!important;margin:0 0 12px!important;border-radius:16px!important;background:#fff!important;border:1.5px dashed #cbd5e1!important;text-align:center!important}
+ .empty-icon{font-size:44px!important;margin-bottom:10px!important}
+ .empty h3{font-size:17px!important}
+ .empty p{font-size:13.5px!important;line-height:1.55!important}
+ .btn-browse{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:48px!important;padding:12px 24px!important;background:#4f7cff!important;color:#fff!important;border-radius:12px!important;font-size:14.5px!important;font-weight:800!important}
+ .sb-card,.sb-help{border-radius:16px!important;margin:0 0 12px!important}
+ .btn-checkout{min-height:50px!important;font-size:15px!important}
+ /* Footer mobile: social + buyer footer, page ke end par */
+ .upl-social-bar{padding:12px 8px 6px!important;gap:7px!important}
+ .upl-social-bar a{width:36px!important;height:36px!important;flex-basis:36px!important}
+ #buyerMobileFooter{position:static!important;height:auto!important;min-height:0!important;margin:6px 10px 16px!important;padding:12px!important;background:#fff!important;border:1px solid #dbe7f2!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(15,23,42,.06)!important;display:block!important}
+ #buyerMobileFooter>a{display:none!important}
+ #buyerMobileFooter>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:9px!important;padding:0!important}
+ #buyerMobileFooter .pay{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important;overflow:visible!important}
+ #buyerMobileFooter .pay span{font-size:10px!important;padding:4px 8px!important;border-radius:7px!important}
+ #buyerMobileFooter .links{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px 16px!important;overflow:visible!important;white-space:normal!important}
+ #buyerMobileFooter .links a{font-size:12.5px!important;font-weight:700!important;padding:4px 0!important}
+ #ace-btn,.ace-btn{bottom:16px!important;right:14px!important}
+}
+@media(max-width:400px){
+ .uplh-logo span{font-size:15.5px!important}
+ .upl-bh-bal{padding:3px 5px!important;gap:4px!important}
+ .upl-bh-bal strong{font-size:10px!important}
+ .upl-bh-accent{font-size:10px!important;padding:0 6px!important}
+ .upl-bh-bell,.upl-bh-avatar{width:31px!important;height:31px!important;min-height:31px!important;flex-basis:31px!important}
+}
+</style>
+<script id="upl-saved-cart-mobile-js-2026-12-16">
+(function(){
+ var btn=document.getElementById('uplCartMenuBtn');
+ var side=document.getElementById('uplCartSide');
+ var sub=document.getElementById('uplCartMenuSub');
+ function setSub(){ if(sub) sub.textContent=(location.hash==='#saved')?'Saved Sites':'My Cart'; }
+ setSub();
+ if(btn&&side){
+  btn.addEventListener('click',function(){
+   var open=side.classList.toggle('open');
+   btn.classList.toggle('open',open);
+   btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  side.addEventListener('click',function(e){
+   if(e.target.closest('button,a')){ side.classList.remove('open'); btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
+  });
+ }
+ var tc=document.getElementById('tabCart'), ts=document.getElementById('tabSaved');
+ if(tc) tc.addEventListener('click',function(){ if(sub) sub.textContent='My Cart'; });
+ if(ts) ts.addEventListener('click',function(){ if(sub) sub.textContent='Saved Sites'; });
 })();
 </script>
 </body>
