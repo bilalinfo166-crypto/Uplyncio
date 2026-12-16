@@ -439,44 +439,90 @@ function closeForgotModal(){
 var m=document.getElementById('forgotModal');
 if(m){ m.style.display='none'; document.body.style.overflow=''; }
 }
+var _forgotRecoveryToken='';
+function _forgotShowStep(n){
+document.getElementById('forgotStep1').style.display=n===1?'block':'none';
+document.getElementById('forgotStep2').style.display=n===2?'block':'none';
+document.getElementById('forgotStep3').style.display=n===3?'block':'none';
+}
 function sendForgotCode(){
-var em = document.getElementById('forgotEmail');
-if(!em||!em.value.trim()){ alert('Please enter your email.'); return; }
-var user = findUser(em.value.trim());
-if(!user){ alert('No account found with this email.'); return; }
-var code = genCode();
-var users = getUsers();
-var idx = users.findIndex(function(u){ return u.email.toLowerCase()===em.value.trim().toLowerCase(); });
-if(idx>-1){ users[idx].resetCode=code; saveUsers(users); }
-window._resetEmail = em.value.trim().toLowerCase();
-var box = document.getElementById('forgotCodeBox');
-if(box) box.innerHTML='<div style="background:rgba(79,124,255,.12);border:2px dashed #4f7cff;border-radius:10px;padding:14px;text-align:center;margin:12px 0"><div style="font-size:11px;color:#64748b;margin-bottom:4px">📧 info@uplyncio.com</div><div style="font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px">Password reset code:</div><div style="font-family:monospace;font-size:30px;font-weight:900;color:#4f7cff;letter-spacing:8px">'+code+'</div></div>';
-document.getElementById('forgotStep1').style.display='none';
-document.getElementById('forgotStep2').style.display='block';
+var em=document.getElementById('forgotEmail');
+var email=em?em.value.trim().toLowerCase():'';
+var err=document.getElementById('forgotError');
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(err)err.textContent='Please enter a valid email address.';return;}
+if(err){err.textContent='Sending 6-digit code...';err.style.color='#94a3b8';}
+var btn=document.getElementById('forgotSendBtn');if(btn){btn.disabled=true;btn.textContent='Sending...';}
+UplyncioAuth.recover(email).then(function(res){
+if(btn){btn.disabled=false;btn.textContent='Send Reset Code →';}
+if(res.success){
+window._resetEmail=email;_forgotRecoveryToken='';
+var box=document.getElementById('forgotCodeBox');
+if(box)box.innerHTML='<div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);border-radius:10px;padding:12px;text-align:center;margin:0 0 14px;color:#4ade80;font-size:13px">✅ 6-digit code sent to '+email+'. Check your inbox and spam folder, then enter the code below.</div>';
+document.getElementById('resetCodeInput').value='';
+var e2=document.getElementById('forgotError2');if(e2)e2.textContent='';
+_forgotShowStep(2);
+setTimeout(function(){document.getElementById('resetCodeInput').focus();},150);
+}else if(err){err.textContent=res.error||'Could not send reset code.';err.style.color='#f87171';}
+}).catch(function(){
+if(btn){btn.disabled=false;btn.textContent='Send Reset Code →';}
+if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}
+});
+}
+function resendForgotCode(){
+var email=window._resetEmail||'';
+var err=document.getElementById('forgotError2');
+if(!email){_forgotShowStep(1);return;}
+if(err){err.textContent='Sending a new code...';err.style.color='#94a3b8';}
+UplyncioAuth.recover(email).then(function(res){
+if(res.success){
+var box=document.getElementById('forgotCodeBox');
+if(box)box.innerHTML='<div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);border-radius:10px;padding:12px;text-align:center;margin:0 0 14px;color:#4ade80;font-size:13px">✅ New 6-digit code sent to '+email+'. Check your inbox and spam folder.</div>';
+if(err)err.textContent='';document.getElementById('resetCodeInput').value='';
+}else if(err){err.textContent=res.error||'Could not resend code.';err.style.color='#f87171';}
+}).catch(function(){if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}});
 }
 function verifyResetCode(){
-var inp = document.getElementById('resetCodeInput');
-if(!inp||!inp.value.trim()){ alert('Please enter the code.'); return; }
-var user = findUser(window._resetEmail||'');
-if(!user){ alert('User not found.'); return; }
-if(inp.value.trim()!==user.resetCode){ alert('Incorrect code. Please try again.'); return; }
-document.getElementById('forgotStep2').style.display='none';
-document.getElementById('forgotStep3').style.display='block';
+var inp=document.getElementById('resetCodeInput');
+var code=inp?inp.value.replace(/[^0-9]/g,''):'';
+var err=document.getElementById('forgotError2');
+if(code.length!==6){if(err)err.textContent='Please enter the 6-digit code from your email.';return;}
+if(err){err.textContent='Verifying code...';err.style.color='#94a3b8';}
+var btn=document.getElementById('forgotVerifyBtn');if(btn){btn.disabled=true;btn.textContent='Verifying...';}
+UplyncioAuth.verifyRecovery(window._resetEmail||'',code).then(function(res){
+if(btn){btn.disabled=false;btn.textContent='Verify Code →';}
+if(res.success){
+_forgotRecoveryToken=res.access_token;
+if(err)err.textContent='';
+_forgotShowStep(3);
+setTimeout(function(){document.getElementById('newPass1').focus();},150);
+}else if(err){err.textContent=res.error||'Invalid code. Please try again.';err.style.color='#f87171';}
+}).catch(function(){
+if(btn){btn.disabled=false;btn.textContent='Verify Code →';}
+if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}
+});
 }
 function submitNewPassword(){
 var p1=document.getElementById('newPass1');
 var p2=document.getElementById('newPass2');
-if(!p1||p1.value.trim().length<8){ alert('Password must be at least 8 characters.'); return; }
-if(p1.value!==p2.value){ alert('Passwords do not match.'); return; }
-var users=getUsers();
-var idx=users.findIndex(function(u){ return u.email.toLowerCase()===(window._resetEmail||''); });
-if(idx===-1){ alert('User not found.'); return; }
-users[idx].password=p1.value.trim();
-users[idx].resetCode='';
-saveUsers(users);
-closeForgotModal();
-alert('✅ Password reset successfully! Please login with your new password.');
-openLogin();
+var err=document.getElementById('forgotError3');
+var pass=p1?p1.value:'';
+if(pass.length<8||!/[A-Z]/.test(pass)||!/[a-z]/.test(pass)||!/[0-9]/.test(pass)||!/[^A-Za-z0-9]/.test(pass)){
+if(err)err.textContent='Password must be 8+ chars with uppercase, lowercase, number and special character.';return;}
+if(pass!==(p2?p2.value:'')){if(err)err.textContent='Passwords do not match.';return;}
+if(!_forgotRecoveryToken){if(err)err.textContent='Code verification expired. Please request a new code.';_forgotShowStep(1);return;}
+if(err){err.textContent='Updating password...';err.style.color='#94a3b8';}
+var btn=document.getElementById('forgotResetBtn');if(btn){btn.disabled=true;btn.textContent='Updating...';}
+UplyncioAuth.updatePassword(_forgotRecoveryToken,pass).then(function(res){
+if(btn){btn.disabled=false;btn.textContent='✅ Reset Password';}
+if(res.success){
+_forgotRecoveryToken='';
+if(err){err.textContent='✅ Password updated successfully! Please login with your new password.';err.style.color='#4ade80';}
+setTimeout(function(){closeForgotModal();if(typeof openLogin==='function')openLogin();},1400);
+}else if(err){err.textContent=res.error||'Could not update password.';err.style.color='#f87171';}
+}).catch(function(){
+if(btn){btn.disabled=false;btn.textContent='✅ Reset Password';}
+if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}
+});
 }
 // ── LOGIN SUCCESS ──
 function _loginSuccess(user){
@@ -5372,12 +5418,15 @@ if(nav && !nav.contains(e.target))closeAll();
 <div id="forgotStep1">
 <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:14px;text-align:center">Enter your email and we will send you a reset code</div>
 <input id="forgotEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 14px;font-size:14px;font-family:inherit;color:#fff;outline:none;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='rgba(255,255,255,.15)'">
-<button onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Reset Code →</button>
+<div id="forgotError" style="font-size:12px;color:#f87171;min-height:18px;margin-bottom:8px;text-align:center"></div>
+<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Reset Code →</button>
 </div>
 <div id="forgotStep2" style="display:none">
 <div id="forgotCodeBox"></div>
-<input id="resetCodeInput" type="text" maxlength="6" placeholder="Enter 6-digit code" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;font-size:22px;font-family:monospace;letter-spacing:6px;color:#fff;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='rgba(255,255,255,.15)'">
-<button onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
+<input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;font-size:22px;font-family:monospace;letter-spacing:6px;color:#fff;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='rgba(255,255,255,.15)'">
+<div id="forgotError2" style="font-size:12px;color:#f87171;min-height:18px;margin-bottom:8px;text-align:center"></div>
+<button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
+<div style="text-align:center;margin-top:10px"><a onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
 </div>
 <div id="forgotStep3" style="display:none">
 <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:14px;text-align:center">Enter your new password</div>
@@ -5389,7 +5438,8 @@ if(nav && !nav.contains(e.target))closeAll();
 <input id="newPass2" type="password" placeholder="Confirm new password" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 50px 12px 14px;font-size:14px;font-family:inherit;color:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='rgba(255,255,255,.15)'">
 <button onclick="togglePwd('newPass2',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
 </div>
-<button onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button>
+<div id="forgotError3" style="font-size:12px;color:#f87171;min-height:18px;margin-bottom:8px;text-align:center"></div>
+<button id="forgotResetBtn" onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button>
 </div>
 </div>
 </div>
