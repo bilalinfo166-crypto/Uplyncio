@@ -817,6 +817,26 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 #ordersModal .ord-actions a,#ordersModal .ord-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:800;text-decoration:none;font-family:inherit;cursor:pointer}
 #ordersModal details.ord-timeline-wrap{margin-top:10px;background:#f8fafc;border:1px solid #eef2f7;border-radius:14px;padding:10px 12px}
 #ordersModal details.ord-timeline-wrap summary{cursor:pointer;font-size:12.5px;font-weight:900;color:#2563eb}
+
+#ordersModal .ord-card{cursor:pointer}
+#ordersModal .ord-card:focus-visible{outline:3px solid rgba(79,124,255,.45);outline-offset:2px}
+#ordersModal .ord-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 10px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb;font-size:11px;font-weight:900;white-space:nowrap}
+#ordersModal .ord-toggle .chev{display:inline-block;transition:transform .2s ease;font-size:13px;line-height:1}
+#ordersModal .ord-card.open .ord-toggle .chev{transform:rotate(180deg)}
+#ordersModal .ord-details{display:none;margin-top:13px;border-top:1.5px dashed #dbe7f5;padding-top:13px;cursor:default}
+#ordersModal .ord-card.open .ord-details{display:block;animation:fadeSlide .2s ease}
+#ordersModal .ord-dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#ordersModal .ord-ditem{background:#f8fbff;border:1px solid #e2e8f0;border-radius:13px;padding:9px 11px;min-width:0}
+#ordersModal .ord-ditem.wide{grid-column:1/-1}
+#ordersModal .ord-dlbl{font-size:10px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+#ordersModal .ord-dval{font-size:13px;font-weight:700;color:#1e293b;line-height:1.55;overflow-wrap:anywhere}
+#ordersModal .ord-dval a{color:#2563eb;font-weight:900;text-decoration:none;overflow-wrap:anywhere}
+#ordersModal .ord-dval a:hover{text-decoration:underline}
+#ordersModal .ord-article{margin-top:10px;background:#fff;border:1.5px solid #dbe7f5;border-radius:15px;padding:12px 13px}
+#ordersModal .ord-article .ord-dlbl{color:#0f766e}
+#ordersModal .ord-article-box{max-height:260px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.75;color:#334155;background:#f8fafc;border:1px solid #eef2f7;border-radius:11px;padding:11px 12px}
+#ordersModal .ord-copy{margin-top:8px;min-height:38px;padding:8px 13px;border-radius:11px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:900;cursor:pointer;font-family:inherit}
+@media(max-width:560px){#ordersModal .ord-dgrid{grid-template-columns:1fr}#ordersModal .ord-ditem.wide{grid-column:auto}}
 #ordersModal .ord-empty{text-align:center;padding:52px 18px;color:#94a3b8;background:#fff;border:1.5px dashed #cbd5e1;border-radius:20px}
 @media(max-width:768px){
  #ordersModal{padding:0!important;align-items:stretch!important}
@@ -2900,6 +2920,77 @@ function getOrderTimeline(order){
   return h;
 }
 
+
+function _ordDate(v,withTime){
+ if(!v) return '';
+ var d=new Date(v); if(isNaN(d.getTime())) return String(v);
+ var opts={day:'numeric',month:'short',year:'numeric'};
+ if(withTime){opts.hour='numeric';opts.minute='2-digit';}
+ return d.toLocaleString('en-GB',opts);
+}
+function _ordSafeUrl(v){
+ var u=String(v||'').trim(); if(!u) return '';
+ if(/^https?:\/\//i.test(u)) return u;
+ if(/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) return 'https://'+u;
+ return '';
+}
+function toggleOrderCard(ev,card){
+ if(ev&&ev.target&&ev.target.closest&&ev.target.closest('a,button,input,textarea,select,label,summary,.ord-details')) return;
+ if(!card) return;
+ var open=card.classList.toggle('open');
+ card.setAttribute('aria-expanded',open?'true':'false');
+ var t=card.querySelector('.ord-toggle-txt'); if(t) t.textContent=open?'Hide details':'View details';
+}
+function ordCardKey(ev,card){
+ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggleOrderCard(ev,card);}
+}
+function copyOrderLink(btn,url){
+ function done(){var old=btn.textContent;btn.textContent='✓ Copied';setTimeout(function(){btn.textContent=old;},1600);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('Copy live link:',url);});}
+ else prompt('Copy live link:',url);
+}
+function _ordDetailsHtml(o,st,oid,siteDisplay,sc){
+ var acceptedTxt=st==='Pending'?'Not accepted yet — waiting for publisher (3 days)':st==='Rejected'?'No — rejected by publisher':st==='Cancelled'?'No — order cancelled':('Yes — accepted'+(o.accepted_at?(' on '+_ordDate(o.accepted_at,true)):''));
+ var statusTxt={'Pending':'Acceptance — waiting for publisher','In Progress':'Accepted — In Progress','Delivered':'Live — waiting for your Approval','Revision Requested':'Improvement requested','Completed':'Completed — Live','Rejected':'Rejected','Cancelled':'Cancelled','Disputed':'Disputed'}[st]||st;
+ var liveUrl=_ordSafeUrl(o.live_url||o.live_link||o.published_url||'');
+ var targetUrl=_ordSafeUrl(o.target_url||o.url||'');
+ var articleLink=_ordSafeUrl(o.article_link||'');
+ var article=String(o.article_content||o.article||o.content||'').trim();
+ var req=String(o.requirements||o.note||o.instructions||o.special_requirements||'').trim();
+ if(!article&&req&&req.length>240){article=req;req='';}
+ var svc=o.service_type||o.type||o.svc||'Article Posting';
+ if(!article) article=/write/i.test(String(svc))?'Publisher will write the article for this order. The live link will appear here once it is published.':'No article text was saved with this order.';
+ function item(lbl,val,wide){return '<div class="ord-ditem'+(wide?' wide':'')+'"><div class="ord-dlbl">'+lbl+'</div><div class="ord-dval">'+val+'</div></div>';}
+ var h='<div class="ord-details" onclick="event.stopPropagation()"><div class="ord-dgrid">';
+ h+=item('Order ID',_ordEsc(oid||'—'));
+ h+=item('Order date',_ordEsc(_ordDate(o.created_at||o.date,true)||'—'));
+ h+=item('Website',_ordEsc(siteDisplay));
+ h+=item('Service',_ordEsc(svc));
+ h+=item('Price','$'+_ordEsc(o.price!=null?o.price:'—')+(o.pay_method?(' · '+_ordEsc(o.pay_method)):''));
+ h+=item('Current status','<span style="color:'+sc+'">'+_ordEsc(statusTxt)+'</span>');
+ h+=item('Publisher accepted?',_ordEsc(acceptedTxt),true);
+ if(o.publisher_name) h+=item('Publisher',_ordEsc(o.publisher_name));
+ if(o.site_da||o.site_dr) h+=item('Site metrics','DA '+_ordEsc(o.site_da||'—')+' · DR '+_ordEsc(o.site_dr||'—'));
+ if(o.tat) h+=item('Turnaround',_ordEsc(o.tat)+' days');
+ if(o.deadline) h+=item('Delivery deadline',_ordEsc(_ordDate(o.deadline,true)));
+ if(o.updated_at&&o.updated_at!==o.created_at) h+=item('Last updated',_ordEsc(_ordDate(o.updated_at,true)));
+ if(st==='Revision Requested'||parseInt(o.improvement_count||0)>0) h+=item('Improvements used',_ordEsc(parseInt(o.improvement_count||0))+' / 3');
+ if(o.link_guarantee_until) h+=item('Link guarantee until',_ordEsc(_ordDate(o.link_guarantee_until,false)));
+ if(o.rejection_reason) h+=item('Rejection reason',_ordEsc(o.rejection_reason),true);
+ h+=item('Live link',liveUrl?('<a href="'+_ordEsc(liveUrl)+'" target="_blank" rel="noopener">🔗 '+_ordEsc(liveUrl)+'</a><br><button type="button" class="ord-copy" onclick="copyOrderLink(this,\''+liveUrl.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Copy live link</button>'):'Not live yet — the clickable live link will appear here once the publisher submits it.',true);
+ if(targetUrl) h+=item('Your target URL','<a href="'+_ordEsc(targetUrl)+'" target="_blank" rel="noopener">'+_ordEsc(targetUrl)+'</a>',true);
+ if(o.anchor_text||o.anchor) h+=item('Anchor text',_ordEsc(o.anchor_text||o.anchor),true);
+ if(o.keywords||o.kw) h+=item('Keywords',_ordEsc(o.keywords||o.kw),true);
+ if(req) h+=item('Instructions / requirements',_ordEsc(req),true);
+ h+='</div>';
+ h+='<div class="ord-article"><div class="ord-dlbl">📝 Article</div>'
+   +(articleLink?'<div class="ord-dval" style="margin-bottom:8px">Article link: <a href="'+_ordEsc(articleLink)+'" target="_blank" rel="noopener">'+_ordEsc(articleLink)+'</a></div>':'')
+   +'<div class="ord-article-box">'+_ordEsc(article)+'</div></div>';
+ h+='<details class="ord-timeline-wrap"><summary>View order timeline</summary>'+getOrderTimeline(o)+'</details>';
+ h+='</div>';
+ return h;
+}
+
 async function renderOrders(){
 var list = document.getElementById('ordersList');
 if(!list) return;
@@ -3007,10 +3098,10 @@ else if(st==='Completed') info='🛡️ Completed & live. 6-month link guarantee
 else if(st==='Rejected') info='❌ Rejected'+(o.rejection_reason?(' — '+_ordEsc(o.rejection_reason)):'')+'. Refund returned to your balance.';
 else if(st==='Cancelled') info='🚫 This order was cancelled. Any refundable amount returns to your balance.';
 
-html+='<article class="ord-card" style="--sc:'+sc+'">'
+html+='<article class="ord-card" style="--sc:'+sc+'" tabindex="0" role="button" aria-expanded="false" aria-label="Order '+_ordEsc(oid||'')+' — click to view full details" onclick="toggleOrderCard(event,this)" onkeydown="ordCardKey(event,this)">'
 +'<div class="ord-top"><div style="min-width:0"><div class="ord-site">'+_ordEsc(siteDisplay)+'</div>'
 +'<span class="ord-pill" style="background:'+sc+'22;color:'+sc+'">'+(statusLabels[st]||_ordEsc(st))+'</span></div>'
-+'<div class="ord-price">$'+_ordEsc(o.price!=null?o.price:'—')+'</div></div>'
++'<div style="text-align:right"><div class="ord-price">$'+_ordEsc(o.price!=null?o.price:'—')+'</div><span class="ord-toggle"><span class="ord-toggle-txt">View details</span><span class="chev">⌄</span></span></div></div>'
 +'<div class="ord-meta"><span class="ord-chip ord-id">Order ID: '+_ordEsc(oid||'—')+'</span>'
 +'<span class="ord-chip">📋 '+_ordEsc(o.service_type||o.type||'Article Posting')+'</span>'
 +'<span class="ord-chip">🗓 '+displayDate+'</span>'
@@ -3019,7 +3110,7 @@ html+='<article class="ord-card" style="--sc:'+sc+'">'
 +'</div>'
 +(info?'<div class="ord-info">'+info+'</div>':'')
 +getOrderTracker(st)
-+'<details class="ord-timeline-wrap"><summary>View order timeline</summary>'+getOrderTimeline(o)+'</details>'
++_ordDetailsHtml(o,st,oid,siteDisplay,sc)
 +(actions?'<div class="ord-actions">'+actions+'</div>':'')
 +'</article>';
 });
