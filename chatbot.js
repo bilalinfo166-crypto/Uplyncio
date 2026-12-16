@@ -332,10 +332,13 @@
     document.body.appendChild(box);
     // Movable launcher (Bilal): default neeche bottom-right, user drag karke
     // kahin bhi adjust kar sakta hai; position yaad rehti hai.
-    var POS_KEY='ace_launcher_pos_v1', suppressClick=false;
+    var POS_KEY='ace_launcher_pos_v2', suppressClick=false;
     function clampPos(x,y){
+      // Bilal: chatbot hamesha kisi ek side se chipka rahe, mid mein kabhi na ruke.
+      // Sirf upar-neeche move hota hai; pointer jis half mein ho, usi side chipak jata hai.
       var w=launcher.offsetWidth||60,h=launcher.offsetHeight||60;
-      return {x:Math.max(6,Math.min(x,window.innerWidth-w-6)),y:Math.max(6,Math.min(y,window.innerHeight-h-6))};
+      var sideX=(x+w/2<window.innerWidth/2)?12:Math.max(12,window.innerWidth-w-12);
+      return {x:sideX,y:Math.max(6,Math.min(y,window.innerHeight-h-6))};
     }
     function applyPos(x,y,save){
       var p=clampPos(x,y);
@@ -390,13 +393,13 @@
         if(e.target.closest&&e.target.closest('#ace-help-close'))return;
         var r=launcher.getBoundingClientRect();
         startX=e.clientX;startY=e.clientY;origX=r.left;origY=r.top;dragging=false;pointerId=e.pointerId;
-        try{launcher.setPointerCapture(e.pointerId);}catch(err){}
       });
       launcher.addEventListener('pointermove',function(e){
         if(pointerId===null||e.pointerId!==pointerId)return;
         var dx=e.clientX-startX,dy=e.clientY-startY;
         if(!dragging&&Math.hypot(dx,dy)<6)return;
         dragging=true;launcher.classList.add('ace-dragging');
+        try{launcher.setPointerCapture(e.pointerId);}catch(err){}
         applyPos(origX+dx,origY+dy,false);
         e.preventDefault();
       });
@@ -434,8 +437,14 @@
       }
       if (OPEN) setTimeout(function () { document.getElementById('ace-input').focus(); }, 150);
     }
-    btn.onclick = toggle;
-    document.getElementById('ace-help-main').onclick = function () { if (!OPEN) toggle(); };
+    // Click launcher par central hai: drag wala pointer-capture click ko btn se
+    // hata deta tha, is liye pehle click kaam nahi karta tha. Ab tap = toggle,
+    // drag ke baad wala click suppressClick se ruk jata hai.
+    launcher.addEventListener('click',function(e){
+      if(suppressClick)return;
+      if(e.target.closest&&e.target.closest('#ace-help-close'))return;
+      toggle();
+    });
     document.getElementById('ace-help-close').onclick = function (e) {
       e.stopPropagation();
       pillDismissed = true;
