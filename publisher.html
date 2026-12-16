@@ -4378,8 +4378,9 @@ function updateBalance(){
 if(!Array.isArray(sampleOrders)) return;
 var balance = 0, reserved = 0;
 sampleOrders.forEach(function(o){
-if(o.status==='completed') balance += (o.price||0);
-else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) reserved += (o.price||0);
+var _amt=parseFloat(o.publisherPrice!=null&&o.publisherPrice!==''?o.publisherPrice:o.price)||0;
+if(o.status==='completed') balance += _amt;
+else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) reserved += _amt;
 });
 balance -= (window._linkDeductedTotal||0); // link-removal deductions (minus allowed, future earnings cover it)
 var b = document.getElementById('balanceAmt');
@@ -5451,7 +5452,7 @@ menu.style.display='none';
 });
 // ── BALANCE PAGE ──
 var currentTxnFilter = 'all';
-function showBalance(){
+async function showBalance(){
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 saveState("balance");
 hideAllPages();
@@ -5460,13 +5461,15 @@ if(bp) bp.style.display='block';
 document.querySelectorAll('.si').forEach(function(s){s.classList.remove('on');});
 renderBalancePage();
 checkWithdrawWindow();
+if(window.loadPublisherOrdersFromDb){ await loadPublisherOrdersFromDb(); renderBalancePage(); if(typeof updateBalance==='function') updateBalance(); }
 }
 function renderBalancePage(){
 if(!Array.isArray(sampleOrders)) return;
 var bal=0, res=0;
 sampleOrders.forEach(function(o){
-if(o.status==='completed') bal+=o.price;
-else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) res+=o.price;
+var _amt=parseFloat(o.publisherPrice!=null&&o.publisherPrice!==''?o.publisherPrice:o.price)||0;
+if(o.status==='completed') bal+=_amt;
+else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) res+=_amt;
 });
 bal -= (window._linkDeductedTotal||0); // link-removal deductions
 var bm=document.getElementById('balCardMain');
@@ -6802,13 +6805,7 @@ var statusMap = {
 'completed':'Completed','cancelled':'Cancelled','rejected':'Rejected','improvement':'In Progress'
 };
 var supaStatus = statusMap[newStatus] || newStatus;
-if(order.supabase_id) {
-fetch('/api/orders?id=' + encodeURIComponent(order.supabase_id), {
-method: 'PATCH',
-headers: {'Content-Type':'application/json'},
-body: JSON.stringify({status: supaStatus, notes: note||'', live_url: order.publishedUrl||''})
-}).catch(function(){});
-}
+if(order.supabase_id && window._syncOrderToDb) window._syncOrderToDb(order, supaStatus, note||'');
 return orders;
 },
 // Save article content
@@ -6936,6 +6933,102 @@ completed: {label:'Completed', bg:'#dcfce7',color:'#16a34a',icon:'✅'},
 rejected: {label:'Rejected', bg:'#fee2e2',color:'#ef4444',icon:'❌'},
 archived: {label:'Archived', bg:'#f1f5f9',color:'#64748b',icon:'📦'},
 };
+/* upl-publisher-orders-db 2026-12-16: orders + balance direct Supabase se
+   (live Hostinger static par /api/orders 404 hai, is liye order DB mein
+   hone ke bawajood dashboard mein show nahi hota tha aur Reserved $0 tha).
+   Publisher ko sirf apni earnings (publisher_price) dikhti hai. */
+window._syncOrderToDb = function(order, supaStatus, note){
+  try{
+    if(!order || !order.supabase_id) return;
+    var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
+    var patch={status:supaStatus, notes:note||order.notes||null, live_url:order.publishedUrl||order.live_url||null};
+    if(supaStatus==='In Progress' && order.accepted_at){ patch.accepted_at=order.accepted_at; patch.delivery_deadline=order.deadline||null; patch.deadline=order.deadline||null; }
+    if(supaStatus==='Delivered'){ patch.delivered_at=new Date().toISOString(); }
+    if(supaStatus==='Completed'){ patch.confirmed_at=new Date().toISOString(); patch.link_guarantee_until=new Date(Date.now()+183*86400000).toISOString(); }
+    if(supaStatus==='Rejected'){ patch.rejection_reason=note||order.rejectReason||null; }
+    if(order.improvement_count!=null) patch.improvement_count=order.improvement_count;
+    fetch(_SB_URL2+'/rest/v1/orders?id=eq.'+encodeURIComponent(order.supabase_id),{
+      method:'PATCH',
+      headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify(patch)
+    }).catch(function(){});
+  }catch(e){}
+};
+var _ordersDbBusy=false;
+window.loadPublisherOrdersFromDb = async function(){
+  if(_ordersDbBusy) return false;
+  var uid=''; var email='';
+  try{ uid=localStorage.getItem('uplyncio_currentUid')||''; }catch(e){}
+  try{ email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase(); }catch(e){}
+  var ors=[];
+  if(uid && uid!=='guest') ors.push('publisher_id.eq.'+uid);
+  if(email) ors.push('publisher_email.eq.'+email);
+  if(!ors.length) return false;
+  _ordersDbBusy=true;
+  try{
+    var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
+    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=*&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
+      headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2)}
+    });
+    var rows=await r.json().catch(function(){return null;});
+    if(!r.ok || !Array.isArray(rows)) return false;
+    var rank={acceptance:0,review:1,progress:2,improvement:2,approval:3,guarantee:4,completed:4,rejected:4};
+    var localOrders=Array.isArray(sampleOrders)?sampleOrders:[];
+    rows.forEach(function(o){
+      var earn=(o.publisher_price!=null?o.publisher_price:o.price)||0;
+      var mapped={
+        id:o.tracking_id||o.order_id||o.id,
+        taskId:o.tracking_id||o.order_id||o.id,
+        tracking_id:o.tracking_id||o.order_id||o.id,
+        order_id:o.order_id||o.tracking_id||o.id,
+        supabase_id:o.id,
+        site:o.site_url||'', siteUrl:o.site_url||'',
+        buyerName:o.buyer_name||'Buyer', buyerEmail:o.buyer_email||'',
+        price:earn, publisherPrice:earn,
+        targetUrl:o.target_url||'', anchorText:o.anchor_text||'',
+        requirements:o.requirements||'', notes:o.notes||'',
+        serviceType:o.service_type||'Guest Post',
+        status:mapStatus(o.status),
+        date:fmtDate(o.created_at), createdAt:o.created_at||new Date().toISOString(),
+        acceptedAt:o.accepted_at||null, accepted_at:o.accepted_at||null,
+        deadline:o.delivery_deadline||o.deadline||null,
+        acceptance_deadline:o.acceptance_deadline||null, delivery_deadline:o.delivery_deadline||null,
+        promotedUrl:o.target_url||'', anchor:o.anchor_text||'',
+        publishedUrl:o.live_url||'', live_url:o.live_url||'',
+        improvementCount:o.improvement_count||0, improvement_count:o.improvement_count||0,
+        link_guarantee_until:o.link_guarantee_until||null,
+        type:o.service_type||'Guest Post', service:o.service_type||'Guest Post',
+        da:o.site_da||0, dr:o.site_dr||0,
+        contentSize:'', specialTopic:'No', articleLink:'',
+        articleContent:o.article_content||o.content||'',
+        chat:[],
+        statusHistory:[{status:mapStatus(o.status),timestamp:o.created_at||new Date().toISOString(),note:'Order received'}]
+      };
+      var exists=localOrders.find(function(lo){
+        return (lo.supabase_id&&lo.supabase_id===o.id)||lo.id===mapped.id||lo.tracking_id===mapped.tracking_id||lo.order_id===mapped.order_id||lo.taskId===mapped.taskId;
+      });
+      if(!exists){ localOrders.push(mapped); }
+      else{
+        var keepChat=exists.chat, keepContent=exists.articleContent, keepHist=exists.statusHistory;
+        var localStatus=exists.status, localUpdated=exists.updatedAt||'';
+        Object.assign(exists,mapped);
+        if(keepChat&&keepChat.length) exists.chat=keepChat;
+        if(keepContent) exists.articleContent=keepContent;
+        if(keepHist&&keepHist.length>1) exists.statusHistory=keepHist;
+        /* Local action DB se aage ho (purana /api sync fail hua tha) to status wapis na ghumao */
+        if((rank[localStatus]||0)>(rank[mapped.status]||0) && localUpdated && String(localUpdated)>String(o.updated_at||'')){
+          exists.status=localStatus;
+        }
+      }
+    });
+    sampleOrders=localOrders;
+    if(window.OrderManager) OrderManager.save(sampleOrders);
+    if(typeof updateBalance==='function') updateBalance();
+    if(typeof updateOrderCounts==='function') updateOrderCounts();
+    return true;
+  }catch(e){ console.log('Orders DB sync error:',e.message); return false; }
+  finally{ _ordersDbBusy=false; }
+};
 async function showOrders(){
 console.log('[Uplyncio] showOrders called');
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
@@ -6944,67 +7037,14 @@ hideAllPages();
 var op=document.getElementById('ordersPage');
 if(op){ op.style.display='block'; }
 setActiveSidebar('Orders');
-// Load real orders from Supabase
-try {
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var r = await fetch('/api/orders?publisher_id=' + encodeURIComponent(uid));
-var res = await r.json();
-if(res.success && Array.isArray(res.orders) && res.orders.length > 0) {
-// Merge Supabase orders with local
-var supaOrders = res.orders.map(function(o) {
-return {
-id: o.tracking_id || o.order_id || o.id,
-tracking_id: o.tracking_id || o.order_id || o.id,
-order_id: o.order_id || o.tracking_id || o.id,
-supabase_id: o.id,
-site: o.site_url||'',
-siteUrl: o.site_url||'',
-buyerName: o.buyer_name||'Buyer',
-buyerEmail: o.buyer_email||'',
-price: o.price||0,
-publisherPrice: o.publisher_price||0,
-targetUrl: o.target_url||'',
-anchorText: o.anchor_text||'',
-requirements: o.requirements||'',
-serviceType: o.service_type||'Guest Post',
-status: mapStatus(o.status),
-date: o.created_at||new Date().toISOString(),
-createdAt: o.created_at||new Date().toISOString(),
-acceptedAt: o.accepted_at||null, accepted_at: o.accepted_at||null,
-deadline: o.deadline||null, acceptance_deadline: o.acceptance_deadline||null, delivery_deadline: o.delivery_deadline||null,
-promotedUrl: o.target_url||'', anchor: o.anchor_text||'',
-publishedUrl: o.live_url||'', live_url: o.live_url||'',
-improvementCount: o.improvement_count||0, improvement_count: o.improvement_count||0,
-link_guarantee_until: o.link_guarantee_until||null,
-type: o.service_type||'Guest Post', service: o.service_type||'Guest Post',
-da: o.site_da||0,
-dr: o.site_dr||0,
-chat: []
-};
-});
-// Merge with local orders (local takes priority for chat/content)
-var localOrders = sampleOrders || [];
-supaOrders.forEach(function(so) {
-var exists = localOrders.find(function(lo){ return lo.id === so.id; });
-if(!exists) localOrders.push(so);
-else {
-// Update status from Supabase
-exists.status = so.status;
-exists.supabase_id = so.supabase_id;
-['createdAt','acceptedAt','accepted_at','deadline','promotedUrl','anchor','publishedUrl','live_url','improvementCount','improvement_count','link_guarantee_until','targetUrl','anchorText'].forEach(function(k){ if(so[k]) exists[k]=so[k]; });
-}
-});
-sampleOrders = localOrders;
-OrderManager.save(sampleOrders);
-// Notify for new pending orders
-var newPending = supaOrders.filter(function(o){ return o.status==='acceptance'; });
-newPending.slice(0,5).forEach(function(o){ notifyNewOrder(o.id, o.site, o.publisherPrice); });
-}
-} catch(e) {
-console.log('Orders sync error:', e.message);
-}
 renderOrders();
+await loadPublisherOrdersFromDb();
+renderOrders();
+if(typeof updateBalance==='function') updateBalance();
 }
+/* Dashboard khulte hi orders + Reserved balance load karo (Orders click ka wait nahi) */
+setTimeout(function(){ loadPublisherOrdersFromDb().then(function(){ var op=document.getElementById('ordersPage'); if(op&&op.style.display!=='none') renderOrders(); }); },800);
+setInterval(function(){ if(!document.hidden) loadPublisherOrdersFromDb(); },60000);
 function mapStatus(s) {
 var map = {'Pending':'acceptance','Accepted':'progress','In Progress':'progress','Delivered':'approval',
 'Revision Requested':'improvement','Completed':'completed','Cancelled':'rejected','Rejected':'rejected'};
@@ -7144,12 +7184,6 @@ async function acceptOrder(id){
   var o = sampleOrders.find(function(x){ return x.id===id; });
   if(!o) return;
   if(Date.now()-_orderStart(o) > 3*_DAY_MS){ processOrderDeadlines(); renderOrders(); toast('❌ Acceptance time over — order auto-rejected after 3 days.','#ef4444'); return; }
-  var orderId = o.order_id || o.taskId || id;
-  try{
-    var r = await fetch('/api/orders?action=accept&order_id='+encodeURIComponent(orderId), { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
-    var res = await r.json().catch(function(){return {};});
-    if(r.status===410){ processOrderDeadlines(); renderOrders(); toast('❌ '+(res.error||'Acceptance time over — order auto-rejected.'),'#ef4444'); return; }
-  }catch(e){ console.warn('Accept API:', e.message); }
   o.acceptedAt=new Date().toISOString(); o.accepted_at=o.acceptedAt;
   o.deadline=new Date(Date.now()+10*_DAY_MS).toISOString();
   sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'progress', 'Order accepted by publisher — 10 days to submit the live link');
@@ -7162,11 +7196,8 @@ async function rejectOrder(id){
   var o = sampleOrders.find(function(x){ return x.id===id; });
   if(!o) return;
   var reason = prompt('Reason for rejection (optional):') || 'Publisher rejected the order';
-  var orderId = o.order_id || o.taskId || id;
-  try{
-    await fetch('/api/orders?action=reject&order_id='+encodeURIComponent(orderId), { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason:reason}) });
-  }catch(e){}
-  o.status='rejected'; renderOrders();
+  sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'rejected', reason);
+  renderOrders(); updateBalance();
   toast('Order rejected. Buyer has been refunded.','#64748b');
 }
 
