@@ -192,7 +192,7 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <a class="upl-bh-ghost" href="#" onclick="showTab('saved');return false">❤️ Saved</a>
 <div class="upl-bh-bal"><div><span>Balance</span><strong class="green" id="uplBhBalance">$0.00</strong></div><div class="upl-bh-sep"></div><div><span>Reserved</span><strong id="uplBhReserved">$0.00</strong></div></div>
 <button type="button" class="upl-bh-accent" onclick="uplCartGo('addFunds')">+ Add Funds</button>
-<button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="location.href='buyer.html'">🔔</button>
+<button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="location.href='buyer.html#orders'">🔔</button>
 <button type="button" class="upl-bh-avatar" id="uplBhAvatar" aria-label="Account settings" onclick="uplCartGo('settings')">A</button>
 </div>
 </nav>
@@ -205,7 +205,7 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <button type="button" id="uplBsSaved" onclick="showTab('saved')"><span>❤️</span> Saved Sites</button>
 <button type="button" onclick="uplCartGo('content')"><span>✍️</span> Order Content</button>
 <button type="button" onclick="uplCartGo('campaigns')"><span>📊</span> Campaigns</button>
-<a class="upl-bs-back" href="/?home">&#8592; Back to Menu</a>
+<a class="upl-bs-back" href="buyer.html">&#8592; Back to Menu</a>
 </aside>
 <div class="tabs-wrap">
 <button class="tab-btn act" id="tabCart" onclick="showTab('cart')">My Cart <span id="cntCart" style="background:var(--ac);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700">0</span></button>
@@ -615,8 +615,10 @@ html,body{overscroll-behavior:none;overflow-x:clip}
 </style>
 <script id="upl-cart-desktop-buyer-header-js-2026-12-16">
 function uplCartGo(page){
+ /* Seedha relevant buyer page — home/marketplace par nahi */
  try{sessionStorage.setItem('buyer_page_state',JSON.stringify({page:page,data:{},ts:Date.now()}));}catch(e){}
- location.href='buyer.html';
+ var hash={orders:'orders',content:'content',campaigns:'campaigns',settings:'settings',addFunds:'add-funds',balance:'balance'}[page]||'';
+ location.href='buyer.html'+(hash?('#'+hash):'');
 }
 (function(){
  try{
