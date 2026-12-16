@@ -633,5 +633,49 @@ function uplCartGo(page){
  }catch(e){}
 })();
 </script>
+
+<style id="upl-saved-footer-slim-2026-12-16">
+/* Bilal 16Dec: Saved Sites footer My Orders jaisa patla — social icons,
+   payment, email aur links ek hi row mein, licence choti line mein.
+   Footer sirf saved/cart section ke neeche (side menu ke neeche nahi).
+   Mobile design bilkul untouched. */
+.upl-saved-footer-wrap{display:contents}
+@media(max-width:768px){.upl-saved-footer-wrap>.upl-cart-licence{display:none!important}}
+@media(min-width:769px){
+ .upl-saved-footer-wrap{display:flex!important;flex-wrap:wrap!important;align-items:center!important;box-sizing:border-box!important;width:100%!important;margin-top:18px!important;background:linear-gradient(180deg,#ffffff,#f6faff)!important;border-top:1px solid #dbe7f2!important}
+ .upl-saved-footer-wrap .upl-social-bar{flex:0 1 232px!important;width:auto!important;max-width:232px!important;margin:0!important;padding:6px 0 6px 14px!important;gap:6px!important;justify-content:flex-start!important;background:transparent!important;border-top:0!important}
+ .upl-saved-footer-wrap .upl-social-bar a{width:26px!important;height:26px!important;flex:0 0 26px!important}
+ .upl-saved-footer-wrap .upl-social-bar a svg{width:14px!important;height:14px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding:6px 14px!important;gap:12px!important;background:transparent!important}
+ .upl-saved-footer-wrap #buyerMobileFooter>div{gap:12px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter .pay{gap:6px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter .pay span{padding:2px 5px!important;font-size:9.5px!important;border-radius:6px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter .upl-cart-mail{font-size:11px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter .links{gap:12px!important}
+ .upl-saved-footer-wrap #buyerMobileFooter .links a{font-size:11px!important;padding:2px 0!important}
+ .upl-saved-footer-wrap>.upl-cart-licence{display:block!important;flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;text-align:center!important;padding:0 14px 7px!important;font-size:10.5px!important;line-height:1.3!important;color:#475569!important}
+ .upl-saved-footer-wrap>.upl-cart-licence strong{color:#0a1628!important}
+}
+@media(min-width:769px) and (max-width:1100px){
+ .upl-saved-footer-wrap #buyerMobileFooter .upl-cart-mail{display:none!important}
+}
+</style>
+<script id="upl-saved-footer-slim-js-2026-12-16">
+(function(){
+ try{
+  var social=document.querySelector('.upl-social-bar');
+  var footer=document.getElementById('buyerMobileFooter');
+  if(!social||!footer||social.parentNode!==footer.parentNode) return;
+  if(social.parentNode.classList&&social.parentNode.classList.contains('upl-saved-footer-wrap')) return;
+  var wrap=document.createElement('div');
+  wrap.className='upl-saved-footer-wrap';
+  social.parentNode.insertBefore(wrap,social);
+  wrap.appendChild(social);
+  wrap.appendChild(footer);
+  var licence=footer.querySelector('.upl-cart-licence');
+  if(licence) wrap.appendChild(licence);
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
