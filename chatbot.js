@@ -332,7 +332,7 @@
     document.body.appendChild(box);
     // Movable launcher (Bilal): default neeche bottom-right, user drag karke
     // kahin bhi adjust kar sakta hai; position yaad rehti hai.
-    var POS_KEY='ace_launcher_pos_v2', suppressClick=false;
+    var POS_KEY='ace_launcher_pos_v3', suppressClick=false, positioned=false;
     function clampPos(x,y){
       // Bilal: chatbot hamesha kisi ek side se chipka rahe, mid mein kabhi na ruke.
       // Sirf upar-neeche move hota hai; pointer jis half mein ho, usi side chipak jata hai.
@@ -340,7 +340,21 @@
       var sideX=(x+w/2<window.innerWidth/2)?12:Math.max(12,window.innerWidth-w-12);
       return {x:sideX,y:Math.max(6,Math.min(y,window.innerHeight-h-6))};
     }
-    function applyPos(x,y,save){
+    function applyFree(x,y){ positioned=true;
+      // Drag ke doran pointer ke saath chalta hai; chhorne par applyPos side snap karega.
+      var w=launcher.offsetWidth||60,h=launcher.offsetHeight||60;
+      var fx=Math.max(6,Math.min(x,window.innerWidth-w-6));
+      var fy=Math.max(6,Math.min(y,window.innerHeight-h-6));
+      [['position','fixed'],['left',fx+'px'],['top',fy+'px'],['right','auto'],['bottom','auto'],
+       ['margin','0'],['z-index','2147483646'],['transform','none']].forEach(function(kv){
+        launcher.style.setProperty(kv[0],kv[1],'important');
+      });
+    }
+    function snapCurrent(save){
+      if(!positioned)return; // default jagah (mobile safe-area) ko mat chhero
+      var r=launcher.getBoundingClientRect();applyPos(r.left,r.top,!!save);
+    }
+    function applyPos(x,y,save){ positioned=true;
       var p=clampPos(x,y);
       [['position','fixed'],['left',p.x+'px'],['top',p.y+'px'],['right','auto'],['bottom','auto'],
        ['margin','0'],['z-index','2147483646'],['transform','none'],['opacity','1'],['visibility','visible'],['display','flex'],['max-width','calc(100vw - 24px)']].forEach(function(kv){
@@ -384,7 +398,7 @@
       }
     })();
     window.addEventListener('resize',function(){
-      var r=launcher.getBoundingClientRect();applyPos(r.left,r.top,false);
+      if(positioned)snapCurrent(false); else positionBox();
     });
     // Drag: 6px se zyada move = drag (click suppress), warna normal tap = chat open
     (function makeDraggable(){
@@ -398,17 +412,25 @@
         if(pointerId===null||e.pointerId!==pointerId)return;
         var dx=e.clientX-startX,dy=e.clientY-startY;
         if(!dragging&&Math.hypot(dx,dy)<6)return;
-        dragging=true;launcher.classList.add('ace-dragging');
-        try{launcher.setPointerCapture(e.pointerId);}catch(err){}
-        applyPos(origX+dx,origY+dy,false);
+        if(!dragging){dragging=true;launcher.classList.add('ace-dragging');
+          try{launcher.setPointerCapture(e.pointerId);}catch(err){}}
+        applyFree(origX+dx,origY+dy);
         e.preventDefault();
       });
       function endDrag(e){
         if(pointerId===null||e.pointerId!==pointerId)return;
         pointerId=null;launcher.classList.remove('ace-dragging');
         if(dragging){
-          var r=launcher.getBoundingClientRect();applyPos(r.left,r.top,true);
+          // Chhorne par nearest side (left/right) chipak jayega — center mein kabhi nahi rukega.
+          snapCurrent(true);
           suppressClick=true;setTimeout(function(){suppressClick=false;},350);
+        }else if(e.type==='pointerup'){
+          // Tap: pointerup par hi chat toggle karo, taake click retarget/capture
+          // ki wajah se gum ho jaye tab bhi chat lazmi khule. Baad wala click suppress hoga.
+          if(!(e.target.closest&&e.target.closest('#ace-help-close'))){
+            suppressClick=true;setTimeout(function(){suppressClick=false;},350);
+            toggle();
+          }
         }
         dragging=false;
       }
@@ -422,13 +444,13 @@
     var pillDismissed = false;
     try { pillDismissed = sessionStorage.getItem('ace_help_pill_hidden') === '1'; } catch (e) {}
     function syncPill() { pill.style.display = (OPEN || pillDismissed) ? 'none' : 'flex'; }
-    syncPill();
+    syncPill(); snapCurrent(false);
     function toggle() {
       OPEN = !OPEN;
       box.classList.toggle('open', OPEN); if(OPEN)positionBox();
       btn.setAttribute('aria-expanded', OPEN ? 'true' : 'false');
       btn.setAttribute('aria-label', OPEN ? 'Close chat' : 'Open chat');
-      syncPill();
+      syncPill(); snapCurrent(false);
       btn.querySelector('#ace-icon').innerHTML = OPEN ? ICON_CLOSE : ICON_CHAT;
       var badge = document.getElementById('ace-badge'); if (badge) badge.style.display = 'none';
       if (OPEN && MSGS.length === 0) {
@@ -449,7 +471,7 @@
       e.stopPropagation();
       pillDismissed = true;
       try { sessionStorage.setItem('ace_help_pill_hidden', '1'); } catch (err) {}
-      syncPill();
+      syncPill(); snapCurrent(true);
     };
     document.getElementById('ace-close').onclick = toggle;
     var input = document.getElementById('ace-input');
