@@ -29,6 +29,88 @@ async function sb(path, method='GET', body=null) {
 function fmt(d){ return new Date(d||Date.now()).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
 function ordId(){ return '#ORD-' + Date.now().toString().slice(-6) + Math.random().toString(36).slice(2,5).toUpperCase(); }
 function invNum(){ return 'INV-' + new Date().getFullYear() + '-' + Date.now().toString().slice(-6); }
+// ── ORDER FLOW RULES (Bilal, 16 Dec 2026) ──
+// Acceptance: publisher has 3 days to accept, else auto-reject + buyer refund.
+// In Progress: after accepting, publisher has 10 more days; reminder at day 7;
+// not delivered by day 10 = auto-reject + refund.
+// Delivery: live link is checked (client link + exact anchor) before Approval.
+// Improvement: buyer may request max 3 improvements. Guarantee: link recover
+// responsibility for 6 months after completion.
+const DAY = 86400000, ACCEPT_DAYS = 3, DELIVER_DAYS = 10, REMIND_DAYS = 7, MAX_IMPROVEMENTS = 3, GUARANTEE_DAYS = 183;
+function plusDays(d, n){ return new Date(new Date(d).getTime() + n*DAY).toISOString(); }
+async function refundBuyer(o){
+  if (!o.buyer_id) return;
+  const br = await sb('users?id=eq.'+o.buyer_id+'&select=balance,reserved');
+  if (Array.isArray(br.data)&&br.data[0]) {
+    const u=br.data[0];
+    await sb('users?id=eq.'+o.buyer_id,'PATCH',{ balance:parseFloat(u.balance||0)+parseFloat(o.price||0), reserved:Math.max(0,parseFloat(u.reserved||0)-parseFloat(o.price||0)) });
+  }
+}
+async function autoReject(o, reason){
+  await sb('orders?order_id=eq.'+o.order_id,'PATCH',{ status:'Rejected', rejection_reason:reason, updated_at:new Date().toISOString() });
+  await refundBuyer(o);
+  sendBuyerOrderRejected({ to:o.buyer_email, name:o.buyer_name, orderId:o.order_id, siteUrl:o.site_url, reason, price:o.price }).catch(()=>{});
+  notify(o.buyer_id, 'Order Auto-Rejected', 'Your order '+o.order_id+' for '+o.site_url+' was auto-rejected: '+reason+' $'+o.price+' refunded to your balance.', 'warning').catch(()=>{});
+  if (o.publisher_id) notify(o.publisher_id, 'Order Auto-Rejected', 'Order '+o.order_id+' for '+o.site_url+' was auto-rejected: '+reason, 'warning').catch(()=>{});
+  if (o.publisher_email) sendPublisherOrderCancelled({ to:o.publisher_email, name:o.publisher_name, orderId:o.order_id, siteUrl:o.site_url, reason, price:o.publisher_price||o.price }).catch(()=>{});
+}
+// Sweep deadlines. Runs on a daily cron and lazily whenever orders are listed.
+async function sweepDeadlines(){
+  const out = { autoRejectedAcceptance:0, autoRejectedDelivery:0, reminders:0 };
+  try {
+    const now = Date.now();
+    const { data: pend } = await sb('orders?status=eq.Pending&select=*&limit=200');
+    for (const o of (Array.isArray(pend)?pend:[])) {
+      const start = new Date(o.created_at||now).getTime();
+      if (now - start > ACCEPT_DAYS*DAY) { await autoReject(o, 'Publisher did not accept within 3 days'); out.autoRejectedAcceptance++; }
+    }
+    for (const st of ['Accepted','In Progress','Revision Requested']) {
+      const { data } = await sb('orders?status=eq.'+encodeURIComponent(st)+'&select=*&limit=200');
+      for (const o of (Array.isArray(data)?data:[])) {
+        const acc = new Date(o.accepted_at||o.created_at||now).getTime();
+        const age = now - acc;
+        if (age > DELIVER_DAYS*DAY) { await autoReject(o, 'Publisher did not deliver the live link within 10 days of accepting'); out.autoRejectedDelivery++; }
+        else if (age >= REMIND_DAYS*DAY && !o.reminder_sent_at) {
+          const daysLeft = Math.max(1, Math.ceil((DELIVER_DAYS*DAY-age)/DAY));
+          await sb('orders?order_id=eq.'+o.order_id,'PATCH',{ reminder_sent_at:new Date().toISOString(), updated_at:new Date().toISOString() }).catch(()=>{});
+          if (o.publisher_id) notify(o.publisher_id, '⏰ Order Deadline Reminder', 'Your order '+o.order_id+' for '+o.site_url+' is still incomplete. Please complete it as soon as possible — it will be auto-rejected in '+daysLeft+' day(s) if the live link is not submitted.', 'warning').catch(()=>{});
+          out.reminders++;
+        }
+      }
+    }
+  } catch(e) { console.warn('sweepDeadlines:', e.message); }
+  return out;
+}
+function normUrl(u){
+  try { const x=new URL(u); return (x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/+$/,'')).toLowerCase(); }
+  catch(e){ return String(u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,''); }
+}
+function normText(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim().toLowerCase(); }
+// Check the published page really contains the client's link with the exact anchor.
+async function verifyLiveLink(liveUrl, targetUrl, anchorText){
+  const problems = [];
+  let html = '';
+  try {
+    const r = await fetch(liveUrl, { redirect:'follow', signal:AbortSignal.timeout(12000), headers:{ 'User-Agent':'Mozilla/5.0 (compatible; UplyncioLinkCheck/1.0)' } });
+    if (!r.ok) return { ok:false, problems:['The published URL could not be opened (HTTP '+r.status+'). Please check the URL is live and public, then try again.'] };
+    html = await r.text();
+  } catch(e) {
+    return { ok:false, problems:['We could not open this URL to verify it ('+(e.message||'network error')+'). Please make sure the article is live and publicly accessible, then try again.'] };
+  }
+  const anchors = [];
+  const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi; let m;
+  while ((m = re.exec(html)) !== null) {
+    const hrefM = /href\s*=\s*["']([^"']+)["']/i.exec(m[1]);
+    if (hrefM) anchors.push({ href:hrefM[1], text:normText(m[2]), rel:(/rel\s*=\s*["']([^"']*)["']/i.exec(m[1])||[])[1]||'' });
+  }
+  const wantUrl = normUrl(targetUrl), wantAnchor = normText(anchorText);
+  const toTarget = anchors.filter(a => normUrl(a.href) === wantUrl);
+  if (!toTarget.length) problems.push('Client link is missing: no link to '+targetUrl+' was found in this article. Please add the client link first, then send for approval.');
+  else if (wantAnchor && !toTarget.some(a => a.text === wantAnchor)) {
+    problems.push('Anchor text is wrong: the link to '+targetUrl+' uses "'+(toTarget[0].text||'(no text)')+'" but the client anchor is "'+anchorText+'". Please fix the anchor text exactly, then send for approval.');
+  }
+  return { ok: problems.length===0, problems };
+}
 
 export default async function handler(req, res) {
   setCors(req, res);
@@ -66,8 +148,15 @@ export default async function handler(req, res) {
       }
     }
 
+    // DEADLINE SWEEP (daily cron + manual) — 3d acceptance / 7d reminder / 10d delivery
+    if (action === 'sweep') {
+      const result = await sweepDeadlines();
+      return res.status(200).json({ success:true, ...result });
+    }
+
     // GET ORDERS
     if (req.method === 'GET' && !action && !resource) {
+      await sweepDeadlines();
       const { buyer_id, publisher_id, order_id, status, limit=100 } = req.query;
       let url = 'orders?select=*&limit='+limit+'&order=created_at.desc';
       if (buyer_id) url += '&buyer_id=eq.'+buyer_id;
@@ -93,9 +182,11 @@ export default async function handler(req, res) {
         article_content:b.article_content||'', article_type:b.article_type||'buyer_provided',
         price:parseFloat(b.price)||0, publisher_price:parseFloat(b.publisher_price)||0,
         requirements:b.requirements||'', status:'Pending', campaign_id:b.campaign_id||null,
-        deadline:deadline, invoice_number:invNum(), created_at:new Date().toISOString(), updated_at:new Date().toISOString()
+        deadline:plusDays(Date.now(), ACCEPT_DAYS), acceptance_deadline:plusDays(Date.now(), ACCEPT_DAYS),
+        improvement_count:0, invoice_number:invNum(), created_at:new Date().toISOString(), updated_at:new Date().toISOString()
       };
-      const { data,ok } = await sb('orders','POST',order);
+      let { data,ok } = await sb('orders','POST',order);
+      if (!ok) { const o2={...order}; delete o2.acceptance_deadline; delete o2.improvement_count; ({ data,ok } = await sb('orders','POST',o2)); }
       if (!ok) return apiError(res,500,'Failed to create order');
       // Deduct buyer balance
       if (b.buyer_id) {
@@ -121,8 +212,15 @@ export default async function handler(req, res) {
       const { data } = await sb('orders?order_id=eq.'+order_id+'&select=*');
       const o = Array.isArray(data)?data[0]:null;
       if (!o) return apiError(res,404,'Order not found');
-      await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Accepted', accepted_at:new Date().toISOString(), updated_at:new Date().toISOString() });
-      sendBuyerOrderAccepted({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, publisherName:o.publisher_name, deadline:fmt(o.deadline) }).catch(()=>{});
+      if (o.status !== 'Pending') return apiError(res,409,'Order is not waiting for acceptance (status: '+o.status+')');
+      if (Date.now() - new Date(o.created_at).getTime() > ACCEPT_DAYS*DAY) {
+        await autoReject(o, 'Publisher did not accept within 3 days');
+        return apiError(res,410,'Acceptance time is over — this order was auto-rejected after 3 days and the buyer was refunded.');
+      }
+      const deliveryDeadline = plusDays(Date.now(), DELIVER_DAYS);
+      let acc = await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'In Progress', accepted_at:new Date().toISOString(), deadline:deliveryDeadline, delivery_deadline:deliveryDeadline, updated_at:new Date().toISOString() });
+      if (!acc.ok) await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'In Progress', accepted_at:new Date().toISOString(), deadline:deliveryDeadline, updated_at:new Date().toISOString() });
+      sendBuyerOrderAccepted({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, publisherName:o.publisher_name, deadline:fmt(deliveryDeadline) }).catch(()=>{});
       notify(o.buyer_id, 'Order Accepted', o.publisher_name+' accepted your order '+order_id+' for '+o.site_url, 'success').catch(()=>{});
       return res.status(200).json({ success:true });
     }
@@ -156,10 +254,13 @@ export default async function handler(req, res) {
       const { data } = await sb('orders?order_id=eq.'+order_id+'&select=*');
       const o = Array.isArray(data)?data[0]:null;
       if (!o) return apiError(res,404,'Order not found');
+      // System checks the live article: client link + exact anchor must be present.
+      const check = await verifyLiveLink(b.live_url, o.target_url, o.anchor_text);
+      if (!check.ok) return res.status(422).json({ success:false, verified:false, problems:check.problems, error:check.problems[0] });
       await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Delivered', live_url:b.live_url, delivery_note:b.note||'', delivered_at:new Date().toISOString(), updated_at:new Date().toISOString() });
       sendBuyerOrderDelivered({ to:o.buyer_email, name:o.buyer_name, orderId:order_id, siteUrl:o.site_url, liveUrl:b.live_url, publisherName:o.publisher_name }).catch(()=>{});
-      notify(o.buyer_id, "Order Delivered", o.publisher_name+" delivered order "+order_id+" for "+o.site_url+". Review and approve it.", "success").catch(()=>{});
-      return res.status(200).json({ success:true });
+      notify(o.buyer_id, "Order Delivered — Link Live", "Your order "+order_id+" for "+o.site_url+" is live: "+b.live_url+" — please check it in your dashboard and approve it, or request an improvement.", "success").catch(()=>{});
+      return res.status(200).json({ success:true, verified:true });
     }
 
     // CONFIRM DELIVERY → release payment
@@ -169,7 +270,7 @@ export default async function handler(req, res) {
       const { data } = await sb('orders?order_id=eq.'+order_id+'&select=*');
       const o = Array.isArray(data)?data[0]:null;
       if (!o) return apiError(res,404,'Order not found');
-      await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Completed', confirmed_at:new Date().toISOString(), link_guarantee_until:new Date(Date.now()+365*86400000).toISOString(), link_status:'Live', updated_at:new Date().toISOString() });
+      await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Completed', confirmed_at:new Date().toISOString(), link_guarantee_until:new Date(Date.now()+GUARANTEE_DAYS*86400000).toISOString(), link_status:'Live', updated_at:new Date().toISOString() });
       // Pay publisher
       if (o.publisher_id) {
         const pr = await sb('users?id=eq.'+o.publisher_id+'&select=balance,total_earned,completed_orders');
@@ -194,8 +295,15 @@ export default async function handler(req, res) {
     if (action === 'revision') {
       const { order_id } = req.query;
       const b = req.body||{};
-      await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Revision Requested', revision_note:b.note||'', updated_at:new Date().toISOString() });
-      return res.status(200).json({ success:true });
+      const { data } = await sb('orders?order_id=eq.'+order_id+'&select=*');
+      const o = Array.isArray(data)?data[0]:null;
+      if (!o) return apiError(res,404,'Order not found');
+      const used = parseInt(o.improvement_count||0);
+      if (used >= MAX_IMPROVEMENTS) return apiError(res,403,'Improvement limit reached — the publisher is responsible for up to 3 improvements on this order, and all 3 have been used.');
+      let rv = await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Revision Requested', revision_note:b.note||'', improvement_count:used+1, updated_at:new Date().toISOString() });
+      if (!rv.ok) await sb('orders?order_id=eq.'+order_id,'PATCH',{ status:'Revision Requested', revision_note:b.note||'', updated_at:new Date().toISOString() });
+      if (o.publisher_id) notify(o.publisher_id, '📝 Improvement Requested ('+(used+1)+'/3)', 'Client requested an improvement on order '+order_id+' for '+o.site_url+': '+(b.note||'Please check the order.'), 'warning').catch(()=>{});
+      return res.status(200).json({ success:true, improvement_count:used+1, improvements_left:MAX_IMPROVEMENTS-(used+1) });
     }
 
     // DISPUTE
@@ -281,10 +389,16 @@ export default async function handler(req, res) {
         const { order_id, live_url } = req.body||{};
         if (!live_url) return apiError(res,400,'live_url required');
         try {
-          const r = await fetch(live_url,{ method:'HEAD', signal:AbortSignal.timeout(8000), redirect:'follow' });
-          const alive = r.ok||r.status<500;
+          const { data: od } = await sb('orders?order_id=eq.'+order_id+'&select=*');
+          const o = Array.isArray(od)?od[0]:null;
+          let alive = false, status = 0, problems = [];
+          if (o && o.target_url) { const c = await verifyLiveLink(live_url, o.target_url, o.anchor_text); alive = c.ok; problems = c.problems; }
+          else { const r = await fetch(live_url,{ method:'HEAD', signal:AbortSignal.timeout(8000), redirect:'follow' }); alive = r.ok||r.status<500; status = r.status; }
           await sb('orders?order_id=eq.'+order_id,'PATCH',{ link_status:alive?'Live':'Down', link_last_checked:new Date().toISOString() });
-          return res.status(200).json({ success:true, alive, status:r.status });
+          // 6-month guarantee: publisher must recover a removed link.
+          const inGuarantee = o && o.link_guarantee_until && new Date(o.link_guarantee_until).getTime() > Date.now();
+          if (!alive && inGuarantee && o.publisher_id) notify(o.publisher_id, '⚠️ Link Removed — Recover It', 'The link for order '+order_id+' on '+o.site_url+' is no longer live. You are responsible for recovering it within the 6-month guarantee (until '+fmt(o.link_guarantee_until)+'). '+(problems[0]||''), 'warning').catch(()=>{});
+          return res.status(200).json({ success:true, alive, status, problems, in_guarantee:!!inGuarantee });
         } catch(e) {
           await sb('orders?order_id=eq.'+order_id,'PATCH',{ link_status:'Unknown', link_last_checked:new Date().toISOString() });
           return res.status(200).json({ success:true, alive:false });
