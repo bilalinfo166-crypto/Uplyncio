@@ -119,6 +119,12 @@ function cleanEmailSubject(subject) {
 async function send(to, subject, html) {
   subject = cleanEmailSubject(subject);
   html = String(html || '').replace(/#?ORD-[A-Z0-9]+\s*\(\s*(UPL-\d{4}-\d+)\s*\)/gi, '$1');
+  // One order ID everywhere: if a UPL ID is present, drop any legacy
+  // ORD-style ID from the title and body so only the UPL ID shows.
+  if (/UPL-\d{4}-\d+/i.test(subject + ' ' + html)) {
+    subject = subject.replace(/\(?\s*#?ORD-[A-Z0-9]+\s*\)?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+    html = html.replace(/\(?\s*#?ORD-[A-Z0-9]+\s*\)?/gi, ' ');
+  }
   if (!RESEND_KEY) return { ok: false, error: 'No RESEND_API_KEY' };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
