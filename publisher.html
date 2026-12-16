@@ -7887,67 +7887,67 @@ if(emailEl && email) emailEl.value = email;
 function closeSettForgot(){
 document.getElementById('settForgotModal').style.display='none';
 }
+var _sfRecoveryToken='';
 async function sfSendCode(){
-var email = document.getElementById('sfEmail').value.trim();
-var st = document.getElementById('sfStatus');
-if(!email){ st.textContent='Please enter your email'; st.style.color='#ef4444'; return; }
-var btn = document.getElementById('sfSendBtn');
-if(btn){ btn.textContent='Sending...'; btn.disabled=true; }
-st.textContent=''; 
+var email=document.getElementById('sfEmail').value.trim().toLowerCase();
+var step2Visible=document.getElementById('sfStep2').style.display!=='none';
+var st=step2Visible?document.getElementById('sfCodeErr'):document.getElementById('sfStatus');
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.textContent='Please enter a valid email address';st.style.color='#ef4444';return;}
+var btn=document.getElementById('sfSendBtn');
+if(btn){btn.textContent='Sending...';btn.disabled=true;}
+st.textContent='Sending 6-digit code...';st.style.color='#64748b';
 try{
-await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({action:'forgot_password',email:email})});
-if(btn){ btn.textContent='Resend Code'; btn.disabled=false; }
-window._sfEmail = email;
+var res=await UplyncioAuth.recover(email);
+if(btn){btn.textContent='Send Reset Code →';btn.disabled=false;}
+if(!res.success){st.textContent=res.error||'Could not send reset code';st.style.color='#ef4444';return;}
+window._sfEmail=email;_sfRecoveryToken='';
+document.getElementById('sfCode').value='';
+document.getElementById('sfCodeErr').textContent='';
 document.getElementById('sfStep1').style.display='none';
 document.getElementById('sfStep2').style.display='block';
-} catch(e){
-if(btn){ btn.textContent='Send Code'; btn.disabled=false; }
-st.textContent='Error. Try again.'; st.style.color='#ef4444';
+document.getElementById('sfStep3').style.display='none';
+setTimeout(function(){document.getElementById('sfCode').focus();},150);
+}catch(e){
+if(btn){btn.textContent='Send Reset Code →';btn.disabled=false;}
+st.textContent='Connection error. Try again.';st.style.color='#ef4444';
 }
 }
 async function sfVerifyCode(){
-var code = document.getElementById('sfCode').value.trim();
-var errEl = document.getElementById('sfCodeErr');
-if(code.length<6){ errEl.textContent='Enter 6-digit code'; return; }
-errEl.textContent='Verifying...'; errEl.style.color='#64748b';
+var code=document.getElementById('sfCode').value.replace(/[^0-9]/g,'');
+var errEl=document.getElementById('sfCodeErr');
+if(code.length!==6){errEl.textContent='Please enter the 6-digit code from your email';errEl.style.color='#ef4444';return;}
+errEl.textContent='Verifying code...';errEl.style.color='#64748b';
 try{
-var r = await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({action:'verify_reset_code',email:window._sfEmail,code:code})});
-var res = await r.json();
+var res=await UplyncioAuth.verifyRecovery(window._sfEmail||'',code);
 if(res.success){
+_sfRecoveryToken=res.access_token;
 errEl.textContent='';
 document.getElementById('sfStep2').style.display='none';
 document.getElementById('sfStep3').style.display='block';
-setTimeout(function(){ document.getElementById('sfNewPass').focus(); },200);
-} else {
-errEl.textContent='⚠ '+(res.error||'Incorrect code'); errEl.style.color='#ef4444';
-}
-} catch(e){ errEl.textContent='Connection error'; errEl.style.color='#ef4444'; }
+setTimeout(function(){document.getElementById('sfNewPass').focus();},200);
+}else{errEl.textContent='⚠ '+(res.error||'Incorrect code');errEl.style.color='#ef4444';}
+}catch(e){errEl.textContent='Connection error. Try again.';errEl.style.color='#ef4444';}
 }
 async function sfSubmitNewPass(){
-var p1 = document.getElementById('sfNewPass').value;
-var p2 = document.getElementById('sfConfPass').value;
-var errEl = document.getElementById('sfPassErr');
-if(p1.length<8){ errEl.textContent='Min 8 characters'; return; }
-if(!/[A-Z]/.test(p1)){ errEl.textContent='Add uppercase letter (A-Z)'; return; }
-if(!/[a-z]/.test(p1)){ errEl.textContent='Add lowercase letter (a-z)'; return; }
-if(!/[0-9]/.test(p1)){ errEl.textContent='Add a number'; return; }
-if(!/[^A-Za-z0-9]/.test(p1)){ errEl.textContent='Add special character'; return; }
-if(p1!==p2){ errEl.textContent='Passwords do not match'; return; }
-errEl.textContent='Updating...'; errEl.style.color='#64748b';
+var p1=document.getElementById('sfNewPass').value;
+var p2=document.getElementById('sfConfPass').value;
+var errEl=document.getElementById('sfPassErr');
+if(p1.length<8){errEl.textContent='Min 8 characters';return;}
+if(!/[A-Z]/.test(p1)){errEl.textContent='Add uppercase letter (A-Z)';return;}
+if(!/[a-z]/.test(p1)){errEl.textContent='Add lowercase letter (a-z)';return;}
+if(!/[0-9]/.test(p1)){errEl.textContent='Add a number';return;}
+if(!/[^A-Za-z0-9]/.test(p1)){errEl.textContent='Add special character';return;}
+if(p1!==p2){errEl.textContent='Passwords do not match';return;}
+if(!_sfRecoveryToken){errEl.textContent='Code verification expired. Please request a new code.';document.getElementById('sfStep3').style.display='none';document.getElementById('sfStep1').style.display='block';return;}
+errEl.textContent='Updating password...';errEl.style.color='#64748b';
 try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var r = await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({action:'change_password',userId:uid,newPassword:p1})});
-var res = await r.json();
+var res=await UplyncioAuth.updatePassword(_sfRecoveryToken,p1);
 if(res.success){
+_sfRecoveryToken='';
 closeSettForgot();
 showToast('✅ Password reset successfully!');
-} else {
-errEl.textContent=res.error||'Failed'; errEl.style.color='#ef4444';
-}
-} catch(e){ errEl.textContent='Connection error'; errEl.style.color='#ef4444'; }
+}else{errEl.textContent=res.error||'Failed to update password';errEl.style.color='#ef4444';}
+}catch(e){errEl.textContent='Connection error. Try again.';errEl.style.color='#ef4444';}
 }
 // ── CHANGE EMAIL FLOW ──
 var _ceOtpCode = '';
@@ -8059,7 +8059,7 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 <p style="font-size:13px;color:#15803d;margin:0">📧 Code sent! Check your inbox and spam folder.</p>
 </div>
 <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">ENTER 6-DIGIT CODE</label>
-<input id="sfCode" type="text" maxlength="6" placeholder="000000" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:26px;font-family:monospace;letter-spacing:10px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfVerifyCode()">
+<input id="sfCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:26px;font-family:monospace;letter-spacing:10px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" onkeydown="if(event.key==='Enter')sfVerifyCode()">
 <div id="sfCodeErr" style="font-size:12px;min-height:16px;margin-bottom:12px"></div>
 <button onclick="sfVerifyCode()" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Verify Code →</button>
 <div style="text-align:center"><a onclick="sfSendCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Resend code</a></div>
