@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}body{min-height:100dvh}footer{position:sticky;top:100dvh}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script>
+<title>Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking | Uplyncio</title><meta name="description" content="A practical technical SEO audit checklist in fix-first order: crawlability, indexation, canonicals, redirects, Core Web Vitals, mobile, HTTPS, schema and internal links.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html"><meta property="og:type" content="article"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking | Uplyncio"><meta property="og:description" content="A practical technical SEO audit checklist in fix-first order: crawlability, indexation, canonicals, redirects, Core Web Vitals, mobile, HTTPS, schema and internal links.">
+<meta property="og:url" content="https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html"><meta property="og:site_name" content="Uplyncio">
+<meta property="og:image" content="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&amp;q=70&amp;auto=format&amp;fit=crop"><meta property="og:image:width" content="1260"><meta property="og:image:height" content="750">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@uplyncio">
+<meta name="twitter:title" content="Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking | Uplyncio"><meta name="twitter:description" content="A practical technical SEO audit checklist in fix-first order: crawlability, indexation, canonicals, redirects, Core Web Vitals, mobile, HTTPS, schema and internal links.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&amp;q=70&amp;auto=format&amp;fit=crop">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--teal:#00b894;--border:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#334155;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3,h4{font-family:Manrope,'Plus Jakarta Sans',sans-serif;line-height:1.2;color:#0f172a}
+a{color:#2563eb}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(7,9,15,.95);border-bottom:1px solid #1c2a45;backdrop-filter:blur(10px)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff;text-decoration:none;letter-spacing:-0.8px;margin-right:auto}.nav-logo em{font-style:normal;color:#4f7cff}
+.nl{display:flex;gap:26px;list-style:none;margin:0;padding:0}.nl a{color:#a8bde0;text-decoration:none;font-weight:600;font-size:15px}.nl a:hover{color:#ffffff}
+.btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+.btn-ghost{display:inline-block;border:1px solid #cbd5e1;color:#0f172a!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;background:#f8fafc}
+.hero{padding:150px 5% 40px;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.wrap{max-width:980px;margin:0 auto}.eyebrow{color:#2563eb;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.lead{color:#475569;font-size:19px;max-width:820px}
+.answer{background:#f8fafc;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:14px;padding:22px 26px;margin:28px 0;color:#334155}
+main{padding:20px 5% 70px;background:#ffffff}section{margin:44px 0}h2{font-size:30px;margin:0 0 14px}h3{font-size:21px;margin:26px 0 8px}
+p,li{color:#334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.card{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:22px}.card h3{margin-top:0;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:20px 0;background:#ffffff}th,td{border:1px solid var(--border);padding:12px;text-align:left;color:#334155}th{color:#0f172a;background:#f1f5f9}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:700;color:#0f172a}
+.cta{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid var(--border);border-radius:20px;padding:36px;text-align:center;margin:50px 0}
+footer{background:#0f1628;border-top:1px solid #1c2a45;padding:56px 5% 28px}.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1180px;margin:0 auto}
+footer h4{margin:0 0 14px;color:#eef2ff}footer p{color:#a8bde0}footer ul{list-style:none;padding:0;margin:0}footer li{margin:9px 0}footer a{color:#a8bde0;text-decoration:none}footer a:hover{color:#00e5b8}
+.fbot{max-width:1180px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1c2a45;color:#6b7fa0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.meta{color:#64748b;font-size:14px}.crumbs{color:#64748b;font-size:14px}.crumbs a{color:#2563eb;text-decoration:none}
+@media(max-width:768px){.nl{display:none}.fg{grid-template-columns:1fr}.hero{padding-top:110px}table{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style>
+<style id="upl-light-blog">body{background:#ffffff!important;color:#334155!important}main,main section,.wrap{background:transparent}h1,h2,h3,h4{color:#0f172a!important}p,li,td,th,summary,details{color:#334155!important}a{color:#2563eb}header.hero{background:#ffffff!important}.hero .lead,.hero .meta,.hero .crumbs{color:#334155!important}</style>
+<style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style>
+<style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html#article", "headline": "Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking", "description": "A practical technical SEO audit checklist in fix-first order: crawlability, indexation, canonicals, redirects, Core Web Vitals, mobile, HTTPS, schema and internal links.", "author": {"@type": "Organization", "name": "Uplyncio Team"}, "publisher": {"@type": "Organization", "name": "Uplyncio", "url": "https://uplyncio.com/"}, "datePublished": "2026-12-16", "dateModified": "2026-12-16", "mainEntityOfPage": "https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html", "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&q=70&auto=format&fit=crop", "inLanguage": "en-GB"}, {"@type": "FAQPage", "@id": "https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html#faq", "mainEntity": [{"@type": "Question", "name": "What does a technical SEO audit check?", "acceptedAnswer": {"@type": "Answer", "text": "A technical SEO audit checks whether search engines can crawl, render, index and understand your important pages. In practice that means robots.txt and crawl access, indexation and canonical tags, status codes and redirects, XML sitemaps, site structure and internal links, Core Web Vitals and page speed, mobile parity, HTTPS, JavaScript rendering and structured data \u2014 reported in the order the fixes should be made."}}, {"@type": "Question", "name": "How do I perform a technical SEO audit myself?", "acceptedAnswer": {"@type": "Answer", "text": "Start in Google Search Console: check the Page indexing report, sitemaps and Core Web Vitals, then inspect your most important URLs one by one. Crawl the site with a tool such as Screaming Frog to collect status codes, canonicals, titles and redirects, test key templates in PageSpeed Insights, and validate structured data. Record every issue with the affected URLs and fix blockers on important pages first."}}, {"@type": "Question", "name": "How often should a technical SEO audit be done?", "acceptedAnswer": {"@type": "Answer", "text": "Run a full audit after any major change \u2014 a redesign, migration, new template, platform update or large content release \u2014 because that is when robots rules, canonicals and redirects most often break. Between changes, review Search Console coverage and performance monthly, and repeat a fuller audit a few times a year for larger or frequently changed sites."}}, {"@type": "Question", "name": "What tools do I need for a technical SEO audit?", "acceptedAnswer": {"@type": "Answer", "text": "The essentials are free: Google Search Console for indexation and real-user Core Web Vitals, PageSpeed Insights for speed diagnostics, and the Rich Results Test for structured data. A site crawler such as Screaming Frog (free up to 500 URLs) collects status codes, canonicals and internal links at scale. Log file analysis is a useful extra on large sites."}}, {"@type": "Question", "name": "What should I fix first after a technical SEO audit?", "acceptedAnswer": {"@type": "Answer", "text": "Fix anything that removes important pages from search first: accidental robots.txt blocks, stray noindex tags, wrong canonicals and server errors. Next come redirect chains, broken internal links and sitemap errors, then Core Web Vitals on your most-visited templates, mobile and HTTPS problems, and finally structured data improvements. Impact on important pages beats the raw number of warnings."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://uplyncio.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://uplyncio.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking", "item": "https://uplyncio.com/blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html"}]}]}</script>
+</head><body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav>
+
+<header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / <a href="blog.html">Blog</a> / Technical SEO Audit Checklist</p><p class="eyebrow">Technical SEO</p><h1>Technical SEO Audit Checklist: How to Find and Fix What Stops Pages Ranking</h1><p class="meta">By Uplyncio Team · 16 December 2026</p><p class="lead">Most ranking problems are not mysterious. A page is blocked, deindexed, canonicalised to the wrong URL, or too slow on a phone. This checklist finds those faults in the order that matters.</p>
+<div class="answer"><strong>Short answer:</strong> A technical SEO audit checks, in order, whether search engines can crawl your pages (robots.txt, status codes, sitemaps), whether the right pages are indexed (noindex tags, canonicals, duplicates), how the site is structured and internally linked, and how pages perform (Core Web Vitals, mobile, HTTPS, rendering and structured data). Work through it with Google Search Console and a site crawler, record the affected URLs for every issue, and fix blockers on important pages before cosmetic warnings.</div>
+<p><a class="btn" href="buyer.html">Create a Free Account</a> <a class="btn-ghost" href="technical-seo-audit.html">See Technical SEO Audit Services</a></p></div></header>
+<figure style="margin:28px auto;max-width:980px;padding:0 5%"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1000&q=70&auto=format&fit=crop" alt="Laptop showing analytics charts, representing a technical SEO audit checklist being worked through" width="1000" height="563" fetchpriority="high" decoding="async" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+<main><div class="wrap">
+<section><h2>Before you start: decide which pages matter</h2>
+<p>An audit without priorities produces a spreadsheet of warnings and no decisions. First list the pages the business depends on: the homepage, service and category pages, top articles, and anything that earns enquiries or sales. Every finding is then judged against that list. A canonical error on a money page is urgent; the same error on an old tag archive may never be worth fixing.</p>
+<p>You need three things before starting: verified Google Search Console access, a crawler such as Screaming Frog, and a simple record — URL, issue, evidence, template, priority. If you would rather hand the whole exercise over, our <a href="technical-seo-audit.html">technical SEO audit</a> service covers exactly this process. New to the underlying concepts? Read <a href="blog-what-is-technical-seo-the-complete-guide-to-crawling-indexing-and-site-speed.html">what technical SEO is</a> first, then come back to this checklist.</p></section>
+
+<section><h2>1. Crawlability: robots.txt, status codes and server health</h2>
+<p>Nothing else counts until a crawler can reach the page. Fetch /robots.txt and read every rule against your important sections: staging leftovers that disallow the whole site, or rules blocking CSS and JavaScript files, are common and devastating. Confirm the file references your XML sitemap.</p>
+<p>Then crawl the site and review status codes. Important pages should return 200. Hunt for 5xx server errors, soft 404s (error pages returning 200), and long redirect chains where an old URL hops through several addresses before landing. Update internal links to point directly at final URLs instead of relying on redirects, and remove redirect loops entirely.</p></section>
+
+<section><h2>2. Indexation: are the right pages in the index?</h2>
+<p>Open the Page indexing report in Search Console and compare two numbers: pages you intend to index, and pages Google has indexed. Read every “not indexed” reason. “Excluded by noindex tag” on a service page is an emergency; the same message on a checkout or thank-you page is correct behaviour. “Crawled – currently not indexed” on important content often points to thin or duplicate pages, or weak internal linking.</p>
+<p>Check canonical tags next. Every indexable page should carry a self-referencing canonical using its final, absolute URL. Canonicals must never point to redirects, noindexed pages or error pages, and duplicate versions — parameters, print views, filtered listings — should canonicalise to the one preferred URL. Use URL Inspection on your priority pages to confirm the canonical you declared is the one Google selected.</p></section>
+
+<section><h2>3. XML sitemaps: a clean list of what should rank</h2>
+<p>Your sitemap is a statement of intent, so it should list only canonical, indexable URLs that return 200 — no redirects, no 404s, no noindexed pages, no parameter duplicates. Submit it in Search Console and check for fetch errors, then compare submitted versus indexed counts; a large gap is a symptom to investigate, not a problem to hide by deleting URLs.</p>
+<p>Keep sitemaps current automatically where possible, split very large sites into logical sitemap files, and make sure last-modified dates reflect real changes rather than updating on every crawl. A sitemap that cries wolf teaches search engines to ignore it.</p></section>
+
+<section><h2>4. Site structure and internal links</h2>
+<p>Your crawl data shows how the site actually hangs together. Look for orphan pages — live, indexable URLs that no internal link points to — and for important pages buried many clicks from the homepage. Both are discovered late, crawled rarely and understood poorly.</p>
+<p>Fix broken internal links, link from relevant articles to the service pages they support with descriptive anchor text, and make sure navigation reflects your real hierarchy: homepage, hubs, then individual pages. Internal links are the strongest structural signal you fully control, and they decide where the authority from your <a href="link-building.html">link building</a> actually lands.</p></section>
+
+<section><h2>5. Core Web Vitals and page speed</h2>
+<p>Measure speed with real-user field data first: the Core Web Vitals report in Search Console groups URLs by template, so one template fix can improve hundreds of pages. Google's “good” thresholds, assessed at the 75th percentile of visits, are Largest Contentful Paint of 2.5 seconds or less, Interaction to Next Paint of 200 milliseconds or less, and Cumulative Layout Shift of 0.1 or less.</p>
+<table><tr><th>Metric</th><th>Failing usually means</th><th>First fixes to try</th></tr>
+<tr><td>LCP</td><td>Oversized hero image, slow server, render-blocking scripts</td><td>Compress and correctly size images, faster hosting, defer non-critical scripts</td></tr>
+<tr><td>INP</td><td>Heavy JavaScript blocking taps and clicks</td><td>Remove or defer third-party scripts, break up long tasks</td></tr>
+<tr><td>CLS</td><td>Images, embeds or banners loading without reserved space</td><td>Set width and height, reserve space for ads and fonts</td></tr></table>
+<p>Use PageSpeed Insights on representative templates to diagnose causes, but judge success by field data over the following weeks, not a single lab score.</p></section>
+
+<section><h2>6. Mobile, HTTPS and JavaScript rendering</h2>
+<p>Google predominantly indexes the mobile version of your site, so audit that version: content, internal links and structured data present on desktop must exist on mobile, text must be readable without zooming, and tap targets must be comfortably sized. Anything hidden behind interactions a crawler cannot perform may as well not exist.</p>
+<p>For HTTPS, confirm one secure canonical version of the site, HTTP and www variants redirecting to it in a single hop, a valid certificate, and no mixed content. On JavaScript-heavy sites, compare the raw HTML with the rendered page — headings, copy and links should be present without depending entirely on scripts — and use URL Inspection's rendered view to see the page as Google's testing tool draws it.</p></section>
+
+<section><h2>7. Structured data, titles and page-level signals</h2>
+<p>Validate structured data with the Rich Results Test on each template: article, service, local business and FAQ markup should be valid, match visible page content, and use current Schema.org types. Invalid markup is ignored; markup describing content users cannot see can trigger manual action.</p>
+<p>The same crawl flags page-level technical signals: missing or duplicated title tags, missing meta descriptions, multiple or missing H1 headings, and images without alt text. These are quick template-level wins, and our <a href="blog-on-page-seo-audit-the-complete-checklist-to-fix-what-matters-first.html">on-page SEO audit checklist</a> covers the content side in depth. If the site targets multiple countries or languages, add hreflang validation to this step.</p></section>
+
+<section><h2>Prioritising the fix list</h2>
+<table><tr><th>Priority</th><th>Fix</th><th>Example</th></tr>
+<tr><td>1 — Critical</td><td>Anything removing important pages from search</td><td>Robots block, stray noindex, wrong canonical, 5xx errors</td></tr>
+<tr><td>2 — High</td><td>Signals wasting crawl effort or splitting value</td><td>Redirect chains, broken internal links, dirty sitemap, orphan money pages</td></tr>
+<tr><td>3 — Medium</td><td>Experience problems on busy templates</td><td>Failing Core Web Vitals, mobile parity gaps, mixed content</td></tr>
+<tr><td>4 — Low</td><td>Enhancements and hygiene</td><td>Schema additions, alt text, meta description gaps</td></tr></table>
+<p>Re-crawl after each batch of fixes and watch Search Console coverage respond. An audit is finished when the important pages are crawlable, indexed under the right URLs and passing experience checks — not when every warning in a tool reaches zero. For the broader programme, see our <a href="technical-seo.html">technical SEO services</a>.</p></section>
+
+<section><h2>How often to repeat the audit</h2>
+<p>Treat the checklist as a rhythm, not a one-off. Review Search Console indexing and Core Web Vitals monthly, run the full audit after redesigns, migrations, template changes or large releases, and schedule a deeper review a few times a year on bigger sites. Most technical damage is self-inflicted during changes, so the most valuable audit is often the one run the week after launch — while the person who made the change still remembers it.</p>
+<p>Finally, keep the audit in proportion. It protects the foundation so that content and authority can work; it does not replace them. Once pages can rank, relevant editorial links from real sites are what move them, which is why <a href="guest-posting.html">guest posting</a> on traffic-checked publishers belongs in the same plan.</p></section>
+
+<section><h2>Frequently asked questions</h2>
+<details><summary>What does a technical SEO audit check?</summary><p>A technical SEO audit checks whether search engines can crawl, render, index and understand your important pages. In practice that means robots.txt and crawl access, indexation and canonical tags, status codes and redirects, XML sitemaps, site structure and internal links, Core Web Vitals and page speed, mobile parity, HTTPS, JavaScript rendering and structured data — reported in the order the fixes should be made.</p></details>
+<details><summary>How do I perform a technical SEO audit myself?</summary><p>Start in Google Search Console: check the Page indexing report, sitemaps and Core Web Vitals, then inspect your most important URLs one by one. Crawl the site with a tool such as Screaming Frog to collect status codes, canonicals, titles and redirects, test key templates in PageSpeed Insights, and validate structured data. Record every issue with the affected URLs and fix blockers on important pages first.</p></details>
+<details><summary>How often should a technical SEO audit be done?</summary><p>Run a full audit after any major change — a redesign, migration, new template, platform update or large content release — because that is when robots rules, canonicals and redirects most often break. Between changes, review Search Console coverage and performance monthly, and repeat a fuller audit a few times a year for larger or frequently changed sites.</p></details>
+<details><summary>What tools do I need for a technical SEO audit?</summary><p>The essentials are free: Google Search Console for indexation and real-user Core Web Vitals, PageSpeed Insights for speed diagnostics, and the Rich Results Test for structured data. A site crawler such as Screaming Frog (free up to 500 URLs) collects status codes, canonicals and internal links at scale. Log file analysis is a useful extra on large sites.</p></details>
+<details><summary>What should I fix first after a technical SEO audit?</summary><p>Fix anything that removes important pages from search first: accidental robots.txt blocks, stray noindex tags, wrong canonicals and server errors. Next come redirect chains, broken internal links and sitemap errors, then Core Web Vitals on your most-visited templates, mobile and HTTPS problems, and finally structured data improvements. Impact on important pages beats the raw number of warnings.</p></details>
+</section>
+<div class="cta"><h2>Want the audit done for you?</h2><p>Start with a technical SEO audit, then build authority on pages that can actually rank: 13,500+ traffic-checked publisher sites, guest posts from $15 and link building from $29, with typical delivery of 3–5 days.</p><p><a class="btn" href="buyer.html">Create a Free Account</a></p></div>
+</div></main>
+
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgFBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgFBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p><div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+
+</footer><script id="upl-mobile-js">
+(function(){try{
+ var nav=document.querySelector('nav,.nav');if(!nav)return;
+ if(nav.querySelector('.mob-ham,.upl-ham'))return;
+ if(!nav.querySelector('.nav-links,.nl'))return;
+ var b=document.createElement('button');b.className='upl-ham';b.type='button';
+ b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
+ b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
+ nav.appendChild(b);
+ nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
+}catch(e){}})();
+</script><script src="/chatbot.js?v=16" defer></script><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script><style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style><style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+</body></html>
