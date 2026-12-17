@@ -1213,8 +1213,8 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div class="modal">
 <div class="m-head">
 <div>
-<div style="font-size:10px;color:#94a3b8;margin-bottom:3px">Place Order</div>
-<div class="m-site" id="mSiteUrl"></div>
+<div class="m-eyebrow">🛒 Place Order</div>
+<div class="m-site" id="mSiteUrl"></div><div class="m-sub" id="mSiteSub">Review the site, choose your service and add your order details.</div>
 </div>
 <button class="m-close" onclick="closeModal()">✕</button>
 </div>
@@ -1222,10 +1222,10 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div class="m-stats" id="mStats"></div>
 <div class="m-tags" id="mTags"></div>
 <div id="mPubPerf"></div>
-<div class="m-sec">Select Service</div>
+<div class="m-sec"><span class="m-step">1</span>Select Service</div>
 <div class="m-opts" id="mPricing"></div>
-<div class="m-sec">Content & Placement</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+<div class="m-sec"><span class="m-step">2</span>Content &amp; Placement</div>
+<div class="m-place-grid">
 <div id="opt-publish-only" onclick="selectPlacement('publish')" style="border:2px solid #4f7cff;border-radius:12px;padding:14px 16px;cursor:pointer;background:#eff6ff;transition:all .2s">
 <div style="font-size:18px;margin-bottom:6px">📄</div>
 <div style="font-size:13.5px;font-weight:700;color:#1a202c;margin-bottom:3px">Publish Only</div>
@@ -1239,7 +1239,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div id="price-write" style="font-size:13px;font-weight:700;color:#00c27a;margin-top:6px"></div>
 </div>
 </div>
-<div class="m-sec">Order Details</div>
+<div class="m-sec"><span class="m-step">3</span>Order Details</div>
 <div class="fg">
 <label class="fl">Target URL(s) *</label>
 <div id="urlsList">
@@ -1312,11 +1312,11 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <label class="fl">Special Instructions <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
 <textarea class="fi2 fi2-ta" id="oInstructions" placeholder="Any specific requirements for the publisher e.g. avoid competitor mentions, include specific stats..." style="min-height:80px" aria-label="Any specific requirements for the publisher e.g. avoid competitor mentions, include specif"></textarea>
 </div>
-<div class="m-total">
+<div class="m-foot"><div class="m-total">
 <div><div class="m-total-lbl">Total Amount</div><div style="font-size:10px;color:#94a3b8;margin-top:1px">Deducted from balance</div></div>
 <div class="m-total-val" id="mTotal">$0</div>
 </div>
-<button class="m-submit" onclick="openPaymentModal()">Proceed to Payment →</button>
+<button class="m-submit" onclick="openPaymentModal()">Proceed to Payment →</button></div><div class="m-trust">🔒 Secure checkout &nbsp;·&nbsp; Publisher has 3 days to accept &nbsp;·&nbsp; 6-month link guarantee</div>
 </div>
 </div>
 </div>
@@ -2251,84 +2251,31 @@ document.getElementById('mStats').innerHTML=
 '<div class="ms"><div class="ms-v" style="color:#2563eb">'+selectedSite.da+'</div><div class="ms-l">Moz DA</div></div>'+
 '<div class="ms"><div class="ms-v" style="color:#0d9488">'+selectedSite.dr+'</div><div class="ms-l">Ahrefs DR</div></div>'+
 '<div class="ms"><div class="ms-v">'+fmtExact(selectedSite.traffic)+'</div><div class="ms-l">Traffic</div></div>'+
-'<div class="ms"><div class="ms-v" style="color:#16a34a">'+selectedSite.comp+'%</div><div class="ms-l">Completion</div></div>'+
+'<div class="ms"><div class="ms-v" style="color:#7c3aed">'+(selectedSite.keywords?fmtExact(selectedSite.keywords):'—')+'</div><div class="ms-l">Keywords</div></div>'+
 '<div class="ms"><div class="ms-v" style="color:#d97706">'+tatText(selectedSite)+'</div><div class="ms-l">TAT</div></div>'+
-'<div class="ms"><div class="ms-v">'+selectedSite.lang+'</div><div class="ms-l">Language</div></div>';
+'<div class="ms"><div class="ms-v">'+escapeHtml(String(selectedSite.lang||'—'))+'</div><div class="ms-l">Language</div></div>';
+var _sub=document.getElementById('mSiteSub'); if(_sub)_sub.textContent=(type==='li'?'Link Insertion':'Guest Post')+' · '+tatText(selectedSite)+' delivery · '+(selectedSite.linkType||'Dofollow')+' link';
+var _gp=selectedSite.gP||selectedSite.price||0,_li=selectedSite.liP||0;
+document.getElementById('mPricing').innerHTML='<div class="m-opt'+(type!=='li'?' sel':'')+'" onclick="selSvc(\'gp\','+_gp+',this)"><div class="m-opt-name">📝 Guest Post</div><div class="m-opt-val">$'+_gp+'</div><div class="m-opt-note">New article published on this site</div></div>'+
+(_li>0?'<div class="m-opt'+(type==='li'?' sel':'')+'" onclick="selSvc(\'li\','+_li+',this)"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">$'+_li+'</div><div class="m-opt-note">Link added to an existing article</div></div>':'<div class="m-opt m-opt-off"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">—</div><div class="m-opt-note">Not offered by this publisher</div></div>');
 document.getElementById('mTags').innerHTML=
-'<div class="m-tag">🌍 <strong>'+selectedSite.country+'</strong></div>'+
-'<div class="m-tag">🔗 <strong>'+selectedSite.linkType+'</strong></div>'+
-'<div class="m-tag">📁 <strong>'+(selectedSite.cats||[]).join(', ')+'</strong></div>'+
+'<div class="m-tag">🌍 <strong>'+escapeHtml(String(selectedSite.country||'Global'))+'</strong></div>'+
+'<div class="m-tag">🔗 <strong>'+escapeHtml(String(selectedSite.linkType||'Dofollow'))+'</strong></div>'+
+'<div class="m-tag">📁 <strong>'+escapeHtml((selectedSite.cats||[]).join(', '))+'</strong></div>'+
 ((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':'')+
-(selectedSite.req?'<div class="m-tag" style="color:#d97706">📌 '+selectedSite.req+'</div>':'');
-// ── PUBLISHER LIVE PERFORMANCE ──
+(selectedSite.req?'<div class="m-tag m-tag-req">📌 '+escapeHtml(String(selectedSite.req))+'</div>':'');
+// ── PUBLISHER TRUST STRIP (only real policy facts; no invented performance) ──
 var _perf = getPubPerformance(selectedSite.url);
-var _s = selectedSite;
-var _flags={'USA':'🇺🇸','UK':'🇬🇧','India':'🇮🇳','Germany':'🇩🇪','Australia':'🇦🇺','Canada':'🇨🇦','UAE':'🇦🇪','Pakistan':'🇵🇰','France':'🇫🇷','Spain':'🇪🇸'};
-var _cFlag=_flags[_s.country]||'🌐';
-var _topFlag=_flags[_s.topCountry||_s.country]||'🌐';
-var compRate=_perf.compRate, lifeRate=_perf.lifeRate;
-var avgRating=_perf.avgRating, reviewCount=_perf.reviewCount;
-var removedLinks=_perf.removedLinks, rejectedOrders=_perf.rejectedOrders;
-var compCol=compRate>=90?'#16a34a':compRate>=70?'#d97706':'#dc2626';
-var lifeCol=lifeRate>=90?'#2563eb':lifeRate>=70?'#d97706':'#dc2626';
-var starCol=avgRating>=4?'#d97706':avgRating>=3?'#64748b':'#dc2626';
-var compInfo=rejectedOrders>0?(rejectedOrders+' order'+(rejectedOrders>1?'s':'')+' rejected'):'All orders completed';
-var lifeInfo=removedLinks>0?(removedLinks+' link'+(removedLinks>1?'s':'')+' removed'):'All links active';
-var ratingInfo=reviewCount>0?(reviewCount+' review'+(reviewCount>1?'s':'')):'No reviews yet';
-var stHtml=''; for(var _i=0;_i<5;_i++){ if(_i<Math.floor(avgRating)) stHtml+='<span style="color:#f59e0b">★</span>'; else if(_i<avgRating) stHtml+='<span style="color:#fcd34d">★</span>'; else stHtml+='<span style="color:#e2e8f0">★</span>'; }
+var _vf = (typeof _isVerifiedPublisherSite==='function') && _isVerifiedPublisherSite(selectedSite);
+var _prem = (typeof _isPremiumSite==='function') && _isPremiumSite(selectedSite);
 document.getElementById('mPubPerf').innerHTML=
-'<div class="pub-perf">'+
-'<div class="pub-perf-title"><span>📊</span> Publisher Performance<span style="margin-left:auto;font-size:9px;color:#94a3b8;font-weight:400;text-transform:none;letter-spacing:0">Live</span></div>'+
-(_perf.pubName?'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;margin-bottom:10px">'+
-'<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0">'+_perf.pubName.charAt(0).toUpperCase()+'</div>'+
-'<div>'+
-'<div style="font-size:12px;font-weight:700;color:#15803d">'+_perf.pubName+'</div>'+
-'<div style="font-size:10px;color:#94a3b8">Verified Publisher · Uplyncio</div>'+
-'</div>'+
-'<div style="margin-left:auto;background:#dcfce7;border:1px solid #bbf7d0;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;color:#15803d">✓ Verified</div>'+
-'</div>':'')+ 
-'<div class="pub-perf-grid">'+
-'<div class="pp-item">'+
-'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:15px">📊</span><span class="pp-lbl">Completion Rate</span></div>'+
-'<div class="pp-val" style="color:'+compCol+';font-size:20px;font-weight:900;font-family:Manrope">'+compRate.toFixed(2)+'%</div>'+
-'<div class="pp-bar"><div class="pp-bar-fill" style="width:'+compRate+'%;background:'+compCol+'"></div></div>'+
-'<div style="font-size:9.5px;color:#94a3b8;margin-top:2px">'+compInfo+'</div>'+
-'</div>'+
-'<div class="pp-item">'+
-'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:15px">🔗</span><span class="pp-lbl">Link Lifetime</span></div>'+
-'<div class="pp-val" style="color:'+lifeCol+';font-size:20px;font-weight:900;font-family:Manrope">'+lifeRate.toFixed(2)+'%</div>'+
-'<div class="pp-bar"><div class="pp-bar-fill" style="width:'+lifeRate+'%;background:'+lifeCol+'"></div></div>'+
-'<div style="font-size:9.5px;color:#94a3b8;margin-top:2px">'+lifeInfo+'</div>'+
-'</div>'+
-'<div class="pp-item">'+
-'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:15px">⭐</span><span class="pp-lbl">Avg Client Rating</span></div>'+
-'<div class="pp-val" style="color:'+starCol+';font-size:20px;font-weight:900;font-family:Manrope">'+avgRating.toFixed(1)+' <span style="font-size:12px;color:#94a3b8">/ 5</span></div>'+
-'<div style="font-size:14px;line-height:1.2">'+stHtml+'</div>'+
-'<div style="font-size:9.5px;color:#94a3b8;margin-top:2px">'+ratingInfo+'</div>'+
-'</div>'+
-'<div class="pp-item">'+
-'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:15px">⚡</span><span class="pp-lbl">Turnaround Time</span></div>'+
-'<div style="margin-top:4px">'+
-'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'+
-'<span style="font-size:10px;color:#64748b">Accept/Reject</span>'+
-'<span style="font-size:11px;font-weight:700;color:#d97706;background:#fef3c7;border-radius:4px;padding:1px 6px">3 days</span>'+
-'</div>'+
-'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'+
-'<span style="font-size:10px;color:#64748b">Content Delivery</span>'+
-'<span style="font-size:11px;font-weight:700;color:#2563eb;background:#dbeafe;border-radius:4px;padding:1px 6px">'+Math.min(10,Math.max(1,_s.tat-3))+' days</span>'+
-'</div>'+
-'<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #e2e8f0;padding-top:4px">'+
-'<span style="font-size:10px;font-weight:700;color:#374151">Total Max</span>'+
-'<span style="font-size:12px;font-weight:800;color:#16a34a;background:#f0fdf4;border-radius:4px;padding:1px 6px">'+Math.min(10,_s.tat)+' days</span>'+
-'</div>'+
-'</div>'+
-'</div>'+
-'<div class="pp-item">'+
-'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:15px">🌐</span><span class="pp-lbl">Language</span></div>'+
-'<div class="pp-val" style="font-size:13px;font-weight:700">'+_s.lang+'</div>'+
-'<div class="pp-val" style="font-size:12px;color:#64748b;font-weight:600;margin-top:2px">'+_cFlag+' '+_s.country+'</div>'+
-'</div>'+
-'</div>'+
+'<div class="m-trust-strip">'+
+(_prem?'<span class="m-chip m-chip-gold">👑 Premium Site</span>':'')+
+(_vf?'<span class="m-chip m-chip-green">✓ Verified Publisher</span>':'')+
+(_perf.pubName?'<span class="m-chip">👤 '+escapeHtml(String(_perf.pubName))+'</span>':'')+
+'<span class="m-chip">⏳ Accept within 3 days</span>'+
+'<span class="m-chip">🛡️ 6-month link guarantee</span>'+
+'<span class="m-chip">🔁 Up to 3 improvements</span>'+
 '</div>';
 document.getElementById('mTotal').textContent='$'+selectedPrice;
 ['oKeywords','oInstructions','oTitle','oTitlePublish','oArticleContent','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
@@ -2342,6 +2289,7 @@ selectedSvcType=type; selectedPrice=price;
 document.querySelectorAll('.m-opt').forEach(function(e){ e.classList.remove('sel'); });
 el.classList.add('sel');
 document.getElementById('mTotal').textContent='$'+price;
+if(typeof initPlacementPrices==='function')initPlacementPrices();
 }
 function closeModal(){
 document.getElementById('orderModal').classList.remove('open');
@@ -2356,14 +2304,14 @@ var writEl = document.getElementById('opt-write-publish');
 var writeFields = document.getElementById('writePublishFields');
 var publishFields = document.getElementById('publishOnlyFields');
 if(type === 'publish'){
-pubEl.style.borderColor = '#4f7cff';
+pubEl.classList.add('sel'); writEl.classList.remove('sel'); pubEl.style.borderColor = '#4f7cff';
 pubEl.style.background = '#eff6ff';
 writEl.style.borderColor = '#e2e8f0';
 writEl.style.background = '#fff';
 writeFields.style.display = 'none';
 if(publishFields) publishFields.style.display = 'block';
 } else {
-writEl.style.borderColor = '#00c27a';
+writEl.classList.add('sel'); pubEl.classList.remove('sel'); writEl.style.borderColor = '#00c27a';
 writEl.style.background = '#f0fdf4';
 pubEl.style.borderColor = '#e2e8f0';
 pubEl.style.background = '#fff';
@@ -8565,5 +8513,70 @@ document.querySelectorAll('.upl-sidebar-back-menu,.upl-footer-menu').forEach(fun
 setTimeout(reveal,1200);
 })();
 </script>
+<style id="upl-buy-post-popup-2026-12-17">
+#orderModal{padding:18px!important;background:rgba(8,15,35,.55)!important;backdrop-filter:blur(6px)}
+#orderModal .modal{max-width:780px!important;width:min(780px,100%)!important;border-radius:22px!important;max-height:94dvh!important;box-shadow:0 28px 80px rgba(8,15,35,.35)!important;animation:popupSlide .25s ease}
+#orderModal .m-head{background:linear-gradient(120deg,#0b1e4b,#123a8f 55%,#008f7a)!important;padding:20px 24px 18px!important;border:none!important;border-radius:22px 22px 0 0!important;align-items:flex-start}
+#orderModal .m-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc;margin-bottom:5px}
+#orderModal .m-site{color:#fff!important;font-size:26px!important;line-height:1.15;word-break:break-all}
+#orderModal .m-sub{color:#c7d7f5;font-size:12.5px;margin-top:5px;font-weight:600}
+#orderModal .m-close{width:36px!important;height:36px!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;font-size:16px}
+#orderModal .m-close:hover{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}
+#orderModal .m-body{padding:18px 24px 0!important}
+#orderModal .m-stats{gap:9px!important;margin-bottom:10px!important}
+#orderModal .ms{background:linear-gradient(160deg,#f8fbff,#eef4ff)!important;border:1px solid #dbe7fb!important;border-radius:14px!important;padding:12px 8px!important;min-width:0}
+#orderModal .ms-v{font-size:19px!important;overflow-wrap:anywhere;line-height:1.15}
+#orderModal .ms-l{font-size:10.5px!important;font-weight:700;color:#64748b!important;text-transform:uppercase;letter-spacing:.05em}
+#orderModal .m-tags{gap:7px!important;margin-bottom:12px!important}
+#orderModal .m-tag{border-radius:100px!important;padding:5px 11px!important;background:#f8faff!important;font-weight:600}
+#orderModal .m-tag-req{color:#b45309!important;background:#fffbeb!important;border-color:#fde68a!important;border-radius:12px!important;width:100%}
+#orderModal .m-trust-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+#orderModal .m-chip{font-size:11px;font-weight:700;color:#33507e;background:#eef4ff;border:1px solid #d5e4fd;border-radius:100px;padding:5px 11px}
+#orderModal .m-chip-green{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+#orderModal .m-chip-gold{color:#92400e;background:linear-gradient(120deg,#fef3c7,#fde68a);border-color:#f59e0b}
+#orderModal .m-sec{display:flex;align-items:center;gap:8px;font-size:12px!important;color:#0f2a5c!important;margin:18px 0 10px!important}
+#orderModal .m-step{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+#orderModal .m-opts{gap:10px!important;margin-bottom:4px!important}
+#orderModal .m-opt{border-radius:16px!important;padding:15px 16px!important;position:relative;background:#fff!important}
+#orderModal .m-opt:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(79,124,255,.12)}
+#orderModal .m-opt.sel{border-color:#4f7cff!important;background:linear-gradient(160deg,#eff6ff,#ecfdf5)!important;box-shadow:0 8px 22px rgba(79,124,255,.16)}
+#orderModal .m-opt.sel::after{content:'✓';position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#4f7cff;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#orderModal .m-opt-off{opacity:.55;cursor:not-allowed!important}
+#orderModal .m-opt-name{font-size:12.5px!important;font-weight:800!important;color:#0f2a5c!important}
+#orderModal .m-opt-val{font-size:26px!important;color:#123a8f!important}
+#orderModal .m-place-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+#orderModal #opt-publish-only,#orderModal #opt-write-publish{border-radius:16px!important;padding:16px!important;position:relative}
+#orderModal #opt-publish-only.sel::after,#orderModal #opt-write-publish.sel::after{content:'✓';position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#00b386;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#orderModal .fg{margin-bottom:13px!important}
+#orderModal .fl{font-size:12.5px!important;font-weight:700!important;color:#24365e!important;margin-bottom:6px!important}
+#orderModal .fi2{border:1.5px solid #dbe4f2!important;border-radius:12px!important;padding:11px 13px!important;font-size:13.5px!important;background:#fbfdff!important}
+#orderModal .fi2:focus{border-color:#4f7cff!important;box-shadow:0 0 0 3px rgba(79,124,255,.14);background:#fff!important}
+#orderModal .m-foot{position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid #e2e8f0;margin:16px -24px 0;padding:14px 24px 10px;display:flex;gap:14px;align-items:center;z-index:3}
+#orderModal .m-total{flex:0 0 auto;background:none!important;border:none!important;padding:0!important;margin:0!important;display:block!important}
+#orderModal .m-total-lbl{font-size:11px!important;text-transform:uppercase;letter-spacing:.07em;color:#64748b!important}
+#orderModal .m-total-val{font-size:30px!important;color:#123a8f!important;line-height:1.1}
+#orderModal .m-submit{flex:1;padding:15px!important;border-radius:14px!important;font-size:15px!important;font-weight:800!important;background:linear-gradient(120deg,#4f7cff,#00b386)!important;color:#fff!important;box-shadow:0 10px 24px rgba(0,179,134,.28)}
+#orderModal .m-submit:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#orderModal .m-trust{text-align:center;font-size:11px;color:#8494ad;font-weight:600;padding:0 10px 14px;background:#fff;margin:0 -24px}
+@media(max-width:640px){
+ #orderModal{padding:8px!important;align-items:flex-end!important}
+ #orderModal .modal{max-height:96dvh!important;border-radius:20px!important}
+ #orderModal .m-head{padding:16px 18px 14px!important}
+ #orderModal .m-site{font-size:21px!important}
+ #orderModal .m-body{padding:14px 16px 0!important}
+ #orderModal .m-stats{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}
+ #orderModal .ms{padding:10px 4px!important}
+ #orderModal .ms-v{font-size:15.5px!important}
+ #orderModal .m-opts{grid-template-columns:1fr 1fr!important}
+ #orderModal .m-opt{padding:12px!important}
+ #orderModal .m-opt-val{font-size:21px!important}
+ #orderModal .m-place-grid{grid-template-columns:1fr 1fr!important;gap:8px}
+ #orderModal .fi2{font-size:16px!important;min-height:46px}
+ #orderModal .m-foot{margin:14px -16px 0;padding:12px 16px 8px;gap:10px}
+ #orderModal .m-total-val{font-size:24px!important}
+ #orderModal .m-submit{padding:14px 8px!important;font-size:13.5px!important}
+ #orderModal .m-trust{margin:0 -16px}
+}
+</style>
 </body>
 </html>
