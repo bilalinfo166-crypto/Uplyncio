@@ -794,5 +794,112 @@ function uplCartGo(page){
  if(ts) ts.addEventListener('click',function(){ if(sub) sub.textContent='Saved Sites'; });
 })();
 </script>
+
+<style id="upl-saved-full-2026-12-17">
+.sv-full{background:#fff;border:1px solid #dbe7f2;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.07);margin:0 0 14px;overflow:hidden}
+.sv-head{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;flex-wrap:wrap}
+.sv-ico{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#eff6ff,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 44px}
+.sv-name{font-size:16px;font-weight:800;color:#0f172a;word-break:break-all}
+.sv-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sv-b{font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;border:1px solid}
+.sv-prem{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:#d97706}
+.sv-ver{background:#fef9c3;color:#92400e;border-color:#fbbf24}
+.sv-unv{background:#f0fdf4;color:#15803d;border-color:#86efac}
+.sv-df{background:#ecfdf5;color:#047857;border-color:#6ee7b7}.sv-nf{background:#fff7ed;color:#c2410c;border-color:#fdba74}.sv-sp{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.sv-cat{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+.sv-stats{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #f1f5f9;margin-top:8px}
+.sv-st{padding:10px 8px;text-align:center;border-right:1px solid #f8fafc}
+.sv-st:last-child{border-right:0}
+.sv-v{font-size:15px;font-weight:800;color:#0f172a}.sv-v.blue{color:#2563eb}.sv-v.teal{color:#0d9488}.sv-v.amber{color:#d97706}
+.sv-l{font-size:10px;color:#64748b;font-weight:700;margin-top:2px}.sv-l span{display:block;font-weight:500;color:#94a3b8}
+.sv-meta{display:flex;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid #f8fafc;font-size:11.5px;color:#64748b}
+.sv-meta strong{color:#0f172a}
+.sv-req{margin:0 16px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;font-size:12px;color:#92400e}
+.sv-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#fafbff;border-top:1px solid #f1f5f9}
+.sv-price{margin-right:auto}.sv-price b{font-size:19px;color:#0f172a}.sv-price small{display:block;color:#94a3b8;font-size:10.5px}
+.sv-btn{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.sv-add{background:#4f7cff;color:#fff}.sv-buy{background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff}.sv-rm{background:#fee2e2;color:#ef4444;padding:10px 13px}
+@media(max-width:768px){.sv-stats{grid-template-columns:repeat(3,1fr)}.sv-st{border-bottom:1px solid #f8fafc}.sv-price{flex:1 1 100%}.sv-btn{flex:1;justify-content:center}.sv-rm{flex:0 0 48px}}
+</style>
+<script id="upl-saved-full-js-2026-12-17">
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=parseFloat(v);return isNaN(n)?'—':n.toLocaleString('en-US');}
+function mk(p){p=parseFloat(p)||0;return p>0?Math.ceil(p*1.3):0;}
+var _snap=null,_snapP=null;
+function loadSnap(){
+ if(_snapP)return _snapP;
+ _snapP=fetch('buyer-sites.json?v=20261217',{cache:'force-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+  _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
+   if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
+  return _snap;
+ }).catch(function(){_snap={};return _snap;});
+ return _snapP;
+}
+function enrich(item){
+ var s=Object.assign({},item);
+ var r=_snap&&_snap[String(s.url||'').toLowerCase().replace(/^www\./,'')];
+ if(r){
+  if(s.da==null)s.da=r.da; if(s.dr==null)s.dr=r.dr; if(!s.traffic)s.traffic=r.traffic;
+  if(!s.cats||!s.cats.length)s.cats=String(r.category||'General').split(',').map(function(x){return x.trim();}).filter(Boolean);
+  if(!s.linkType)s.linkType=r.link_type; if(!s.country)s.country=r.country; if(!s.lang)s.lang=r.language;
+  if(!s.tat)s.tat=r.tat; if(s.maxL==null||s.maxL==='')s.maxL=r.max_links; if(!s.req)s.req=r.requirements;
+  if(!s.keywords)s.keywords=r.organic_keywords; if(!s.sampleUrl)s.sampleUrl=r.sample_url;
+  if(!s.domainAge)s.domainAge=r.domain_age; if(!s.minWords)s.minWords=r.min_words;
+  if(!s.publisherName)s.publisherName=r.publisher_name; if(!s.role)s.role=r.role;
+  if(!s.wP)s.wP=mk(r.write_publish_price); if(!s.liP)s.liP=mk(r.link_insertion_price);
+  if(s.liOk==null)s.liOk=(r.li_accepted===true||s.liP>0);
+  if(!s.price&&!s.gP)s.price=mk(r.price);
+ }
+ return s;
+}
+function card(item,i){
+ var s=enrich(item);
+ var price=parseFloat(s.price||s.gP||0);
+ var isTeam=s.isTeamSite||s.role==='Uplyncio Team'||s.publisherName==='Uplyncio Team';
+ var premium=(parseFloat(s.da)>=50&&parseFloat(s.dr)>=50&&parseFloat(s.traffic)>=20000&&(!s.keywords||parseFloat(s.keywords)>=50));
+ var flags={'USA':'🇺🇸','UK':'🇬🇧','India':'🇮🇳','Germany':'🇩🇪','Australia':'🇦🇺','Canada':'🇨🇦','UAE':'🇦🇪','Pakistan':'🇵🇰','Japan':'🇯🇵'};
+ var lt=s.linkType?'<span class="sv-b '+(s.linkType==='Dofollow'?'sv-df':s.linkType==='Sponsored'?'sv-sp':'sv-nf')+'">● '+esc(s.linkType)+'</span>':'';
+ var cats=(s.cats||[]).map(function(x){return '<span class="sv-b sv-cat">'+esc(x)+'</span>';}).join('');
+ var tat=s.tatLabel||(s.tat?s.tat+' days':'—');
+ return '<div class="sv-full"><div class="sv-head"><div class="sv-ico">🌐</div><div style="flex:1;min-width:180px"><div class="sv-name">'+esc(s.url||'Unknown')+'</div><div class="sv-badges">'
+ +(premium?'<span class="sv-b sv-prem">⭐ Premium</span>':'')
+ +(isTeam?'<span class="sv-b sv-ver">👑 Verified</span>':'<span class="sv-b sv-unv">Unverified</span>')
+ +lt+cats+'</div></div></div>'
+ +'<div class="sv-stats">'
+ +'<div class="sv-st"><div class="sv-v blue">'+num(s.da)+'</div><div class="sv-l">Domain Authority<span>Moz DA</span></div></div>'
+ +'<div class="sv-st"><div class="sv-v teal">'+num(s.dr)+'</div><div class="sv-l">Domain Rating<span>Ahrefs DR</span></div></div>'
+ +'<div class="sv-st"><div class="sv-v">'+num(s.traffic)+'</div><div class="sv-l">Monthly Traffic<span>Ahrefs estimate</span></div></div>'
+ +'<div class="sv-st"><div class="sv-v">'+(s.keywords?num(s.keywords):'—')+'</div><div class="sv-l">Ranked Keywords<span>Organic keywords</span></div></div>'
+ +'<div class="sv-st"><div class="sv-v amber">'+esc(tat)+'</div><div class="sv-l">Turnaround Time<span>TAT</span></div></div>'
+ +'<div class="sv-st"><div class="sv-v" style="font-size:13px">'+(s.country?((flags[s.country]||'🌐')+' '+esc(s.country)):'—')+'</div><div class="sv-l">Country<span>Audience location</span></div></div>'
+ +'</div><div class="sv-meta">'
+ +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
+ +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')
+ +(s.minWords?'<span>✍️ Minimum: <strong>'+num(s.minWords)+' words</strong></span>':'')
+ +(s.domainAge?'<span>🕒 Domain Age: <strong>'+esc(s.domainAge)+'</strong></span>':'')
+ +(s.publisherName?'<span>👤 Publisher: <strong>'+esc(s.publisherName)+'</strong></span>':'')
+ +(s.sampleUrl?'<span>📄 <a href="'+esc(String(s.sampleUrl).indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Sample Post ↗</a></span>':'')
+ +'</div>'
+ +(s.req?'<div class="sv-req">📋 <strong>Publisher Requirements:</strong> '+esc(s.req)+'</div>':'')
+ +'<div class="sv-foot"><div class="sv-price"><b>$'+price.toFixed(0)+'</b><small>Content Placement'+(s.wP?' · Write &amp; Publish $'+parseFloat(s.wP).toFixed(0):'')+(s.liOk&&s.liP?' · Link Insertion $'+parseFloat(s.liP).toFixed(0):'')+'</small></div>'
+ +'<button class="sv-btn sv-add" onclick="addToCart('+i+')">+ Add to cart</button>'
+ +'<a class="sv-btn sv-buy" href="buyer.html">Buy Post</a>'
+ +'<button class="sv-btn sv-rm" onclick="removeSaved('+i+')" title="Remove from saved">✕</button></div></div>';
+}
+window.renderSaved=function(){
+ var items=[];try{items=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');}catch(e){}
+ var list=document.getElementById('savedList'); if(!list)return;
+ var cnt=document.getElementById('cntSaved'); if(cnt)cnt.textContent=items.length;
+ if(!items.length){list.innerHTML='<div class="empty"><div class="empty-icon">❤️</div><h3>No saved sites</h3><p>Tap the heart icon on any site to save it for later.</p><a href="buyer.html" class="btn-browse">Browse marketplace</a></div>';return;}
+ list.innerHTML=items.map(card).join('');
+ if(!_snap)loadSnap().then(function(){ /* purani saved sites ki full details snapshot se bhar kar dobara dikhao */
+   var cur=[];try{cur=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');}catch(e){}
+   if(cur.length&&document.getElementById('viewSaved').style.display!=='none')list.innerHTML=cur.map(card).join('');
+ });
+};
+if(location.hash==='#saved')renderSaved();
+})();
+</script>
 </body>
 </html>
