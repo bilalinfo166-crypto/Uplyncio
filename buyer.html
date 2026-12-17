@@ -5761,17 +5761,55 @@ text('What happens next',80,by+52,12,'#0f513f',true);
 text('Publisher has 3 days to accept your order.',80,by+34,10.5,'#42665c',false);
 text('6-month link guarantee and up to 3 improvements included.',80,by+17,10.5,'#42665c',false);
 ellipse(506,by+38,17,17,'#00b386',2);line(498,by+38,504,32+by,'#00b386',2.4);line(504,32+by,515,by+47,'#00b386',2.4);
-text('Thank you for choosing Uplyncio.',297.5,76,11,'#526b9c',true,'center');
-text('Uplyncio  |  info@uplyncio.com  |  uplyncio.com',297.5,58,9.5,'#8a9ab8',false,'center');
+// Social icons in the empty space below the invoice, each one clickable
+var socials=[
+ {name:'Facebook',url:'https://www.facebook.com/profile.php?id=61579091653953',bg:'#1877f2',glyph:'f',size:24,dy:-8},
+ {name:'Instagram',url:'https://www.instagram.com/uplyncio',bg:'#e4405f',glyph:'',size:0,dy:0},
+ {name:'X',url:'https://x.com/uplyncio',bg:'#000000',glyph:'X',size:19,dy:-6.5},
+ {name:'LinkedIn',url:'https://www.linkedin.com/company/uplyncio',bg:'#0a66c2',glyph:'in',size:17,dy:-6},
+ {name:'YouTube',url:'https://www.youtube.com/@uplyncio',bg:'#ff0000',glyph:'',size:0,dy:0},
+ {name:'Pinterest',url:'https://www.pinterest.com/uplyncio/',bg:'#e60023',glyph:'P',size:21,dy:-7},
+ {name:'TikTok',url:'https://www.tiktok.com/@uplyncio1',bg:'#000000',glyph:'',size:0,dy:0}
+];
+rrect(102,94,391,88,16,'#f7faff','#dbe7fb');
+text('Follow Uplyncio',297.5,162,11.5,'#102653',true,'center');
+text('Tips, updates and new publisher sites',297.5,148,9,'#7c8db0',false,'center');
+var socX=135.5,socY=104,socS=36,socGap=12;
+function disc(cx,cy,r,hex){fill(hex);var k=.5523*r;op(cx-r+' '+cy+' m '+(cx-r)+' '+(cy+k)+' '+(cx-k)+' '+(cy+r)+' '+cx+' '+(cy+r)+' c '+(cx+k)+' '+(cy+r)+' '+(cx+r)+' '+(cy+k)+' '+(cx+r)+' '+cy+' c '+(cx+r)+' '+(cy-k)+' '+(cx+k)+' '+(cy-r)+' '+cx+' '+(cy-r)+' c '+(cx-k)+' '+(cy-r)+' '+(cx-r)+' '+(cy-k)+' '+(cx-r)+' '+cy+' c h f');}
+socials.forEach(function(soc,i){
+ var x=socX+i*(socS+socGap),cx=x+socS/2,cy=socY+socS/2;
+ if(soc.name==='Instagram'||soc.name==='YouTube'||soc.name==='TikTok')rrect(x,socY,socS,socS,10,soc.bg);
+ else disc(cx,cy,socS/2,soc.bg);
+ if(soc.name==='Instagram'){
+   rrect(cx-10,cy-10,20,20,6,null,'#ffffff');
+   ellipse(cx,cy,5.5,5.5,'#ffffff',2.2);
+   disc(cx+6.5,cy+6.5,1.7,'#ffffff');
+ }else if(soc.name==='YouTube'){
+   fill('#ffffff');op((cx-5)+' '+(cy-7)+' m '+(cx-5)+' '+(cy+7)+' l '+(cx+8)+' '+cy+' l h f');
+ }else if(soc.name==='TikTok'){
+   line(cx+5,cy-6,cx+5,cy+11,'#ffffff',3);
+   line(cx+5,cy+11,cx+11,cy+8,'#ffffff',3);
+   disc(cx,cy-6,5,'#ffffff');
+ }else{
+   text(soc.glyph,cx,cy+soc.dy,soc.size,'#ffffff',true,'center');
+ }
+});
+text('Thank you for choosing Uplyncio.',297.5,74,11,'#526b9c',true,'center');
+text('Uplyncio  |  info@uplyncio.com  |  uplyncio.com',297.5,56,9.5,'#8a9ab8',false,'center');
 var stream=c.join('\n');
+var annotRefs=socials.map(function(soc,i){return (7+i)+' 0 R';}).join(' ');
 var objs=[
 '<< /Type /Catalog /Pages 2 0 R >>',
 '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R /Annots ['+annotRefs+'] >>',
 '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
 '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
 '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
 ];
+socials.forEach(function(soc,i){
+ var x=socX+i*(socS+socGap);
+ objs.push('<< /Type /Annot /Subtype /Link /Rect ['+x+' '+socY+' '+(x+socS)+' '+(socY+socS)+'] /Border [0 0 0] /A << /S /URI /URI ('+soc.url+') >> >>');
+});
 var pdf='%PDF-1.4\n';var offsets=[];
 for(var i=0;i<objs.length;i++){offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}
 var xref=pdf.length;
