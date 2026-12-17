@@ -863,8 +863,8 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <span class="logo-txt">Uply<em>ncio</em></span>
 </a>
 <div class="nav-right">
-<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="return requireBuyerLogin()">🛒 Cart<span id="navCartCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
-<a href="cart.html" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="localStorage.setItem('cartTab','saved');return requireBuyerLogin()">❤️ Saved<span id="navSavedCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
+<a href="cart.html#cart" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="try{localStorage.setItem('cartTab','cart')}catch(e){}return requireBuyerLogin()">🛒 Cart<span id="navCartCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
+<a href="cart.html#saved" class="nav-btn btn-ghost" style="position:relative;text-decoration:none" onclick="try{localStorage.setItem('cartTab','saved')}catch(e){}return requireBuyerLogin()">❤️ Saved<span id="navSavedCount" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center"></span></a>
 <div id="guestNav" style="display:flex;gap:7px">
 <button class="nav-btn btn-ghost" onclick="openLogin()">Sign In</button>
 <button class="nav-btn btn-accent" onclick="openBuyerSignup()">Get Started</button>
@@ -4080,7 +4080,7 @@ sv=sv.filter(function(s){return s.url!==site.url;});
 sv.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:site.gP,gP:site.gP,wP:site.wP,liP:site.liP,liOk:site.liOk,linkType:site.linkType,country:site.country,lang:site.lang,tat:site.tat,tatLabel:site.tatLabel,maxL:site.maxL,req:site.req,keywords:site.keywords,sampleUrl:site.sampleUrl,domainAge:site.domainAge,minWords:site.minWords,pub:site.pub,role:site.role,publisherName:site.publisherName,isTeamSite:site.isTeamSite,savedAt:new Date().toISOString()});
 localStorage.setItem('uplyncio_saved_sites',JSON.stringify(sv));
 if(btn) btn.innerHTML='❤️';
-showToast('❤️ Saved! <a href="cart.html" style="color:#4f7cff;font-weight:700;text-decoration:none">View →</a>');
+showToast('❤️ Saved! <a href="cart.html#saved" style="color:#4f7cff;font-weight:700;text-decoration:none">View →</a>');
 }
 updateCartNav();
 }
@@ -5576,7 +5576,7 @@ sessionStorage.removeItem('buyer_page_state');
 } else if(page === 'settings'){
 setTimeout(function(){ showBuyerSettings(); }, 300);
 } else if(page === 'cart'){
-setTimeout(function(){ window.location.href='cart.html'; }, 100);
+setTimeout(function(){ window.location.href='cart.html#cart'; }, 100);
 } else if(page === 'orders'){
 setTimeout(function(){ openOrdersPage(); }, 300);
 } else if(page === 'content'){
@@ -7543,7 +7543,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 <button onclick="closeCartPopup()" style="flex:1;padding:10px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;color:#64748b;font-family:inherit;transition:all .15s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
       ← Keep Browsing
     </button>
-<a href="cart.html" style="flex:1.4;padding:10px;background:linear-gradient(135deg,#4f7cff,#6366f1);border-radius:10px;font-size:12.5px;font-weight:700;color:#fff;font-family:inherit;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(79,124,255,.3);transition:all .15s" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
+<a href="cart.html#cart" onclick="try{localStorage.setItem('cartTab','cart')}catch(e){}" style="flex:1.4;padding:10px;background:linear-gradient(135deg,#4f7cff,#6366f1);border-radius:10px;font-size:12.5px;font-weight:700;color:#fff;font-family:inherit;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(79,124,255,.3);transition:all .15s" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
       Proceed to Cart 🛒
     </a>
 </div>
