@@ -2272,6 +2272,16 @@ applyFilters();
 // ═══════════════════════════════════
 // ORDER MODAL
 // ═══════════════════════════════════
+function _uplPrefetchOrderId(siteKey){
+try{
+if(window._pendingOrder&&window._pendingOrder.key===siteKey&&(window._pendingOrder.id||window._pendingOrder.promise)) return;
+var pend={key:siteKey,id:null,promise:null};
+window._pendingOrder=pend;
+if(window.UplOrderId&&UplOrderId.next){
+pend.promise=UplOrderId.next().then(function(id){ if(window._pendingOrder===pend) pend.id=id; return id; }).catch(function(){ return null; });
+}
+}catch(e){}
+}
 function openModal(idx, type){
 if(!requireBuyerLogin()) return;
 try{
@@ -2330,6 +2340,7 @@ _uplUpdateAnchorLimitNote();
 var _gp=document.getElementById('uplOrderGuidePanel');if(_gp)_gp.style.display='none';var _gb=document.getElementById('uplOrderGuideBtn');if(_gb){_gb.setAttribute('aria-expanded','false');var _gc=_gb.querySelector('.upl-guide-chev');if(_gc)_gc.textContent='▾';}
 document.getElementById('orderModal').classList.add('open');
 document.body.style.overflow='hidden';
+_uplPrefetchOrderId(selectedSite.url||'');
 setTimeout(initPlacementPrices, 100);
 }catch(err){ alert('Modal error: '+err.message); console.error(err); }
 }
@@ -3567,6 +3578,7 @@ _uplClearLinkLimitErrorIfFixed();
 var wrap=document.getElementById('articleEditorWrap');
 if(wrap&&e.target.id==='oArticleFileLink'&&e.target.value.trim()) wrap.classList.remove('upl-invalid-wrap');
 if(e.target.id==='oArticleFileLink'&&_docCheck.key.indexOf('link:')===0){ _docCheck={status:'empty',key:'',name:'',links:[],text:'',html:'',error:''}; _uplRenderDocStatus(); }
+if(e.target.id==='oArticleFileLink'){ clearTimeout(window._uplDocLinkTimer); var _dlv=e.target.value; window._uplDocLinkTimer=setTimeout(function(){ var _n=_uplNormUrl(_dlv); if(_n&&_articleInputMode==='doc') _uplCheckDocLink(_n); },800); }
 }
 });
 document.addEventListener('paste',function(e){
@@ -5496,9 +5508,9 @@ var _payBtn=document.querySelector('#orderModal .m-submit');
 var _payBtnText=_payBtn?_payBtn.textContent:'';
 if(_payBtn){ _payBtn.disabled=true; _payBtn.textContent=(_placementType!=='write'&&_articleInputMode==='doc')?'Checking doc…':'Checking…'; }
 var _valid=null;
-try{ _valid=await Promise.race([validateOrderDetails(),new Promise(function(_res){ setTimeout(function(){ _res('__timeout'); },20000); })]); }catch(_ve){ _valid=null; try{ _uplShowError('orderFormError','Something went wrong while checking your order. Please press Proceed to Payment again.'); var _fe=document.getElementById('orderFormError'); if(_fe) _fe.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_e2){} }finally{ if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; } }
-if(_valid==='__timeout'){ try{ _uplShowError('orderFormError','Checking is taking too long. Please check your internet and press Proceed to Payment again.'); var _fe2=document.getElementById('orderFormError'); if(_fe2) _fe2.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_e3){} return; }
-if(!_valid) return;
+try{ _valid=await Promise.race([validateOrderDetails(),new Promise(function(_res){ setTimeout(function(){ _res('__timeout'); },20000); })]); }catch(_ve){ _valid=null; try{ _uplShowError('orderFormError','Something went wrong while checking your order. Please press Proceed to Payment again.'); var _fe=document.getElementById('orderFormError'); if(_fe) _fe.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_e2){} }
+if(_valid==='__timeout'){ if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; } try{ _uplShowError('orderFormError','Checking is taking too long. Please check your internet and press Proceed to Payment again.'); var _fe2=document.getElementById('orderFormError'); if(_fe2) _fe2.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_e3){} return; }
+if(!_valid){ if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; } return; }
 try{
 var site = selectedSite;
 if(!site) return;
@@ -5510,12 +5522,18 @@ var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 var invoiceNo = 'INV-' + Date.now().toString().slice(-8);
 // Reserve the Order ID now so the invoice shows the exact ID this order
 // will carry after Confirm. Back-to-Edit + Proceed again keeps the same ID.
-var _invKey = (site.url||'')+'|'+selectedSvcType+'|'+_placementType;
+var _invKey = (site.url||'');
 var reservedOrderId = (window._pendingOrder && window._pendingOrder.key===_invKey) ? window._pendingOrder.id : null;
-if(!reservedOrderId){
-reservedOrderId = window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
-window._pendingOrder = {key:_invKey, id:reservedOrderId};
+if(!reservedOrderId && window._pendingOrder && window._pendingOrder.key===_invKey && window._pendingOrder.promise){
+/* ID was prefetched when Buy Post opened, so this is normally already
+   resolved and the invoice opens instantly. Short race only as a guard
+   so a slow network can never make Proceed look dead. */
+reservedOrderId = await Promise.race([window._pendingOrder.promise,new Promise(function(_res){ setTimeout(function(){ _res(null); },1500); })]);
 }
+if(!reservedOrderId){
+reservedOrderId = (window.UplOrderId&&UplOrderId.localNext) ? UplOrderId.localNext() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
+}
+window._pendingOrder = {key:_invKey, id:reservedOrderId};
 var now = new Date();
 var dateStr = now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 // Populate invoice
@@ -5548,7 +5566,8 @@ var balWarn = document.getElementById('balanceWarning');
 if(balWarn) balWarn.style.display = balance < price ? 'block' : 'none';
 var pe = document.getElementById('payError'); if(pe) pe.style.display = 'none';
 document.getElementById('paymentModal').style.display = 'flex';
-}catch(e){ alert('Payment error: '+e.message); }
+if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; }
+}catch(e){ if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; } alert('Payment error: '+e.message); }
 }
 function closePaymentModal(){
 document.getElementById('paymentModal').style.display = 'none';
