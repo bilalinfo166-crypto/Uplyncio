@@ -2338,7 +2338,7 @@ selectedSvcType=type; selectedPrice=price;
 document.querySelectorAll('.m-opt').forEach(function(e){ e.classList.remove('sel'); });
 el.classList.add('sel');
 document.getElementById('mTotal').textContent='$'+price;
-if(typeof initPlacementPrices==='function')initPlacementPrices();
+if(typeof initPlacementPrices==='function')initPlacementPrices(true);
 }
 function toggleOrderGuide(btn){
 var panel=document.getElementById('uplOrderGuidePanel');
@@ -3529,8 +3529,7 @@ if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElem
 }
 }
 if(errors.length){
-var _shown=['articleError','anchorError','uplDocStatus'].some(function(id){var el=document.getElementById(id);return el&&el.style.display!=='none'&&(el.textContent||'').indexOf(errors[0])>=0;});
-_uplShowError('orderFormError',_shown?'':errors[0]);
+_uplShowError('orderFormError',errors[0]);
 if(firstBad){ try{firstBad.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){} setTimeout(function(){try{firstBad.focus({preventScroll:true});}catch(e){}},250); }
 return null;
 }
@@ -3578,7 +3577,7 @@ _uplHistoryRecord();
 if(html){ e.preventDefault(); _uplHistorySuppressInput=true; document.execCommand('insertHTML',false,_uplSanitizeArticleHtml(html)); _uplHistorySuppressInput=false; _uplTrimEditorStart(ed); _uplDecorateArticleImages(ed); syncArticleEditor(); _uplHistoryRecord(); }
 else _uplHistoryForceNext=true;
 });
-function initPlacementPrices(){
+function initPlacementPrices(keepForm){
 var site = selectedSite;
 if(!site) return;
 var basePrice = selectedPrice || site.gP || 0;
@@ -3587,11 +3586,13 @@ var pubPriceEl = document.getElementById('price-publish');
 var writePriceEl = document.getElementById('price-write');
 if(pubPriceEl) pubPriceEl.textContent = '$' + basePrice;
 if(writePriceEl) writePriceEl.textContent = '$' + writePrice + ' (includes writing)';
+if(keepForm){ updateOrderTotal(); return; }
 // Reset to publish-only by default
 selectPlacement('publish');
 // Reset anchor+link pairs and article editor
 var anchorPairs = document.getElementById('anchorPairs');
 if(anchorPairs) anchorPairs.innerHTML = '<div class="upl-anchor-pair">'+_uplPairRow(1,false)+'</div>';
+_uplRenumberPairs();
 _uplUpdateAnchorLimitNote();
 _orderArticleImages = [];
 var _ed=document.getElementById('oArticleEditor'); if(_ed) _ed.innerHTML=''; clearArticleImageSelection();
@@ -10049,7 +10050,7 @@ setTimeout(reveal,1200);
 </script>
 <style id="upl-buy-post-popup-2026-12-17">
 #orderModal{padding:18px!important;background:rgba(8,15,35,.55)!important;backdrop-filter:blur(6px)}
-body:has(#orderModal.open) #ace-launcher,body:has(#paymentModal[style*="flex"]) #ace-launcher{display:none!important}
+body:has(#orderModal.open) #ace-launcher,body:has(#paymentModal[style*="flex"]) #ace-launcher{display:none!important;pointer-events:none!important;visibility:hidden!important}
 #orderModal .m-submit{pointer-events:auto!important;touch-action:manipulation;position:relative;z-index:5}
 #orderModal .modal{max-width:780px!important;width:min(780px,100%)!important;border-radius:22px!important;max-height:94dvh!important;box-shadow:0 28px 80px rgba(8,15,35,.35)!important;animation:popupSlide .25s ease}
 #orderModal .m-head{background:linear-gradient(120deg,#0b1e4b,#123a8f 55%,#008f7a)!important;padding:12px 20px 11px!important;border:none!important;border-radius:22px 22px 0 0!important;align-items:flex-start}
@@ -10448,6 +10449,43 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
   if(window.MutationObserver){
     new MutationObserver(function(){scan();}).observe(document.documentElement,{childList:true,subtree:true});
   }
+})();
+</script>
+
+<script id="upl-proceed-chatbot-guard-2026-12-17">
+(function(){
+  // chatbot.js launcher ko inline display:flex !important deta hai, is liye
+  // sirf CSS se hide nahi hota aur Need Help Proceed button ke oper aa kar
+  // click rok deta hai. Jab tak order/invoice popup khula hai, launcher ko
+  // inline style se hi hide rakho; popup band hote hi wapas show karo.
+  var hidden=false;
+  function popupOpen(){
+    var om=document.getElementById('orderModal');
+    if(om&&om.classList.contains('open'))return true;
+    var pm=document.getElementById('paymentModal');
+    if(pm&&window.getComputedStyle(pm).display!=='none')return true;
+    return false;
+  }
+  function tick(){
+    var l=document.getElementById('ace-launcher');
+    if(!l)return;
+    if(popupOpen()){
+      if(l.style.getPropertyValue('display')!=='none'||l.style.getPropertyPriority('display')!=='important'){
+        l.style.setProperty('display','none','important');
+      }
+      l.style.setProperty('pointer-events','none','important');
+      hidden=true;
+    }else if(hidden){
+      l.style.setProperty('display','flex','important');
+      l.style.setProperty('pointer-events','auto','important');
+      hidden=false;
+    }
+  }
+  setInterval(tick,200);
+  if(window.MutationObserver){
+    new MutationObserver(tick).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  }
+  tick();
 })();
 </script>
 </body>
