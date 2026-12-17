@@ -237,12 +237,23 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 
 <script>
 function showTab(t){
+t=(t==='saved')?'saved':'cart';
 document.getElementById('viewCart').style.display=t==='cart'?'flex':'none';
 document.getElementById('viewSaved').style.display=t==='saved'?'flex':'none';
 document.getElementById('tabCart').className='tab-btn'+(t==='cart'?' act':'');
 document.getElementById('tabSaved').className='tab-btn'+(t==='saved'?' act':'');
+/* Cart button = Cart page, Saved button = Saved page — hash + yaad dono update,
+   taake refresh/back par bhi wahi page khule, doosra nahi. */
+try{localStorage.setItem('cartTab',t);}catch(e){}
+try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);}catch(e){}
+var _sub=document.getElementById('uplCartMenuSub'); if(_sub)_sub.textContent=(t==='saved')?'Saved Sites':'My Cart';
+var _sv=document.getElementById('uplBsSaved'); if(_sv)_sv.classList.toggle('active',t==='saved');
 if(t==='cart') renderCart(); else renderSaved();
 }
+window.addEventListener('hashchange',function(){
+if(location.hash==='#saved')showTab('saved');
+else if(location.hash==='#cart')showTab('cart');
+});
 
 function renderCart(){
 var items=JSON.parse(localStorage.getItem('uplyncio_cart_items')||'[]');
@@ -306,9 +317,11 @@ function proceedCheckout(){
 alert('To complete your order, use your wallet balance or contact info@uplyncio.com');
 }
 
-// Init
+// Init — hash sab se pehle (button seedha wahi page khole),
+ // hash na ho to aakhri chuna hua tab (cartTab) khule.
 if(window.location.hash==='#saved') showTab('saved');
-else showTab('cart');
+else if(window.location.hash==='#cart') showTab('cart');
+else{var _ct='cart';try{_ct=localStorage.getItem('cartTab')||'cart';}catch(e){}showTab(_ct==='saved'?'saved':'cart');}
 document.documentElement.classList.remove('upl-direct-saved');
 </script>
 <script src="/chatbot.js?v=16" defer></script>
