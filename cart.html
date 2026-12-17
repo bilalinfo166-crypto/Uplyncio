@@ -221,10 +221,12 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <div class="sb-title">Order summary</div>
 <div class="sb-row"><span>Items</span><span id="sumItems">0</span></div>
 <div class="sb-row"><span>Subtotal</span><span id="sumSub">$0</span></div>
+<div class="sb-row"><span>Available balance</span><span id="sumBalance">$0.00</span></div>
+<div class="sb-row" id="sumStatusRow"><span>Status</span><span id="sumStatus">—</span></div>
 <hr class="sb-divider">
 <div class="sb-total"><span>Total</span><span id="sumTotal">$0</span></div>
 <button class="btn-checkout" onclick="proceedCheckout()">Proceed to checkout</button>
-<div class="sb-trust"><span>🔒 SSL secured</span><span>💳 PayPal / Crypto</span><span>🛡 12-mo guarantee</span></div>
+<div class="sb-trust"><span>🔒 SSL secured</span><span>💳 PayPal / Crypto</span><span>🛡 6-month guarantee</span></div>
 </div>
 <div class="sb-help">Need bulk orders or a custom package? Email <a href="mailto:info@uplyncio.com">info@uplyncio.com</a> — we respond within 24 hours.</div>
 </div>
@@ -314,7 +316,7 @@ renderSaved();
 }
 
 function proceedCheckout(){
-alert('To complete your order, use your wallet balance or contact info@uplyncio.com');
+/* Site-style checkout popup neeche wale cart system mein hai. */
 }
 
 // Init — hash sab se pehle (button seedha wahi page khole),
@@ -933,6 +935,269 @@ window.renderSaved=function(){
  });
 };
 if(location.hash==='#saved')renderSaved();
+})();
+</script>
+
+<style id="upl-cart-full-checkout-2026-12-17">
+/* Bilal 17Dec: Cart bhi Saved/Buyer Home jaisi full details ke saath.
+   Proceed par browser ka purana alert nahi — site-style checkout popup. */
+.ct-full{background:#fff;border:1px solid #dbe7f2;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.07);margin:0 0 14px;overflow:hidden;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.ct-full:hover{border-color:#93c5fd;box-shadow:0 6px 24px rgba(79,124,255,.12)}
+.ct-full.expanded{border-color:#93c5fd;box-shadow:0 6px 24px rgba(79,124,255,.14)}
+.ct-head{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;flex-wrap:wrap}
+.ct-ico{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#eff6ff,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 44px}
+.ct-name{font-size:16px;font-weight:800;color:#0f172a;word-break:break-all}
+.ct-name a{color:#4f7cff;text-decoration:none}.ct-name a:hover{text-decoration:underline}
+.ct-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ct-b{font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;border:1px solid}
+.ct-prem{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:#d97706}
+.ct-ver{background:#fef9c3;color:#92400e;border-color:#fbbf24}
+.ct-unv{background:#f0fdf4;color:#15803d;border-color:#86efac}
+.ct-df{background:#ecfdf5;color:#047857;border-color:#6ee7b7}.ct-nf{background:#fff7ed;color:#c2410c;border-color:#fdba74}.ct-sp{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.ct-cat{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}.ct-svc{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.ct-chev{width:34px;height:34px;border-radius:50%;border:0;background:#f0f2f7;color:#64748b;cursor:pointer;font-size:13px;flex:0 0 34px}
+.ct-chev:hover,.ct-full.expanded .ct-chev{background:#dbeafe;color:#4f7cff}
+.ct-stats{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #f1f5f9;margin-top:8px}
+.ct-st{padding:10px 8px;text-align:center;border-right:1px solid #f8fafc}.ct-st:last-child{border-right:0}
+.ct-v{font-size:15px;font-weight:800;color:#0f172a}.ct-v.blue{color:#2563eb}.ct-v.teal{color:#0d9488}.ct-v.amber{color:#d97706}
+.ct-l{font-size:10px;color:#64748b;font-weight:700;margin-top:2px}.ct-l span{display:block;font-weight:500;color:#94a3b8}
+.ct-meta{display:flex;gap:14px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid #f8fafc;font-size:11.5px;color:#64748b}
+.ct-meta strong{color:#0f172a}
+.ct-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#fafbff;border-top:1px solid #f1f5f9}
+.ct-price{margin-right:auto}.ct-price b{font-size:19px;color:#0f172a}.ct-price small{display:block;color:#94a3b8;font-size:10.5px}
+.ct-btn{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.ct-buy{background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff}.ct-buy:hover{filter:brightness(1.05)}
+.ct-rm{background:#fee2e2;color:#ef4444;padding:10px 13px}.ct-rm:hover{background:#fecaca}
+.ct-drop{display:none;border-top:2px solid #eff6ff;background:#fff;cursor:default}.ct-drop.open{display:block}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr 1fr}.ct-col{padding:14px 16px;border-right:1px solid #f1f5f9}.ct-col:last-child{border-right:0}
+.ct-dt{font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.ct-di{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px;font-size:12px;color:#374151;line-height:1.5}
+.ct-dot{width:5px;height:5px;border-radius:50%;background:#16a34a;flex:0 0 5px;margin-top:5px}.ct-dot.blue{background:#4f7cff}.ct-dot.amber{background:#d97706}
+#sumStatus.ok{color:#15803d!important}#sumStatus.low{color:#dc2626!important}
+.ct-checkout-overlay{position:fixed;inset:0;z-index:200000;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
+.ct-checkout-card{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 28px 90px rgba(15,23,42,.35)}
+.ct-co-head{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(120deg,#0f2a5c,#2563eb 58%,#00a98a);color:#fff;border-radius:20px 20px 0 0}
+.ct-co-back{flex:0 0 auto;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;min-height:38px}
+.ct-co-title{min-width:0;flex:1}.ct-co-title small{display:block;color:#bfdbfe;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.ct-co-title strong{display:block;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-co-x{width:38px;height:38px;min-width:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ct-co-body{padding:18px}
+.ct-co-items{border:1px solid #e3edfb;border-radius:14px;overflow:hidden;margin-bottom:14px}
+.ct-co-item{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fbfdff;border-bottom:1px solid #eef4ff}
+.ct-co-item:last-child{border-bottom:0}.ct-co-item-main{flex:1;min-width:0}
+.ct-co-item-main strong{display:block;color:#0f2a5c;font-size:13.5px;overflow-wrap:anywhere}
+.ct-co-item-main small{color:#64748b;font-size:11.5px;font-weight:600}
+.ct-co-item-price{font-weight:800;color:#0f172a;white-space:nowrap}
+.ct-co-complete{border:0;border-radius:9px;background:#eff6ff;color:#2563eb;padding:8px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;min-height:38px;white-space:nowrap}
+.ct-co-totals{background:linear-gradient(160deg,#f8fbff,#eef4ff);border:1px solid #dbe7fb;border-radius:14px;padding:14px 16px}
+.ct-co-line{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:#64748b;font-weight:600;margin-bottom:8px}
+.ct-co-line b{color:#0f2a5c}.ct-co-line.grand{border-top:1.5px dashed #c7d8f5;padding-top:10px;margin:2px 0 0;font-size:14px}
+.ct-co-line.grand b{font-size:20px;color:#2563eb}.ct-co-line .bad{color:#dc2626}.ct-co-line .good{color:#15803d}
+.ct-co-note{margin-top:14px;border-radius:13px;padding:13px 15px;font-size:13px;line-height:1.55;font-weight:600}
+.ct-co-note.low{background:#fff5f5;border:1.5px solid #fca5a5;color:#7f1d1d}
+.ct-co-note.ok{background:#f0fdf4;border:1.5px solid #86efac;color:#14532d}
+.ct-co-note strong{display:block;font-size:14px;margin-bottom:3px}
+.ct-co-actions{display:flex;gap:10px;padding:0 18px 18px}
+.ct-co-secondary{flex:0 0 auto;border:1.5px solid #dbe4f2;background:#f1f5f9;color:#33507e;border-radius:12px;padding:12px 16px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;min-height:48px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.ct-co-primary{flex:1;border:0;background:linear-gradient(120deg,#4f7cff,#00b386);color:#fff;border-radius:12px;padding:12px 16px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;min-height:48px;box-shadow:0 10px 24px rgba(0,179,134,.25)}
+.ct-co-secure{text-align:center;color:#8494ad;font-size:11px;font-weight:600;padding:0 18px 15px}
+@media(max-width:768px){
+ .ct-stats{grid-template-columns:repeat(3,1fr)}.ct-st{border-bottom:1px solid #f8fafc}
+ .ct-grid{display:block}.ct-col{border-right:0;border-bottom:1px solid #eef2f7}
+ .ct-chev{width:44px;height:44px;flex-basis:44px}.ct-price{flex:1 1 100%}.ct-buy{flex:1}.ct-rm{flex:0 0 48px}
+ .ct-checkout-overlay{align-items:flex-end;padding:8px}.ct-checkout-card{max-height:96dvh;border-radius:20px}
+ .ct-co-head{padding:12px 13px}.ct-co-body{padding:14px 13px}.ct-co-actions{padding:0 13px 14px;flex-wrap:wrap}
+ .ct-co-secondary{flex:1}.ct-co-primary{flex:1 1 100%;order:-1}.ct-co-item{flex-wrap:wrap}.ct-co-complete{margin-left:auto}
+}
+</style>
+<script id="upl-cart-full-checkout-js-2026-12-17">
+(function(){
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=parseFloat(v);return isNaN(n)?'—':n.toLocaleString('en-US');}
+function money(v){return '$'+(parseFloat(v)||0).toFixed(2);}
+function mk(p){p=parseFloat(p)||0;return p>0?Math.ceil(p*1.3):0;}
+function items(){try{var a=JSON.parse(localStorage.getItem('uplyncio_cart_items')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function balance(){return parseFloat(localStorage.getItem('uplyncio_balance')||'0')||0;}
+var _snap=null,_snapP=null,_snapRendered=false;
+function loadSnap(){
+ if(_snapP)return _snapP;
+ _snapP=fetch('buyer-sites.json?v=20261217',{cache:'force-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+  _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
+   if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
+  return _snap;
+ }).catch(function(){_snap={};return _snap;});
+ return _snapP;
+}
+function enrich(item){
+ var s=Object.assign({},item||{});
+ var r=_snap&&_snap[String(s.url||'').toLowerCase().replace(/^www\./,'')];
+ if(r){
+  if(s.da==null)s.da=r.da; if(s.dr==null)s.dr=r.dr; if(!s.traffic)s.traffic=r.traffic;
+  if(!s.cats||!s.cats.length)s.cats=String(r.category||'General').split(',').map(function(x){return x.trim();}).filter(Boolean);
+  if(!s.linkType)s.linkType=r.link_type; if(!s.country)s.country=r.country; if(!s.lang)s.lang=r.language;
+  if(!s.tat)s.tat=r.tat; if(s.maxL==null||s.maxL==='')s.maxL=r.max_links; if(!s.req)s.req=r.requirements;
+  if(!s.keywords)s.keywords=r.organic_keywords; if(!s.sampleUrl)s.sampleUrl=r.sample_url;
+  if(!s.domainAge)s.domainAge=r.domain_age; if(!s.minWords)s.minWords=r.min_words;
+  if(!s.publisherName)s.publisherName=r.publisher_name; if(!s.role)s.role=r.role;
+  if(!s.publisherEmail)s.publisherEmail=r.publisher_email;
+  if(!s.wP)s.wP=mk(r.write_publish_price); if(!s.liP)s.liP=mk(r.link_insertion_price);
+  if(s.liOk==null)s.liOk=(r.li_accepted===true||s.liP>0);
+  if(!s.gP)s.gP=mk(r.price);
+ }
+ if(!s.gP&&s.service!=='li')s.gP=s.price;
+ if(!s.liP&&s.service==='li')s.liP=s.price;
+ if(!s.price)s.price=(s.service==='li'?s.liP:s.gP);
+ if(!s.pub)s.pub=s.publisherName||s.role; if(!s.publisherName)s.publisherName=s.pub;
+ return s;
+}
+function withSnap(){if(_snap)return Promise.resolve();return Promise.race([loadSnap(),new Promise(function(r){setTimeout(r,2500);})]);}
+function card(item,i){
+ var s=enrich(item),price=parseFloat(s.price)||0;
+ var isLI=s.service==='li',svc=isLI?'Link Insertion':'Guest Post';
+ var isTeam=s.isTeamSite||s.role==='Uplyncio Team'||s.publisherName==='Uplyncio Team';
+ var premium=(parseFloat(s.da)>=50&&parseFloat(s.dr)>=50&&parseFloat(s.traffic)>=20000&&(!s.keywords||parseFloat(s.keywords)>=50));
+ var flags={'USA':'🇺🇸','UK':'🇬🇧','India':'🇮🇳','Germany':'🇩🇪','Australia':'🇦🇺','Canada':'🇨🇦','UAE':'🇦🇪','Pakistan':'🇵🇰','Japan':'🇯🇵'};
+ var lt=s.linkType?'<span class="ct-b '+(s.linkType==='Dofollow'?'ct-df':s.linkType==='Sponsored'?'ct-sp':'ct-nf')+'">● '+esc(s.linkType)+'</span>':'';
+ var cats=(s.cats||[]).map(function(x){return '<span class="ct-b ct-cat">'+esc(x)+'</span>';}).join('');
+ var tat=s.tatLabel||(s.tat?s.tat+' days':'—');
+ var sampleHref=s.sampleUrl?(String(s.sampleUrl).indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl):'';
+ var details='<div class="ct-drop" id="ctDrop_'+i+'" onclick="event.stopPropagation()"><div class="ct-grid">'
+ +'<div class="ct-col"><div class="ct-dt">📋 Publisher Requirements</div>'+(s.req&&String(s.req).trim()?'<div class="ct-di"><span class="ct-dot blue"></span><span>'+esc(String(s.req).trim())+'</span></div>':'<div class="ct-di"><span class="ct-dot"></span>No special requirements</div>')+(s.minWords?'<div class="ct-di"><span class="ct-dot amber"></span>Minimum <strong>'+num(s.minWords)+'</strong> words</div>':'')+'</div>'
+ +'<div class="ct-col"><div class="ct-dt">✍️ Content Guidelines</div>'+(s.linkType?'<div class="ct-di"><span class="ct-dot"></span>Link Type: <strong>'+esc(s.linkType)+'</strong></div>':'')+((s.maxL!==''&&s.maxL!=null)?'<div class="ct-di"><span class="ct-dot"></span>Links Allowed: <strong>'+esc(s.maxL)+'</strong></div>':'')+(s.lang?'<div class="ct-di"><span class="ct-dot"></span>Language: <strong>'+esc(s.lang)+'</strong></div>':'')+(s.liOk&&s.liP?'<div class="ct-di"><span class="ct-dot blue"></span>Link insertion also accepted ($'+parseFloat(s.liP).toFixed(0)+')</div>':'')+'</div>'
+ +'<div class="ct-col"><div class="ct-dt">🌐 Site Details</div>'+((s.cats||[]).length?'<div class="ct-di"><span class="ct-dot"></span>Category: <strong>'+esc(s.cats.join(', '))+'</strong></div>':'')+(s.country?'<div class="ct-di"><span class="ct-dot"></span>Country: <strong>'+esc(s.country)+'</strong></div>':'')+(s.domainAge?'<div class="ct-di"><span class="ct-dot"></span>Domain Age: <strong>'+esc(s.domainAge)+'</strong></div>':'')+(s.keywords?'<div class="ct-di"><span class="ct-dot"></span>Ranked Keywords: <strong>'+num(s.keywords)+'</strong></div>':'')+(sampleHref?'<div class="ct-di"><span class="ct-dot"></span>Sample Post: <a href="'+esc(sampleHref)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">View sample ↗</a></div>':'')+'<div class="ct-di"><span class="ct-dot"></span>TAT: <strong>'+esc(tat)+'</strong></div></div>'
+ +'</div></div>';
+ return '<div class="ct-full" id="ctCard_'+i+'" onclick="toggleCartDetails('+i+',event)"><div class="ct-head"><div class="ct-ico">🌐</div><div style="flex:1;min-width:180px"><div class="ct-name"><a href="https://'+esc(s.url||'')+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(s.url||'Unknown')+'</a></div><div class="ct-badges">'
+ +(premium?'<span class="ct-b ct-prem">⭐ Premium</span>':'')
+ +(isTeam?'<span class="ct-b ct-ver">👑 Verified</span>':'<span class="ct-b ct-unv">Unverified</span>')
+ +'<span class="ct-b ct-svc">'+svc+'</span>'+lt+cats+'</div></div><button type="button" class="ct-chev" id="ctChev_'+i+'" aria-expanded="false" aria-controls="ctDrop_'+i+'" title="Site details" onclick="toggleCartDetails('+i+',event)">▼</button></div>'
+ +'<div class="ct-stats">'
+ +'<div class="ct-st"><div class="ct-v blue">'+num(s.da)+'</div><div class="ct-l">Domain Authority<span>Moz DA</span></div></div>'
+ +'<div class="ct-st"><div class="ct-v teal">'+num(s.dr)+'</div><div class="ct-l">Domain Rating<span>Ahrefs DR</span></div></div>'
+ +'<div class="ct-st"><div class="ct-v">'+num(s.traffic)+'</div><div class="ct-l">Monthly Traffic<span>Ahrefs estimate</span></div></div>'
+ +'<div class="ct-st"><div class="ct-v">'+(s.keywords?num(s.keywords):'—')+'</div><div class="ct-l">Ranked Keywords<span>Organic keywords</span></div></div>'
+ +'<div class="ct-st"><div class="ct-v amber">'+esc(tat)+'</div><div class="ct-l">Turnaround Time<span>TAT</span></div></div>'
+ +'<div class="ct-st"><div class="ct-v" style="font-size:13px">'+(s.country?((flags[s.country]||'🌐')+' '+esc(s.country)):'—')+'</div><div class="ct-l">Country<span>Audience location</span></div></div>'
+ +'</div><div class="ct-meta">'
+ +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
+ +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')
+ +(s.minWords?'<span>✍️ Minimum: <strong>'+num(s.minWords)+' words</strong></span>':'')
+ +(s.domainAge?'<span>🕒 Domain Age: <strong>'+esc(s.domainAge)+'</strong></span>':'')
+ +(s.publisherName?'<span>👤 Publisher: <strong>'+esc(s.publisherName)+'</strong></span>':'')
+ +(sampleHref?'<span>📄 <a href="'+esc(sampleHref)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Sample Post ↗</a></span>':'')
+ +'</div><div class="ct-foot" onclick="event.stopPropagation()"><div class="ct-price"><b>$'+price.toFixed(0)+'</b><small>'+svc+(s.wP&&!isLI?' · Write &amp; Publish $'+parseFloat(s.wP).toFixed(0):'')+(s.liOk&&s.liP&&!isLI?' · Link Insertion $'+parseFloat(s.liP).toFixed(0):'')+'</small></div>'
+ +'<button type="button" class="ct-btn ct-buy" onclick="buyCartItem('+i+',event)">Complete Order</button>'
+ +'<button type="button" class="ct-btn ct-rm" onclick="event.stopPropagation();removeItem('+i+')" title="Remove from cart">✕</button></div>'+details+'</div>';
+}
+window.toggleCartDetails=function(i,ev){
+ if(ev)ev.stopPropagation();
+ var drop=document.getElementById('ctDrop_'+i),cardEl=document.getElementById('ctCard_'+i),chev=document.getElementById('ctChev_'+i);
+ if(!drop)return;
+ var willOpen=!drop.classList.contains('open');
+ document.querySelectorAll('.ct-drop.open').forEach(function(d){d.classList.remove('open');});
+ document.querySelectorAll('.ct-full.expanded').forEach(function(c){c.classList.remove('expanded');});
+ document.querySelectorAll('.ct-chev').forEach(function(b){b.textContent='▼';b.setAttribute('aria-expanded','false');});
+ if(willOpen){drop.classList.add('open');if(cardEl)cardEl.classList.add('expanded');if(chev){chev.textContent='▲';chev.setAttribute('aria-expanded','true');}
+  setTimeout(function(){drop.scrollIntoView({behavior:'smooth',block:'nearest'});},50);}
+};
+window.renderCart=function(){
+ var cart=items(),list=document.getElementById('cartList'),box=document.getElementById('summaryBox');
+ if(!list||!box)return;
+ var cnt=document.getElementById('cntCart');if(cnt)cnt.textContent=cart.length;
+ if(!cart.length){
+  list.innerHTML='<div class="empty"><div class="empty-icon">🛒</div><h3>Your cart is empty</h3><p>Browse our marketplace and add sites to get started.</p><a href="buyer.html" class="btn-browse">Browse marketplace</a></div>';
+  box.style.display='none';return;
+ }
+ var total=cart.reduce(function(sum,item){return sum+(parseFloat(enrich(item).price)||0);},0);
+ list.innerHTML=cart.map(card).join('');
+ box.style.display='block';
+ document.getElementById('sumItems').textContent=cart.length;
+ document.getElementById('sumSub').textContent=money(total);
+ document.getElementById('sumTotal').textContent=money(total);
+ var bal=balance(),balEl=document.getElementById('sumBalance'),st=document.getElementById('sumStatus');
+ if(balEl)balEl.textContent=money(bal);
+ if(st){
+  if(bal>=total){st.textContent='Ready to checkout';st.className='ok';}
+  else{st.textContent='Need '+money(total-bal)+' more';st.className='low';}
+ }
+ var hb=document.getElementById('uplBhBalance');if(hb)hb.textContent=money(bal);
+ if(!_snap&&!_snapRendered){_snapRendered=true;loadSnap().then(function(){
+  var view=document.getElementById('viewCart');
+  if(items().length&&view&&view.style.display!=='none')window.renderCart();
+ });}
+};
+window.removeItem=function(i){
+ var cart=items();
+ if(cart[i]){try{localStorage.removeItem('cart_'+(cart[i].service==='li'?'li_':'')+cart[i].url);}catch(e){}}
+ cart.splice(i,1);
+ try{localStorage.setItem('uplyncio_cart_items',JSON.stringify(cart));}catch(e){}
+ window.renderCart();
+};
+window.buyCartItem=function(i,ev){
+ if(ev)ev.stopPropagation();
+ withSnap().then(function(){
+  var cart=items();if(!cart[i])return;
+  var s=enrich(cart[i]);
+  try{sessionStorage.setItem('uplyncio_pending_buy',JSON.stringify({url:s.url,type:s.service==='li'?'li':'article',site:s,ts:Date.now()}));}catch(e){}
+  location.href='buyer.html#buy-post';
+ });
+};
+var _hiddenChat=[];
+function hideChat(){
+ _hiddenChat=[];
+ document.querySelectorAll('#ace-btn,.ace-btn,#ace-launcher,#ace-box').forEach(function(el){
+  _hiddenChat.push([el,el.style.display]);el.style.setProperty('display','none','important');
+ });
+}
+function restoreChat(){_hiddenChat.forEach(function(pair){pair[0].style.display=pair[1];});_hiddenChat=[];}
+window.closeCartCheckout=function(){
+ var m=document.getElementById('ctCheckoutModal');if(m)m.remove();
+ document.body.style.overflow='';restoreChat();
+};
+window.proceedCheckout=function(){
+ withSnap().then(function(){
+  var cart=items();
+  if(!cart.length){window.renderCart();return;}
+  var enriched=cart.map(enrich);
+  var total=enriched.reduce(function(sum,s){return sum+(parseFloat(s.price)||0);},0);
+  var bal=balance(),short=Math.max(0,total-bal),enough=bal>=total;
+  var user={};try{user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');}catch(e){}
+  var signedIn=localStorage.getItem('uplyncio_loggedIn')==='1'||!!user.email;
+  window.closeCartCheckout();
+  var rows=enriched.map(function(s,i){
+   var svc=s.service==='li'?'Link Insertion':'Guest Post';
+   return '<div class="ct-co-item"><div class="ct-co-item-main"><strong>'+esc(s.url||'Unknown')+'</strong><small>'+svc+(s.da!=null?' · DA '+esc(s.da):'')+(s.dr!=null?' · DR '+esc(s.dr):'')+'</small></div><span class="ct-co-item-price">'+money(s.price)+'</span>'+(signedIn&&enough?'<button type="button" class="ct-co-complete" onclick="buyCartItem('+i+',event)">Complete</button>':'')+'</div>';
+  }).join('');
+  var note,actions;
+  if(!signedIn){
+   note='<div class="ct-co-note low"><strong>Please sign in first</strong>Sign in to your buyer account to complete these orders from your balance.</div>';
+   actions='<button type="button" class="ct-co-secondary" onclick="closeCartCheckout()">← Back to Cart</button><button type="button" class="ct-co-primary" onclick="location.href=\'buyer.html\'">Sign In to Continue</button>';
+  }else if(!enough){
+   note='<div class="ct-co-note low"><strong>⚠️ Insufficient Balance</strong>You need '+money(short)+' more to complete this cart. Add funds once, then complete each order with its anchor and article details.</div>';
+   actions='<a class="ct-co-secondary" href="mailto:info@uplyncio.com?subject='+encodeURIComponent('Cart checkout help — '+money(total))+'&body='+encodeURIComponent('Hello Uplyncio team,\n\nI need help completing my cart checkout.\nCart total: '+money(total)+'\nAvailable balance: '+money(bal)+'\nSites: '+enriched.map(function(s){return s.url;}).join(', ')+'\n\nThank you.')+'">✉️ Email Support</a><button type="button" class="ct-co-primary" onclick="closeCartCheckout();uplCartGo(\'addFunds\')">+ Add Funds</button>';
+  }else{
+   note='<div class="ct-co-note ok"><strong>✅ Balance is ready</strong>Complete each site one by one so its anchor, link and article are checked correctly. Start with the first site or choose any Complete button above.</div>';
+   actions='<button type="button" class="ct-co-secondary" onclick="closeCartCheckout()">← Back to Cart</button><button type="button" class="ct-co-primary" onclick="buyCartItem(0,event)">Start Checkout →</button>';
+  }
+  var modal=document.createElement('div');
+  modal.id='ctCheckoutModal';modal.className='ct-checkout-overlay';
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Cart checkout');
+  modal.innerHTML='<div class="ct-checkout-card"><div class="ct-co-head"><button type="button" class="ct-co-back" onclick="closeCartCheckout()">← Back</button><div class="ct-co-title"><small>Cart Checkout</small><strong>'+cart.length+' site'+(cart.length===1?'':'s')+' · '+money(total)+'</strong></div><button type="button" class="ct-co-x" onclick="closeCartCheckout()" aria-label="Close checkout">✕</button></div>'
+  +'<div class="ct-co-body"><div class="ct-co-items">'+rows+'</div><div class="ct-co-totals">'
+  +'<div class="ct-co-line"><span>Cart subtotal</span><b>'+money(total)+'</b></div>'
+  +'<div class="ct-co-line"><span>Available balance</span><b class="'+(enough?'good':'bad')+'">'+money(bal)+'</b></div>'
+  +(enough?'<div class="ct-co-line"><span>Balance after cart</span><b class="good">'+money(bal-total)+'</b></div>':'<div class="ct-co-line"><span>Amount needed</span><b class="bad">'+money(short)+'</b></div>')
+  +'<div class="ct-co-line grand"><span>Total Due</span><b>'+money(total)+'</b></div></div>'+note+'</div>'
+  +'<div class="ct-co-actions">'+actions+'</div><div class="ct-co-secure">🔒 Secured by Uplyncio · Publisher has 3 days to accept · 6-month link guarantee</div></div>';
+  modal.addEventListener('click',function(e){if(e.target===modal)window.closeCartCheckout();});
+  document.body.appendChild(modal);
+  document.body.style.overflow='hidden';hideChat();
+  var x=modal.querySelector('.ct-co-x');if(x)x.focus();
+ });
+};
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.getElementById('ctCheckoutModal'))window.closeCartCheckout();
+});
+if(location.hash!=='#saved')window.renderCart();
 })();
 </script>
 </body>
