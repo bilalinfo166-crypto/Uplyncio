@@ -55,7 +55,11 @@ function pubIds(){
   var ids=[uid];
   try{
     var u=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
-    if(u&&(u.email||'').toLowerCase()==='info@uplyncio.com'&&uid!=='uplyncio_team_official')ids.push('uplyncio_team_official');
+    if(u&&(u.email||'').toLowerCase()==='info@uplyncio.com'){
+      /* Team sites asal UUID par hain, dashboard uid team_official hai — dono ginno */
+      if(ids.indexOf('uplyncio_team_official')<0)ids.push('uplyncio_team_official');
+      if(ids.indexOf('ae12d527-68b2-495a-9d7e-c2b52db58b59')<0)ids.push('ae12d527-68b2-495a-9d7e-c2b52db58b59');
+    }
   }catch(e){}
   return ids;
 }
