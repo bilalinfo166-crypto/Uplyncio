@@ -1231,7 +1231,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <li><strong>Format your article in the editor.</strong> Select text and press <strong>H1 ▾</strong> to apply H1, H2, H3, H4 or Normal text (paragraph), or <strong>B</strong> for bold. To add a link, first <strong>select the anchor text</strong> in the article, then press <strong>🔗 Link</strong> — a small popup shows your selected anchor, you paste the link, press <strong>Add Link</strong>, and the anchor turns blue. Press <strong>🖼 Image</strong> to upload images, click an image to change its size (S / M / L / Full or − / +), and press the red <strong>×</strong> on an image corner to remove it. Deleted something by mistake? Press <strong>↶ Undo</strong> (or <strong>Ctrl+Z</strong>) to bring back deleted text or an image, and <strong>↷ Redo</strong> (or <strong>Ctrl+Shift+Z</strong> / <strong>Ctrl+Y</strong>) to re-apply it.</li>
 <li><strong>Your anchors must match exactly.</strong> The anchor text and link you add at the top must appear <strong>exactly the same inside your article or doc</strong> — same anchor words, same link, nothing missing and no extra links. Our system reads your article/doc and checks every link and anchor against the publisher’s limit. If everything matches and is within the limit, it is approved. If an anchor/link is different, missing or extra, you will see a red error explaining what to fix, and the order will not proceed until you fix it.</li>
 <li><strong>Optional details.</strong> Target keywords and special instructions are optional — add them if you want the publisher to follow specific requirements.</li>
-<li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. The invoice shows your <strong>Invoice number</strong> and your <strong>Order ID</strong> (UPL-…) — the same Order ID stays with your order after payment, so note it down for tracking and support. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved, including the Order ID.</li>
+<li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. The invoice shows your <strong>Invoice number</strong> and your <strong>Order ID</strong> (UPL-…) — the same Order ID stays with your order after payment, so note it down for tracking and support. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved, including the Order ID. Every popup has a <strong>&#8592; Back</strong> button to return to the previous step, while <strong>&#10005;</strong> closes the popup completely.</li>
 <li><strong>After you order.</strong> As soon as your order is done, your <strong>invoice is emailed to your account email</strong> with your Invoice number, Order ID, site, service and total paid — keep that email for your records. At the same time, the <strong>publisher is notified instantly by email and bell notification</strong> in their dashboard. The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
 </ol>
 </div>
@@ -10323,6 +10323,130 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
         if(sheet)sheet.scrollTop=0;
       }
     }).observe(m,{attributes:true,attributeFilter:['class']});
+  }
+})();
+</script>
+
+<style id="upl-popup-back-2026-12-17">
+.upl-popup-back-btn{flex:0 0 auto!important;width:auto!important;height:34px!important;min-height:34px!important;padding:0 12px!important;border-radius:999px!important;border:1.5px solid #dbeafe!important;background:#f8faff!important;color:#2563eb!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px;cursor:pointer;white-space:nowrap;box-shadow:none!important}
+.upl-popup-back-btn:hover{background:#eff6ff!important;border-color:#93c5fd!important}
+.upl-popup-back-btn.upl-popup-back-dark{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+.upl-popup-back-btn.upl-popup-back-dark:hover{background:rgba(255,255,255,.24)!important}
+.upl-popup-back-btn.upl-popup-back-abs{position:absolute;top:14px;left:14px;z-index:6}
+.upl-popup-back-btn.upl-popup-back-compact{width:34px!important;padding:0!important;font-size:16px!important}
+.upl-popup-head-with-back{gap:10px!important}
+@media(max-width:640px){.upl-popup-back-btn{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important}.upl-popup-back-btn.upl-popup-back-compact{width:34px!important;padding:0!important}}
+</style>
+<script id="upl-popup-back-js-2026-12-17">
+(function(){
+  var CFG={
+    orderModal:{close:'closeModal',header:'.m-head',dark:true},
+    paymentModal:{existing:true,close:'closePaymentModal'},
+    addFundsModal:{close:'closeAddFunds',header:'.af-head'},
+    loginModal:{close:'closeLogin',absolute:true,dark:true},
+    signupModal:{close:'closeSignup',absolute:true},
+    verifyModal:{close:'closeVerifyModal',absolute:true,dark:true},
+    forgotModal:{close:'closeForgotModal',absolute:true},
+    cartPopup:{close:'closeCartPopup',header:':scope > div:first-child',dark:true,compact:true},
+    balanceModal:{close:'closeBalancePage',header:':scope > div > div:first-child'},
+    cpWarningModal:{absolute:true},
+    cpFormModal:{close:'closeCPForm',header:':scope > div > div:first-child',dark:true},
+    twoFaModal:{close:'close2FAModal',header:':scope > div > div:first-child',dark:true},
+    buyerSwitchModal:{header:':scope > div > div:first-child',dark:true,compact:true},
+    ordersModal:{close:'closeOrdersPage',header:'.ord-head',dark:true},
+    campaignsModal:{close:'closeCampaigns',header:':scope > div > div:first-child',dark:true},
+    oauthModal:{close:'closeOAuthModal',absolute:true},
+    roleModal:{close:'closeRoleModal',absolute:true},
+    signupStep2Modal:{close:'closeSignupStep2',absolute:true},
+    usdtPayModal:{remove:true,header:':scope > div > div:first-child',prev:'addFundsModal'},
+    payComingSoonModal:{close:'closePayComingSoon',remove:true,absolute:true,prev:'paymentModal'},
+    uplLinkPopup:{close:'closeArticleLinkPopup',header:'.upl-link-pop-head',prev:'orderModal'}
+  };
+  var prevMap={}, wasVisible={}, visibleOrder=[], lastClosed=null;
+  function el(id){return document.getElementById(id);}
+  function isVisible(id){
+    var e=el(id); if(!e) return false;
+    if(id==='orderModal') return e.classList.contains('open');
+    var cs=window.getComputedStyle(e);
+    return cs.display!=='none'&&cs.visibility!=='hidden';
+  }
+  function reopen(id){
+    var e=el(id); if(!e) return false;
+    if(id==='orderModal'){e.classList.add('open');}
+    else{e.style.display='flex';}
+    document.body.style.overflow='hidden';
+    wasVisible[id]=true;
+    if(visibleOrder.indexOf(id)<0) visibleOrder.push(id);
+    scan();
+    return true;
+  }
+  function closeCurrent(id){
+    var e=el(id), cfg=CFG[id]||{};
+    if(!e) return;
+    if(cfg.remove){e.remove();}
+    else if(id==='orderModal'){e.classList.remove('open');}
+    else if(cfg.close&&typeof window[cfg.close]==='function'&&id!=='addFundsModal'&&id!=='balanceModal'){
+      try{window[cfg.close]();}catch(err){e.style.display='none';}
+    }else{e.style.display='none';}
+    wasVisible[id]=false;
+    visibleOrder=visibleOrder.filter(function(x){return x!==id;});
+    lastClosed={id:id,time:Date.now()};
+  }
+  window.uplPopupBack=function(id){
+    var cfg=CFG[id]||{};
+    var prev=prevMap[id]||cfg.prev||null;
+    closeCurrent(id);
+    if(prev&&prev!==id&&reopen(prev)) return;
+    if(!visibleOrder.length) document.body.style.overflow='';
+  };
+  function inject(id){
+    var e=el(id), cfg=CFG[id]; if(!e||!cfg||cfg.existing) return;
+    if(e.querySelector('.upl-popup-back-btn')) return;
+    var existingBack=e.querySelector('.upl-back-btn');
+    if(existingBack){existingBack.classList.add('upl-popup-back-btn');existingBack.setAttribute('aria-label','Back to previous step');existingBack.onclick=function(ev){ev.preventDefault();ev.stopPropagation();window.uplPopupBack(id);};return;}
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='upl-popup-back-btn upl-back-btn'+(cfg.dark?' upl-popup-back-dark':'')+(cfg.compact?' upl-popup-back-compact':'');
+    btn.innerHTML=cfg.compact?'&#8592;':'&#8592; Back';
+    btn.setAttribute('aria-label','Back to previous step');
+    btn.title='Back to previous step';
+    btn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.uplPopupBack(id);});
+    var head=null;
+    if(cfg.header){try{head=e.querySelector(cfg.header);}catch(err){head=null;}}
+    if(head&&!cfg.absolute){
+      head.classList.add('upl-popup-head-with-back');
+      head.insertBefore(btn,head.firstChild);
+    }else{
+      var card=e.firstElementChild||e;
+      if(window.getComputedStyle(card).position==='static') card.style.position='relative';
+      btn.classList.add('upl-popup-back-abs');
+      card.insertBefore(btn,card.firstChild);
+    }
+  }
+  function scan(){Object.keys(CFG).forEach(inject);}
+  function tick(){
+    Object.keys(CFG).forEach(function(id){
+      var now=isVisible(id), was=!!wasVisible[id];
+      if(now&&!was){
+        var others=visibleOrder.filter(function(x){return x!==id&&isVisible(x);});
+        if(CFG[id].prev) prevMap[id]=CFG[id].prev;
+        else if(lastClosed&&lastClosed.id!==id&&(Date.now()-lastClosed.time)<900) prevMap[id]=lastClosed.id;
+        else if(others.length) prevMap[id]=others[others.length-1];
+        else prevMap[id]=null;
+        if(visibleOrder.indexOf(id)<0) visibleOrder.push(id);
+      }else if(!now&&was){
+        visibleOrder=visibleOrder.filter(function(x){return x!==id;});
+        lastClosed={id:id,time:Date.now()};
+      }
+      wasVisible[id]=now;
+    });
+    scan();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){scan();tick();});
+  else{scan();tick();}
+  setInterval(tick,250);
+  if(window.MutationObserver){
+    new MutationObserver(function(){scan();}).observe(document.documentElement,{childList:true,subtree:true});
   }
 })();
 </script>
