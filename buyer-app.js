@@ -785,7 +785,7 @@ if(_allSites.length===0){
  try{if(window.__UPL_FIRST25&&window.__UPL_FIRST25.length){_processSBSites(window.__UPL_FIRST25);}}catch(e){}
  try{var _f25=JSON.parse(localStorage.getItem('upl_buyer_first25_v1')||'null');if(_allSites.length===0&&_f25&&_f25.rows&&_f25.rows.length&&Date.now()-_f25.ts<12*3600*1000){_processSBSites(_f25.rows);}}catch(e){}
  (window.requestIdleCallback?new Promise(function(r){requestIdleCallback(r,{timeout:2500})}):new Promise(function(r){setTimeout(r,800)})).then(function(){return fetch('buyer-sites.json?v=20261218d',{cache:'force-cache'})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
-  if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
+  if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;window.__uplSitesFullyLoaded=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
   // Purana cache fresh snapshot ko kabhi overwrite nahi karega: sirf tab
@@ -1561,7 +1561,12 @@ document.getElementById('pagination').innerHTML=''; _uplMaybeScrollToFirstSite()
 if(!filteredSites.length){
 /* Perf fix: asal data load honay tak empty render early inline cards ko
    overwrite na kare aur "No sites found" na dikhe — loading dikhao. */
-if(window.__uplEarlyCards && !window.__uplSitesFullyLoaded && _allSites.length===0 && !currentCat){return;}
+/* Static cards guard: asal data (snapshot/database) aane se pehle
+   empty render static cards ko kabhi overwrite na kare — category/search
+   jo bhi ho, "No sites found"/loading cards ke upar na aye. Sirf jab
+   asal data load ho jaye tab empty result dikh sakta hai. */
+if(window.__uplEarlyCards && !window.__uplSitesFullyLoaded && !window.__uplLoadTimedOut){return;}
+if(!window.__uplSitesFullyLoaded && _allSites.length===0 && !window.__uplLoadTimedOut){return;}
 if(!window.__uplSitesFullyLoaded && _allSites.length===0 && !window.__uplLoadTimedOut){list.innerHTML='<div style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>';document.getElementById('pagination').innerHTML='';return;}
 if(typeof _sbFetching!=='undefined' && _sbFetching && _allSites.length===0){list.innerHTML='<div style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>';document.getElementById('pagination').innerHTML='';_uplMaybeScrollToFirstSite();return;}
 list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><h3>No sites found</h3><p>Try adjusting your filters or clearing the search.</p></div>';
