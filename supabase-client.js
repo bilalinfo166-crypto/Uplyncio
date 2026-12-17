@@ -21,19 +21,20 @@ function _sbUser(u, fallbackRole, fallbackName){
     role:m.role||fallbackRole||'buyer',
     verified:!!(u&&u.email_confirmed_at), email_verified:!!(u&&u.email_confirmed_at)};
 }
-async function _sbAuth(path, body){
+async function _sbAuth(path, body, timeoutMs){
   var ctl=window.AbortController?new AbortController():null;
-  var timer=ctl?setTimeout(function(){ctl.abort()},20000):null;
+  var timer=ctl?setTimeout(function(){ctl.abort()},timeoutMs||20000):null;
   try{
     var r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',
       headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},
       body:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
     if(timer)clearTimeout(timer);
     var d={}; try{d=await r.json();}catch(e){}
+    if(r.status===504||r.status===502||r.status===503) d={message:'Server is overloaded and the code was not sent. Please resend after 1 minute.'};
     return {ok:r.ok,status:r.status,data:d};
   }catch(e){
     if(timer)clearTimeout(timer);
-    if(e&&e.name==='AbortError') return {ok:false,status:0,timeout:true,data:{message:'Server is taking too long. The code may still arrive — check your inbox and spam. You can resend after 1 minute.'}};
+    if(e&&e.name==='AbortError') return {ok:false,status:0,timeout:true,data:{message:'Server is overloaded and the code was not sent. Please resend after 1 minute.'}};
     return {ok:false,status:0,data:{message:'Connection error. Please check your internet and try again.'}};
   }
 }
@@ -142,11 +143,11 @@ const UplyncioAuth = {
     return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not resend')};
   },
   async recover(email){
-    var res=await _sbAuth('recover?redirect_to='+encodeURIComponent(_authRedirectUrl()),{email:email});
+    var res=await _sbAuth('recover?redirect_to='+encodeURIComponent(_authRedirectUrl()),{email:email},90000);
     return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset code')};
   },
   async verifyRecovery(email, code){
-    var res=await _sbAuth('verify',{type:'recovery',email:email,token:code});
+    var res=await _sbAuth('verify',{type:'recovery',email:email,token:code},90000);
     var d=res.data||{};
     if(!res.ok || !d.access_token){
       var msg=_sbErr(d,'Invalid code. Please try again.');
