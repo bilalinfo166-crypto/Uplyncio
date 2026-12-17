@@ -862,7 +862,7 @@ function mk(p){p=parseFloat(p)||0;return p>0?Math.ceil(p*1.3):0;}
 var _snap=null,_snapP=null;
 function loadSnap(){
  if(_snapP)return _snapP;
- _snapP=fetch('buyer-sites.json?v=20261218b',{cache:'force-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+ _snapP=fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
    if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
   return _snap;
@@ -1040,7 +1040,7 @@ function balance(){return parseFloat(localStorage.getItem('uplyncio_balance')||'
 var _snap=null,_snapP=null,_snapRendered=false;
 function loadSnap(){
  if(_snapP)return _snapP;
- _snapP=fetch('buyer-sites.json?v=20261218b',{cache:'force-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+ _snapP=fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
    if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
   return _snap;
