@@ -5652,50 +5652,152 @@ placeOrderSuccess(price, 'Balance');
 showPaymentComingSoon();
 }
 }
+function _uplInvoicePdfBlob(d){
+function clean(v){return String(v==null?'':v).replace(/[^\x20-\x7E]/g,'-').replace(/\s+/g,' ').trim();}
+function esc(v){return clean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function money(v){var n=Number(v||0);return '$'+(isFinite(n)?n:0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function tw(s,size,bold){s=clean(s);var w=0;for(var i=0;i<s.length;i++){var c=s[i];if(c===' ')w+=.278;else if('ilIjtfr.,:;|!'.indexOf(c)>-1)w+=.30;else if('mwMW@'.indexOf(c)>-1)w+=.88;else if(c>='A'&&c<='Z')w+=.70;else if(c>='0'&&c<='9')w+=.556;else if('-_/()[]'.indexOf(c)>-1)w+=.34;else w+=.52;}return w*size*(bold?1.04:1);}
+function fit(s,size,max,bold){s=clean(s);while(s.length>4&&tw(s,size,bold)>max)s=s.slice(0,-2).trim();if(tw(clean(arguments[0]),size,bold)>max&&s.length>3)s=s.slice(0,-3)+'...';return s;}
+var c=[];
+function op(s){c.push(s);}
+function col(hex){var n=parseInt(hex.slice(1),16);return ((n>>16&255)/255).toFixed(3)+' '+((n>>8&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3);}
+function fill(hex){op(col(hex)+' rg');}
+function stroke(hex){op(col(hex)+' RG');}
+function rect(x,y,w,h,hex){fill(hex);op(x+' '+y+' '+w+' '+h+' re f');}
+function rpath(x,y,w,h,r){var k=.5523*r;op(x+r+' '+y+' m '+(x+w-r)+' '+y+' l '+(x+w-r+k)+' '+y+' '+(x+w)+' '+(y+r-k)+' '+(x+w)+' '+(y+r)+' c '+(x+w)+' '+(y+h-r)+' l '+(x+w)+' '+(y+h-r+k)+' '+(x+w-r+k)+' '+(y+h)+' '+(x+w-r)+' '+(y+h)+' c '+(x+r)+' '+(y+h)+' l '+(x+r-k)+' '+(y+h)+' '+x+' '+(y+h-r+k)+' '+x+' '+(y+h-r)+' c '+x+' '+(y+r)+' l '+x+' '+(y+r-k)+' '+(x+r-k)+' '+y+' '+(x+r)+' '+y+' c h');}
+function rrect(x,y,w,h,r,hex,line){if(hex)fill(hex);if(line){stroke(line);op('1 w');}rpath(x,y,w,h,r);op(hex&&line?'B':(line?'S':'f'));}
+function line(x1,y1,x2,y2,hex,w,dash){stroke(hex);op((w||1)+' w');if(dash)op('['+dash+'] 0 d');op(x1+' '+y1+' m '+x2+' '+y2+' l S');if(dash)op('[] 0 d');}
+function text(s,x,y,size,hex,bold,align,max){s=max?fit(s,size,max,bold):clean(s);if(align==='right')x-=tw(s,size,bold);else if(align==='center')x-=tw(s,size,bold)/2;fill(hex);op('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+x.toFixed(1)+' '+y+' Td ('+esc(s)+') Tj ET');return tw(s,size,bold);}
+function ellipse(cx,cy,rx,ry,hex,w){stroke(hex);op(w+' w');var k=.5523;op((cx-rx)+' '+cy+' m '+(cx-rx)+' '+(cy+ry*k)+' '+(cx-rx*k)+' '+(cy+ry)+' '+cx+' '+(cy+ry)+' c '+(cx+rx*k)+' '+(cy+ry)+' '+(cx+rx)+' '+(cy+ry*k)+' '+(cx+rx)+' '+cy+' c '+(cx+rx)+' '+(cy-ry*k)+' '+(cx+rx*k)+' '+(cy-ry)+' '+cx+' '+(cy-ry)+' c '+(cx-rx*k)+' '+(cy-ry)+' '+(cx-rx)+' '+(cy-ry*k)+' '+(cx-rx)+' '+cy+' c S');}
+function pill(label,x,y,bg,fg){var w=tw(label,8.5,true)+18;rrect(x,y,w,19,9,bg);text(label,x+w/2,y+6.5,8.5,fg,true,'center');return x+w+7;}
+var invoiceId=clean(d.invoiceId||'INV');if(invoiceId[0]!=='#')invoiceId='#'+invoiceId;
+var orderId=clean(d.orderId||'');
+var siteUrl=clean(d.siteUrl||d.siteName||'');
+var siteName=clean(d.siteName||siteUrl).replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
+var price=money(d.price);
+// Page + card
+rect(0,0,595,842,'#edf3ff');
+rrect(39,33,523,770,18,'#dbe6f8');
+rrect(36,36,523,770,18,'#ffffff');
+// Branded header, clipped to the card's rounded top
+op('q');op('36 686 m 559 686 l 559 788 l 559 797.9 550.9 806 541 806 c 54 806 l 44.1 806 36 797.9 36 788 c h W n');rect(36,686,523,120,'#0b1730');
+fill('#173d8f');op('250 686 m 430 806 l 595 806 l 595 686 l h f');
+fill('#00bfa6');op('455 686 m 559 806 l 595 806 l 595 686 l h f');
+fill('#4f7cff');op('350 686 m 500 806 l 535 806 l 405 686 l h f');
+op('Q');
+// Logo mark: two linked ellipses, like the site logo
+rrect(62,725,58,58,14,'#101d38','#315a9e');
+ellipse(83,754,12,10,'#5b8cff',4.2);ellipse(100,754,12,10,'#00d4aa',4.2);
+text('Uplyncio',134,751,29,'#ffffff',true);
+text('Guest Posting Marketplace',136,730,11,'#b9c9e8',false);
+text('INVOICE',532,782,10,'#9fb6dd',true,'right');
+text(invoiceId,532,756,20,'#ffffff',true,'right',205);
+if(orderId){text('ORDER ID',532,737,8.5,'#5eead4',true,'right');text(orderId,532,719,13,'#5eead4',true,'right',205);}
+text(d.date||'',532,700,10,'#c7d5ef',false,'right',205);
+// Parties
+rrect(62,590,222,78,13,'#f7faff','#dbe7fb');rrect(311,590,222,78,13,'#f7faff','#dbe7fb');
+text('BILL TO',80,646,9,'#7c8db0',true);text('FROM',329,646,9,'#7c8db0',true);
+text(d.clientName||'Valued Client',80,624,16,'#102653',true,'left',190);
+text('Uplyncio',329,624,16,'#102653',true);
+text(d.clientEmail||'',80,604,10,'#64748b',false,'left',190);
+text('info@uplyncio.com',329,604,10,'#64748b',false);
+// Status / payment strip when known
+var meta=[];
+if(d.status)meta.push('Status: '+clean(d.status));
+if(d.payMethod)meta.push('Payment: '+clean(d.payMethod));
+if(meta.length){rrect(62,552,471,27,13,'#eefbf7','#bbf0dd');ellipse(79,565.5,6,6,'#00b386',1.6);line(76,565.5,78.3,563.2,'#00b386',1.6);line(78.3,563.2,82.5,568.5,'#00b386',1.6);text(meta.join('   |   '),94,561.5,10,'#166653',true,'left',420);}
+// Service table
+var ty=meta.length?500:522;
+rrect(62,ty,471,34,10,'#eaf1ff');
+text('SERVICE',80,ty+12,9.5,'#526b9c',true);text('TYPE',352,ty+12,9.5,'#526b9c',true);text('AMOUNT',515,ty+12,9.5,'#526b9c',true,'right');
+var ry=ty-92;
+rrect(62,ry,471,84,12,'#ffffff','#dbe7fb');
+text(siteName,80,ry+56,17,'#102653',true,'left',270);
+if(siteUrl&&siteUrl!==siteName)text(siteUrl,80,ry+38,10,'#64748b',false,'left',270);
+var px=80,py=ry+11;
+if(d.da)px=pill('DA '+clean(d.da),px,py,'#eff6ff','#2563eb');
+if(d.dr)px=pill('DR '+clean(d.dr),px,py,'#ecfdf5','#15965c');
+if(d.svcLabel)px=pill(clean(d.svcLabel),px,py,'#fff7e6','#c77400');
+text(d.svcType||'Article Posting',352,ry+48,10.5,'#334155',true,'left',92);
+text(price,515,ry+45,18,'#1450c8',true,'right',105);
+// Totals
+var gy=ry-118;
+rrect(311,gy,222,102,14,'#f4f8ff','#cfe0fb');
+text('Subtotal',329,gy+76,11,'#64748b',true);text(price,515,gy+76,11,'#102653',true,'right');
+text('Additional charges',329,gy+53,11,'#64748b',true);text('None',515,gy+53,11,'#15965c',true,'right');
+line(329,gy+40,515,gy+40,'#b9cdf3',1.2,'4 4');
+text('TOTAL DUE',329,gy+15,11,'#102653',true);text(price,515,gy+12,21,'#2563eb',true,'right');
+rrect(62,gy,232,102,14,'#ffffff','#dbe7fb');
+text('Need help with this order?',80,gy+76,11.5,'#102653',true,'left',198);
+text('Share your Order ID with our team',80,gy+54,10,'#64748b',false,'left',198);
+text('and we will help you quickly.',80,gy+38,10,'#64748b',false,'left',198);
+text('info@uplyncio.com',80,gy+15,10.5,'#2563eb',true,'left',198);
+// Trust notes
+var by=gy-92;
+rrect(62,by,471,76,14,'#f0fdf9','#c9f2e2');
+text('What happens next',80,by+52,12,'#0f513f',true);
+text('Publisher has 3 days to accept your order.',80,by+34,10.5,'#42665c',false);
+text('6-month link guarantee and up to 3 improvements included.',80,by+17,10.5,'#42665c',false);
+ellipse(506,by+38,17,17,'#00b386',2);line(498,by+38,504,32+by,'#00b386',2.4);line(504,32+by,515,by+47,'#00b386',2.4);
+text('Thank you for choosing Uplyncio.',297.5,76,11,'#526b9c',true,'center');
+text('Uplyncio  |  info@uplyncio.com  |  uplyncio.com',297.5,58,9.5,'#8a9ab8',false,'center');
+var stream=c.join('\n');
+var objs=[
+'<< /Type /Catalog /Pages 2 0 R >>',
+'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
+];
+var pdf='%PDF-1.4\n';var offsets=[];
+for(var i=0;i<objs.length;i++){offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}
+var xref=pdf.length;
+pdf+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+for(var j=0;j<offsets.length;j++)pdf+=String(offsets[j]).padStart(10,'0')+' 00000 n \n';
+pdf+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+return new Blob([pdf],{type:'application/pdf'});
+}
+function _uplSaveInvoicePdf(data){
+var blob=_uplInvoicePdfBlob(data);
+var url=URL.createObjectURL(blob);
+var a=document.createElement('a');
+a.href=url;
+a.download='Uplyncio-Invoice-'+String(data.invoiceId||'invoice').replace(/^#/,'')+(data.orderId?'-'+data.orderId:'')+'.pdf';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
 function downloadInvoice(orderId){
 if(!orderId && window._currentInvoice){
-var ci = window._currentInvoice;
-var ctext = 'UPLYNCIO INVOICE\n'
-+'====================\n'
-+'Invoice: '+ci.id+'\n'
-+'Order ID: '+(ci.orderId||'')+'\n'
-+'Date: '+ci.date+'\n'
-+'Bill To: '+((ci.client&&ci.client.name)||'Valued Client')+' ('+((ci.client&&ci.client.email)||'')+')\n'
-+'Site: '+((ci.site&&(ci.site.url||ci.site.n))||'')+'\n'
-+'Service: '+ci.svcType+' ('+ci.svcLabel+')\n'
-+'Price: $'+ci.price+'\n'
-+'====================\n'
-+'Uplyncio | info@uplyncio.com\n';
-var cblob = new Blob([ctext], {type:'text/plain'});
-var curl = URL.createObjectURL(cblob);
-var ca = document.createElement('a');
-ca.href = curl;
-ca.download = 'Uplyncio-Invoice-'+ci.id+(ci.orderId?'-'+ci.orderId:'')+'.txt';
-ca.click();
-URL.revokeObjectURL(curl);
+var ci=window._currentInvoice;
+_uplSaveInvoicePdf({
+invoiceId:ci.id,orderId:ci.orderId||'',date:ci.date,
+clientName:(ci.client&&ci.client.name)||'Valued Client',
+clientEmail:(ci.client&&ci.client.email)||'',
+siteName:(ci.site&&(ci.site.url||ci.site.n))||'',
+siteUrl:(ci.site&&ci.site.url)||'',
+da:ci.site&&ci.site.da,dr:ci.site&&ci.site.dr,
+svcType:ci.svcType,svcLabel:ci.svcLabel,price:ci.price,
+payMethod:ci.payMethod||'Account Balance'
+});
 return;
 }
-var inv = null;
-try{ var orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]'); inv=orders.find(function(o){return o.order_id===orderId||o.id===orderId;}); }catch(e){}
-if(!inv){ toast('Order not found','#ef4444'); return; }
-var text = 'UPLYNCIO INVOICE\n'
-+'====================\n'
-+'Invoice: '+(inv.invoice_id||orderId)+'\n'
-+'Order ID: '+(window.UplOrderId?UplOrderId.display(inv):(inv.tracking_id||inv.order_id||orderId))+'\n'
-+'Date: '+(inv.created_at?new Date(inv.created_at).toLocaleDateString():'N/A')+'\n'
-+'Site: '+(inv.site_url||inv.domain||'')+'\n'
-+'Service: '+(inv.service_type||'Guest Post')+'\n'
-+'Price: $'+(inv.price||0)+'\n'
-+'Status: '+(inv.status||'Pending')+'\n'
-+'====================\n'
-+'Uplyncio Ltd | info@uplyncio.com\n';
-var blob = new Blob([text], {type:'text/plain'});
-var url = URL.createObjectURL(blob);
-var a = document.createElement('a');
-a.href = url;
-a.download = 'Uplyncio-Invoice-'+orderId+'.txt';
-a.click();
-URL.revokeObjectURL(url);
+var inv=null;
+try{var orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');inv=orders.find(function(o){return o.order_id===orderId||o.id===orderId||o.tracking_id===orderId;});}catch(e){}
+if(!inv){toast('Order not found','#ef4444');return;}
+var user={};try{user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');}catch(e){}
+_uplSaveInvoicePdf({
+invoiceId:inv.invoice_id||orderId,
+orderId:(window.UplOrderId?UplOrderId.display(inv):(inv.tracking_id||inv.order_id||orderId)),
+date:inv.created_at?new Date(inv.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):'',
+clientName:inv.buyer_name||inv.client_name||user.name||'Valued Client',
+clientEmail:inv.buyer_email||inv.client_email||user.email||'',
+siteName:inv.site_url||inv.domain||'',siteUrl:inv.site_url||inv.domain||'',
+da:inv.site_da||inv.da,dr:inv.site_dr||inv.dr,
+svcType:inv.service_type||'Guest Post',svcLabel:inv.placement_type||'',
+price:inv.price||inv.buyer_price||0,status:inv.status||'Pending',
+payMethod:inv.payment_method||''
+});
 }
 async function checkChatFilter(text, orderId) {
 try {
