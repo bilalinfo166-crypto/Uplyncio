@@ -10635,12 +10635,12 @@ function refreshHero(){
  var av=$('uplSettAvatar'),photo=localStorage.getItem('uplyncio_buyer_photo')||'';
  if(av)av.innerHTML=photo?'<img alt="Profile photo" src="'+photo+'">':esc(initials(name,email));
  var vb=$('uplSettVerified');if(vb)vb.textContent=pct===100?'✓ Profile complete':'Profile '+pct+'% complete';
- var lc=json('uplyncio_login_country',{}),cb=$('uplSettCountry');if(cb)cb.textContent=lc.name?('🌍 Login country: '+lc.name+' ('+lc.code+')'):'🌍 Login country: will track on next login';
+ /* Login country is tracked privately for admin only; never shown to the client. */
 }
 function enhance(){
  var page=$('settingsPage');if(!page||$('uplSettHero')){refreshHero();return}
  var hero=document.createElement('section');hero.id='uplSettHero';hero.className='upl-sett-hero';
- hero.innerHTML='<div class="upl-sett-hero-main"><div class="upl-sett-avatar" id="uplSettAvatar">B</div><div class="upl-sett-id"><div class="upl-sett-eyebrow">Buyer Account Settings</div><div class="upl-sett-name" id="uplSettName">Buyer Account</div><div class="upl-sett-email" id="uplSettEmail"></div><div class="upl-sett-badges"><span class="upl-sett-badge" id="uplSettVerified">Profile</span><span class="upl-sett-badge">Secure buyer account</span><span class="upl-sett-badge">Invoice & order alerts</span><span class="upl-sett-badge" id="uplSettCountry">Login country: detecting…</span></div></div><button type="button" class="upl-sett-photo" id="uplSettPhotoBtn">Change photo</button><input type="file" id="uplSettPhoto" accept="image/*" hidden></div>'+
+ hero.innerHTML='<div class="upl-sett-hero-main"><div class="upl-sett-avatar" id="uplSettAvatar">B</div><div class="upl-sett-id"><div class="upl-sett-eyebrow">Buyer Account Settings</div><div class="upl-sett-name" id="uplSettName">Buyer Account</div><div class="upl-sett-email" id="uplSettEmail"></div><div class="upl-sett-badges"><span class="upl-sett-badge" id="uplSettVerified">Profile</span><span class="upl-sett-badge">Secure buyer account</span><span class="upl-sett-badge">Invoice & order alerts</span></div></div><button type="button" class="upl-sett-photo" id="uplSettPhotoBtn">Change photo</button><input type="file" id="uplSettPhoto" accept="image/*" hidden></div>'+
  '<div class="upl-sett-grid"><div class="upl-sett-stat"><span>Available balance</span><b id="uplSettBalance">$0.00</b><span>Ready for orders</span></div><div class="upl-sett-stat"><span>Total orders</span><b id="uplSettOrders">0</b><span id="uplSettRunning">0 running</span></div><div class="upl-sett-stat"><span>Profile completion</span><b id="uplSettPct">0%</b><div class="upl-sett-progress"><i id="uplSettBar"></i></div></div><div class="upl-sett-stat"><span>Account protection</span><b id="uplSettSecurity">Standard</b><span id="uplSettSecuritySub">Enable 2FA in Activity</span></div></div>'+
  '<div class="upl-sett-actions"><button type="button" class="primary" id="uplSettAddFunds">+ Add Funds</button><button type="button" class="ghost" id="uplSettMyOrders">My Orders</button><button type="button" class="ghost" id="uplSettBalanceBtn">Balance & Invoices</button><span id="uplSettSaveState">All changes saved</span></div>';
  var bc=page.querySelector('.bc');if(bc&&bc.nextSibling)page.insertBefore(hero,bc.nextSibling);else page.insertBefore(hero,page.firstChild);
@@ -10795,12 +10795,8 @@ function render(){
   btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
   sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800;font-size:12.5px">● Not connected</span><span style="color:#64748b;font-size:12px"> · Connect for one-tap Google sign-in</span>';
  }
- var badge=$('uplGoogleHeroBadge');
- var badges=document.querySelector('.upl-sett-badges');
- if(badges&&!badge){badge=document.createElement('span');badge.id='uplGoogleHeroBadge';badge.className='upl-sett-badge';badges.appendChild(badge)}
- if(badge){badge.textContent=state.connected?'✓ Google connected':'Google not connected';
-  badge.style.background=state.connected?'#16a34a':'rgba(255,255,255,.13)';
-  badge.style.borderColor=state.connected?'#22c55e':'rgba(255,255,255,.22)';badge.style.color='#fff'}
+ /* No Google badge in the settings hero; status stays in Link Accounts only. */
+ var badge=$('uplGoogleHeroBadge');if(badge)badge.remove();
 }
 async function check(){
  var loc=localState();
