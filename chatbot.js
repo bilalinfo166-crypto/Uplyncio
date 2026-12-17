@@ -13,7 +13,7 @@
     '#ace-launcher.ace-dragging{cursor:grabbing;transition:none!important}',
     '#ace-help-pill{display:flex;align-items:center;background:rgba(255,255,255,.97);border:1px solid rgba(6,42,58,.18);border-radius:999px;box-shadow:0 8px 28px rgba(6,42,58,.28),0 0 0 2px rgba(255,255,255,.65);padding:3px 5px 3px 12px;min-height:38px;box-sizing:border-box}',
     '#ace-help-main{appearance:none;-webkit-appearance:none;background:transparent;border:none;cursor:pointer;color:#073b4c;font:700 13px/1 "Plus Jakarta Sans",Arial,sans-serif;padding:5px 5px 5px 0;white-space:nowrap}',
-    '#ace-help-close{appearance:none;-webkit-appearance:none;background:transparent;border:none;cursor:pointer;color:#073b4c;font:400 18px/1 Arial,sans-serif;width:24px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}',
+    '#ace-help-close{appearance:none;-webkit-appearance:none;background:transparent;border:none;cursor:pointer;color:#073b4c;font:400 18px/1 Arial,sans-serif;width:24px;height:24px;min-width:24px!important;min-height:24px!important;aspect-ratio:1/1;flex:0 0 auto;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}',
     '#ace-help-close:hover{background:rgba(6,42,58,.08)}',
     '#ace-btn{position:relative;appearance:none;-webkit-appearance:none;width:60px;height:60px;flex:0 0 60px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:none;box-shadow:0 10px 28px rgba(29,78,216,.42);cursor:pointer;color:#fff;padding:0;margin:0;display:flex;align-items:center;justify-content:center;transition:transform .18s ease,box-shadow .18s ease}',
     '#ace-btn:hover{transform:scale(1.06)}#ace-icon{display:flex;align-items:center;justify-content:center;line-height:0}#ace-icon svg{width:31px;height:31px;display:block}',
@@ -24,7 +24,7 @@
     '#ace-head{background:linear-gradient(135deg,#0a2a44,#0b7c86);padding:15px 18px;display:flex;align-items:center;gap:12px}',
     '#ace-av{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}',
     '#ace-head{color:#fff!important}#ace-info{flex:1}#ace-info h4{color:#ffffff!important;font-size:15px;font-weight:700;margin:0 0 2px}#ace-info p{color:rgba(255,255,255,.92)!important;font-size:11.5px;margin:0}',
-    '.ace-hbtn{background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;width:32px;height:32px;border-radius:8px;font-size:15px}',
+    '.ace-hbtn{background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;width:32px;height:32px;min-width:32px!important;min-height:32px!important;aspect-ratio:1/1;flex:0 0 auto;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px}',
     '#ace-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f0f4fa}',
     '.ace-row{display:flex;gap:8px;align-items:flex-end;max-width:90%}',
     '.ace-row.bot{align-self:flex-start}.ace-row.user{align-self:flex-end;flex-direction:row-reverse}',
@@ -51,7 +51,7 @@
     '.ace-csend:disabled{opacity:.55;cursor:wait}',
     '.ace-ccancel{background:#fff;border:1.5px solid #d1d9e6;color:#374151;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}',
     '.ace-cerr{color:#dc2626;font-size:12px;font-weight:600;display:none}',
-    '@media(max-width:480px){#ace-box{right:12px!important;bottom:84px!important;height:min(680px,calc(100dvh - 100px))}#ace-launcher{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important;gap:8px}#ace-help-pill{min-height:34px;padding:2px 4px 2px 10px}#ace-help-main{font-size:12px;padding-right:4px}#ace-help-close{width:22px;height:24px;font-size:16px}#ace-btn{width:54px;height:54px;flex-basis:54px}#ace-icon svg{width:28px;height:28px}}'
+    '@media(max-width:480px){#ace-box{right:12px!important;bottom:84px!important;height:min(680px,calc(100dvh - 100px))}#ace-launcher{bottom:calc(16px + env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important;gap:8px}#ace-help-pill{min-height:34px;padding:2px 4px 2px 10px}#ace-help-main{font-size:12px;padding-right:4px}#ace-help-close{width:24px;height:24px;min-width:24px!important;min-height:24px!important;font-size:16px}#ace-btn{width:54px;height:54px;flex-basis:54px}#ace-icon svg{width:28px;height:28px}}'
   ].join('\n');
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.52 1.46 4.75 3.74 6.17-.12 1.02-.52 2.35-1.24 3.33 1.9-.18 3.62-.92 4.83-1.83.83.22 1.72.33 2.67.33 5.52 0 10-3.58 10-8S17.52 3 12 3Z" fill="#fff"/><circle cx="8" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="12" cy="11" r="1.35" fill="#1d4ed8"/><circle cx="16" cy="11" r="1.35" fill="#1d4ed8"/></svg>';
