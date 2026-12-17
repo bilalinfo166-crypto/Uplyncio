@@ -111,7 +111,13 @@ function _sbSitesReq(path,opts){
  if(method==='GET'){
   var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
   var qs=['select='+_cols];
-  if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(q.get('publisher_id')){
+   var _pid=q.get('publisher_id');
+   /* Team account: dashboard local uid 'uplyncio_team_official' hai lekin
+      uploaded sites asal UUID par hain — dono ids cover karo (18 Dec 2026) */
+   if(_pid==='uplyncio_team_official')qs.push('publisher_id=in.(uplyncio_team_official,ae12d527-68b2-495a-9d7e-c2b52db58b59)');
+   else qs.push('publisher_id=eq.'+encodeURIComponent(_pid));
+  }
   if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
   var st=q.get('status');
   if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
@@ -128,7 +134,11 @@ function _sbSitesReq(path,opts){
  if(method==='DELETE'){
   var dq=[];
   if(q.get('domain'))dq.push('domain=eq.'+encodeURIComponent(q.get('domain')));
-  if(q.get('publisher_id'))dq.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
+  if(q.get('publisher_id')){
+   var _dpid=q.get('publisher_id');
+   if(_dpid==='uplyncio_team_official')dq.push('publisher_id=in.(uplyncio_team_official,ae12d527-68b2-495a-9d7e-c2b52db58b59)');
+   else dq.push('publisher_id=eq.'+encodeURIComponent(_dpid));
+  }
   if(!dq.length)return Promise.resolve(_sbResp({success:false,error:'domain/publisher required'},false));
   headers['Prefer']='return=representation';
   return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+dq.join('&'),{method:'DELETE',headers:headers})
@@ -144,7 +154,7 @@ function _sbSitesReq(path,opts){
    rows=body.sites;
   } else if(body.domain||body.url){ rows=[body]; }
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
-  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o.domain=_uplDomainKey(o.domain||o.url);return o;}).filter(function(o){return o.domain;});
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(o.publisher_id==='uplyncio_team_official')o.publisher_id='ae12d527-68b2-495a-9d7e-c2b52db58b59';o.domain=_uplDomainKey(o.domain||o.url);return o;}).filter(function(o){return o.domain;});
   var _rowSeen={};rows=rows.filter(function(o){var k=String(o.publisher_id||'')+'|'+o.domain;if(_rowSeen[k])return false;_rowSeen[k]=1;return true;});
   var _fakeRows=rows.filter(function(o){return _uplFakeDomainReason(o.domain||o.url);});
   rows=rows.filter(function(o){return !_uplFakeDomainReason(o.domain||o.url);});
@@ -9879,6 +9889,6 @@ setTimeout(check,700);
 </script>
 
 <script src="/password-security.js?v=20261217-code-server504"></script>
-<script src="/live-counts.js?v=20261218-livecounts" defer></script>
+<script src="/live-counts.js?v=20261218-teamids" defer></script>
 </body>
 </html>
