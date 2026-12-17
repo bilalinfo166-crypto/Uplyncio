@@ -1268,11 +1268,11 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <label class="fl">Paste Your Article * <span style="color:#94a3b8;font-weight:400">(or add the article file link below)</span></label>
 <div class="upl-editor-wrap" id="articleEditorWrap">
 <div class="upl-editor-tools" role="toolbar" aria-label="Article formatting">
-<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('h2')" title="Make selected line a heading"><strong>H2</strong> Heading</button>
-<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('h3')" title="Make selected line a sub-heading"><strong>H3</strong></button>
-<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('bold')" title="Bold selected text"><strong>B</strong> Bold</button>
-<button type="button" onmousedown="event.preventDefault()" onclick="addArticleLink()" title="Add a link to selected text">🔗 Add Link</button>
-<button type="button" onclick="document.getElementById('oArticleImage').click()" title="Upload an image into the article">🖼 Upload Image</button>
+<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('h2')" title="Heading (H2)" aria-label="Heading H2"><strong>H2</strong></button>
+<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('h3')" title="Sub-heading (H3)" aria-label="Sub-heading H3"><strong>H3</strong></button>
+<button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('bold')" title="Bold" aria-label="Bold"><strong>B</strong></button>
+<button type="button" onmousedown="event.preventDefault()" onclick="addArticleLink()" title="Add link to selected text" aria-label="Add link">🔗<span>Link</span></button>
+<button type="button" onclick="document.getElementById('oArticleImage').click()" title="Upload image" aria-label="Upload image">🖼<span>Image</span></button>
 <input type="file" id="oArticleImage" accept="image/*" multiple style="display:none" onchange="uploadArticleImages(this)">
 </div>
 <div class="upl-article-editor" id="oArticleEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste your full article here" data-placeholder="Paste your full article here. Select text and use Heading, Bold or Add Link above — or upload an image into the article."></div>
@@ -2440,19 +2440,130 @@ if(kind==='bold') document.execCommand('bold',false,null);
 else document.execCommand('formatBlock',false,kind);
 syncArticleEditor();
 }
+var _uplSavedLinkRange=null;
+function _uplEnsureLinkPopup(){
+var pop=document.getElementById('uplLinkPopup');
+if(pop) return pop;
+pop=document.createElement('div');
+pop.id='uplLinkPopup';
+pop.className='upl-link-pop-bg';
+pop.style.display='none';
+pop.innerHTML='<div class="upl-link-pop" role="dialog" aria-modal="true" aria-labelledby="uplLinkPopTitle">'
++'<div class="upl-link-pop-head"><div><div class="upl-link-pop-title" id="uplLinkPopTitle">🔗 Add Link</div>'
++'<div class="upl-link-pop-sub">Add the URL this anchor text should link to</div></div>'
++'<button type="button" class="upl-link-pop-x" id="uplLinkPopX" aria-label="Close">✕</button></div>'
++'<label class="upl-link-pop-lbl" for="uplLinkAnchorBox">Selected anchor text</label>'
++'<div class="upl-link-anchor-box" id="uplLinkAnchorBox"></div>'
++'<label class="upl-link-pop-lbl" for="uplLinkUrlInput">Link URL</label>'
++'<input class="upl-link-url-input" id="uplLinkUrlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/page" aria-label="Link URL">'
++'<div class="upl-link-pop-error" id="uplLinkPopError" role="alert" style="display:none"></div>'
++'<div class="upl-link-pop-btns"><button type="button" class="upl-link-cancel" id="uplLinkCancelBtn">Cancel</button>'
++'<button type="button" class="upl-link-add" id="uplLinkAddBtn">Add Link</button></div></div>';
+document.body.appendChild(pop);
+pop.addEventListener('mousedown',function(e){ if(e.target===pop) closeArticleLinkPopup(); });
+document.getElementById('uplLinkPopX').addEventListener('click',closeArticleLinkPopup);
+document.getElementById('uplLinkCancelBtn').addEventListener('click',closeArticleLinkPopup);
+document.getElementById('uplLinkAddBtn').addEventListener('click',confirmArticleLink);
+var input=document.getElementById('uplLinkUrlInput');
+input.addEventListener('keydown',function(e){
+if(e.key==='Enter'){ e.preventDefault(); confirmArticleLink(); }
+if(e.key==='Escape'){ e.preventDefault(); closeArticleLinkPopup(); }
+});
+input.addEventListener('input',function(){
+input.classList.remove('upl-link-invalid');
+var err=document.getElementById('uplLinkPopError'); if(err) err.style.display='none';
+});
+return pop;
+}
+function _uplLinkPopError(msg){
+var err=document.getElementById('uplLinkPopError');
+if(err){ err.textContent=msg?('❌ '+msg):''; err.style.display=msg?'block':'none'; }
+}
+function closeArticleLinkPopup(){
+var pop=document.getElementById('uplLinkPopup');
+if(pop) pop.style.display='none';
+var ed=document.getElementById('oArticleEditor');
+if(ed){
+ed.focus();
+if(_uplSavedLinkRange){
+try{ var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(_uplSavedLinkRange); }catch(e){}
+}
+}
+}
 function addArticleLink(){
 var ed=document.getElementById('oArticleEditor'); if(!ed) return;
+var sel=window.getSelection();
+var selected='', range=null;
+if(sel&&sel.rangeCount){
+var r=sel.getRangeAt(0);
+if(ed.contains(r.commonAncestorContainer)&&!r.collapsed){
+selected=sel.toString().trim();
+if(selected) range=r.cloneRange();
+}
+}
+_uplSavedLinkRange=range;
+var pop=_uplEnsureLinkPopup();
+var anchorBox=document.getElementById('uplLinkAnchorBox');
+var input=document.getElementById('uplLinkUrlInput');
+var addBtn=document.getElementById('uplLinkAddBtn');
+anchorBox.textContent=selected||'No text selected';
+anchorBox.classList.toggle('upl-link-anchor-empty',!selected);
+input.value='';
+input.classList.remove('upl-link-invalid');
+addBtn.disabled=!selected;
+_uplLinkPopError(selected?'':'Please select the anchor text in your article first, then click Add Link.');
+pop.style.display='flex';
+if(selected) setTimeout(function(){ input.focus(); },30);
+}
+function confirmArticleLink(){
+var ed=document.getElementById('oArticleEditor'); if(!ed) return;
+var input=document.getElementById('uplLinkUrlInput');
+var norm=_uplNormUrl(input?input.value:'');
+if(!_uplSavedLinkRange){
+_uplLinkPopError('Please select the anchor text in your article first, then click Add Link.');
+return;
+}
+if(!norm){
+if(input){ input.classList.add('upl-link-invalid'); input.focus(); }
+_uplLinkPopError('Please enter a valid link, starting with https://');
+return;
+}
+_uplLinkPopError('');
+_uplShowError('articleError','');
+var pop=document.getElementById('uplLinkPopup');
+if(pop) pop.style.display='none';
 ed.focus();
 var sel=window.getSelection();
-var selected=sel?sel.toString().trim():'';
-var url=prompt('Paste the link URL'+(selected?(' for “'+selected+'”'):'')+':','https://');
-if(url===null) return;
-var norm=_uplNormUrl(url);
-if(!norm){ _uplShowError('articleError','Please enter a valid link starting with https://'); return; }
-_uplShowError('articleError','');
-ed.focus();
-if(selected) document.execCommand('createLink',false,norm);
-else document.execCommand('insertHTML',false,'<a href="'+norm+'" target="_blank" rel="noopener">'+norm+'</a> ');
+sel.removeAllRanges();
+sel.addRange(_uplSavedLinkRange);
+var anchorText=sel.toString().trim();
+var node=sel.anchorNode, existing=null;
+while(node&&node!==ed){ if(node.nodeType===1&&node.tagName==='A'){ existing=node; break; } node=node.parentNode; }
+var linkEl=null;
+if(existing){
+existing.setAttribute('href',norm);
+linkEl=existing;
+}else{
+document.execCommand('createLink',false,norm);
+var links=ed.querySelectorAll('a');
+for(var i=0;i<links.length;i++){
+if(links[i].getAttribute('href')===norm&&links[i].textContent.trim()===anchorText){ linkEl=links[i]; }
+}
+}
+if(linkEl){
+linkEl.setAttribute('target','_blank');
+linkEl.setAttribute('rel','noopener');
+linkEl.style.color='#2563eb';
+linkEl.style.textDecoration='underline';
+try{
+var after=document.createRange();
+after.setStartAfter(linkEl);
+after.collapse(true);
+sel.removeAllRanges();
+sel.addRange(after);
+}catch(e){}
+}
+_uplSavedLinkRange=null;
 syncArticleEditor();
 }
 function _uplRenderImageList(){
@@ -8820,8 +8931,9 @@ setTimeout(reveal,1200);
 #orderModal .upl-editor-wrap{border:1.5px solid #dbe4f2;border-radius:14px;overflow:hidden;background:#fff}
 #orderModal .upl-editor-wrap:focus-within{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}
 #orderModal .upl-editor-wrap.upl-invalid-wrap{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.16)}
-#orderModal .upl-editor-tools{display:flex;flex-wrap:wrap;gap:7px;padding:9px;background:linear-gradient(120deg,#eff6ff,#ecfdf5);border-bottom:1px solid #dbe7fb}
-#orderModal .upl-editor-tools button{border:1.5px solid #c7d8f5;background:#fff;color:#123a8f;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;min-height:38px}
+#orderModal .upl-editor-tools{display:flex;flex-wrap:wrap;gap:5px;padding:7px;background:linear-gradient(120deg,#eff6ff,#ecfdf5);border-bottom:1px solid #dbe7fb}
+#orderModal .upl-editor-tools button{border:1.5px solid #c7d8f5;background:#fff;color:#123a8f;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;min-height:34px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
+#orderModal .upl-editor-tools button span{font-size:11px;font-weight:800}
 #orderModal .upl-editor-tools button:hover{border-color:#4f7cff;background:#eff6ff}
 #orderModal .upl-article-editor{min-height:190px;max-height:420px;overflow-y:auto;padding:14px 15px;font-size:14px;line-height:1.75;color:#1e293b;outline:none;overflow-wrap:anywhere}
 #orderModal .upl-article-editor:empty::before{content:attr(data-placeholder);color:#94a3b8;pointer-events:none}
@@ -8829,6 +8941,27 @@ setTimeout(reveal,1200);
 #orderModal .upl-article-editor h3{font-size:17px;line-height:1.35;margin:12px 0 7px;color:#123a8f}
 #orderModal .upl-article-editor p{margin:0 0 10px}
 #orderModal .upl-article-editor a{color:#2563eb;text-decoration:underline}
+.upl-link-pop-bg{position:fixed;inset:0;z-index:1400;background:rgba(8,15,35,.55);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+.upl-link-pop{background:#fff;width:min(420px,100%);border-radius:18px;box-shadow:0 24px 70px rgba(8,15,35,.35);padding:20px;animation:popupSlide .22s ease;font-family:'Plus Jakarta Sans',sans-serif}
+.upl-link-pop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.upl-link-pop-title{font-size:17px;font-weight:800;color:#0f2a5c}
+.upl-link-pop-sub{font-size:12px;color:#64748b;font-weight:600;margin-top:2px}
+.upl-link-pop-x{width:32px;height:32px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;color:#64748b;font-size:14px;flex-shrink:0}
+.upl-link-pop-x:hover{background:#fef2f2;color:#ef4444}
+.upl-link-pop-lbl{display:block;font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+.upl-link-anchor-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:11px;padding:11px 13px;font-size:14px;font-weight:700;color:#2563eb;margin-bottom:13px;overflow-wrap:anywhere;max-height:90px;overflow-y:auto}
+.upl-link-anchor-box.upl-link-anchor-empty{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.upl-link-url-input{width:100%;box-sizing:border-box;border:1.5px solid #dbe4f2;border-radius:11px;padding:11px 13px;font-size:14px;color:#1a202c;outline:none;font-family:inherit;background:#fbfdff}
+.upl-link-url-input:focus{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14);background:#fff}
+.upl-link-url-input.upl-link-invalid{border-color:#ef4444;background:#fef2f2;box-shadow:0 0 0 3px rgba(239,68,68,.16)}
+.upl-link-pop-error{margin-top:10px;background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;line-height:1.5}
+.upl-link-pop-btns{display:flex;gap:10px;margin-top:16px}
+.upl-link-cancel{flex:0 0 auto;padding:12px 18px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;color:#475569;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;min-height:46px}
+.upl-link-cancel:hover{border-color:#cbd5e1;background:#f8faff}
+.upl-link-add{flex:1;padding:12px 18px;border-radius:12px;border:none;background:linear-gradient(120deg,#4f7cff,#00b386);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;min-height:46px;box-shadow:0 8px 20px rgba(79,124,255,.28)}
+.upl-link-add:hover{filter:brightness(1.06)}
+.upl-link-add:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+@media(max-width:640px){.upl-link-pop{padding:17px;border-radius:16px}.upl-link-url-input{font-size:16px;min-height:48px}.upl-link-anchor-box{font-size:15px}}
 #orderModal .upl-article-editor img{max-width:100%;height:auto;border-radius:12px;margin:8px 0;display:block}
 #orderModal .upl-image-list{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px}
 #orderModal .upl-image-list:not(:empty){padding:10px;border-top:1px solid #eef2f7}
@@ -8841,7 +8974,7 @@ setTimeout(reveal,1200);
  #orderModal .upl-anchor-pair .upl-link-input{grid-column:2/3}
  #orderModal .upl-anchor-pair .upl-pair-remove,#orderModal .upl-anchor-pair .upl-pair-spacer{grid-row:1/3;grid-column:3}
  #orderModal .upl-article-editor{font-size:16px;min-height:180px}
- #orderModal .upl-editor-tools button{flex:1 1 auto;padding:9px 8px}
+ #orderModal .upl-editor-tools button{flex:0 0 auto;padding:6px 10px;min-height:40px;min-width:42px}
 }
 </style>
 </body>
