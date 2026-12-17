@@ -8635,7 +8635,7 @@ box.innerHTML='<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);pa
 el.appendChild(box);document.body.appendChild(el);
 document.getElementById('bvCloseX').addEventListener('click',function(){el.remove();});
 document.getElementById('bvClose2').addEventListener('click',function(){el.remove();});
-document.getElementById('bvPayNow').addEventListener('click',function(){el.remove();if(typeof showPaymentComingSoon==='function')showPaymentComingSoon();else alert('Payment coming soon!');});
+document.getElementById('bvPayNow').addEventListener('click',function(){window._payComingSoonFromVerify=true;el.remove();if(typeof showPaymentComingSoon==='function')showPaymentComingSoon();else alert('Payment coming soon!');});
 }
 </script>
 <style id="upl-mobile">
@@ -10495,6 +10495,9 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
 .upl-popup-back-btn.upl-popup-back-abs{position:absolute;top:14px;left:14px;z-index:6}
 .upl-popup-back-btn.upl-popup-back-compact{width:34px!important;padding:0!important;font-size:16px!important}
 .upl-popup-head-with-back{gap:10px!important}
+#payComingSoonModal>div>div:first-child{padding:16px 18px!important;gap:10px!important}
+#payComingSoonModal>div>div:first-child>div{min-width:0}
+@media(max-width:640px){#payComingSoonModal>div{max-width:94vw!important}#payComingSoonModal>div>div:first-child{padding:14px 14px!important;gap:8px!important}#payComingSoonModal .upl-popup-back-btn{padding:0 9px!important}}
 @media(max-width:640px){.upl-popup-back-btn{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important}.upl-popup-back-btn.upl-popup-back-compact{width:34px!important;padding:0!important}}
 </style>
 <script id="upl-popup-back-js-2026-12-17">
@@ -10519,7 +10522,7 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
     roleModal:{close:'closeRoleModal',absolute:true},
     signupStep2Modal:{close:'closeSignupStep2',absolute:true},
     usdtPayModal:{remove:true,header:':scope > div > div:first-child',prev:'addFundsModal'},
-    payComingSoonModal:{close:'closePayComingSoon',remove:true,absolute:true,prev:'paymentModal'},
+    payComingSoonModal:{close:'closePayComingSoon',remove:true,header:':scope > div > div:first-child',dark:true,prev:'paymentModal'},
     uplLinkPopup:{close:'closeArticleLinkPopup',header:'.upl-link-pop-head',prev:'orderModal'}
   };
   var prevMap={}, wasVisible={}, visibleOrder=[], lastClosed=null;
@@ -10553,6 +10556,7 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
     lastClosed={id:id,time:Date.now()};
   }
   window.uplPopupBack=function(id){
+    if(id==='payComingSoonModal'&&window._payComingSoonFromVerify){window._payComingSoonFromVerify=false;closeCurrent(id);if(typeof showBuyerVerifyPopup==='function')showBuyerVerifyPopup();return;}
     var cfg=CFG[id]||{};
     var prev=prevMap[id]||cfg.prev||null;
     closeCurrent(id);
