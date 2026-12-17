@@ -2343,7 +2343,7 @@ pend.promise=UplOrderId.next().then(function(id){ if(window._pendingOrder===pend
 function openModal(idx, type){
 if(!requireBuyerLogin()) return;
 try{
-selectedSite=filteredSites[idx];
+selectedSite=(idx&&typeof idx==='object')?idx:filteredSites[idx];
 if(!selectedSite) return;
 // Safe fallbacks for publisher-added sites
 selectedSite.da = selectedSite.da || 0;
@@ -11025,6 +11025,29 @@ setTimeout(check,700);
 })();
 </script>
 
+
+<script id="upl-saved-buy-post-2026-12-17">
+(function(){
+ function pending(){try{var p=JSON.parse(sessionStorage.getItem('uplyncio_pending_buy')||'null');if(!p||!p.url||Date.now()-p.ts>10*60*1000){sessionStorage.removeItem('uplyncio_pending_buy');return null;}return p;}catch(e){return null;}}
+ function norm(u){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');}
+ var p=pending();if(!p)return;
+ var loginAsked=false,tries=0;
+ var timer=setInterval(function(){
+  p=pending();if(!p||++tries>2400){clearInterval(timer);return;}
+  if(typeof isBuyerSignedIn==='function'&&!isBuyerSignedIn()){if(!loginAsked){loginAsked=true;if(typeof requireBuyerLogin==='function')requireBuyerLogin();}return;}
+  var pools=[];try{if(typeof _allSites!=='undefined')pools.push(_allSites);}catch(e){}try{if(typeof filteredSites!=='undefined')pools.push(filteredSites);}catch(e){}
+  var matches=[];pools.forEach(function(pool){(pool||[]).forEach(function(s){if(s&&norm(s.url)===norm(p.url)&&matches.indexOf(s)<0)matches.push(s);});});
+  var site=null;
+  if(matches.length){var wantPrice=parseFloat((p.site&&(p.site.gP||p.site.price))||0);site=matches.slice().sort(function(a,b){return Math.abs((a.gP||a.price||0)-wantPrice)-Math.abs((b.gP||b.price||0)-wantPrice);})[0];}
+  /* Database slow ho tab bhi exact saved site se popup khul jaye, buyer home par atke nahi. */
+  if(!site&&tries<8)return;
+  if(!site)site=p.site||{url:p.url};
+  clearInterval(timer);try{sessionStorage.removeItem('uplyncio_pending_buy');}catch(e){}
+  try{if(location.hash==='#buy-post')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(typeof openModal==='function')openModal(site,p.type==='li'?'li':'article');
+ },250);
+})();
+</script>
 <script src="/password-security.js?v=20261217-password-verify"></script>
 </body>
 </html>
