@@ -134,7 +134,7 @@
     } catch (e) {
       if (timer) clearTimeout(timer);
       if (e && e.name === 'AbortError') {
-        var te = new Error('❌ Server is taking too long. The code may still arrive — check your inbox and spam. You can resend after 1 minute.');
+        var te = new Error('❌ Server is overloaded and the code was not sent. Please resend after 1 minute.');
         te.code = 'timeout';
         throw te;
       }
@@ -435,7 +435,7 @@
     }
     state.lastEmailSentAt = Date.now();
     setBusy(true, 'uplPwSendEmail', 'Sending code…');
-    status('uplPwEmailStatus', 'Sending 6-digit code…', '');
+    status('uplPwEmailStatus', 'Sending 6-digit code… please wait, do not close this popup.', '');
     try {
       var res;
       if (window.UplyncioAuth && typeof UplyncioAuth.recover === 'function') {
@@ -444,7 +444,7 @@
       } else {
         var r = await authFetch('recover?redirect_to=' +
           encodeURIComponent('https://uplyncio.com' + location.pathname),
-          { method: 'POST', body: { email: state.email } }, KEY);
+          { method: 'POST', body: { email: state.email }, timeoutMs: 90000 }, KEY);
         if (!r.ok) throw new Error(errText(r.data, 'Could not send code.'));
       }
       state.emailSent = true;
@@ -453,7 +453,7 @@
       var input = $('uplPwEmailCode');
       if (input) { input.value = ''; input.focus(); }
     } catch (e) {
-      if (e && (e.code === 'timeout' || /taking too long/i.test(e.message || ''))) state.emailSent = true;
+      state.emailSent = false; /* timeout/504 = code not sent, resend must work */
       status('uplPwEmailStatus', e.message || '❌ Could not send code. Please try again.', 'err');
     } finally {
       setBusy(false, 'uplPwSendEmail', '', 'Resend verification code');
@@ -483,7 +483,7 @@
         refresh = res.refresh_token || '';
       } else {
         var r = await authFetch('verify', {
-          method: 'POST', body: { type: 'recovery', email: state.email, token: code }
+          method: 'POST', timeoutMs: 90000, body: { type: 'recovery', email: state.email, token: code }
         }, KEY);
         if (!r.ok || !r.data.access_token) {
           throw new Error(errText(r.data, 'Wrong or expired code. Please try again.'));
