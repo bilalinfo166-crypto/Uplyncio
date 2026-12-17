@@ -1261,10 +1261,6 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 </div>
 <div id="publishOnlyFields">
 <div class="fg">
-<label class="fl">Article Title *</label>
-<input class="fi2" type="text" id="oTitlePublish" placeholder="e.g. 10 Best SEO Strategies for 2025" aria-label="e.g. 10 Best SEO Strategies for 2025">
-</div>
-<div class="fg">
 <label class="fl">Paste Your Article * <span style="color:#94a3b8;font-weight:400">(or add the article file link below)</span></label>
 <div class="upl-editor-wrap" id="articleEditorWrap">
 <div class="upl-editor-tools" role="toolbar" aria-label="Article formatting">
@@ -1293,8 +1289,9 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 </div>
 <div id="writePublishFields" style="display:none">
 <div class="fg">
-<label class="fl">Article Title *</label>
-<input class="fi2" type="text" id="oTitle" placeholder="e.g. 10 Best SEO Strategies for 2025" aria-label="e.g. 10 Best SEO Strategies for 2025">
+<label class="fl">Suggested Article Title <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+<input class="fi2" type="text" id="oTitle" placeholder="Suggest a title if you like — optional" aria-label="Suggested article title (optional)">
+<div style="font-size:11px;color:#94a3b8;margin-top:4px">Leave blank if you want the writer to choose the title.</div>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
 <div class="fg">
@@ -2294,7 +2291,7 @@ document.getElementById('mPubPerf').innerHTML=
 '</div>';
 document.getElementById('mTotal').textContent='$'+selectedPrice;
 _uplUpdateAnchorLimitNote();
-['oKeywords','oInstructions','oTitle','oTitlePublish','oArticleContent','oArticleFileLink','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+['oKeywords','oInstructions','oTitle','oArticleContent','oArticleFileLink','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
 document.getElementById('orderModal').classList.add('open');
 document.body.style.overflow='hidden';
 setTimeout(initPlacementPrices, 100);
@@ -2770,8 +2767,6 @@ if(!firstBad) firstBad=document.getElementById('oArticleEditor');
 if(errors.indexOf(articleLimitMsg)<0) errors.push(articleLimitMsg);
 _uplShowError('articleError',articleLimitMsg);
 }
-var titleEl=document.getElementById(_placementType==='write'?'oTitle':'oTitlePublish');
-if(titleEl&&!titleEl.value.trim()) bad(titleEl,'Article title is required.');
 if(_placementType!=='write'){
 var art=getArticleData(), fileEl=document.getElementById('oArticleFileLink');
 var rawFile=fileEl?fileEl.value.trim():'';
@@ -5090,10 +5085,10 @@ var oNote = document.getElementById('oInstructions');
 var _pairs = getAnchorPairs().filter(function(pr){return pr.anchor&&_uplNormUrl(pr.link);}).map(function(pr){return {anchor:pr.anchor,link:_uplNormUrl(pr.link)};});
 var _art = getArticleData();
 var articleContent = _art.text;
-var _titleEl = document.getElementById(_placementType==='write'?'oTitle':'oTitlePublish');
+var _titleEl = _placementType==='write' ? document.getElementById('oTitle') : null;
 var _reqParts = [];
 if(oNote&&oNote.value.trim()) _reqParts.push(oNote.value.trim());
-if(_titleEl&&_titleEl.value.trim()) _reqParts.push('Article title: '+_titleEl.value.trim());
+if(_titleEl&&_titleEl.value.trim()) _reqParts.push('Suggested article title: '+_titleEl.value.trim());
 if(_pairs.length) _reqParts.push('Anchor texts & links:\n'+_pairs.map(function(pr,i){return (i+1)+'. '+pr.anchor+' → '+pr.link;}).join('\n'));
 if(_art.fileLink) _reqParts.push('Article file link: '+_art.fileLink);
 if(_art.images.length) _reqParts.push('Article images uploaded: '+_art.images.length+' (included in the article)');
