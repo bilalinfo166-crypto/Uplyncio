@@ -2562,7 +2562,7 @@ if(child.nodeType!==1){ child.remove(); changed=true; continue; }
 if(child.tagName==='BR'){ child.remove(); changed=true; continue; }
 if(child.tagName==='IMG') break;
 var hasImg=!!child.querySelector('img');
-var hasText=!!String(child.textContent||'').replace(/[\s\u00a0\u200b\ufeff]/g,'');
+var hasText=!!String(child.textContent||'').replace(/[\s\u00a0\u200b\ufeff×]/g,'');
 if(!hasText&&!hasImg){ child.remove(); changed=true; continue; }
 if(_uplTrimNodeStart(child)) changed=true;
 break;
@@ -2594,7 +2594,7 @@ sel.removeAllRanges(); sel.addRange(range);
 }
 function syncArticleEditor(){
 var ed=document.getElementById('oArticleEditor'), ta=document.getElementById('oArticleContent');
-if(ed) _uplTrimEditorStart(ed);
+if(ed){ _uplCleanupOrphanImageWraps(ed); _uplTrimEditorStart(ed); }
 var text='';
 if(ed){ var _xBtns=Array.prototype.slice.call(ed.querySelectorAll('.upl-img-remove')); _xBtns.forEach(function(b){ b.style.display='none'; }); text=ed.innerText.replace(/ /g,' ').trim(); _xBtns.forEach(function(b){ b.style.display=''; }); }
 if(ta) ta.value=text;
@@ -2677,6 +2677,27 @@ function _uplImgSize(img){
 var sz=img?parseInt(img.getAttribute('data-upl-size')||'',10):100;
 return (sz>=10&&sz<=100)?sz:100;
 }
+function _uplCleanupOrphanImageWraps(ed){
+ed=ed||document.getElementById('oArticleEditor'); if(!ed) return;
+ed.querySelectorAll('.upl-img-wrap').forEach(function(w){
+if(!w.querySelector('img')){
+var holder=w.parentNode; w.remove();
+if(holder&&holder.tagName==='P'&&!holder.querySelector('img')&&!(holder.textContent||'').replace(/×/g,'').trim()) holder.remove();
+}
+});
+ed.querySelectorAll('.upl-img-remove').forEach(function(b){
+var w=b.closest?b.closest('.upl-img-wrap'):null;
+if(!w||!w.querySelector('img')) b.remove();
+});
+}
+function removeArticleImageWrap(wrap){
+if(!wrap) return;
+var img=wrap.querySelector('img');
+if(img){ removeArticleImageElement(img); return; }
+var holder=wrap.parentNode; wrap.remove();
+if(holder&&holder.tagName==='P'&&!holder.querySelector('img')&&!(holder.textContent||'').replace(/×/g,'').trim()) holder.remove();
+_uplCleanupOrphanImageWraps(); syncArticleEditor();
+}
 function removeArticleImageElement(img){
 if(!img) return;
 var id=img.getAttribute('data-upl-img');
@@ -2686,6 +2707,7 @@ if(_uplSelectedArticleImg===img) clearArticleImageSelection();
 (wrap||img).remove();
 if(holder&&holder.tagName==='P'&&!holder.querySelector('img')&&!(holder.textContent||'').trim()) holder.remove();
 if(id){ _orderArticleImages=_orderArticleImages.filter(function(im){return im.id!==id;}); _uplRenderImageList(); }
+_uplCleanupOrphanImageWraps();
 syncArticleEditor();
 }
 function _uplDecorateArticleImage(img){
@@ -2710,13 +2732,13 @@ btn.textContent='×';
 btn.title='Remove image';
 btn.setAttribute('aria-label','Remove image');
 btn.addEventListener('mousedown',function(e){ e.preventDefault(); e.stopPropagation(); });
-btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); removeArticleImageElement(img); });
+btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); var w=btn.closest?btn.closest('.upl-img-wrap'):null; if(w) removeArticleImageWrap(w); else removeArticleImageElement(img); });
 wrap.appendChild(btn);
 return wrap;
 }
 function _uplDecorateArticleImages(root){
 var ed=root||document.getElementById('oArticleEditor');
-if(ed) ed.querySelectorAll('img').forEach(function(img){ _uplDecorateArticleImage(img); });
+if(ed){ _uplCleanupOrphanImageWraps(ed); ed.querySelectorAll('img').forEach(function(img){ _uplDecorateArticleImage(img); }); }
 }
 function selectArticleImage(img){
 if(img) _uplDecorateArticleImage(img);
@@ -2745,6 +2767,18 @@ selectArticleImage(img);
 syncArticleEditor();
 }
 function stepArticleImageSize(delta){ if(_uplSelectedArticleImg) setArticleImageSize(_uplImgSize(_uplSelectedArticleImg)+delta); }
+document.addEventListener('mousedown',function(e){
+var btn=e.target&&e.target.closest?e.target.closest('#oArticleEditor .upl-img-remove'):null;
+if(btn){ e.preventDefault(); e.stopPropagation(); }
+},true);
+document.addEventListener('click',function(e){
+var btn=e.target&&e.target.closest?e.target.closest('#oArticleEditor .upl-img-remove'):null;
+if(!btn) return;
+e.preventDefault(); e.stopPropagation();
+var wrap=btn.closest?btn.closest('.upl-img-wrap'):null;
+if(wrap) removeArticleImageWrap(wrap);
+else { btn.remove(); _uplCleanupOrphanImageWraps(); syncArticleEditor(); }
+},true);
 document.addEventListener('click',function(e){
 var wrap=e.target.closest?e.target.closest('.upl-heading-wrap'):null;
 if(!wrap) closeHeadingMenu();
