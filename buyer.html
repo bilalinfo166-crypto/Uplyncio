@@ -5708,8 +5708,8 @@ var old = document.getElementById('payComingSoonModal');
 if(old) old.remove();
 var el = document.createElement('div');
 el.id = 'payComingSoonModal';
-el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)';
-el.innerHTML = '<div style="background:#fff;border-radius:20px;width:420px;max-width:92vw;padding:0;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.3)">'
+el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px;box-sizing:border-box';
+el.innerHTML = '<div style="background:#fff;border-radius:18px;width:480px;max-width:100%;max-height:90vh;padding:0;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)">'
   +'<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:22px 26px;display:flex;align-items:center;justify-content:space-between">'
     +'<div style="display:flex;align-items:center;gap:12px"><span style="font-size:24px">💳</span>'
       +'<div><div style="font-family:Manrope,sans-serif;font-size:17px;font-weight:800;color:#fff">Payment System</div>'
@@ -10485,7 +10485,7 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
 .upl-popup-head-with-back{gap:10px!important}
 #payComingSoonModal>div>div:first-child{padding:16px 18px!important;gap:10px!important}
 #payComingSoonModal>div>div:first-child>div{min-width:0}
-@media(max-width:640px){#payComingSoonModal>div{max-width:94vw!important}#payComingSoonModal>div>div:first-child{padding:14px 14px!important;gap:8px!important}#payComingSoonModal .upl-popup-back-btn{padding:0 9px!important}}
+@media(max-width:640px){#payComingSoonModal>div{max-width:100%!important}#payComingSoonModal>div>div:first-child{padding:14px 14px!important;gap:8px!important}#payComingSoonModal .upl-popup-back-btn{padding:0 9px!important}}
 @media(max-width:640px){.upl-popup-back-btn{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important}.upl-popup-back-btn.upl-popup-back-compact{width:34px!important;padding:0!important}}
 </style>
 <script id="upl-popup-back-js-2026-12-17">
