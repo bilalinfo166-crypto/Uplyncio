@@ -2517,10 +2517,10 @@ var missing=[];
 Object.keys(counts).forEach(function(k){ for(var i=0;i<counts[k];i++) missing.push(byKey[k]); });
 if(!missing.length&&!extra.length) return {ok:true,missing:[],extra:[],message:''};
 var where=(source==='doc')?'doc':'article';
-var msg='Anchor/link mismatch in your '+where+'. Your '+where+' must contain exactly the same anchor text and link added above.';
-if(missing.length) msg+=' Missing or different: '+_uplFormatAnchorLinks(missing)+'.';
-if(extra.length) msg+=' Extra or different in the '+where+': '+_uplFormatAnchorLinks(extra)+'.';
-msg+=' Please fix the '+where+' or the anchor/link above, then try again.';
+var msg;
+if(missing.length&&extra.length) msg='Anchor/link mismatch: the link in your '+where+' is different. Make the anchor and link exactly the same as above.';
+else if(missing.length) msg='Anchor/link mismatch: it is missing in your '+where+'. Add the same anchor and link as above.';
+else msg='Anchor/link mismatch: your '+where+' has a different or extra link. Remove it, or make it match above.';
 return {ok:false,missing:missing,extra:extra,message:msg};
 }
 function _uplUpdateAnchorLimitNote(){
@@ -3203,19 +3203,18 @@ _uplRenderDocStatus();
 }
 function _uplDocStatusHtml(){
 var allowed=_uplAllowedLinks(), n=_docCheck.links.length;
-if(_docCheck.status==='checking') return {cls:'upl-doc-checking',html:'⏳ Reading your doc and checking its links &amp; anchors…'};
+if(_docCheck.status==='checking') return {cls:'upl-doc-checking',html:'⏳ Checking your doc links…'};
 if(_docCheck.status==='error') return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(_docCheck.error||'We could not read this doc.')};
 if(_docCheck.status==='done'){
-var list=_docCheck.links.length?('<div class="upl-doc-link-list">'+_docCheck.links.map(function(l,i){return '<div>'+(i+1)+'. <strong>'+escapeHtml(l.anchor||l.link)+'</strong> → '+escapeHtml(l.link)+'</div>';}).join('')+'</div>'):'';
-if(allowed!==null&&n>allowed) return {cls:'upl-doc-bad',html:'❌ Doc checked — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found. '+escapeHtml(_uplLinkLimitMessage(allowed,n))+list};
+if(allowed!==null&&n>allowed) return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(_uplLinkLimitMessage(allowed,n))};
 if(_placementType!=='write'){
 var expectedPairs=_uplCompleteAnchorPairs();
-if(!expectedPairs) return {cls:'upl-doc-checking',html:'Doc checked — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found. Add the <strong>same anchor text and link above</strong> exactly as in the doc, then proceed.'+list};
+if(!expectedPairs) return {cls:'upl-doc-checking',html:'Doc checked: <strong>'+n+' '+_uplLinkWord(n)+'</strong> found. Add the same anchor/link above.'};
 var match=_uplAnchorLinkMatch(expectedPairs,_docCheck.links,'doc');
-if(!match.ok) return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(match.message)+list};
-return {cls:'upl-doc-ok',html:'✅ Doc checked &amp; approved — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found'+(allowed!==null?(', publisher allows '+allowed):'')+', and they match the anchor/link added above.'+list};
+if(!match.ok) return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(match.message)};
+return {cls:'upl-doc-ok',html:'✅ Doc approved: <strong>'+n+' '+_uplLinkWord(n)+'</strong> found and matched.'};
 }
-return {cls:'upl-doc-ok',html:'✅ Doc checked &amp; approved — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found'+(allowed!==null?(', publisher allows '+allowed):'')+'.'+list};
+return {cls:'upl-doc-ok',html:'✅ Doc approved: <strong>'+n+' '+_uplLinkWord(n)+'</strong> found.'};
 }
 return null;
 }
@@ -3296,7 +3295,7 @@ return null;
 }
 async function _uplParseDocx(buf){
 var docBuf=await _uplUnzipEntry(buf,'word/document.xml');
-if(!docBuf) throw new Error('This DOCX file could not be read. Please upload a valid .docx article file.');
+if(!docBuf) throw new Error('This DOCX could not be read. Upload a valid .docx file.');
 var relBuf=await _uplUnzipEntry(buf,'word/_rels/document.xml.rels');
 var rels={};
 if(relBuf){
@@ -3335,7 +3334,7 @@ return {text:text,links:links,html:_uplDocHtmlFromText(text,links)};
 async function _uplParseDocBuffer(name,buf){
 var lower=String(name||'').toLowerCase();
 if(/\.docx$/.test(lower)) return await _uplParseDocx(buf);
-if(/\.doc$/.test(lower)) throw new Error('Old .doc files cannot be read here. Please save the article as .docx and upload it again.');
+if(/\.doc$/.test(lower)) throw new Error('Old .doc files cannot be read. Save it as .docx and upload again.');
 var text=new TextDecoder('utf-8').decode(buf);
 if(/\.(html|htm)$/.test(lower)){
 var parsed=_uplDocLinksFromHtml(text);
@@ -3353,7 +3352,7 @@ var parsed=await _uplParseDocBuffer(file.name,await file.arrayBuffer());
 if(!parsed.text) throw new Error('No article text was found in this doc. Please upload the full article doc.');
 _docCheck.status='done'; _docCheck.links=parsed.links; _docCheck.text=parsed.text; _docCheck.html=parsed.html; _docCheck.error='';
 }catch(e){
-_docCheck.status='error'; _docCheck.error=(e&&e.message&&!/notzip|nodecompress|badmethod/.test(e.message))?e.message:'We could not read this doc. Please upload a valid DOCX, TXT, MD or HTML article file.';
+_docCheck.status='error'; _docCheck.error=(e&&e.message&&!/notzip|nodecompress|badmethod/.test(e.message))?e.message:'We could not read this doc. Upload a valid DOCX, TXT, MD or HTML file.';
 }
 _uplRenderDocStatus();
 return _docCheck;
@@ -3394,7 +3393,7 @@ if(!parsed.text) throw new Error('empty');
 _docCheck.status='done'; _docCheck.name=name; _docCheck.links=parsed.links; _docCheck.text=parsed.text; _docCheck.html=parsed.html; _docCheck.error='';
 }catch(e){
 _docCheck.status='error';
-_docCheck.error='We could not read this doc link, so its links cannot be checked. Set Google Docs sharing to “Anyone with the link can view”, or upload the DOCX file above instead.';
+_docCheck.error='We could not read this doc link. Set sharing to “Anyone with the link can view”, or upload the DOCX.';
 }
 _uplRenderDocStatus();
 return _docCheck;
@@ -3495,20 +3494,17 @@ if(checked.status!=='done'){
 var badEl=rawFile?fileEl:document.getElementById('uplDocDrop');
 if(badEl&&badEl.classList) badEl.classList.add('upl-invalid-wrap');
 if(!firstBad) firstBad=badEl;
-var msg3=checked.error||'We could not read this doc. Please upload a valid DOCX article file.';
+var msg3=checked.error||'We could not read this doc. Upload a valid DOCX file.';
 if(errors.indexOf(msg3)<0) errors.push(msg3);
-_uplShowError('articleError',msg3);
 } else if(allowedLinks!==null&&checked.links.length>allowedLinks){
 var docLimitMsg=_uplLinkLimitMessage(allowedLinks,checked.links.length);
 if(errors.indexOf(docLimitMsg)<0) errors.push(docLimitMsg);
-_uplShowError('articleError',docLimitMsg);
 if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElementById('uplDocDrop');
 } else {
 var expectedDocPairs=(complete.length&&complete.length===attemptedLinks)?complete:null;
 var docMatch=expectedDocPairs?_uplAnchorLinkMatch(expectedDocPairs,checked.links,'doc'):null;
 if(docMatch&&!docMatch.ok){
 if(errors.indexOf(docMatch.message)<0) errors.push(docMatch.message);
-_uplShowError('articleError',docMatch.message);
 if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElementById('uplDocDrop');
 }
 }
@@ -3516,7 +3512,8 @@ if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElem
 }
 }
 if(errors.length){
-_uplShowError('orderFormError',errors[0]);
+var _shown=['articleError','anchorError','uplDocStatus'].some(function(id){var el=document.getElementById(id);return el&&el.style.display!=='none'&&(el.textContent||'').indexOf(errors[0])>=0;});
+_uplShowError('orderFormError',_shown?'':errors[0]);
 if(firstBad){ try{firstBad.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){} setTimeout(function(){try{firstBad.focus({preventScroll:true});}catch(e){}},250); }
 return null;
 }
