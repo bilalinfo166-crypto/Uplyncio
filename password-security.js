@@ -15,7 +15,10 @@
   var MASK = '••••••••';
 
   var state = {
-    purpose: 'password', /* password | setup2fa | disable2fa */
+    purpose: 'password', /* password | email | setup2fa | disable2fa */
+    nextAfterVerify: '',
+    lastEmailSentAt: 0,
+    resendTimer: null,
     step: 'choose',
     email: '',
     factor: null,
@@ -326,8 +329,9 @@
     if (state.busy) return;
     if (state.step === 'choose' || state.step === 'success') { closeModal(); return; }
     cleanupSecrets();
+    state.nextAfterVerify = '';
     discardUnverifiedFactor();
-    if (state.purpose === 'password') renderChoose();
+    if (state.purpose === 'password' || state.purpose === 'email') renderChoose();
     else closeModal();
   }
 
@@ -335,20 +339,22 @@
   function authStatusText() {
     if (!state.factorChecked) return 'Checking authenticator status…';
     if (state.factor) return 'Enabled — enter the 6-digit code from your authenticator app.';
-    if (state.factorError === 'session') return 'Sign-in session required. Email code can still be used.';
+    if (state.factorError === 'session') return 'Tap to set up — first verify by email code, then scan the QR code.';
     if (state.factorError) return 'Could not check status. Tap to retry or set up.';
     return 'Not set up yet — tap to set up Google Authenticator / Authy.';
   }
   function renderChoose() {
     state.step = 'choose';
     setHead('Verify your account', state.email || 'Password security');
+    var isEmail = state.purpose === 'email';
     $('uplPwBody').innerHTML =
-      '<div class="upl-pw-note">🔒 Your password stays hidden as <b>••••••••</b>. ' +
-      'For security, the current password cannot be displayed. Verify your identity first, ' +
-      'then you can set and save a new password.</div>' +
+      '<div class="upl-pw-note">🔒 ' + (isEmail ?
+        'Verify your identity first, then you can change your account email.' :
+        'Your password stays hidden as <b>••••••••</b>. For security, the current password ' +
+        'cannot be displayed. Verify your identity first, then you can set and save a new password.') + '</div>' +
       '<button type="button" class="upl-pw-method" id="uplPwChooseEmail">' +
         '<span class="upl-pw-ico">✉️</span><span><b>Email verification code</b>' +
-        '<span>Send a 6-digit code to ' + esc(state.email || 'your account email') + '.</span></span></button>' +
+        '<span>Tap and a 6-digit code will be sent instantly to ' + esc(state.email || 'your account email') + '.</span></span></button>' +
       '<button type="button" class="upl-pw-method" id="uplPwChooseAuth">' +
         '<span class="upl-pw-ico">📱</span><span><b>Authenticator app</b>' +
         '<span id="uplPwAuthStatus">' + esc(authStatusText()) + '</span></span></button>' +
@@ -364,25 +370,50 @@
     state.step = 'email';
     setHead('Email verification', state.email || 'Password security');
     $('uplPwBody').innerHTML =
-      '<div class="upl-pw-note">We will send a <b>6-digit code</b> to <b>' +
-      esc(state.email || 'your account email') + '</b>. Enter that code here to unlock password change.</div>' +
-      '<button type="button" class="upl-pw-btn" id="uplPwSendEmail">Send verification code</button>' +
+      '<div class="upl-pw-note">📩 Sending a <b>6-digit code</b> to <b>' +
+      esc(state.email || 'your account email') + '</b> now. Paste the code here — it will verify automatically.</div>' +
       '<label class="upl-pw-label" for="uplPwEmailCode">6-digit code</label>' +
       '<input class="upl-pw-input upl-pw-code" id="uplPwEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
       '<button type="button" class="upl-pw-btn" id="uplPwVerifyEmail">Verify code →</button>' +
+      '<button type="button" class="upl-pw-btn secondary" id="uplPwSendEmail">Resend verification code</button>' +
       '<div class="upl-pw-status" id="uplPwEmailStatus"></div>';
     $('uplPwSendEmail').onclick = sendEmailCode;
     $('uplPwVerifyEmail').onclick = verifyEmailCode;
     $('uplPwEmailCode').addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '').slice(0, 6);
       status('uplPwEmailStatus', '', '');
+      if (this.value.length === 6) setTimeout(verifyEmailCode, 250);
     });
+    /* Code lazmi: email option select karte hi code khud bhej do */
+    setTimeout(function () { if (state.step === 'email') sendEmailCode(); }, 60);
     $('uplPwEmailCode').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') verifyEmailCode();
     });
   }
+  function resendCooldownLeft() {
+    return Math.max(0, 30 - Math.floor((Date.now() - state.lastEmailSentAt) / 1000));
+  }
+  function startResendCooldown() {
+    if (state.resendTimer) clearInterval(state.resendTimer);
+    var tick = function () {
+      var btn = $('uplPwSendEmail');
+      if (!btn) { clearInterval(state.resendTimer); return; }
+      var left = resendCooldownLeft();
+      btn.disabled = left > 0;
+      btn.textContent = left > 0 ? 'Resend code in ' + left + 's' : 'Resend verification code';
+      if (left <= 0) clearInterval(state.resendTimer);
+    };
+    tick();
+    state.resendTimer = setInterval(tick, 1000);
+  }
   async function sendEmailCode() {
     if (state.busy) return;
+    if (state.emailSent && resendCooldownLeft() > 0) {
+      status('uplPwEmailStatus',
+        '✅ Code already sent to ' + state.email + '. Check inbox and spam, then paste the newest code.', 'ok');
+      startResendCooldown();
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email)) {
       status('uplPwEmailStatus', '❌ Account email was not found. Please sign in again.', 'err');
       return;
@@ -401,6 +432,7 @@
         if (!r.ok) throw new Error(errText(r.data, 'Could not send code.'));
       }
       state.emailSent = true;
+      state.lastEmailSentAt = Date.now();
       status('uplPwEmailStatus',
         '✅ Code sent to ' + state.email + '. Check inbox and spam, then enter the newest code.', 'ok');
       var input = $('uplPwEmailCode');
@@ -408,7 +440,8 @@
     } catch (e) {
       status('uplPwEmailStatus', e.message || '❌ Could not send code. Please try again.', 'err');
     } finally {
-      setBusy(false, 'uplPwSendEmail', '', state.emailSent ? 'Resend verification code' : 'Send verification code');
+      setBusy(false, 'uplPwSendEmail', '', 'Resend verification code');
+      if (state.emailSent) startResendCooldown();
     }
   }
   async function verifyEmailCode() {
@@ -446,7 +479,17 @@
         token: token, refresh: refresh, method: 'email code',
         expires: Date.now() + 10 * 60 * 1000
       };
-      renderNewPassword();
+      storeSession(token, refresh);
+      state.factorChecked = false;
+      if (state.nextAfterVerify === 'authenticator') {
+        state.nextAfterVerify = '';
+        await syncFactorStatus(true);
+        renderAuthenticator();
+      } else if (state.purpose === 'email') {
+        renderNewEmail();
+      } else {
+        renderNewPassword();
+      }
     } catch (e) {
       status('uplPwEmailStatus', e.message || '❌ Wrong or expired code. Please try again.', 'err');
     } finally {
@@ -465,12 +508,15 @@
     if (state.step !== 'authenticator') return;
     if (state.factorError === 'session' || !findToken()) {
       $('uplPwBody').innerHTML =
-        '<div class="upl-pw-note amber">⚠️ Your sign-in session was not found, so authenticator ' +
-        'verification cannot be checked. Please sign in again, or use the email verification code.</div>' +
-        (state.purpose === 'password' ?
-          '<button type="button" class="upl-pw-btn" id="uplPwUseEmail">Use email code instead</button>' : '') +
+        '<div class="upl-pw-note">📱 To turn on the authenticator, first verify by email code. ' +
+        'Tap below — a 6-digit code will be sent instantly to <b>' + esc(state.email || 'your account email') +
+        '</b>. After verification, the QR code to set up Google Authenticator / Authy will open here.</div>' +
+        '<button type="button" class="upl-pw-btn" id="uplPwUseEmail">Send email code & continue →</button>' +
         '<div class="upl-pw-status" id="uplPwAuthMsg"></div>';
-      if ($('uplPwUseEmail')) $('uplPwUseEmail').onclick = renderEmail;
+      $('uplPwUseEmail').onclick = function () {
+        state.nextAfterVerify = 'authenticator';
+        renderEmail();
+      };
       return;
     }
     if (state.factor) {
@@ -492,7 +538,7 @@
       (state.factorError && state.factorError !== 'session' ?
         '<div class="upl-pw-note amber">' + esc(state.factorError) + '</div>' : '') +
       '<button type="button" class="upl-pw-btn" id="uplPwSetupAuth">Set up authenticator</button>' +
-      (state.purpose === 'password' ?
+      (state.purpose === 'password' || state.purpose === 'email' ?
         '<button type="button" class="upl-pw-btn secondary" id="uplPwUseEmail">Use email code instead</button>' : '') +
       '<div class="upl-pw-status" id="uplPwAuthMsg"></div>';
     $('uplPwSetupAuth').onclick = setupAuthenticator;
@@ -504,6 +550,7 @@
     input.addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '').slice(0, 6);
       status('uplPwAuthMsg', '', '');
+      if (this.value.length === 6) setTimeout(fn, 250);
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') fn(); });
     setTimeout(function () { input.focus(); }, 80);
@@ -608,7 +655,8 @@
         method: 'authenticator',
         expires: Date.now() + 10 * 60 * 1000
       };
-      renderNewPassword();
+      if (state.purpose === 'email') renderNewEmail();
+      else renderNewPassword();
     } catch (e) {
       status('uplPwAuthMsg', e.message || '❌ Wrong authenticator code. Please try again.', 'err');
     } finally {
@@ -618,6 +666,64 @@
     }
   }
 
+  function renderNewEmail() {
+    state.step = 'new-email';
+    setHead('Change account email', 'Verified by ' + (state.verified ? state.verified.method : 'verification'));
+    $('uplPwBody').innerHTML =
+      '<div class="upl-pw-note green">✅ Identity verified. Current email: <b>' + esc(state.email) + '</b></div>' +
+      '<label class="upl-pw-label" for="uplPwNewEmail">New email address</label>' +
+      '<input class="upl-pw-input" id="uplPwNewEmail" type="email" autocomplete="email" placeholder="new@email.com" style="padding-right:14px">' +
+      '<button type="button" class="upl-pw-btn" id="uplPwSaveEmail">Save new email</button>' +
+      '<div class="upl-pw-status" id="uplPwSaveEmailStatus"></div>';
+    $('uplPwSaveEmail').onclick = saveNewEmail;
+    $('uplPwNewEmail').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') saveNewEmail();
+    });
+    setTimeout(function () { if ($('uplPwNewEmail')) $('uplPwNewEmail').focus(); }, 80);
+  }
+  async function saveNewEmail() {
+    if (state.busy) return;
+    if (!state.verified || Date.now() > state.verified.expires) {
+      cleanupSecrets(); renderChoose();
+      status('uplPwChooseStatus', '❌ Verification expired. Please verify again.', 'err');
+      return;
+    }
+    var next = String((($('uplPwNewEmail') || {}).value || '')).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
+      status('uplPwSaveEmailStatus', '❌ Please enter a valid new email address.', 'err');
+      return;
+    }
+    if (next === state.email) {
+      status('uplPwSaveEmailStatus', '❌ This is already your account email.', 'err');
+      return;
+    }
+    setBusy(true, 'uplPwSaveEmail', 'Saving email…');
+    status('uplPwSaveEmailStatus', 'Saving your new email…', '');
+    try {
+      var res = await authFetch('user', {
+        method: 'PUT', body: { email: next }
+      }, state.verified.token);
+      if (!res.ok) throw new Error(errText(res.data, 'Email could not be changed. Please verify again.'));
+      var confirmed = String((res.data && res.data.email) || '').toLowerCase() === next;
+      if (confirmed) {
+        state.email = next;
+        var el = $('settEmail'); if (el) el.value = next;
+        try {
+          var u = localUser(); u.email = next;
+          localStorage.setItem('uplyncio_user', JSON.stringify(u));
+        } catch (e) {}
+      }
+      cleanupSecrets();
+      renderSuccess(confirmed ? 'Email changed' : 'Confirm your new email',
+        confirmed ? 'Your account email is now ' + next + '.' :
+          'A confirmation link has been sent to ' + next + '. Open that email and click the link to finish the change. Until then, ' + state.email + ' stays active.');
+      toast('✅ Email change saved!', '#16a34a');
+    } catch (e) {
+      status('uplPwSaveEmailStatus', e.message || '❌ Email could not be changed. Please try again.', 'err');
+    } finally {
+      setBusy(false, 'uplPwSaveEmail', '', 'Save new email');
+    }
+  }
   function passwordChecks(p) {
     return [
       ['At least 8 characters', p.length >= 8],
@@ -726,15 +832,32 @@
     state.purpose = purpose || 'password';
     state.email = accountEmail();
     cleanupSecrets();
+    state.nextAfterVerify = '';
     var m = ensureModal();
     m.style.display = 'flex';
     document.body.style.overflow = 'hidden';
-    if (state.purpose === 'password') renderChoose();
+    if (state.purpose === 'password' || state.purpose === 'email') renderChoose();
     else renderAuthenticator();
   }
 
   /* ---------- settings field lock ---------- */
   function lockField() {
+    var mail = $('settEmail');
+    if (mail) {
+      mail.readOnly = true;
+      mail.title = 'Verify your account to change your email';
+      var mwrap = mail.parentElement;
+      var mbtn = mwrap ? mwrap.querySelector('button') : null;
+      if (mbtn) mbtn.innerHTML = '✏️';
+      if (mbtn && !mbtn.__uplPwBound) {
+        mbtn.__uplPwBound = true;
+        mbtn.type = 'button';
+        mbtn.title = 'Verify account to change email';
+        mbtn.setAttribute('aria-label', 'Verify account to change email');
+        mbtn.removeAttribute('onclick');
+        mbtn.onclick = function (e) { e.preventDefault(); openModal('email'); };
+      }
+    }
     var pass = $('settPass');
     if (!pass) return;
     pass.readOnly = true;
@@ -795,12 +918,14 @@
   var previousEditField = window.editField;
   window.editField = function (id) {
     if (id === 'settPass') { openModal('password'); return; }
+    if (id === 'settEmail') { openModal('email'); return; }
     if (typeof previousEditField === 'function') {
       return previousEditField.apply(this, arguments);
     }
   };
   window.openChangePassword = function () { openModal('password'); };
   window.openPasswordSecurity = function () { openModal('password'); };
+  window.openChangeEmail = function () { openModal('email'); };
 
   /* Replace the old /api/2fa setup with real Supabase authenticator MFA. */
   window.open2FASetup = function () { openModal('setup2fa'); };
