@@ -4986,8 +4986,8 @@ var old2 = document.getElementById('payComingSoonModal');
 if(old2) old2.remove();
 var el = document.createElement('div');
 el.id = 'payComingSoonModal';
-el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)';
-el.innerHTML = '<div style="background:#fff;border-radius:20px;width:420px;max-width:92vw;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.3)">'
+el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px;box-sizing:border-box';
+el.innerHTML = '<div style="background:#fff;border-radius:18px;width:480px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)">'
 +'<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
 +'<button type="button" aria-label="Back to previous step" onclick="closePayComingSoon();if(window._payComingSoonFromVerify){window._payComingSoonFromVerify=false;openBuyVerifiedModal();}" style="flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">← Back</button>'
 +'<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1"><span style="font-size:22px">💳</span>'
