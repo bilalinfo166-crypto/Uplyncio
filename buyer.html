@@ -2377,7 +2377,7 @@ function uplFlagHtml(country,w){
   if(!code||key==='global'||key==='worldwide'||key==='—'||key==='-') return '<span title="'+raw.replace(/"/g,'&quot;')+'" aria-label="'+raw.replace(/"/g,'&quot;')+'" style="font-size:18px;line-height:1">🌐</span>';
   var width=w||36, height=Math.round(width*2/3);
   var name=raw.replace(/"/g,'&quot;');
-  return '<img src="https://flagcdn.com/w80/'+code+'.png" srcset="https://flagcdn.com/w80/'+code+'.png 1x, https://flagcdn.com/w160/'+code+'.png 2x" width="'+width+'" height="'+height+'" alt="'+name+' flag" title="'+name+'" loading="lazy" decoding="async" style="display:inline-block;width:'+width+'px;height:'+height+'px;object-fit:cover;border-radius:4px;border:1px solid rgba(15,23,42,.14);box-shadow:0 1px 3px rgba(15,23,42,.16);vertical-align:middle;flex-shrink:0">';
+  return '<img src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/'+code+'.svg" data-fb="https://flagcdn.com/w80/'+code+'.png" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\'}else{this.style.display=\'none\'}" width="'+width+'" height="'+height+'" alt="" aria-label="'+name+'" title="'+name+'" loading="lazy" decoding="async" style="display:inline-block;width:'+width+'px;height:'+height+'px;object-fit:cover;border-radius:4px;border:1px solid rgba(15,23,42,.14);box-shadow:0 1px 3px rgba(15,23,42,.16);vertical-align:middle;flex-shrink:0">';
 }
 function ringHtml(pct){
 var r=11, c=2*Math.PI*r, off=c-(pct/100)*c;
@@ -2431,7 +2431,7 @@ var stats='<div class="card-stats">'
 +'<div class="st" title="Estimated monthly organic traffic from Ahrefs"><div class="st-v"><span class="a-dot">a</span>'+fmtExact(s.traffic)+'</div><div class="st-l">Monthly Traffic<span class="st-sub">Ahrefs estimate</span></div></div>'
 +'<div class="st" title="Ranked organic keywords (Ahrefs)"><div class="st-v">'+(s.keywords>0?fmtExact(s.keywords):'\u2014')+'</div><div class="st-l">Ranked Keywords<span class="st-sub">Organic keywords</span></div></div>'
 +'<div class="st" title="Turnaround time for delivery"><div class="st-v amber">'+tatText(s)+'</div><div class="st-l">Turnaround Time<span class="st-sub">TAT</span></div></div>'
-+'<div class="st" title="'+(s.country?escapeHtml(s.country)+' — audience location':'Primary country / audience location')+'"><div class="st-v">'+(s.country?cFlag:'\u2014')+'</div><div class="st-l">Country<span class="st-sub">Audience location</span></div></div>'
++'<div class="st" title="'+(s.country?escapeHtml(s.country)+' — audience location':'Primary country / audience location')+'"><div class="st-v">'+(s.country?cFlag:'\u2014')+'</div></div>'
 +'</div>'
 +'<div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 16px;background:#fff;border-top:1px solid #f8faff;font-size:11px;color:#64748b">'
 +(s.keywords>0?'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+fmtExact(s.keywords)+'</strong></span>':'')
