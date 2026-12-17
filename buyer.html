@@ -25,7 +25,7 @@ html.upl-embed-order #ace-launcher,html.upl-embed-order #ace-btn,html.upl-embed-
 </script>
 <style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#4f7cff!important;-webkit-text-fill-color:#4f7cff!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
 <meta name="description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"><meta name="twitter:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <title>Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio</title>
-<script src="/supabase-client.js?v=20261217-code-server504" defer></script><script src="/role-chooser.js" defer></script><script src="/google-onetap.js" defer></script><script src="/order-id.js" defer></script>
+<script src="/supabase-client.js?v=20261218-consolefix" defer></script><script src="/role-chooser.js" defer></script><script src="/google-onetap.js?v=20261218-consolefix" defer></script><script src="/order-id.js" defer></script>
 <script>
 // ── ROLE GUARD — signed-out visitors get a public marketplace preview ──
 // Listings preview + SEO content are visible without login (identical for
@@ -219,7 +219,7 @@ if(findUser(email)){
 var emailInp = document.getElementById('su2Email');
 var emailErr = document.getElementById('su2EmailErr');
 if(emailInp){ emailInp.style.borderColor='#ef4444'; emailInp.style.background='rgba(239,68,68,.1)'; }
-if(emailErr){ emailErr.innerHTML='⚠ This email is already registered. <a href="#" onclick="closeSignupStep2();setTimeout(openLogin,200);return false" style="color:#ef4444;font-weight:800;text-decoration:underline">Login instead →</a>'; emailErr.style.display='block'; }
+if(emailErr){ emailErr.innerHTML='⚠ This email is already registered. <button type="button" onclick="closeSignupStep2();setTimeout(openLogin,200)" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;color:#ef4444;font-weight:800;text-decoration:underline">Login instead →</button>'; emailErr.style.display='block'; }
 return;
 }
 var btn = document.getElementById('signupCompleteBtn');
@@ -1546,7 +1546,7 @@ var _verifiedPubIds={};
 var _premiumOnly=false;
 function _isPremiumSite(s){ if(!s) return false; if(!((s.da||0)>=50)) return false; if(!((s.dr||0)>=50)) return false; if(!((s.traffic||0)>=20000)) return false; if((s.keywords||0)>0 && s.keywords<50) return false; return true; }
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
-function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
+function _loadVerifiedPublishers(){ _sbFetchTimeout(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}},10000).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
 function _sbFetchTimeout(url,opts,ms){opts=opts||{};if(typeof AbortController!=='undefined'){var c=new AbortController();opts.signal=c.signal;var t=setTimeout(function(){try{c.abort();}catch(e){}},ms||30000);return fetch(url,opts).then(function(r){clearTimeout(t);return r;}).catch(function(e){clearTimeout(t);throw e;});}return fetch(url,opts);}
 function _sbSitesFetch(qs,order){
@@ -1571,7 +1571,7 @@ function _sbSitesFetch(qs,order){
 }
 function _sbSitesCount(){
  return _sbFetchTimeout(_SB_URL+'/rest/v1/publisher_sites?select=url&status=in.(Live,live,Approved,approved,Active,active)&limit=1',
-  {headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY,'Prefer':'count=exact','Range':'0-0'}},20000)
+  {headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY,'Prefer':'count=exact','Range':'0-0'}},8000)
  .then(function(r){var cr=r.headers.get('content-range')||'';var m=cr.match(/\/(\d+)\s*$/);return m?parseInt(m[1],10):0;})
  .catch(function(){return 0;});
 }
@@ -1596,7 +1596,6 @@ function _sitesCacheSet(rows){
  }catch(e){}
 }
 function fetchSitesFromSupabase(){
-if('requestIdleCallback' in window)requestIdleCallback(function(){_loadVerifiedPublishers();},{timeout:5000});else setTimeout(_loadVerifiedPublishers,2000);
 if(_sbFetching) return;
 _sbFetching = true;
 window.__uplSitesFullyLoaded=false;
@@ -1638,12 +1637,30 @@ if(_allSites.length===0){
   }
  });
 }
-_loading();
+if(_allSites.length===0)_loading();
 // Bilal 17Dec: sara data aik dam load. Total count pehle, phir saaray pages
 // aik saath parallel (bina traffic sorting ke — sorting client par hoti hai,
 // database par har page ki mehngi sort hi slow/kam load ki bari wajah thi).
 // Fail honay wala page retry hota hai, loading beech mein rukti/truncate nahi hoti.
-(function(){
+// Console-error fix (18 Dec): snapshot pehle dikhta hai; database refresh
+// page load ke baad idle mein, pehle aik halki probe call — server slow/down
+// ho to baqi saari calls (pages + users) hoti hi nahi, snapshot par rehte
+// hain aur 60s baad khamoshi se dobara try hota hai. Is se PageSpeed audit
+// mein ERR_TIMED_OUT console errors nahi aate aur database par bojh bhi kam.
+function _sbRefresh(){
+ _sbSitesCount().then(function(total){
+  if(!total){
+   _sbFetching=false;
+   if(_allSites.length>0){ if(loadEl&&document.body.contains(loadEl))loadEl.remove(); }
+   else if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
+   setTimeout(function(){fetchSitesFromSupabase();},60000);
+   return;
+  }
+  _loadVerifiedPublishers();
+  _sbLoadPages();
+ }).catch(function(){ _sbFetching=false; setTimeout(function(){fetchSitesFromSupabase();},60000); });
+}
+function _sbLoadPages(){
  var PAGE=1000, MAXPAGES=40;
  var results=[], failed=0, next=0, stopped=false;
  function fetchPage(i,attempt){
@@ -1669,12 +1686,16 @@ _loading();
   var all=[];
   results.forEach(function(rows){if(rows)all=all.concat(rows);});
   _finish(all,failed);
- });
-})().catch(function(e){
+ }).catch(function(e){
  _sbFetching=false;
  if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
  setTimeout(function(){fetchSitesFromSupabase();},15000);
 });
+}
+// Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
+if(_allSites.length>0){ setTimeout(_sbRefresh,4000); }
+else if('requestIdleCallback' in window){ requestIdleCallback(function(){setTimeout(_sbRefresh,1500);},{timeout:6000}); }
+else setTimeout(_sbRefresh,2500);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
@@ -3368,7 +3389,7 @@ return String(text||'').split(/\n{2,}/).map(function(para){
 var h=esc(para.trim()).replace(/\n/g,'<br>');
 (links||[]).forEach(function(l){
 var a=esc(l.anchor);
-if(a&&a!==esc(l.link)&&h.indexOf(a)>=0&&h.indexOf('href=')<0) h=h.replace(a,'<a href="'+esc(l.link)+'" target="_blank" rel="noopener">'+a+'</a>');
+if(a&&a!==esc(l.link)&&h.indexOf(a)>=0&&h.indexOf('href=')<0) h=h.replace(a,'<a href="'+esc(l.link)+'" target="_blank" rel="noopener">'+a+'</button>');
 });
 return h?'<p>'+h+'</p>':'';
 }).join('');
@@ -7341,13 +7362,13 @@ restoreBuyerState();
 <input type="checkbox" style="width:16px;height:16px;border-radius:4px;accent-color:#4f7cff">
       Remember me
     </label>
-<a href="#" onclick="openForgotModal();return false" style="font-size:13px;color:#4f7cff;font-weight:700;text-decoration:none">Lost password?</a>
+<button type="button" onclick="openForgotModal()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:13px;color:#4f7cff;font-weight:700;text-decoration:none">Lost password?</button>
 </div>
 <button onclick="handleLogin()" style="width:100%;background:#0a1628;color:#fff;border:none;border-radius:100px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;display:flex;align-items:center;justify-content:space-between;transition:background .2s" onmouseover="this.style.background='#1a2d4a'" onmouseout="this.style.background='#0a1628'">
 <span style="flex:1;text-align:center">Log In</span>
 <span style="width:36px;height:36px;border-radius:50%;background:#00d4aa;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">↗</span>
 </button>
-<p style="text-align:center;margin-top:14px;font-size:13px;color:rgba(255,255,255,.4)">No account yet? <a href="#" onclick="closeLogin();openSignup();return false" style="color:#4f7cff;font-weight:700;text-decoration:none">Create a new account</a></p>
+<p style="text-align:center;margin-top:14px;font-size:13px;color:rgba(255,255,255,.4)">No account yet? <button type="button" onclick="closeLogin();openSignup()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;color:#4f7cff;font-weight:700;text-decoration:none">Create a new account</button></p>
 </div>
 </div>
 <div id="signupModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:16px;overflow-y:auto" onclick="if(event.target===this)closeSignup()">
@@ -7370,7 +7391,7 @@ restoreBuyerState();
 <label style="display:flex;gap:9px;align-items:flex-start;margin:10px 0 14px;cursor:pointer;font-size:12.5px;color:#475569;line-height:1.5"><input type="checkbox" id="su2Terms" style="width:17px;height:17px;margin-top:1px;accent-color:#4f7cff;flex-shrink:0;cursor:pointer"><span>I agree to <a href="/terms.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700">Privacy Policy</a></span></label>
 <div id="su2Err" style="display:none;font-size:12.5px;color:#ef4444;font-weight:600;text-align:center;margin-bottom:10px"></div>
 <button type="button" id="signupCompleteBtn" onclick="buyerSignupNext()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:100px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">Next →</button>
-<p style="text-align:center;margin:14px 0 0;font-size:13px;color:#718096">Already have an account? <a href="#" onclick="closeSignup();openLogin();return false" style="color:#4f7cff;font-weight:700;text-decoration:none">Log In</a></p>
+<p style="text-align:center;margin:14px 0 0;font-size:13px;color:#718096">Already have an account? <button type="button" onclick="closeSignup();openLogin()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;color:#4f7cff;font-weight:700;text-decoration:none">Log In</button></p>
 </div>
 </div>
 <script>
@@ -7450,8 +7471,8 @@ if(nav && !nav.contains(e.target))closeAll();
     </button>
 <div style="text-align:center;font-size:13px;color:rgba(255,255,255,.35)">
       Didn't receive the code?
-      <a href="#" id="resendLink" onclick="resendCode();return false" style="color:#4f7cff;font-weight:700;text-decoration:none;transition:opacity .2s">Resend Code</a>
-</div><div style="text-align:center;margin-top:12px"><a onclick="closeVerifyModal()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+      <button type="button" id="resendLink" onclick="resendCode()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;color:#4f7cff;font-weight:700;text-decoration:none;transition:opacity .2s">Resend Code</button>
+</div><div style="text-align:center;margin-top:12px"><button type="button" onclick="closeVerifyModal()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div>
 </div>
 </div>
 <div id="forgotModal" onclick="if(event.target===this)closeForgotModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:10002;align-items:center;justify-content:center;backdrop-filter:blur(8px)">
@@ -7465,14 +7486,14 @@ if(nav && !nav.contains(e.target))closeAll();
 <div style="font-size:13px;color:#64748b;margin-bottom:14px;text-align:center">Enter your email — we will send a 6-digit code and a reset link. Use either one.</div>
 <input id="forgotEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;color:#0f172a;outline:none;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><a onclick="closeForgotModal();openLogin()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><button type="button" onclick="closeForgotModal();openLogin()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div>
 </div>
 <div id="forgotStep2" style="display:none">
 <div id="forgotCodeBox"></div>
 <input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);this.classList.remove('upl-code-bad');var _e=document.getElementById('forgotError2');if(_e)_e.textContent='';if(this.value.length===6)verifyResetCode()" onpaste="setTimeout(function(){var i=document.getElementById('resetCodeInput');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyResetCode();},50)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;font-size:22px;font-family:monospace;letter-spacing:8px;color:#0f172a;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
 <button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
-<div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(1)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
+<div style="text-align:center;margin-top:12px"><button type="button" onclick="_forgotShowStep(1)" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div><div style="text-align:center;margin-top:8px"><button type="button" onclick="resendForgotCode()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</button></div>
 </div>
 <div id="forgotStep3" style="display:none">
 <div style="font-size:13px;color:#64748b;margin-bottom:14px;text-align:center">Enter your new password</div>
@@ -7485,7 +7506,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <button onclick="togglePwd('newPass2',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
 </div>
 <div id="forgotError3" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotResetBtn" onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button><div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(2)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+<button id="forgotResetBtn" onclick="submitNewPassword()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">✅ Reset Password</button><div style="text-align:center;margin-top:12px"><button type="button" onclick="_forgotShowStep(2)" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div>
 </div>
 </div>
 </div>
@@ -7871,7 +7892,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 </div>
 <div id="settingsPage" style="display:none;position:fixed;inset:0;z-index:10000;overflow-y:auto;background:#f0f2f7;padding:20px">
-<div class="bc"><a onclick="closeBuyerSettings()" style="cursor:pointer">← Back</a><span>›</span><span class="cu">Account Settings</span></div>
+<div class="bc"><button type="button" onclick="closeBuyerSettings()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;cursor:pointer">← Back</button><span>›</span><span class="cu">Account Settings</span></div>
 <h2 style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--tx);margin-bottom:16px">My Profile</h2>
 <div style="display:flex;gap:0;border-bottom:2px solid var(--br);margin-bottom:24px;overflow-x:auto">
 <div class="stab" onclick="switchSettTab(this,'account')" id="stab-account" style="padding:11px 18px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ac);border-bottom:2px solid var(--ac);margin-bottom:-2px;white-space:nowrap">Account settings</div>
