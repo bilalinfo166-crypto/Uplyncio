@@ -192,7 +192,7 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <a class="upl-bh-ghost" style="position:relative" href="#" onclick="showTab('cart');return false">🛒 Cart<span id="navCartCount" data-cart-count style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center;z-index:2"></span></a>
 <a class="upl-bh-ghost" style="position:relative" href="#" onclick="showTab('saved');return false">❤️ Saved<span id="navSavedCount" data-saved-count style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border-radius:100px;font-size:10px;font-weight:700;padding:1px 5px;display:none;min-width:16px;text-align:center;z-index:2"></span></a>
 <div class="upl-bh-bal"><div><span>Balance</span><strong class="green" id="uplBhBalance">$0.00</strong></div><div class="upl-bh-sep"></div><div><span>Reserved</span><strong id="uplBhReserved">$0.00</strong></div></div>
-<button type="button" class="upl-bh-accent" onclick="uplCartGo('addFunds')">+ Add Funds</button>
+<button type="button" class="upl-bh-accent" onclick="openUplEmbeddedAddFunds()">+ Add Funds</button>
 <button type="button" class="upl-bh-bell" aria-label="Notifications" onclick="uplCartGo('orders')">🔔</button>
 <button type="button" class="upl-bh-avatar" id="uplBhAvatar" aria-label="Account settings" onclick="uplCartGo('settings')">A</button>
 </div>
@@ -938,7 +938,7 @@ window.toggleSavedDetails=function(i,ev){if(ev)ev.stopPropagation();var drop=doc
 /* Buyer-home jaisa toggle: pehle click Add, doosra click remove; duplicate nahi, page jump nahi. */
 window.addToCart=function(i,ev){if(ev)ev.stopPropagation();var btn=ev&&ev.currentTarget;withSnap().then(function(){var items=savedItems();if(!items[i])return;var s=enrich(items[i]);var cart=cartItems();var key='cart_'+s.url;var exists=localStorage.getItem(key)==='1'||cart.some(function(c){return c.url===s.url&&c.service==='article';});if(exists){localStorage.removeItem(key);cart=cart.filter(function(c){return !(c.url===s.url&&c.service==='article');});localStorage.setItem('uplyncio_cart_items',JSON.stringify(cart));if(btn){btn.classList.remove('added');btn.innerHTML='🛒 Add to Cart';}toastSaved('Removed from cart');}else{localStorage.setItem(key,'1');cart.push({url:s.url,da:s.da,dr:s.dr,traffic:s.traffic,cats:s.cats,price:parseFloat(s.gP||s.price||0),service:'article',linkType:s.linkType,addedAt:new Date().toISOString()});localStorage.setItem('uplyncio_cart_items',JSON.stringify(cart));if(btn){btn.classList.add('added');btn.innerHTML='✓ Added to Cart';}toastSaved('✅ '+esc(s.url)+' added to cart! <a href="cart.html#cart">View Cart →</a>');}updateSavedCartCount();});};
 /* Exact saved site ka Buy Post/LI popup buyer page par khulega. */
-window.buySaved=function(i,type,ev){if(ev)ev.stopPropagation();withSnap().then(function(){var items=savedItems();if(!items[i])return;var s=enrich(items[i]);try{sessionStorage.setItem('uplyncio_pending_buy',JSON.stringify({url:s.url,type:type==='li'?'li':'article',site:s,ts:Date.now()}));}catch(e){}location.href='buyer.html#buy-post';});};
+window.buySaved=function(i,type,ev){if(ev)ev.stopPropagation();withSnap().then(function(){var items=savedItems();if(!items[i])return;var s=enrich(items[i]);try{sessionStorage.setItem('uplyncio_pending_buy',JSON.stringify({url:s.url,type:type==='li'?'li':'article',site:s,ts:Date.now()}));}catch(e){}window.openUplEmbeddedOrder(s,type==='li'?'li':'article','saved');});};
 window.renderSaved=function(){
  window.updateCartSavedCounts();
  var items=[];try{items=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');}catch(e){}
@@ -1158,7 +1158,7 @@ window.buyCartItem=function(i,ev){
   var cart=items();if(!cart[i])return;
   var s=enrich(cart[i]);
   try{sessionStorage.setItem('uplyncio_pending_buy',JSON.stringify({url:s.url,type:s.service==='li'?'li':'article',site:s,ts:Date.now()}));}catch(e){}
-  location.href='buyer.html#buy-post';
+  window.openUplEmbeddedOrder(s,s.service==='li'?'li':'article','cart');
  });
 };
 var _hiddenChat=[];
@@ -1190,10 +1190,10 @@ window.proceedCheckout=function(){
   var note,actions;
   if(!signedIn){
    note='<div class="ct-co-note low"><strong>Please sign in first</strong>Sign in to your buyer account to complete these orders from your balance.</div>';
-   actions='<button type="button" class="ct-co-secondary" onclick="closeCartCheckout()">← Back to Cart</button><button type="button" class="ct-co-primary" onclick="location.href=\'buyer.html\'">Sign In to Continue</button>';
+   actions='<button type="button" class="ct-co-secondary" onclick="closeCartCheckout()">← Back to Cart</button><button type="button" class="ct-co-primary" onclick="buyCartItem(0,event)">Sign In to Continue</button>';
   }else if(!enough){
    note='<div class="ct-co-note low"><strong>⚠️ Insufficient Balance</strong>You need '+money(short)+' more to complete this cart. Add funds once, then complete each order with its anchor and article details.</div>';
-   actions='<a class="ct-co-secondary" href="mailto:info@uplyncio.com?subject='+encodeURIComponent('Cart checkout help — '+money(total))+'&body='+encodeURIComponent('Hello Uplyncio team,\n\nI need help completing my cart checkout.\nCart total: '+money(total)+'\nAvailable balance: '+money(bal)+'\nSites: '+enriched.map(function(s){return s.url;}).join(', ')+'\n\nThank you.')+'">✉️ Email Support</a><button type="button" class="ct-co-primary" onclick="closeCartCheckout();uplCartGo(\'addFunds\')">+ Add Funds</button>';
+   actions='<a class="ct-co-secondary" href="mailto:info@uplyncio.com?subject='+encodeURIComponent('Cart checkout help — '+money(total))+'&body='+encodeURIComponent('Hello Uplyncio team,\n\nI need help completing my cart checkout.\nCart total: '+money(total)+'\nAvailable balance: '+money(bal)+'\nSites: '+enriched.map(function(s){return s.url;}).join(', ')+'\n\nThank you.')+'">✉️ Email Support</a><button type="button" class="ct-co-primary" onclick="openUplEmbeddedAddFunds(\'cart-checkout\')">+ Add Funds</button>';
   }else{
    note='<div class="ct-co-note ok"><strong>✅ Balance is ready</strong>Complete each site one by one so its anchor, link and article are checked correctly. Start with the first site or choose any Complete button above.</div>';
    actions='<button type="button" class="ct-co-secondary" onclick="closeCartCheckout()">← Back to Cart</button><button type="button" class="ct-co-primary" onclick="buyCartItem(0,event)">Start Checkout →</button>';
@@ -1218,6 +1218,96 @@ document.addEventListener('keydown',function(e){
  if(e.key==='Escape'&&document.getElementById('ctCheckoutModal'))window.closeCartCheckout();
 });
 if(location.hash!=='#saved')window.renderCart();
+})();
+</script>
+
+<style id="upl-cart-saved-embedded-order-css">
+#uplEmbeddedOrder{position:fixed;inset:0;z-index:300000;background:rgba(8,15,35,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#uplEmbeddedOrder iframe{width:100%;height:100%;border:0;background:transparent;display:block}
+#uplEmbeddedLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#123a7a;border-radius:16px;padding:18px 22px;font:800 14px 'Plus Jakarta Sans',Arial,sans-serif;box-shadow:0 22px 60px rgba(15,23,42,.28);display:flex;align-items:center;gap:12px;z-index:2}
+#uplEmbeddedLoading:before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid #dbeafe;border-top-color:#2563eb;animation:uplEmbedSpin .75s linear infinite}
+@keyframes uplEmbedSpin{to{transform:rotate(360deg)}}
+#uplEmbeddedToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,560px);background:#0f2a5c;color:#fff;border-radius:13px;padding:13px 17px;font:700 13.5px/1.45 'Plus Jakarta Sans',Arial,sans-serif;box-shadow:0 18px 45px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.25s;z-index:300001;text-align:center}
+#uplEmbeddedToast.show{opacity:1;transform:translate(-50%,0)}
+body.upl-embedded-open{overflow:hidden!important}
+body.upl-embedded-open #ace-launcher,body.upl-embedded-open #ace-btn,body.upl-embedded-open #ace-box{display:none!important;pointer-events:none!important}
+</style>
+<script id="upl-cart-saved-embedded-order-js">
+(function(){
+ var state=null;
+ function currentTab(){
+  var saved=document.getElementById('viewSaved');
+  return saved&&saved.style.display!=='none'?'saved':'cart';
+ }
+ function toast(msg){
+  if(!msg)return;
+  var t=document.getElementById('uplEmbeddedToast');
+  if(!t){t=document.createElement('div');t.id='uplEmbeddedToast';document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},5200);
+ }
+ function openEmbed(mode,origin,returnTo){
+  closeEmbed(false);
+  state={mode:mode,origin:origin,returnTo:returnTo||origin};
+  var wrap=document.createElement('div');
+  wrap.id='uplEmbeddedOrder';
+  wrap.setAttribute('role','dialog');
+  wrap.setAttribute('aria-modal','true');
+  wrap.setAttribute('aria-label',mode==='addFunds'?'Add Funds':'Place order');
+  var loading=document.createElement('div');
+  loading.id='uplEmbeddedLoading';
+  loading.textContent=mode==='addFunds'?'Opening Add Funds…':'Opening order…';
+  var frame=document.createElement('iframe');
+  frame.title=mode==='addFunds'?'Add Funds':'Place order';
+  frame.src='buyer.html?embed='+encodeURIComponent(mode)+'&origin='+encodeURIComponent(origin)+(mode==='order'?'#buy-post':'');
+  wrap.appendChild(loading);wrap.appendChild(frame);
+  document.body.appendChild(wrap);
+  document.body.classList.add('upl-embedded-open');
+  state.frame=frame;state.loading=loading;
+  /* Agar kisi wajah se ready message na aye to loading hamesha na atke. */
+  state.loadTimer=setTimeout(function(){if(loading.parentNode)loading.remove();},12000);
+ }
+ function closeEmbed(restore){
+  var old=document.getElementById('uplEmbeddedOrder');
+  if(old)old.remove();
+  document.body.classList.remove('upl-embedded-open');
+  if(state&&state.loadTimer)clearTimeout(state.loadTimer);
+  if(restore===false){state=null;return;}
+  var done=state;state=null;
+  if(!done)return;
+  try{localStorage.removeItem('uplyncio_embed_pending_buy');}catch(e){}
+  if(typeof showTab==='function')showTab(done.origin);
+  if(done.origin==='saved'&&typeof renderSaved==='function')renderSaved();
+  if(done.origin==='cart'&&typeof renderCart==='function')renderCart();
+  if(typeof updateCartSavedCounts==='function')updateCartSavedCounts();
+  if(done.returnTo==='cart-checkout'&&typeof proceedCheckout==='function'){
+   setTimeout(function(){proceedCheckout();},60);
+  }
+ }
+ window.openUplEmbeddedOrder=function(site,type,origin){
+  origin=origin==='saved'?'saved':'cart';
+  var pending={url:site&&site.url,type:type==='li'?'li':'article',site:site,origin:origin,ts:Date.now()};
+  try{
+   localStorage.setItem('uplyncio_embed_pending_buy',JSON.stringify(pending));
+   sessionStorage.setItem('uplyncio_pending_buy',JSON.stringify(pending));
+  }catch(e){}
+  openEmbed('order',origin,origin);
+ };
+ window.openUplEmbeddedAddFunds=function(returnTo){
+  var origin=currentTab();
+  openEmbed('addFunds',origin,returnTo||origin);
+ };
+ window.addEventListener('message',function(ev){
+  if(ev.origin!==location.origin||!state||!ev.data)return;
+  if(state.frame&&ev.source!==state.frame.contentWindow)return;
+  if(ev.data.type==='upl-embed-ready'){
+   if(state.loading&&state.loading.parentNode)state.loading.remove();
+  }else if(ev.data.type==='upl-embed-close'){
+   var msg=ev.data.toast||'';
+   closeEmbed(true);
+   toast(msg);
+  }
+ });
 })();
 </script>
 </body>
