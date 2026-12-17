@@ -1219,6 +1219,23 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <button class="m-close" onclick="closeModal()">✕</button>
 </div>
 <div class="m-body">
+<div class="upl-order-guide">
+<button type="button" class="upl-guide-btn" id="uplOrderGuideBtn" aria-expanded="false" aria-controls="uplOrderGuidePanel" onclick="toggleOrderGuide(this)"><span class="upl-guide-btn-l"><span class="upl-guide-icon">📖</span><span><strong>How to place your order</strong><small>Complete step-by-step guide — read before ordering</small></span></span><span class="upl-guide-chev" aria-hidden="true">▾</span></button>
+<div class="upl-guide-panel" id="uplOrderGuidePanel" style="display:none">
+<ol class="upl-guide-steps">
+<li><strong>Check the site first.</strong> Review the DA, DR, traffic, keywords, delivery time (TAT), language, country, link type (dofollow/nofollow) and how many links this publisher allows. Read any special requirement shown for this site before you order.</li>
+<li><strong>Step 1 — Select Service.</strong> Choose <strong>Guest Post</strong> (a new article published on the site) or <strong>Link Insertion</strong> (your link added into an existing article), whichever you need. The price is shown on each card. If a service says “Not offered”, this publisher does not provide it.</li>
+<li><strong>Step 2 — Content &amp; Placement.</strong> Choose <strong>Publish Only</strong> if you will provide your own article, or <strong>Write + Publish</strong> if you want our team to write and publish it for you. With Write + Publish you may suggest an article title, but it is <strong>optional</strong> — leave it blank and the writer will choose one. With Publish Only no title is needed.</li>
+<li><strong>Step 3 — Add your anchor text &amp; link (required).</strong> Write your anchor text first, then add the link that anchor should point to. At least <strong>1 anchor + its link is compulsory</strong> — without it the box turns red, you will see an error, and the order will not proceed. Press <strong>+ Add another anchor &amp; link</strong> for a 2nd or 3rd anchor. <strong>Never add more links than this publisher allows</strong> — for example, if the publisher allows 2 links and you add 3, you will get an error telling you to remove 1 link. Fewer links than the limit is always fine.</li>
+<li><strong>Provide your article (Publish Only).</strong> Two tabs sit above the article box. <strong>📝 Paste Article</strong> opens first — write or paste your full article there (300+ words recommended; formatting from Google Docs is kept). <strong>📄 Upload Doc</strong> lets you upload a DOCX, TXT, MD or HTML file, or paste a Google Docs link (set its sharing to “Anyone with the link can view”).</li>
+<li><strong>Format your article in the editor.</strong> Select text and press <strong>H1 ▾</strong> to apply H1, H2, H3, H4 or Normal text (paragraph), or <strong>B</strong> for bold. To add a link, first <strong>select the anchor text</strong> in the article, then press <strong>🔗 Link</strong> — a small popup shows your selected anchor, you paste the link, press <strong>Add Link</strong>, and the anchor turns blue. Press <strong>🖼 Image</strong> to upload images, click an image to change its size (S / M / L / Full or − / +), and press the red <strong>×</strong> on an image corner to remove it.</li>
+<li><strong>Your anchors must match exactly.</strong> The anchor text and link you add at the top must appear <strong>exactly the same inside your article or doc</strong> — same anchor words, same link, nothing missing and no extra links. Our system reads your article/doc and checks every link and anchor against the publisher’s limit. If everything matches and is within the limit, it is approved. If an anchor/link is different, missing or extra, you will see a red error explaining what to fix, and the order will not proceed until you fix it.</li>
+<li><strong>Optional details.</strong> Target keywords and special instructions are optional — add them if you want the publisher to follow specific requirements.</li>
+<li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout.</li>
+<li><strong>After you order.</strong> The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
+</ol>
+</div>
+</div>
 <div class="m-stats" id="mStats"></div>
 <div class="m-tags" id="mTags"></div>
 <div id="mPubPerf"></div>
@@ -2307,6 +2324,7 @@ document.getElementById('mPubPerf').innerHTML=
 document.getElementById('mTotal').textContent='$'+selectedPrice;
 _uplUpdateAnchorLimitNote();
 ['oKeywords','oInstructions','oTitle','oArticleContent','oArticleFileLink','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+var _gp=document.getElementById('uplOrderGuidePanel');if(_gp)_gp.style.display='none';var _gb=document.getElementById('uplOrderGuideBtn');if(_gb){_gb.setAttribute('aria-expanded','false');var _gc=_gb.querySelector('.upl-guide-chev');if(_gc)_gc.textContent='▾';}
 document.getElementById('orderModal').classList.add('open');
 document.body.style.overflow='hidden';
 setTimeout(initPlacementPrices, 100);
@@ -2318,6 +2336,15 @@ document.querySelectorAll('.m-opt').forEach(function(e){ e.classList.remove('sel
 el.classList.add('sel');
 document.getElementById('mTotal').textContent='$'+price;
 if(typeof initPlacementPrices==='function')initPlacementPrices();
+}
+function toggleOrderGuide(btn){
+var panel=document.getElementById('uplOrderGuidePanel');
+if(!panel)return;
+var willOpen=panel.style.display==='none';
+panel.style.display=willOpen?'block':'none';
+btn.setAttribute('aria-expanded',String(willOpen));
+var chev=btn.querySelector('.upl-guide-chev');
+if(chev)chev.textContent=willOpen?'▴':'▾';
 }
 function closeModal(){
 document.getElementById('orderModal').classList.remove('open');
@@ -9477,6 +9504,20 @@ setTimeout(reveal,1200);
 #orderModal .m-close{width:30px!important;height:30px!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;font-size:14px}
 #orderModal .m-close:hover{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important}
 #orderModal .m-body{padding:18px 24px 0!important}
+#orderModal .upl-order-guide{margin-bottom:14px}
+#orderModal .upl-guide-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:linear-gradient(120deg,#eff6ff,#ecfdf5);border:1.5px solid #bfdbfe;border-radius:14px;padding:11px 14px;cursor:pointer;font-family:inherit;color:#0f2a5c}
+#orderModal .upl-guide-btn:hover{border-color:#4f7cff;box-shadow:0 6px 18px rgba(79,124,255,.14)}
+#orderModal .upl-guide-btn-l{display:flex;align-items:center;gap:11px;min-width:0}
+#orderModal .upl-guide-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00b386);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+#orderModal .upl-guide-btn strong{display:block;font-size:14px;font-weight:800;line-height:1.25}
+#orderModal .upl-guide-btn small{display:block;font-size:11px;font-weight:600;color:#64748b;margin-top:1px;line-height:1.35}
+#orderModal .upl-guide-chev{width:28px;height:28px;border-radius:50%;background:#fff;border:1.5px solid #bfdbfe;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0}
+#orderModal .upl-guide-panel{border:1.5px solid #dbe7fb;border-top:none;border-radius:0 0 14px 14px;background:#fbfdff;padding:6px 16px 12px;margin-top:-6px}
+#orderModal .upl-guide-steps{margin:8px 0 0;padding-left:22px}
+#orderModal .upl-guide-steps li{font-size:12.5px;line-height:1.65;color:#334155;margin-bottom:9px}
+#orderModal .upl-guide-steps li::marker{color:#2563eb;font-weight:900}
+#orderModal .upl-guide-steps strong{color:#0f2a5c}
+@media(max-width:640px){#orderModal .upl-guide-btn{padding:10px 12px;min-height:52px}#orderModal .upl-guide-btn strong{font-size:13.5px}#orderModal .upl-guide-panel{padding:4px 13px 10px}#orderModal .upl-guide-steps li{font-size:13px}}
 #orderModal .m-stats{gap:9px!important;margin-bottom:10px!important}
 #orderModal .ms{background:linear-gradient(160deg,#f8fbff,#eef4ff)!important;border:1px solid #dbe7fb!important;border-radius:14px!important;padding:12px 8px!important;min-width:0}
 #orderModal .ms-v{font-size:19px!important;overflow-wrap:anywhere;line-height:1.15}
