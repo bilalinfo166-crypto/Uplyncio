@@ -754,10 +754,10 @@
 
     if (wrap) {
       var btn = wrap.querySelector('button');
+      if (btn) btn.innerHTML = '✏️';
       if (btn && !btn.__uplPwBound) {
         btn.__uplPwBound = true;
         btn.type = 'button';
-        btn.innerHTML = '👁️';
         btn.title = 'Verify account to change password';
         btn.setAttribute('aria-label', 'Verify account to change password');
         btn.removeAttribute('onclick');
