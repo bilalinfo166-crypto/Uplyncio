@@ -39,7 +39,7 @@
   }
 
   function snapshotUrls() {
-    return fetchTimeout('buyer-sites.json?v=20261218c', { cache: 'no-cache' }, 10000)
+    return fetchTimeout('buyer-sites.json?v=20261218d', { cache: 'force-cache' }, 10000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
         if (!Array.isArray(rows)) return null;
@@ -119,7 +119,12 @@
     var cart = readArr(CART_KEY);
     var saved = readArr(SAVED_KEY);
     if (!cart.length && !saved.length) return Promise.resolve(false);
-    return Promise.all([snapshotUrls(), dbUrls()]).then(function (res) {
+    /* Perf: pehle cached snapshot; database ki saari URLs sirf tab
+       mango jab snapshot fail/khaali ho — load par do bhari download nahi. */
+    return snapshotUrls().then(function (snap) {
+      if (snap && Object.keys(snap).length) return [snap, null];
+      return dbUrls().then(function (db) { return [snap, db]; });
+    }).then(function (res) {
       var snap = res[0], db = res[1];
       if (!snap && !db) return false; /* dono fail: kuch mat hatao */
       var live = {};
@@ -132,9 +137,14 @@
     }).catch(function () { return false; });
   };
 
+  /* Perf: prune load ke baad idle mein, pehle paint/sites se compete nahi. */
+  function startPrune() {
+    if (window.requestIdleCallback) requestIdleCallback(function () { window.__uplPruneCartSaved(); }, { timeout: 8000 });
+    else setTimeout(function () { window.__uplPruneCartSaved(); }, 6000);
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { window.__uplPruneCartSaved(); });
+    document.addEventListener('DOMContentLoaded', startPrune);
   } else {
-    window.__uplPruneCartSaved();
+    startPrune();
   }
 })();
