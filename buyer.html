@@ -1232,7 +1232,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <li><strong>Your anchors must match exactly.</strong> The anchor text and link you add at the top must appear <strong>exactly the same inside your article or doc</strong> — same anchor words, same link, nothing missing and no extra links. Our system reads your article/doc and checks every link and anchor against the publisher’s limit. If everything matches and is within the limit, it is approved. If an anchor/link is different, missing or extra, you will see a red error explaining what to fix, and the order will not proceed until you fix it.</li>
 <li><strong>Optional details.</strong> Target keywords and special instructions are optional — add them if you want the publisher to follow specific requirements.</li>
 <li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. The invoice shows your <strong>Invoice number</strong> and your <strong>Order ID</strong> (UPL-…) — the same Order ID stays with your order after payment, so note it down for tracking and support. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved, including the Order ID.</li>
-<li><strong>After you order.</strong> As soon as your order is done, your <strong>invoice is emailed to your account email</strong> with your Invoice number, Order ID, site, service and total paid — keep that email for your records. The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
+<li><strong>After you order.</strong> As soon as your order is done, your <strong>invoice is emailed to your account email</strong> with your Invoice number, Order ID, site, service and total paid — keep that email for your records. At the same time, the <strong>publisher is notified instantly by email and bell notification</strong> in their dashboard. The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
 </ol>
 </div>
 </div>
@@ -1486,6 +1486,7 @@ _uid: uid||s.publisher_id||'',
 _status: s.status||'Live',
 publisherUid: uid||s.publisher_id||'',
 publisherName: s.publisher_name||s.publisherName||'',
+publisherEmail: s.publisher_email||s.publisherEmail||'',
 role: s.role||'Owner',
 isTeamSite: (s.role==='Uplyncio Team'||(uid||s.publisher_id)==='uplyncio_team_official')
 };
@@ -2770,13 +2771,15 @@ var ed=document.getElementById('oArticleEditor');
 if(!ed||!e.target||!(e.target===ed||ed.contains(e.target))) return;
 if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
 var key=(e.key||'').toLowerCase();
-if(key==='z'&&!e.shiftKey){ e.preventDefault(); uplEditorUndo(); }
+if(key==='b'&&!e.shiftKey){ e.preventDefault(); formatArticle('bold'); }
+else if(key==='z'&&!e.shiftKey){ e.preventDefault(); uplEditorUndo(); }
 else if((key==='z'&&e.shiftKey)||key==='y'){ e.preventDefault(); uplEditorRedo(); }
 });
 document.addEventListener('beforeinput',function(e){
 var ed=document.getElementById('oArticleEditor');
 if(!ed||!e.target||!(e.target===ed||ed.contains(e.target))) return;
-if(e.inputType==='historyUndo'){ e.preventDefault(); uplEditorUndo(); }
+if(e.inputType==='formatBold'){ e.preventDefault(); formatArticle('bold'); }
+else if(e.inputType==='historyUndo'){ e.preventDefault(); uplEditorUndo(); }
 else if(e.inputType==='historyRedo'){ e.preventDefault(); uplEditorRedo(); }
 });
 
@@ -2813,6 +2816,14 @@ function _uplSanitizeArticleHtml(html){
 var doc=new DOMParser().parseFromString(String(html||''),'text/html');
 doc.querySelectorAll('.upl-img-remove').forEach(function(b){ b.remove(); });
 doc.querySelectorAll('.upl-img-wrap').forEach(function(w){ var img=w.querySelector('img'); if(img){ var sz=parseInt(w.getAttribute('data-upl-size')||img.getAttribute('data-upl-size')||'',10); if(sz>=10&&sz<=100) img.setAttribute('data-upl-size',sz); w.replaceWith(img); } else w.remove(); });
+doc.querySelectorAll('b,strong').forEach(function(el){
+if(!el.parentNode) return;
+if(el.classList&&el.classList.contains('upl-manual-bold')) return;
+if(el.closest&&el.closest('h1,h2,h3,h4')) return;
+var frag=doc.createDocumentFragment();
+while(el.firstChild) frag.appendChild(el.firstChild);
+el.replaceWith(frag);
+});
 var allowed={P:1,BR:1,STRONG:1,B:1,EM:1,I:1,U:1,H1:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,A:1,IMG:1,BLOCKQUOTE:1,DIV:1,SPAN:1};
 (function walk(node){
 Array.prototype.slice.call(node.childNodes).forEach(function(child){
@@ -2820,7 +2831,7 @@ if(child.nodeType===3) return;
 if(child.nodeType!==1){ child.remove(); return; }
 if(!allowed[child.tagName]){ var txt=document.createTextNode(child.textContent||''); child.replaceWith(txt); return; }
 Array.prototype.slice.call(child.attributes).forEach(function(attr){
-var keep=(child.tagName==='A'&&attr.name==='href')||(child.tagName==='IMG'&&(attr.name==='src'||attr.name==='alt'||attr.name==='data-upl-img'||attr.name==='data-upl-size'||attr.name==='width'));
+var keep=(child.tagName==='A'&&attr.name==='href')||(child.tagName==='IMG'&&(attr.name==='src'||attr.name==='alt'||attr.name==='data-upl-img'||attr.name==='data-upl-size'||attr.name==='width'))||((child.tagName==='STRONG'||child.tagName==='B')&&attr.name==='class'&&child.classList.contains('upl-manual-bold'));
 if(!keep) child.removeAttribute(attr.name);
 });
 if(child.tagName==='A'){ var href=_uplNormUrl(child.getAttribute('href')||''); if(href){child.setAttribute('href',href);child.setAttribute('target','_blank');child.setAttribute('rel','noopener');} else child.removeAttribute('href'); }
@@ -2848,7 +2859,12 @@ var ed=document.getElementById('oArticleEditor'); if(!ed) return;
 ed.focus();
 _uplHistoryRecord();
 _uplHistorySuppressInput=true;
-if(kind==='bold') document.execCommand('bold',false,null);
+if(kind==='bold'){
+document.execCommand('styleWithCSS',false,false);
+document.execCommand('bold',false,null);
+var _bsel=window.getSelection();
+if(_bsel&&_bsel.rangeCount){ var _brange=_bsel.getRangeAt(0); ed.querySelectorAll('b,strong').forEach(function(el){ try{ if(_brange.intersectsNode(el)) el.classList.add('upl-manual-bold'); }catch(e){} }); }
+}
 else document.execCommand('formatBlock',false,kind);
 _uplHistorySuppressInput=false;
 syncArticleEditor();
@@ -5852,8 +5868,30 @@ if(v.length >= 2) v = v.substring(0,2)+' / '+v.substring(2);
 el.value = v;
 }
 
+/* Publisher contact for order notifications. Site listings do not carry the
+   publisher email, so resolve it at order time from the publisher account.
+   Uplyncio Team sites notify info@uplyncio.com. */
+async function _uplResolvePublisherContact(src){
+ src=src||{};
+ var pid=src.publisher_id||src.publisherId||src._uid||src.publisherUid||'';
+ var email=String(src.publisher_email||src.publisherEmail||'').trim().toLowerCase();
+ var name=src.publisher_name||src.publisherName||'';
+ var isTeam=!!(src.isTeamSite||src.role==='Uplyncio Team'||pid==='uplyncio_team_official'||name==='Uplyncio Team');
+ if(isTeam) return {id:pid||'uplyncio_team_official',email:email||'info@uplyncio.com',name:name||'Uplyncio Team'};
+ if(!email&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(pid))){
+  try{
+   var SB=(typeof SUPABASE_URL!=='undefined')?SUPABASE_URL:'https://ridafwpazwqjhimecyyl.supabase.co';
+   var KEY=(typeof SUPABASE_ANON_KEY!=='undefined')?SUPABASE_ANON_KEY:'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+   var r=await fetch(SB+'/rest/v1/users?select=id,email&id=eq.'+encodeURIComponent(pid)+'&limit=1',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}});
+   var d=await r.json();
+   if(Array.isArray(d)&&d[0]&&d[0].email) email=String(d[0].email).trim().toLowerCase();
+  }catch(e){}
+ }
+ return {id:pid,email:email,name:name||'Publisher'};
+}
 /* Publisher bell notification (notifications table) — new order / client message */
 async function _pubNotify(publisherId,publisherEmail,title,message,icon){
+ if(!publisherEmail&&publisherId==='uplyncio_team_official') publisherEmail='info@uplyncio.com';
  try{
   var SB=(typeof SUPABASE_URL!=='undefined')?SUPABASE_URL:'https://ridafwpazwqjhimecyyl.supabase.co';
   var KEY=(typeof SUPABASE_ANON_KEY!=='undefined')?SUPABASE_ANON_KEY:'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
@@ -5902,10 +5940,11 @@ if(_art.docChecked) _reqParts.push('Article doc checked by Uplyncio: '+_art.docL
 if(_art.images.length) _reqParts.push('Article images uploaded: '+_art.images.length+' (included in the article)');
 if(oKw&&oKw.value.trim()) _reqParts.push('Target keywords: '+oKw.value.trim());
 
+var _pubContact = await _uplResolvePublisherContact(site);
 var orderData = {
   buyer_id: uid, buyer_email: userData.email||'', buyer_name: userData.name||'Buyer',
-  publisher_id: site._uid||site.publisherUid||site.publisher_id||'',
-  publisher_email: site.publisherEmail||'', publisher_name: site.publisherName||'Publisher',
+  publisher_id: _pubContact.id||site._uid||site.publisherUid||site.publisher_id||'',
+  publisher_email: _pubContact.email||'', publisher_name: _pubContact.name||site.publisherName||'Publisher',
   site_url: site.url||'', site_da: site.da||0, site_dr: site.dr||0,
   service_type: _placementType==='write' ? 'Write + Publish' : 'Publish Only',
   price: price, publisher_price: Math.round(price * 0.75),
@@ -5978,10 +6017,27 @@ var _mailKey='uplyncio_invoice_mailed_'+orderId;
 var _alreadyMailed=false;try{_alreadyMailed=!!localStorage.getItem(_mailKey);}catch(e){}
 if(_alreadyMailed){_invoiceMailOk=true;}
 else{_invoiceMailOk=await UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(_invoiceMailOk){try{localStorage.setItem(_mailKey,'1');}catch(e){}}}
-if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));
-UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);
+// Publisher new-order email — exactly once per order (no duplicate on retry).
+var _pubMailKey='uplyncio_publisher_order_mailed_'+orderId;
+var _pubMailed=false;try{_pubMailed=!!localStorage.getItem(_pubMailKey);}catch(e){}
+if(orderData.publisher_email&&!_pubMailed){
+var _pubMailOk=await UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));
+if(_pubMailOk){try{localStorage.setItem(_pubMailKey,'1');}catch(e){}}
+}
+var _admMailKey='uplyncio_admin_order_mailed_'+orderId;
+var _admMailed=false;try{_admMailed=!!localStorage.getItem(_admMailKey);}catch(e){}
+if(!_admMailed){
+var _admMailOk=await UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);
+if(_admMailOk){try{localStorage.setItem(_admMailKey,'1');}catch(e){}}
+}
 }}catch(e){}
-_pubNotify(orderData.publisher_id,orderData.publisher_email,'🛒 New order '+orderId,'Order '+orderId+' for '+(site.url||'your site')+' — your earnings $'+orderData.publisher_price+'. Open Orders to accept.','🛒');
+// Publisher bell notification — awaited, exactly once per order.
+var _pubBellKey='uplyncio_publisher_order_bell_'+orderId;
+var _pubBelled=false;try{_pubBelled=!!localStorage.getItem(_pubBellKey);}catch(e){}
+if(!_pubBelled){
+var _pubBellOk=await _pubNotify(orderData.publisher_id,orderData.publisher_email,'🛒 New order '+orderId,'Order '+orderId+' for '+(site.url||'your site')+' — your earnings $'+orderData.publisher_price+'. Open Orders to accept within 3 days.','🛒');
+if(_pubBellOk){try{localStorage.setItem(_pubBellKey,'1');}catch(e){}}
+}
 addBuyerNotification('order_placed', '✅ Order Placed! ' + orderId,
 'Your order on ' + (site.url||'') + ' is pending publisher acceptance. We\'ll notify you when they respond.', 'orders');
 window._pendingOrder = null;
@@ -10025,6 +10081,13 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
 #orderModal .upl-article-editor h3{font-size:17px;line-height:1.35;margin:12px 0 7px;color:#123a8f}
 #orderModal .upl-article-editor h4{font-size:15px;line-height:1.4;margin:11px 0 6px;color:#33507e}
 #orderModal .upl-article-editor p{margin:0 0 10px}
+#orderModal .upl-article-editor{font-weight:400}
+#orderModal .upl-article-editor p,#orderModal .upl-article-editor div,#orderModal .upl-article-editor li,#orderModal .upl-article-editor span,#orderModal .upl-article-editor a,#orderModal .upl-article-editor blockquote{font-weight:400}
+#orderModal .upl-article-editor b,#orderModal .upl-article-editor strong{font-weight:400}
+#orderModal .upl-article-editor b.upl-manual-bold,#orderModal .upl-article-editor strong.upl-manual-bold{font-weight:700}
+#orderModal .upl-article-editor .upl-manual-bold *{font-weight:inherit}
+#orderModal .upl-article-editor h1,#orderModal .upl-article-editor h2,#orderModal .upl-article-editor h3,#orderModal .upl-article-editor h4{font-weight:800}
+#orderModal .upl-article-editor h1 *,#orderModal .upl-article-editor h2 *,#orderModal .upl-article-editor h3 *,#orderModal .upl-article-editor h4 *{font-weight:inherit}
 #orderModal .upl-article-editor{text-indent:0}
 #orderModal .upl-article-editor>*:first-child{margin-top:0!important}
 #orderModal .upl-article-editor h1,#orderModal .upl-article-editor h2,#orderModal .upl-article-editor h3,#orderModal .upl-article-editor h4,#orderModal .upl-article-editor p{margin-left:0;padding-left:0;text-indent:0}
