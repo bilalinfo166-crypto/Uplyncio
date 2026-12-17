@@ -505,8 +505,29 @@ av.textContent = initials.toUpperCase();
 <div style="display:flex;gap:20px">
 <span class="tb-b">Balance: <strong id="balanceAmt">$0.00</strong></span>
 <span class="tb-b">Reserved: <strong id="reservedAmt">$0.00</strong></span>
-<span class="tb-b">Bonus: <strong>$0.00</strong></span>
+<span class="tb-b">Bonus: <strong id="bonusAmt">$0.00</strong></span>
 </div>
+<script>
+/* Instant balance paint: aakhri sahi values cache se pehle paint mein hi,
+   taake refresh par $0.00 ka jhoota flash na aye. Fresh DB values baad
+   mein background mein update ho jati hain. */
+(function(){
+try{
+var uid=localStorage.getItem('uplyncio_currentUid')||'';
+var email=''; try{email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+var raw=localStorage.getItem('uplyncio_balance_cache_'+(uid||email));
+if(!raw&&email)raw=localStorage.getItem('uplyncio_balance_cache_'+email);
+if(!raw)return;
+var c=JSON.parse(raw); if(!c)return;
+var fmt=function(v){return '$'+(parseFloat(v)||0).toFixed(2);};
+var b=document.getElementById('balanceAmt'),r=document.getElementById('reservedAmt'),bo=document.getElementById('bonusAmt');
+if(b)b.textContent=fmt(c.balance);
+if(r)r.textContent=fmt(c.reserved);
+if(bo)bo.textContent=fmt(c.bonus);
+window._balanceCache=c;
+}catch(e){}
+})();
+</script>
 <div style="display:flex;align-items:center;gap:10px">
 <div class="tb-ic" onclick="openInbox()" style="cursor:pointer;position:relative" title="Messages">
       &#128172;
@@ -2013,7 +2034,7 @@ av.textContent = initials.toUpperCase();
 <div style="font-size:11px;color:var(--mu);margin-top:3px">Reserved for active tasks in progress</div>
 </div>
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px">
-<div style="font-family:Manrope,sans-serif;font-size:32px;font-weight:900;color:var(--tx)">$0.00</div>
+<div style="font-family:Manrope,sans-serif;font-size:32px;font-weight:900;color:var(--tx)" id="balCardBonus">$0.00</div>
 <div style="font-size:12px;font-weight:700;color:var(--t2);margin-top:4px">Bonus Balance</div>
 <div style="font-size:11px;color:var(--mu);margin-top:3px">Extra funds added for referrals or bonuses</div>
 </div>
@@ -4361,6 +4382,23 @@ startHoldMonitor(s.id);
 });
 }
 // ── BALANCE SYSTEM ──
+function _paintBalance(balance,reserved,bonus){
+var fmt=function(v){return '$'+(parseFloat(v)||0).toFixed(2);};
+[['balanceAmt',balance],['reservedAmt',reserved],['bonusAmt',bonus],
+ ['balCardMain',balance],['balCardReserved',reserved],['balCardBonus',bonus]].forEach(function(p){
+var el=document.getElementById(p[0]); if(el) el.textContent=fmt(p[1]);
+});
+}
+function _saveBalanceCache(balance,reserved,bonus){
+try{
+var uid=localStorage.getItem('uplyncio_currentUid')||'';
+var email=''; try{email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+var c={balance:balance,reserved:reserved,bonus:bonus,ts:Date.now()};
+if(uid)localStorage.setItem('uplyncio_balance_cache_'+uid,JSON.stringify(c));
+if(email)localStorage.setItem('uplyncio_balance_cache_'+email,JSON.stringify(c));
+window._balanceCache=c;
+}catch(e){}
+}
 function updateBalance(){
 if(!Array.isArray(sampleOrders)) return;
 var balance = 0, reserved = 0;
@@ -4370,10 +4408,15 @@ if(o.status==='completed') balance += _amt;
 else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) reserved += _amt;
 });
 balance -= (window._linkDeductedTotal||0); // link-removal deductions (minus allowed, future earnings cover it)
-var b = document.getElementById('balanceAmt');
-var r = document.getElementById('reservedAmt');
-if(b) b.textContent = '$'+balance.toFixed(2);
-if(r) r.textContent = '$'+reserved.toFixed(2);
+var bonus=(window._balanceCache&&parseFloat(window._balanceCache.bonus))||0;
+/* DB orders abhi load nahi hue aur local list khaali hai to cached
+   asal values ko $0 se overwrite mat karo (refresh flash ki wajah). */
+if(!window._ordersDbLoaded && sampleOrders.length===0 && window._balanceCache){
+_paintBalance(window._balanceCache.balance,window._balanceCache.reserved,bonus);
+return;
+}
+_paintBalance(balance,reserved,bonus);
+_saveBalanceCache(balance,reserved,bonus);
 }
 
 // ── BUYER ORDER EVENT EMAILS (accepted / link live) ──
@@ -5460,10 +5503,12 @@ if(o.status==='completed') bal+=_amt;
 else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1) res+=_amt;
 });
 bal -= (window._linkDeductedTotal||0); // link-removal deductions
-var bm=document.getElementById('balCardMain');
-var br=document.getElementById('balCardReserved');
-if(bm) bm.textContent='$'+bal.toFixed(2);
-if(br) br.textContent='$'+res.toFixed(2);
+if(!window._ordersDbLoaded && sampleOrders.length===0 && window._balanceCache){
+_paintBalance(window._balanceCache.balance,window._balanceCache.reserved,window._balanceCache.bonus);
+}else{
+_paintBalance(bal,res,(window._balanceCache&&parseFloat(window._balanceCache.bonus))||0);
+_saveBalanceCache(bal,res,(window._balanceCache&&parseFloat(window._balanceCache.bonus))||0);
+}
 renderTxnList(currentTxnFilter);
 }
 function renderTxnList(filter){
@@ -6947,20 +6992,21 @@ window.loadPublisherOrdersFromDb = async function(){
   if(email) ors.push('publisher_email.eq.'+email);
   if(!ors.length) return false;
   _ordersDbBusy=true;
-  try{
-    if(email && !_isUuid.test(uid)){
-      if(!window._pubRealUuid){
+  if(window._pubRealUuid) ors.unshift('publisher_id.eq.'+window._pubRealUuid);
+  else if(email && !_isUuid.test(uid)){
+    /* UUID resolve parallel chalao — orders query (email se) is ka wait nahi karegi */
+    (async function(){
+      try{
         var _tok=''; try{ _tok=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
         var _ur=await fetch(_SB_URL2+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1',{headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(_tok||_SB_KEY2)}});
         var _ud=await _ur.json().catch(function(){return null;});
         if(Array.isArray(_ud)&&_ud[0]&&_isUuid.test(_ud[0].id)) window._pubRealUuid=_ud[0].id;
-      }
-      if(window._pubRealUuid) ors.unshift('publisher_id.eq.'+window._pubRealUuid);
-    }
-  }catch(e){}
+      }catch(e){}
+    })();
+  }
   try{
     var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
-    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=*&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
+    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=id,tracking_id,order_id,publisher_price,price,site_url,buyer_name,buyer_email,target_url,anchor_text,requirements,notes,service_type,status,created_at,updated_at,accepted_at,delivery_deadline,deadline,acceptance_deadline,live_url,improvement_count,link_guarantee_until,site_da,site_dr,article_content,content&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
       headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2)}
     });
     var rows=await r.json().catch(function(){return null;});
@@ -7015,6 +7061,7 @@ window.loadPublisherOrdersFromDb = async function(){
       }
     });
     sampleOrders=localOrders;
+    window._ordersDbLoaded=true;
     if(window.OrderManager) OrderManager.save(sampleOrders);
     if(typeof updateBalance==='function') updateBalance();
     if(typeof updateOrderCounts==='function') updateOrderCounts();
@@ -7038,8 +7085,8 @@ renderOrders();
 if(typeof updateBalance==='function') updateBalance();
 }
 /* Dashboard khulte hi orders + Reserved balance load karo (Orders click ka wait nahi) */
-setTimeout(function(){ loadPublisherOrdersFromDb().then(function(){ var op=document.getElementById('ordersPage'); if(op&&op.style.display!=='none') renderOrders(); }); },800);
-setInterval(function(){ if(!document.hidden) loadPublisherOrdersFromDb(); },60000);
+loadPublisherOrdersFromDb().then(function(){ var op=document.getElementById('ordersPage'); if(op&&op.style.display!=='none') renderOrders(); });
+setInterval(function(){ if(!document.hidden) loadPublisherOrdersFromDb(); },30000);
 function mapStatus(s) {
 var map = {'Pending':'acceptance','Accepted':'progress','In Progress':'progress','Delivered':'approval',
 'Revision Requested':'improvement','Completed':'completed','Cancelled':'rejected','Rejected':'rejected'};
