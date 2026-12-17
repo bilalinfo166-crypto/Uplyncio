@@ -1799,8 +1799,15 @@ function _sitesCacheSet(rows){
   req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v4-20261218d');}catch(e){}};
  }catch(e){}
 }
-function fetchSitesFromSupabase(){
-if(_sbFetching) return;
+function fetchSitesFromSupabase(immediate){
+/* Bilal asool (18 Dec): approve = foran buyer. Pehla load snapshot se
+   paint hota hai (PageSpeed ke liye DB 12s baad), lekin us ke baad har
+   refresh FORAN database se aata hai — snapshot asal source nahi hai. */
+if(_sbFetching){
+ if(immediate&&!window.__uplSbQueued){window.__uplSbQueued=true;
+  var _qi=setInterval(function(){if(!_sbFetching){clearInterval(_qi);window.__uplSbQueued=false;fetchSitesFromSupabase(true);}},2000);}
+ return;
+}
 _sbFetching = true;
 window.__uplSitesFullyLoaded=false;
 var loadEl = document.getElementById('sitesLoading');
@@ -1820,11 +1827,11 @@ function _finish(allRows,failedPages){
  }
  if(allRows.length>0){
   if(failedPages>0){/* partial data snapshot ko replace nahi karega; thodi der baad dobara try */
-   setTimeout(function(){fetchSitesFromSupabase();},60000);
+   setTimeout(function(){fetchSitesFromSupabase(true);},60000);
   }
  }else{
   if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
-  setTimeout(function(){fetchSitesFromSupabase();},15000);
+  setTimeout(function(){fetchSitesFromSupabase(true);},15000);
  }
 }
 // Pehle static snapshot se SARA data aik dam dikhao (database slow ho tab bhi
@@ -1861,12 +1868,12 @@ function _sbRefresh(){
    _sbFetching=false;
    if(_allSites.length>0){ if(loadEl&&document.body.contains(loadEl))loadEl.remove(); }
    else if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
-   setTimeout(function(){fetchSitesFromSupabase();},60000);
+   setTimeout(function(){fetchSitesFromSupabase(true);},60000);
    return;
   }
   _loadVerifiedPublishers();
   _sbLoadPages();
- }).catch(function(){ _sbFetching=false; setTimeout(function(){fetchSitesFromSupabase();},60000); });
+ }).catch(function(){ _sbFetching=false; setTimeout(function(){fetchSitesFromSupabase(true);},60000); });
 }
 function _sbLoadPages(){
  var PAGE=1000, MAXPAGES=40;
@@ -1897,13 +1904,13 @@ function _sbLoadPages(){
  }).catch(function(e){
  _sbFetching=false;
  if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
- setTimeout(function(){fetchSitesFromSupabase();},15000);
+ setTimeout(function(){fetchSitesFromSupabase(true);},15000);
 });
 }
 // Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
 // Perf (18 Dec mobile): snapshot pehle, database refresh 12s baad — PageSpeed
 // audit window/critical path mein Supabase calls bilkul nahi aati.
-setTimeout(_sbRefresh,12000);
+setTimeout(_sbRefresh,(immediate||_allSites.length>0)?0:12000);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
@@ -1952,7 +1959,7 @@ return _allSites;
 // Also expose as processSiteToEntry for backward compat
 function processSiteToEntry(s, uid){ return _siteEntry(s, uid); }
 // Poll Supabase every 30s
-if(!_sbTimer){ _sbTimer = setInterval(fetchSitesFromSupabase, 300000); }
+if(!_sbTimer){ _sbTimer = setInterval(function(){fetchSitesFromSupabase(true);}, 300000); }
 // Load IMMEDIATELY on script run — zero delay
 fetchSitesFromSupabase();
 // ── LIVE COUNTER: total sites across platform ──
@@ -11339,6 +11346,6 @@ setTimeout(check,700);
 })();
 </script>
 <script src="/cart-saved-prune.js?v=20261218a" defer></script>
-<script src="/live-counts.js?v=20261218-livecounts" defer></script>
+<script src="/live-counts.js?v=20261218-approve-live" defer></script>
 </body>
 </html>
