@@ -1242,7 +1242,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div class="m-sec"><span class="m-step">3</span>Order Details</div>
 <div class="fg" id="anchorPairsWrap">
 <label class="fl">Anchor Text &amp; Link *</label>
-<div class="upl-pair-note">Add at least <strong>1 anchor text with its link</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.</div>
+<div class="upl-pair-note" id="anchorLimitNote">Add at least <strong>1 anchor text with its link</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.</div>
 <div id="anchorPairs">
 <div class="upl-anchor-pair">
 <span class="upl-pair-num">1</span>
@@ -2293,6 +2293,7 @@ document.getElementById('mPubPerf').innerHTML=
 '<span class="m-chip">🔁 Up to 3 improvements</span>'+
 '</div>';
 document.getElementById('mTotal').textContent='$'+selectedPrice;
+_uplUpdateAnchorLimitNote();
 ['oKeywords','oInstructions','oTitle','oTitlePublish','oArticleContent','oArticleFileLink','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
 document.getElementById('orderModal').classList.add('open');
 document.body.style.overflow='hidden';
@@ -2375,6 +2376,7 @@ function addMoreUrl(){ addMoreAnchor(); }
 function removeAnchorPair(btn){
 var row=btn.closest('.upl-anchor-pair'); if(row) row.remove();
 _uplRenumberPairs();
+_uplClearLinkLimitErrorIfFixed();
 }
 function _uplNormUrl(v){
 v=String(v||'').trim(); if(!v) return '';
@@ -2397,6 +2399,53 @@ var a=row.querySelector('.upl-anchor-input'), l=row.querySelector('.upl-link-inp
 pairs.push({anchor:a?a.value.trim():'', link:l?l.value.trim():'', anchorEl:a, linkEl:l});
 });
 return pairs;
+}
+function _uplAllowedLinks(){
+if(!selectedSite) return null;
+var raw=(selectedSite.maxL!==undefined&&selectedSite.maxL!==null&&selectedSite.maxL!=='')?selectedSite.maxL:
+((selectedSite.max_links!==undefined&&selectedSite.max_links!==null&&selectedSite.max_links!=='')?selectedSite.max_links:selectedSite.maxLinks);
+var _m=String(raw===undefined||raw===null?'':raw).match(/\d+/); var n=_m?parseInt(_m[0],10):NaN;
+return (isFinite(n)&&n>0)?n:null;
+}
+function _uplLinkWord(n){ return n===1?'link':'links'; }
+function _uplLinkLimitMessage(allowed,count){
+var remove=count-allowed;
+return 'This publisher allows only '+allowed+' '+_uplLinkWord(allowed)+'. You have added '+count+' '+_uplLinkWord(count)+'. Please remove '+remove+' '+_uplLinkWord(remove)+' to continue.';
+}
+function _uplAttemptedAnchorCount(pairs){
+return (pairs||getAnchorPairs()).filter(function(pr){ return !!(pr.anchor||pr.link); }).length;
+}
+function _uplArticleLinkCount(){
+var ed=document.getElementById('oArticleEditor');
+if(!ed) return 0;
+return Array.prototype.slice.call(ed.querySelectorAll('a[href]')).filter(function(a){
+var href=(a.getAttribute('href')||'').trim();
+return !!href&&href!=='#'&&!/^javascript:/i.test(href);
+}).length;
+}
+function _uplUpdateAnchorLimitNote(){
+var note=document.getElementById('anchorLimitNote'); if(!note) return;
+var allowed=_uplAllowedLinks();
+if(allowed===null){
+note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.';
+return;
+}
+note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. This publisher allows maximum <strong>'+allowed+' '+_uplLinkWord(allowed)+'</strong> in this order. Press <strong>+</strong> to add another anchor and link.';
+}
+function _uplClearLinkLimitErrorIfFixed(){
+var allowed=_uplAllowedLinks(); if(allowed===null) return;
+var pairCount=_uplAttemptedAnchorCount();
+var articleCount=(_placementType==='write')?0:_uplArticleLinkCount();
+if(pairCount>allowed||articleCount>allowed) return;
+['anchorError','articleError','orderFormError'].forEach(function(id){
+var el=document.getElementById(id);
+if(el&&/allows only \d+ links?\./.test(el.textContent||'')) _uplShowError(id,'');
+});
+document.querySelectorAll('#anchorPairs .upl-anchor-pair').forEach(function(row){
+row.querySelectorAll('.upl-invalid').forEach(function(el){ _uplMarkInvalid(el,false); });
+});
+var wrap=document.getElementById('articleEditorWrap');
+if(wrap) wrap.classList.remove('upl-invalid-wrap');
 }
 function syncArticleEditor(){
 var ed=document.getElementById('oArticleEditor'), ta=document.getElementById('oArticleContent');
@@ -2694,8 +2743,33 @@ else if(!norm) bad(pr.linkEl,'Please enter a valid link for anchor '+(i+1)+', st
 }
 });
 if(!complete.length && !errors.length) errors.push('Please add at least 1 anchor text with its link.');
+var allowedLinks=_uplAllowedLinks();
+var attemptedLinks=_uplAttemptedAnchorCount(pairs);
+var articleLinks=(_placementType==='write')?0:_uplArticleLinkCount();
+if(allowedLinks!==null&&attemptedLinks>allowedLinks){
+var pairLimitMsg=_uplLinkLimitMessage(allowedLinks,attemptedLinks);
+var seenAttempted=0;
+pairs.forEach(function(pr){
+if(!(pr.anchor||pr.link)) return;
+seenAttempted++;
+if(seenAttempted>allowedLinks){
+_uplMarkInvalid(pr.anchorEl,true);
+_uplMarkInvalid(pr.linkEl,true);
+if(!firstBad) firstBad=pr.anchorEl||pr.linkEl;
+}
+});
+if(errors.indexOf(pairLimitMsg)<0) errors.push(pairLimitMsg);
+}
 var anchorMsgs=errors.slice();
 if(anchorMsgs.length) _uplShowError('anchorError',anchorMsgs[0]);
+if(allowedLinks!==null&&articleLinks>allowedLinks){
+var articleLimitMsg=_uplLinkLimitMessage(allowedLinks,articleLinks);
+var articleWrap=document.getElementById('articleEditorWrap');
+if(articleWrap) articleWrap.classList.add('upl-invalid-wrap');
+if(!firstBad) firstBad=document.getElementById('oArticleEditor');
+if(errors.indexOf(articleLimitMsg)<0) errors.push(articleLimitMsg);
+_uplShowError('articleError',articleLimitMsg);
+}
 var titleEl=document.getElementById(_placementType==='write'?'oTitle':'oTitlePublish');
 if(titleEl&&!titleEl.value.trim()) bad(titleEl,'Article title is required.');
 if(_placementType!=='write'){
@@ -2721,6 +2795,7 @@ document.addEventListener('input',function(e){
 if(e.target&&e.target.id==='oArticleEditor') syncArticleEditor();
 if(e.target&&e.target.closest&&e.target.closest('#orderModal')){
 if(e.target.classList.contains('upl-invalid')&&e.target.value.trim()) _uplMarkInvalid(e.target,false);
+_uplClearLinkLimitErrorIfFixed();
 var wrap=document.getElementById('articleEditorWrap');
 if(wrap&&e.target.id==='oArticleFileLink'&&e.target.value.trim()) wrap.classList.remove('upl-invalid-wrap');
 }
@@ -2744,6 +2819,7 @@ selectPlacement('publish');
 // Reset anchor+link pairs and article editor
 var anchorPairs = document.getElementById('anchorPairs');
 if(anchorPairs) anchorPairs.innerHTML = '<div class="upl-anchor-pair">'+_uplPairRow(1,false)+'</div>';
+_uplUpdateAnchorLimitNote();
 _orderArticleImages = [];
 var _ed=document.getElementById('oArticleEditor'); if(_ed) _ed.innerHTML='';
 var _fl=document.getElementById('oArticleFileLink'); if(_fl) _fl.value='';
