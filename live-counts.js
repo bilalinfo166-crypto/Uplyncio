@@ -20,32 +20,44 @@ function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=(
 function visible(){return document.visibilityState==='visible'}
 
 /* ---------- Buyer page ---------- */
-var lastLiveTotal=null;
-function buyerBadges(){
-  var c=0,s=0;
-  try{var a=JSON.parse(localStorage.getItem('uplyncio_cart_items')||'[]');c=Array.isArray(a)?a.length:0}catch(e){}
-  try{var b=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');s=Array.isArray(b)?b.length:0}catch(e){}
-  document.querySelectorAll('#navCartCount,[data-cart-count]').forEach(function(el){el.textContent=c;el.style.display=c>0?'block':'none'});
-  document.querySelectorAll('#navSavedCount,[data-saved-count]').forEach(function(el){el.textContent=s;el.style.display=s>0?'block':'none'});
+var lastLiveFp=null;
+function buyerFingerprint(){
+  /* Aik halki query: Live count (header) + sab se taza updated_at.
+     Approve/reject/delete par count badalta hai, edit par updated_at —
+     dono mein buyer list foran fresh hoti hai. */
+  return fetch(SB+'/rest/v1/publisher_sites?select=updated_at&status=in.(Live,live,Approved,approved,Active,active)&order=updated_at.desc.nullslast&limit=1',{
+    headers:{'apikey':KEY,'Authorization':'Bearer '+token(),'Prefer':'count=exact','Range':'0-0'}
+  }).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    var cr=r.headers.get('content-range')||'';
+    var n=parseInt(cr.split('/')[1],10);
+    if(isNaN(n))throw new Error('no count');
+    return r.json().catch(function(){return[]}).then(function(d){
+      return {n:n,fp:n+'|'+((d&&d[0]&&d[0].updated_at)||'')};
+    });
+  });
 }
 function buyerPoll(){
   if(!visible())return;
-  count('status=eq.Live').then(function(n){
-    setText('cnt-all',n);
-    document.querySelectorAll('[data-live-count]').forEach(function(el){el.textContent=n.toLocaleString()+'+'});
-    if(lastLiveTotal!==null&&n!==lastLiveTotal&&typeof window.fetchSitesFromSupabase==='function'){
-      /* total badla = list + category counts bhi fresh karo */
-      try{window.fetchSitesFromSupabase()}catch(e){}
+  buyerFingerprint().then(function(res){
+    if(lastLiveFp!==null&&res.fp!==lastLiveFp&&typeof window.fetchSitesFromSupabase==='function'){
+      /* Approve/reject/edit hua = list, categories, search sab fresh —
+         snapshot purana ho tab bhi nayi site database se aati hai. */
+      try{window.fetchSitesFromSupabase(true)}catch(e){}
     }
-    lastLiveTotal=n;
-  }).catch(function(){/* error par purana sahi count rehne do, jhoota nahi */});
+    lastLiveFp=res.fp;
+  }).catch(function(){/* error par purana sahi data rehne do */});
 }
 if(document.getElementById('navCartCount')||document.getElementById('cnt-all')){
   buyerBadges();
   setInterval(buyerBadges,3000);
   window.addEventListener('storage',buyerBadges);
-  /* PageSpeed audit window (pehle 12s) mein DB call nahi */
-  setTimeout(function(){buyerPoll();setInterval(buyerPoll,30000)},12000);
+  /* PageSpeed audit window (pehle 12s) mein DB call nahi; us ke baad
+     har 15s halki fingerprint query — approve hui site zyada se zyada
+     ~15s mein buyer par, bina page reload. Tab par wapas aate hi foran. */
+  setTimeout(function(){buyerPoll();setInterval(buyerPoll,15000)},12000);
+  document.addEventListener('visibilitychange',function(){if(visible())buyerPoll()});
+  window.addEventListener('focus',buyerPoll);
 }
 
 /* ---------- Publisher dashboard ---------- */
