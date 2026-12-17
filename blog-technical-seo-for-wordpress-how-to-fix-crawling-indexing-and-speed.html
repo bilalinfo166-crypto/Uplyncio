@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}body{min-height:100dvh}footer{position:sticky;top:100dvh}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script>
+<title>Technical SEO for WordPress: How to Fix Crawling, Indexing and Speed | Uplyncio</title><meta name="description" content="Technical SEO for WordPress explained: search visibility settings, permalinks, robots.txt, XML sitemaps, index control, Core Web Vitals, schema and a monthly routine.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://uplyncio.com/blog-technical-seo-for-wordpress-how-to-fix-crawling-indexing-and-speed.html"><meta property="og:type" content="article"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Technical SEO for WordPress: How to Fix Crawling, Indexing and Speed | Uplyncio"><meta property="og:description" content="Technical SEO for WordPress explained: search visibility settings, permalinks, robots.txt, XML sitemaps, index control, Core Web Vitals, schema and a monthly routine.">
+<meta property="og:url" content="https://uplyncio.com/blog-technical-seo-for-wordpress-how-to-fix-crawling-indexing-and-speed.html"><meta property="og:site_name" content="Uplyncio">
+<meta property="og:image" content="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?w=1000&amp;q=70&amp;auto=format&amp;fit=crop"><meta property="og:image:width" content="1260"><meta property="og:image:height" content="750">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@uplyncio">
+<meta name="twitter:title" content="Technical SEO for WordPress: How to Fix Crawling, Indexing and Speed | Uplyncio"><meta name="twitter:description" content="Technical SEO for WordPress explained: search visibility settings, permalinks, robots.txt, XML sitemaps, index control, Core Web Vitals, schema and a monthly routine.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?w=1000&amp;q=70&amp;auto=format&amp;fit=crop">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--teal:#00b894;--border:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#334155;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3,h4{font-family:Manrope,'Plus Jakarta Sans',sans-serif;line-height:1.2;color:#0f172a}
+a{color:#2563eb}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(7,9,15,.95);border-bottom:1px solid #1c2a45;backdrop-filter:blur(10px)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff;text-decoration:none;letter-spacing:-0.8px;margin-right:auto}.nav-logo em{font-style:normal;color:#4f7cff}
+.nl{display:flex;gap:26px;list-style:none;margin:0;padding:0}.nl a{color:#a8bde0;text-decoration:none;font-weight:600;font-size:15px}.nl a:hover{color:#ffffff}
+.btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+.btn-ghost{display:inline-block;border:1px solid #cbd5e1;color:#0f172a!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;background:#f8fafc}
+.hero{padding:150px 5% 40px;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.wrap{max-width:980px;margin:0 auto}.eyebrow{color:#2563eb;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.lead{color:#475569;font-size:19px;max-width:820px}
+.answer{background:#f8fafc;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:14px;padding:22px 26px;margin:28px 0;color:#334155}
+main{padding:20px 5% 70px;background:#ffffff}section{margin:44px 0}h2{font-size:30px;margin:0 0 14px}h3{font-size:21px;margin:26px 0 8px}
+p,li{color:#334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.card{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:22px}.card h3{margin-top:0;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:20px 0;background:#ffffff}th,td{border:1px solid var(--border);padding:12px;text-align:left;color:#334155}th{color:#0f172a;background:#f1f5f9}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:700;color:#0f172a}
+.cta{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid var(--border);border-radius:20px;padding:36px;text-align:center;margin:50px 0}
+footer{background:#0f1628;border-top:1px solid #1c2a45;padding:56px 5% 28px}.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1180px;margin:0 auto}
+footer h4{margin:0 0 14px;color:#eef2ff}footer p{color:#a8bde0}footer ul{list-style:none;padding:0;margin:0}footer li{margin:9px 0}footer a{color:#a8bde0;text-decoration:none}footer a:hover{color:#00e5b8}
+.fbot{max-width:1180px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1c2a45;color:#6b7fa0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.meta{color:#64748b;font-size:14px}.crumbs{color:#64748b;font-size:14px}.crumbs a{color:#2563eb;text-decoration:none}
+@media(max-width:768px){.nl{display:none}.fg{grid-template-columns:1fr}.hero{padding-top:110px}table{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style>
+<style id="upl-light-blog">body{background:#ffffff!important;color:#334155!important}main,main section,.wrap{background:transparent}h1,h2,h3,h4{color:#0f172a!important}p,li,td,th,summary,details{color:#334155!important}a{color:#2563eb}header.hero{background:#ffffff!important}.hero .lead,.hero .meta,.hero .crumbs{color:#334155!important}</style>
+<style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style>
+<style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://uplyncio.com/blog-technical-seo-for-wordpress-how-to-fix-crawling-indexing-and-speed.html#article", "headline": "Technical SEO for WordPress: How to Fix Crawling, Indexing and Speed", "description": "Technical SEO for WordPress explained: search visibility settings, permalinks, robots.txt, XML sitemaps, index control, Core Web Vitals, schema and a monthly routine.", "author": {"@type": "Organization", "name": "Uplyncio Team"}, "publisher": {"@type": "Organization", "name": "Uplyncio", "url": "https://uplyncio.com/"}, "datePublished": "2026-12-17", "dateModified": "2026-12-17", "mainEntityOfPage": "https://uplyncio.com/blog-technical-seo-for-wordpress-how-to-fix-crawling-indexing-and-speed.html", "image": "https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?w=1000&q=70&auto=format&fit=crop", "inLanguage": "en-GB"}, {"@type": "FAQPage", "@id": "https://uplyncio.com/blog-technical-seo-for-wordpress-how-to-fix-crawling-indexing-and-speed.html#faq", "mainEntity": [{"@type": "Question", "name": "What is technical SEO for WordPress?", "acceptedAnswer": {"@type": "Answer", "text": "Technical SEO for WordPress is the behind-the-scenes configuration that lets search engines crawl, render, index and understand a WordPress site efficiently: search visibility settings, permalinks, robots.txt, XML sitemaps, canonical and noindex rules, redirects, page speed and Core Web Vitals, mobile rendering, HTTPS and structured data."}}, {"@type": "Question", "name": "Do I need an SEO plugin for WordPress technical SEO?", "acceptedAnswer": {"@type": "Answer", "text": "One SEO plugin helps because it manages titles, canonicals, XML sitemaps and schema in one place, but WordPress core already generates a basic sitemap at /wp-sitemap.xml. Use exactly one: two at once creates conflicting canonicals, duplicate sitemaps and duplicated schema."}}, {"@type": "Question", "name": "Why are my WordPress pages not being indexed?", "acceptedAnswer": {"@type": "Answer", "text": "Check in this order: Settings, Reading, and make sure 'Discourage search engines from indexing this site' is unticked; then robots.txt for a stray Disallow; then the page itself for a noindex tag or a canonical pointing elsewhere; then Google Search Console's Page indexing report, which states the reason for each excluded URL. The visibility checkbox left on after a migration is the most common cause."}}, {"@type": "Question", "name": "What permalink structure is best for WordPress SEO?", "acceptedAnswer": {"@type": "Answer", "text": "For most sites, 'Post name' (/%postname%/) under Settings, Permalinks gives short, readable URLs with no dates. Set it before publishing where possible. On an established site, only change it with a tested redirect for every old URL."}}, {"@type": "Question", "name": "How fast should a WordPress site be?", "acceptedAnswer": {"@type": "Answer", "text": "Judge it by Core Web Vitals field data at the 75th percentile of real visits: Largest Contentful Paint of 2.5 seconds or less, Interaction to Next Paint of 200 milliseconds or less, and Cumulative Layout Shift of 0.1 or less. Usual WordPress fixes: quality hosting, current PHP, caching, a lightweight theme, fewer plugins, optimised images."}}, {"@type": "Question", "name": "Should tag and author archives be indexed on WordPress?", "acceptedAnswer": {"@type": "Answer", "text": "Only if they genuinely help visitors and contain enough unique content to deserve a search result. Thin tag, author and date archives, internal search pages and attachment pages are usually better set to noindex in your SEO plugin, kept out of the XML sitemap, and left crawlable so search engines can see the noindex instruction."}}]}]}</script>
+</head>
+<body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav>
+
+
+<header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / <a href="blog.html">Blog</a> / Technical SEO for WordPress</p><p class="eyebrow">Technical SEO</p><h1>Technical SEO for WordPress: How to Fix Crawling, Indexing and Speed</h1><p class="meta">By Uplyncio Team · 17 December 2026</p><p class="lead">WordPress makes publishing easy and technical mistakes easier. One ticked checkbox, two SEO plugins fighting over canonicals, or a theme loading scripts everywhere can cap everything your content and links could earn.</p>
+<div class="answer"><strong>Short answer:</strong> Technical SEO for WordPress means, in sequence: (1) settings — search visibility on, readable permalinks, one SEO plugin, one HTTPS version of the site; (2) crawling and indexing — a clean robots.txt, one XML sitemap listing only canonical indexable URLs, and deliberate noindex rules for thin archives; (3) speed — hosting, caching, a lightweight theme, fewer plugins and optimised images, judged by Core Web Vitals; and (4) mobile rendering, schema and internal linking. Verify each layer in Google Search Console before moving on.</div>
+</div></header>
+<figure style="margin:28px auto;max-width:980px;padding:0 5%"><img src="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?w=1000&amp;q=70&amp;auto=format&amp;fit=crop" alt="Laptop showing website code, representing technical SEO work on a WordPress site" width="1000" height="563" fetchpriority="high" decoding="async" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+<main><div class="wrap">
+<section><h2>Start with the settings that can switch search off</h2>
+<p>First check the settings that decide whether search exists at all. In <strong>Settings → Reading</strong>, confirm &ldquo;Discourage search engines from indexing this site&rdquo; is unticked — it is routinely left on after a build or migration, and no content fixes a site that told Google to stay away.</p>
+<p>Next, settle permalinks under <strong>Settings → Permalinks</strong>. For most sites &ldquo;Post name&rdquo; gives short, readable URLs that describe the page. Set this before publishing if you can; on an established site, changing the structure rewrites every URL, so it needs a tested redirect from each old address to its new one. Then confirm there is exactly one version of the site: http and https, www and non-www should all end at one address in a single 301 redirect, and that address should match the WordPress Address and Site Address in Settings → General.</p>
+<p>Finally, run <strong>one</strong> SEO plugin, not two. Yoast SEO, Rank Math, All in One SEO and SEOPress each generate titles, canonical tags, an XML sitemap and schema. Two active at once means conflicting instructions on the same page. Pick one, configure it properly, and remove the rest. If the wider concepts are new, our guide to <a href="blog-what-is-technical-seo-the-complete-guide-to-crawling-indexing-and-site-speed.html">what technical SEO is</a> explains the layers this article applies to WordPress specifically.</p></section>
+
+<section><h2>Crawling and indexing: robots.txt, sitemap and Search Console</h2>
+<p>Open <strong>yourdomain.com/robots.txt</strong> and read it. WordPress generates a virtual robots.txt; a physical file in the site root overrides it, which is a common source of surprise rules. A clean WordPress file is short: it keeps crawlers out of /wp-admin/ while allowing /wp-admin/admin-ajax.php, never blocks CSS or JavaScript files that Google needs to render pages, and ends with a Sitemap line pointing at your XML sitemap. Remember what robots.txt cannot do: it controls crawling, not indexing. A page blocked there can still appear in results, and Google cannot see a noindex tag on a page it is not allowed to fetch — so use noindex for pages you want kept out of results, and keep them crawlable.</p>
+<p>WordPress core has generated a basic sitemap at <strong>/wp-sitemap.xml</strong> since version 5.5, and SEO plugins replace it with their own, commonly /sitemap_index.xml. Know which one is live, submit that exact address in Google Search Console under Indexing → Sitemaps, and check it is read without errors. Treat the sitemap as a shortlist, not an archive: only canonical, indexable URLs returning a 200 status belong in it — no redirects, no noindexed pages, no error pages.</p>
+<p>Then read Search Console's <strong>Page indexing</strong> report status by status: &ldquo;Crawled – currently not indexed&rdquo; points at quality or internal-linking problems, while noindex, canonical and robots.txt exclusions should each match a decision you made. Use URL Inspection on a sample from each group. Our <a href="blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html">technical SEO audit checklist</a> makes this repeatable.</p></section>
+
+<section><h2>Control what WordPress creates by default</h2>
+<p>WordPress generates far more URLs than the pages you wrote: tag, author and date archives, attachment pages, internal search results and parameter variants. Left alone, these thin duplicates dilute crawl attention and compete with real pages. Decide in your SEO plugin which archives earn indexing: category archives with genuine value can stay; thin tag, author and date archives, search and attachment pages are usually noindexed and removed from the sitemap.</p>
+<p>Canonical tags handle near-duplicates: every indexable page carries a self-referencing canonical, and variants — tracking parameters, print views, trailing-slash twins — point at the main version. Canonicals, internal links, sitemap entries and redirects must all name the same URL; mixed signals are the most common reason the wrong version ranks. Keep staging copies behind authentication or noindex too.</p>
+<div class="grid"><div class="card"><h3>Index</h3><p>Main pages, service and product pages, category archives with real value, and strong posts — canonical, in the sitemap, linked internally.</p></div><div class="card"><h3>Noindex</h3><p>Internal search, thin tag/author/date archives, attachment pages, cart, checkout, thank-you and login pages.</p></div><div class="card"><h3>Redirect</h3><p>Old URLs with backlinks, changed slugs and discontinued pages with a close replacement — one 301 hop, no chains.</p></div></div></section>
+
+<section><h2>Speed and Core Web Vitals on WordPress</h2>
+<p>Judge speed by field data, not a single lab score. Google's Core Web Vitals, measured at the 75th percentile of real visits, are &ldquo;good&rdquo; at Largest Contentful Paint of 2.5 seconds or less, Interaction to Next Paint of 200 milliseconds or less, and Cumulative Layout Shift of 0.1 or less. Search Console's Core Web Vitals report groups URLs by template, which on WordPress usually means the homepage, archives and single posts fail for different reasons. PageSpeed Insights then diagnoses the individual page.</p>
+<p>The fixes, in impact order: quality hosting with a current PHP version; page caching, so visitors are not waiting on PHP and database queries for every view; a lightweight theme and fewer plugins — each one loading scripts site-wide taxes pages that never use it; images resized, compressed, served in WebP or AVIF, with width and height attributes, lazy-loaded below the fold but never the hero image that is usually your LCP element; and a CDN when visitors are far from your server. Heavy page builders deserve the same scrutiny: excessive DOM and unused CSS hit INP and CLS directly.</p></section>
+
+<section><h2>Mobile rendering, HTTPS and structured data</h2>
+<p>Google indexes the mobile version of your pages, so the mobile template must carry the same primary content, links and structured data as desktop — not a stripped summary hidden behind tabs that never render. Test key templates on a real phone: readable text without zooming, tap targets that are easy to hit, nothing scrolling sideways. If a theme or builder assembles content with JavaScript, confirm the headline, copy and canonical are present in the rendered HTML via URL Inspection.</p>
+<p>Serve everything over HTTPS, redirect http in one hop, and fix mixed-content warnings from old http URLs in post content. Let your one SEO plugin output a single clean schema graph — Organization, Article, BreadcrumbList, Product where you sell — describing content actually visible on the page. The editorial side of each post is covered in our <a href="blog-wordpress-on-page-seo-the-complete-guide-to-optimising-every-post-and-page.html">WordPress on-page SEO guide</a>; this is the foundation underneath it.</p></section>
+
+<section><h2>Structure, internal links, redirects and 404s</h2>
+<p>Keep important pages within about three clicks of the homepage. Internal links pass authority to the pages that need it: link from strong, relevant posts to the service pages they support, with descriptive anchors, and fix orphan pages nothing links to. Audit redirects when slugs change — one hop, relevant destination, no chains, no soft-404s returning a 200 — and redirect 404s that still attract links to the closest real equivalent.</p></section>
+
+<section><h2>A monthly WordPress technical SEO routine</h2>
+<table><tr><th>Check</th><th>Where</th><th>What good looks like</th></tr>
+<tr><td>Indexing</td><td>Search Console → Page indexing</td><td>Indexed count matches pages worth ranking; every exclusion explained</td></tr>
+<tr><td>Sitemap</td><td>Search Console → Sitemaps</td><td>One sitemap, read successfully, only canonical indexable URLs</td></tr>
+<tr><td>Core Web Vitals</td><td>Search Console + PageSpeed Insights</td><td>LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 on mobile templates</td></tr>
+<tr><td>Updates</td><td>WordPress dashboard</td><td>Core, theme and plugins current; unused plugins and themes removed</td></tr>
+<tr><td>Redirects and 404s</td><td>SEO plugin + Search Console</td><td>No chains, no linked 404s, changed slugs redirected in one hop</td></tr>
+<tr><td>Backups and security</td><td>Host or backup plugin</td><td>Recent tested backup before updates; HTTPS valid site-wide</td></tr></table>
+<p>Run a fuller audit after any redesign, migration or theme change, and back up before updates. Only once the foundation is verified does scaling content and links make sense — links to blocked or slow pages return a fraction of their value. That is our order at Uplyncio: <a href="technical-seo.html">technical SEO services</a> fix the foundation, and <a href="link-building.html">link building</a> through the <a href="/?home">Uplyncio marketplace</a> builds authority on top, with guest posts from $15 and link building from $29 across 13,500+ sites, delivery in 3–5 days.</p></section>
+
+<section><h2>Frequently asked questions</h2>
+<details><summary>What is technical SEO for WordPress?</summary><p>Technical SEO for WordPress is the behind-the-scenes configuration that lets search engines crawl, render, index and understand a WordPress site efficiently: search visibility settings, permalinks, robots.txt, XML sitemaps, canonical and noindex rules, redirects, page speed and Core Web Vitals, mobile rendering, HTTPS and structured data.</p></details><details><summary>Do I need an SEO plugin for WordPress technical SEO?</summary><p>One SEO plugin helps because it manages titles, canonicals, XML sitemaps and schema in one place, but WordPress core already generates a basic sitemap at /wp-sitemap.xml. Use exactly one: two at once creates conflicting canonicals, duplicate sitemaps and duplicated schema.</p></details><details><summary>Why are my WordPress pages not being indexed?</summary><p>Check in this order: Settings, Reading, and make sure &#x27;Discourage search engines from indexing this site&#x27; is unticked; then robots.txt for a stray Disallow; then the page itself for a noindex tag or a canonical pointing elsewhere; then Google Search Console&#x27;s Page indexing report, which states the reason for each excluded URL. The visibility checkbox left on after a migration is the most common cause.</p></details><details><summary>What permalink structure is best for WordPress SEO?</summary><p>For most sites, &#x27;Post name&#x27; (/%postname%/) under Settings, Permalinks gives short, readable URLs with no dates. Set it before publishing where possible. On an established site, only change it with a tested redirect for every old URL.</p></details><details><summary>How fast should a WordPress site be?</summary><p>Judge it by Core Web Vitals field data at the 75th percentile of real visits: Largest Contentful Paint of 2.5 seconds or less, Interaction to Next Paint of 200 milliseconds or less, and Cumulative Layout Shift of 0.1 or less. Usual WordPress fixes: quality hosting, current PHP, caching, a lightweight theme, fewer plugins, optimised images.</p></details><details><summary>Should tag and author archives be indexed on WordPress?</summary><p>Only if they genuinely help visitors and contain enough unique content to deserve a search result. Thin tag, author and date archives, internal search pages and attachment pages are usually better set to noindex in your SEO plugin, kept out of the XML sitemap, and left crawlable so search engines can see the noindex instruction.</p></details>
+</section>
+<div class="cta"><h2>Want your WordPress foundation checked?</h2><p>Uplyncio can audit the technical layer, then build authority on top of it with guest posts from $15 and link building from $29, across 13,500+ sites with delivery in 3–5 days.</p><p><a class="btn" href="technical-seo.html">Explore technical SEO services</a> <a class="btn-ghost" href="/?home">Browse the marketplace</a></p></div>
+</div></main>
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgFBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgFBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p><div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+
+</footer><script id="upl-mobile-js">
+(function(){try{
+ var nav=document.querySelector('nav,.nav');if(!nav)return;
+ if(nav.querySelector('.mob-ham,.upl-ham'))return;
+ if(!nav.querySelector('.nav-links,.nl'))return;
+ var b=document.createElement('button');b.className='upl-ham';b.type='button';
+ b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
+ b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
+ nav.appendChild(b);
+ nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
+}catch(e){}})();
+</script><script src="/chatbot.js?v=16" defer></script><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script><style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style><style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+</body></html>
