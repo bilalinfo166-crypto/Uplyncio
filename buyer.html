@@ -1720,26 +1720,17 @@ var _localSitesCache = null;
 var _localCacheTime = 0;
 // Load from all localStorage sources immediately (same-browser, instant)
 function _loadLocal(){
-// Cache for 5 seconds to avoid redundant re-reads
-var now = Date.now();
-if(_localSitesCache && (now - _localCacheTime) < 5000) return _localSitesCache;
-var urlMap = {};
+// 18 Dec 2026: buyer page purana localStorage publisher cache nahi parhta.
+// Delete hui sites wahan se wapas nahi ayengi; sirf snapshot + database.
 try{
-// Registry (publisher saves Live sites here)
-var reg = JSON.parse(localStorage.getItem('uplyncio_pub_registry')||'{}');
-Object.keys(reg).forEach(function(uid){
-(reg[uid]||[]).forEach(function(s){ _mergeSite(_siteEntry(s,uid), urlMap); });
-});
-// Raw publisher data keys
-Object.keys(localStorage).filter(function(k){ return k.startsWith('uplyncio_data_'); })
-.forEach(function(k){
-var uid = k.replace('uplyncio_data_','');
-var d = JSON.parse(localStorage.getItem(k)||'{}');
-(d.sites||[]).forEach(function(s){ _mergeSite(_siteEntry(s,uid), urlMap); });
-});
+ localStorage.removeItem('uplyncio_pub_registry');
+ Object.keys(localStorage).forEach(function(k){
+  if(k.indexOf('uplyncio_data_')===0){
+   try{var d=JSON.parse(localStorage.getItem(k)||'{}');if(d&&Array.isArray(d.sites)&&d.sites.length){d.sites=[];localStorage.setItem(k,JSON.stringify(d));}}catch(e){}
+  }
+ });
 }catch(e){}
-_localSitesCache = Object.values(urlMap);
-_localCacheTime = now;
+_localSitesCache=[];_localCacheTime=Date.now();
 return _localSitesCache;
 }
 // Fetch sites from API — fast, reliable
@@ -1790,7 +1781,7 @@ function _sitesCacheGet(cb){
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
   req.onerror=function(){cb(null);};
   req.onsuccess=function(){
-   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v2-20261218');
+   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v3-20261218b');
    g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}
    catch(e){cb(null);}
   };
@@ -1800,7 +1791,7 @@ function _sitesCacheSet(rows){
  try{
   var req=indexedDB.open('uplyncio-sites-cache',1);
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
-  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v2-20261218');}catch(e){}};
+  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v3-20261218b');}catch(e){}};
  }catch(e){}
 }
 function fetchSitesFromSupabase(){
@@ -1836,7 +1827,7 @@ function _finish(allRows,failedPages){
 // Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
- fetch('buyer-sites.json?v=20261218',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+ fetch('buyer-sites.json?v=20261218b',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
   if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
@@ -1912,8 +1903,7 @@ sbSites.forEach(function(s){
 var entry = _siteEntry(s, s.publisher_id);
 if(entry) allEntries.push(entry);
 });
-// Also keep any local-only sites
-_loadLocal().forEach(function(e){ if(e) allEntries.push(e); });
+// Local-only sites merge nahi hoti — snapshot/database hi source hai.
 // Remove exact duplicates (same domain + same publisher)
 var seen = {};
 var merged = [];
@@ -7509,22 +7499,6 @@ applyFilters();
 }
 });
 // ── INIT ──
-// Force sync publisher data from all localStorage keys before loading
-(function syncPublisherData(){
-try{
-var registry = JSON.parse(localStorage.getItem('uplyncio_pub_registry')||'{}');
-Object.keys(localStorage).forEach(function(k){
-if(!k.startsWith('uplyncio_data_')) return;
-var uid = k.replace('uplyncio_data_','');
-try{
-var d = JSON.parse(localStorage.getItem(k)||'{}');
-if(!d.sites || !Array.isArray(d.sites) || d.sites.length===0) return;
-registry[uid] = d.sites;
-}catch(e){}
-});
-localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
-}catch(e){}
-})();
 applyFilters();
 updateLiveSiteCount();
 updateCartNav();
@@ -7737,32 +7711,6 @@ window.addEventListener('load', function(){
 try{
 var scroll = sessionStorage.getItem('uplyncio_home_scroll');
 if(scroll) window.scrollTo(0, parseInt(scroll));
-}catch(e){}
-// Migrate existing publisher data into registry so buyer can see it
-try{
-var registry = JSON.parse(localStorage.getItem('uplyncio_pub_registry')||'{}');
-var changed = false;
-Object.keys(localStorage).forEach(function(k){
-if(!k.startsWith('uplyncio_data_')) return;
-var uid = k.replace('uplyncio_data_','');
-// Skip buyer accounts
-try{
-var d = JSON.parse(localStorage.getItem(k)||'{}');
-if(!d.sites || !Array.isArray(d.sites) || d.sites.length===0) return;
-// Check if this is a publisher (has sites)
-var liveSites = d.sites.filter(function(s){
-var st=(s.status||'').toLowerCase();
-return st!=='rejected' && st!=='hold' && s.active!==false;
-});
-if(liveSites.length > 0){
-registry[uid] = liveSites;
-changed = true;
-}
-}catch(e){}
-});
-if(changed){
-localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
-}
 }catch(e){}
 });
 </script>
