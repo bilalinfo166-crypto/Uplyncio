@@ -36,16 +36,64 @@ function _sbErr(d,fallback){
   if(/signups not allowed|signup.*disabled/i.test(msg)) return 'Signups are currently disabled. Please contact support.';
   return msg;
 }
-function _sbMarkLogin(email){
+function _sbCountryName(code){
+  try{return new Intl.DisplayNames(['en'],{type:'region'}).of(code)||code}catch(e){return code}
+}
+async function _sbDetectLoginCountry(){
+  // Country only — IP address is never stored by Uplyncio.
+  try{
+    var ctl=window.AbortController?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort()},3500):null;
+    var r=await fetch('https://ipapi.co/json/',ctl?{signal:ctl.signal}:{});
+    if(timer)clearTimeout(timer);
+    var d=await r.json();
+    if(d&&d.country_code)return {code:String(d.country_code).toUpperCase(),name:d.country_name||_sbCountryName(d.country_code),source:'ipapi'};
+  }catch(e){}
+  try{
+    var t=await (await fetch('https://www.cloudflare.com/cdn-cgi/trace')).text();
+    var m=t.match(/^loc=([A-Z]{2})$/m);
+    if(m)return {code:m[1],name:_sbCountryName(m[1]),source:'cloudflare'};
+  }catch(e){}
+  return null;
+}
+async function _sbTrackLoginCountry(email,role){
+  try{
+    role=(role==='publisher')?'publisher':'buyer';
+    var c=await _sbDetectLoginCountry(); if(!c)return null;
+    var rec={code:c.code,name:c.name,role:role,email:String(email||'').toLowerCase(),at:new Date().toISOString(),source:c.source};
+    localStorage.setItem('uplyncio_login_country',JSON.stringify(rec));
+    localStorage.setItem('uplyncio_login_country_'+role,JSON.stringify(rec));
+    try{
+      var u=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
+      if(u){u.login_country=c.name;u.login_country_code=c.code;u.country=c.name;localStorage.setItem('uplyncio_user',JSON.stringify(u));}
+      var st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
+      if(!st.settCountry){st.settCountry=c.name;localStorage.setItem('uplyncio_settings',JSON.stringify(st));}
+    }catch(e){}
+    var token=localStorage.getItem('uplyncio_access_token')||'';
+    if(token){
+      // Persist on the Supabase account itself (buyer + publisher), no SQL needed.
+      fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',
+        headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({data:{login_country:c.name,login_country_code:c.code,login_role:role,last_login_country_at:rec.at}})}).catch(function(){});
+      // History table/RPC activates after LOGIN_COUNTRY_TRACKING.sql is run.
+      fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_country',{method:'POST',
+        headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({p_country_code:c.code,p_country_name:c.name,p_role:role})}).catch(function(){});
+    }
+    return rec;
+  }catch(e){return null}
+}
+window.UplyncioTrackLoginCountry=_sbTrackLoginCountry;
+function _sbMarkLogin(email,role){
   try{
     var now=Date.now();
     localStorage.setItem('uplyncio_last_login_at',String(now));
     localStorage.setItem('uplyncio_session_started_at',String(now));
     localStorage.removeItem('uplyncio_restricted');
-    // Server-side activity record (activates once ACCOUNT_RECOVERY.sql is run)
     fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_activity',{method:'POST',
       headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+(localStorage.getItem('uplyncio_access_token')||SUPABASE_ANON_KEY),'Content-Type':'application/json'},
       body:JSON.stringify({})}).catch(function(){});
+    _sbTrackLoginCountry(email,role);
   }catch(e){}
 }
 function _authRedirectUrl(){
@@ -67,7 +115,7 @@ const UplyncioAuth = {
     if(d.access_token){
       localStorage.setItem('uplyncio_access_token',d.access_token);
       if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
-      return {success:true,user:u,session:true};
+      _sbMarkLogin(u.email,role); return {success:true,user:u,session:true};
     }
     return {success:true,user:u,needsEmailConfirm:true};
   },
@@ -76,7 +124,8 @@ const UplyncioAuth = {
     var d=res.data;
     if(!res.ok) return {success:false,error:_sbErr(d,'Invalid code. Please try again.')};
     if(d.access_token) localStorage.setItem('uplyncio_access_token',d.access_token);
-    return {success:true,user:_sbUser(d.user||d)};
+    var vu=_sbUser(d.user||d); _sbMarkLogin(vu.email,vu.role);
+    return {success:true,user:vu};
   },
   async resend(email){
     var res=await _sbAuth('resend',{type:'signup',email:email,
@@ -116,15 +165,15 @@ const UplyncioAuth = {
     }
     localStorage.setItem('uplyncio_access_token',d.access_token);
     if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
-    _sbMarkLogin(d.user && d.user.email);
+    _sbMarkLogin(d.user && d.user.email,_sbUser(d.user).role);
     return {success:true,user:_sbUser(d.user)};
   },
   saveSession(user) {
-    try{ if(!localStorage.getItem('uplyncio_last_login_at')) _sbMarkLogin(user && user.email); }catch(e){}
+    try{ _sbMarkLogin(user && user.email,user && user.role); }catch(e){}
     const safe = {id:user.id,email:user.email,name:user.name,role:user.role,
       verified:user.verified,email_verified:user.email_verified,
       publisher_verified:user.publisher_verified,
-      account_status:user.account_status||'active'};
+      account_status:user.account_status||'active',login_country:user.login_country||'',login_country_code:user.login_country_code||'',country:user.country||user.login_country||''};
     localStorage.setItem('uplyncio_user', JSON.stringify(safe));
     localStorage.setItem('uplyncio_loggedIn','1');
     localStorage.setItem('uplyncio_currentUid', user.id);
