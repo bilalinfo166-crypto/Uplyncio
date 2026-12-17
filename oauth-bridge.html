@@ -20,6 +20,7 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
   <p id="msg">Signing you in...</p>
 </div>
 <script src="emails/notifications.js"></script>
+<script src="/supabase-client.js?v=20261217-country"></script>
 <script src="/role-chooser.js"></script>
 <script>
 (function(){
@@ -40,8 +41,9 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
     localStorage.setItem('uplyncio_user',JSON.stringify(full));
     localStorage.setItem('uplyncio_data_'+uid,JSON.stringify(full));
     localStorage.setItem('uplyncio_settings',JSON.stringify({settName:full.name,settEmail:full.email}));
+    var track=window.UplyncioTrackLoginCountry?Promise.race([UplyncioTrackLoginCountry(full.email,role),new Promise(function(r){setTimeout(r,2500);})]):Promise.resolve();
     var go=function(){try{if(localStorage.getItem('uplyncio_admin_after_oauth')==='1'){localStorage.removeItem('uplyncio_admin_after_oauth');window.location.replace('admin.html?v=3');return;}}catch(e){}window.location.replace(role==='publisher'?'publisher.html':'buyer.html');};
-    if(window.UplyncioEmail&&UplyncioEmail.welcomeOnce){Promise.race([UplyncioEmail.welcomeOnce({id:uid,email:user.email,name:full.name,role:role,created_at:user.created_at}),new Promise(function(r){setTimeout(r,1500);})]).then(go,go);}else{go();}
+    Promise.all([track,window.UplyncioEmail&&UplyncioEmail.welcomeOnce?Promise.race([UplyncioEmail.welcomeOnce({id:uid,email:user.email,name:full.name,role:role,created_at:user.created_at}),new Promise(function(r){setTimeout(r,1500);})]):Promise.resolve()]).then(go,go);
   }
   function fail(m){document.getElementById('msg').textContent=m||'Sign-in failed. Redirecting...';setTimeout(function(){window.location.replace('index.html');},1800);}
   try{
