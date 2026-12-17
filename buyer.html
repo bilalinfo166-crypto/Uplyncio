@@ -1183,7 +1183,7 @@ img,video,iframe{max-width:100%}img{height:auto}
 <div class="sb-section">
 <div class="sb-section-title">Categories</div>
 </div>
-<div class="sb-cat-list" id="catList"><div class="sb-cat-item" data-cat="Tech" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Tech</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Business" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Business</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="News" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>News</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Sports" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Sports</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Education" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Education</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Finance" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Finance</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Marketing" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Marketing</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Real Estate" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Real Estate</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Travel" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Travel</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Health" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Health</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="SaaS" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>SaaS</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Lifestyle" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Lifestyle</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Food" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Food</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Crypto" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Crypto</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="Law" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>Law</span><span class="sb-count">…</span></div><div class="sb-cat-item" data-cat="General" onclick="filterByCategory(this.getAttribute('data-cat'))"><span>General</span><span class="sb-count">…</span></div></div>
+<div class="sb-cat-list" id="catList"></div>
 <a class="upl-sidebar-back-menu" href="buyer.html" aria-label="Back to buyer menu">&#8592; Back to Menu</a>
 </aside>
 <div class="main-wrap"><div id="buyerMobileBar"><button type="button" aria-label="Open buyer menu" aria-expanded="false" onclick="toggleBuyerMobileMenu(this)">☰</button><div style="min-width:0"><strong>Buyer Menu</strong><br><span>All Sites · Orders · Saved · Campaigns</span></div></div><div id="buyerMobileOverlay" onclick="closeBuyerMobileMenu()"></div> <div style="padding:0 18px 0">
@@ -1364,7 +1364,7 @@ img,video,iframe{max-width:100%}img{height:auto}
 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
 <div class="fgroup"><label class="flbl">Moz DA</label><div style="display:flex;gap:4px"><input class="fi" id="fDAMin" type="number" placeholder="1"  style="width:100%" oninput="applyFiltersDebounced()" aria-label="Minimum DA"><input class="fi" id="fDAMax" type="number" placeholder="100"  style="width:100%" oninput="applyFiltersDebounced()" aria-label="Maximum DA"></div></div>
 <div class="fgroup"><label class="flbl">Spam Score</label><div style="display:flex;gap:4px"><input class="fi" id="fSpamMin" type="number" placeholder="1" style="width:100%" oninput="applyFiltersDebounced()" aria-label="Minimum spam score"><input class="fi" id="fSpamMax" type="number" placeholder="100" style="width:100%" oninput="applyFiltersDebounced()" aria-label="Maximum spam score"></div></div>
-<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="filterByCategory(this.value)" style="cursor:pointer" aria-label="Category"><option value="">Nothing selected</option><option>Tech</option><option>Business</option><option>News</option><option>Sports</option><option>Education</option><option>Finance</option><option>Marketing</option><option>Real Estate</option><option>Travel</option><option>Health</option><option>SaaS</option><option>Lifestyle</option><option>Food</option><option>Crypto</option><option>Law</option><option>General</option></select></div>
+<div class="fgroup"><label class="flbl">Categories</label><select class="fi" id="fCategory" onchange="filterByCategory(this.value)" style="cursor:pointer" aria-label="Category"><option value="">Nothing selected</option></select></div>
 <div class="fgroup"><label class="flbl">Link Type</label><select class="fi" id="fLinkType" onchange="applyFilters()" style="cursor:pointer" aria-label="Link type"><option value="">All types</option><option>Dofollow</option><option>Nofollow</option><option>Sponsored</option></select></div>
 <div class="fgroup"><label class="flbl">Google Indexed</label><select class="fi" id="fIndexed" onchange="applyFilters()" style="cursor:pointer" aria-label="Google indexed"><option value="">All</option><option value="yes">Indexed Only</option></select></div>
 </div>
@@ -1676,7 +1676,12 @@ if(/k$/.test(ts)) return Math.round(parseFloat(ts)*1000);
 return parseFloat(ts.replace(/[^0-9.]/g,''))||0;
 })(s.traffic),
 semT:0, refD:0,
-cats: (function(raw){var known={'tech':'Tech','business':'Business','news':'News','sports':'Sports','education':'Education','finance':'Finance','marketing':'Marketing','real estate':'Real Estate','travel':'Travel','health':'Health','saas':'SaaS','lifestyle':'Lifestyle','food':'Food','crypto':'Crypto','law':'Law','general':'General'};var out=[];String(raw||'').split(/[,;]/).forEach(function(c){c=c.trim();if(!c)return;c=known[c.toLowerCase()]||c;if(out.indexOf(c)<0)out.push(c);});return out.length?out:['General'];})(s.category||s.cat||''),
+cats: (function(raw){
+var map={'tech':'Tech','technology':'Tech','programming':'Tech','software':'Tech','tools':'Tech','tool':'Tech','artificial intelligence':'Tech','ai':'Tech','gis':'Tech','web services':'Tech','internet':'Tech','gaming':'Tech','games':'Tech','business':'Business','e-commerce':'Business','ecommerce':'Business','shopping':'Business','career':'Business','careers':'Business','jobs':'Business','job':'Business','publishing':'Business','social networking':'Business','social media':'Marketing','marketing':'Marketing','seo':'Marketing','advertising':'Marketing','news':'News','media':'News','magazine':'News','local news':'News','sports':'Sports','betting':'Sports','education':'Education','language':'Education','geography':'Education','science':'Education','literature':'Education','writing':'Education','reference':'Education','information':'General','finance':'Finance','financial':'Finance','crypto':'Crypto','cryptocurrency':'Crypto','real estate':'Real Estate','home':'Real Estate','architecture':'Real Estate','interior design':'Real Estate','home decor':'Real Estate','home improvement':'Real Estate','home furniture':'Real Estate','travel':'Travel','health':'Health','wellness':'Health','fitness':'Health','saas':'SaaS','lifestyle':'Lifestyle','entertainment':'Lifestyle','music':'Lifestyle','movies':'Lifestyle','movie':'Lifestyle','anime':'Lifestyle','streaming':'Lifestyle','celebrity':'Lifestyle','fashion':'Lifestyle','beauty':'Lifestyle','skincare':'Lifestyle','arts':'Lifestyle','art':'Lifestyle','culture':'Lifestyle','poetry':'Lifestyle','parenting':'Lifestyle','family':'Lifestyle','pets':'Lifestyle','pet':'Lifestyle','animals':'Lifestyle','animal':'Lifestyle','nature':'Lifestyle','garden':'Lifestyle','photography':'Lifestyle','blogging':'Lifestyle','personal blog':'Lifestyle','blog':'Lifestyle','humor':'Lifestyle','reviews':'Lifestyle','review':'Lifestyle','politics':'News','food':'Food','cooking':'Food','dining':'Food','beverage':'Food','menu':'Food','law':'Law','legal':'Law','general':'General','automotive':'General','auto':'General','utilities':'General','calculators':'General','self-improvement':'Lifestyle','relationships':'Lifestyle','dating':'Lifestyle','gambling':'Sports','dubai':'Travel','german':'General'};
+var out=[];
+String(raw||'').split(/[,;\/&+]/).forEach(function(c){c=c.trim().toLowerCase();if(!c)return;var m=map[c];if(!m){for(var k in map){if(c.indexOf(k)>-1){m=map[k];break;}}}m=m||'General';if(out.indexOf(m)<0)out.push(m);});
+return out.length?out:['General'];
+})(s.category||s.cat||''),
 linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
@@ -1781,7 +1786,7 @@ function _sitesCacheGet(cb){
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
   req.onerror=function(){cb(null);};
   req.onsuccess=function(){
-   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v3-20261218b');
+   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v4-20261218d');
    g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}
    catch(e){cb(null);}
   };
@@ -1791,7 +1796,7 @@ function _sitesCacheSet(rows){
  try{
   var req=indexedDB.open('uplyncio-sites-cache',1);
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
-  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v3-20261218b');}catch(e){}};
+  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v4-20261218d');}catch(e){}};
  }catch(e){}
 }
 function fetchSitesFromSupabase(){
@@ -1827,12 +1832,16 @@ function _finish(allRows,failedPages){
 // Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
- fetch('buyer-sites.json?v=20261218b',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+ fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
   if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
-  if(cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
-   try{_processSBSites(cached.rows);_rendered=true;}catch(e){}
+  // Purana cache fresh snapshot ko kabhi overwrite nahi karega: sirf tab
+  // dikhao jab snapshot abhi tak render nahi hua, aur snapshot aate hi
+  // _processSBSites usay replace kar dega. Purani keys saaf kar do.
+  try{var _rq=indexedDB.open('uplyncio-sites-cache',1);_rq.onsuccess=function(){try{var _st=_rq.result.transaction('kv','readwrite').objectStore('kv');['all','all-v1','all-v2','all-v3-20261218b','all-v3'].forEach(function(k){try{_st.delete(k);}catch(e){}});}catch(e){}};}catch(e){}
+  if(!_rendered&&_allSites.length===0&&cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
+   try{_processSBSites(cached.rows);}catch(e){}
   }
  });
 }
@@ -1977,7 +1986,7 @@ all.forEach(function(s){
 var cs=(s.cats&&s.cats.length)?s.cats:['General'];
 cs.forEach(function(c){ catMap[c] = (catMap[c]||0) + 1; });
 });
-var cats = Object.keys(catMap).sort(function(a,b){
+var cats = Object.keys(catMap).filter(function(c){return catMap[c]>0;}).sort(function(a,b){
  if(catMap[b]!==catMap[a])return catMap[b]-catMap[a];
  var ai=_UPL_ALL_CATEGORIES.indexOf(a), bi=_UPL_ALL_CATEGORIES.indexOf(b);
  return (ai<0?999:ai)-(bi<0?999:bi);
@@ -1987,7 +1996,7 @@ if(sig===_catSidebarSig)return;
 _catSidebarSig=sig;
 var html = cats.map(function(c){
 var esc = c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-var count=catMap[c]>0?catMap[c].toLocaleString():(window.__uplSitesFullyLoaded?'0':'…');
+var count=catMap[c].toLocaleString();
 return '<div class="sb-cat-item'+(currentCat===c?' active':'')+'" data-cat="'+esc.replace(/"/g,'&quot;')+'" onclick="filterByCategory(this.getAttribute(\'data-cat\'))">'
 +'<span>'+esc+'</span><span class="sb-count">'+count+'</span></div>';
 }).join('');
