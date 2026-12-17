@@ -2480,6 +2480,25 @@ document.querySelectorAll('.wc').forEach(function(e){e.classList.remove('on');})
 el.classList.add('on');
 }
 // ── PERSISTENT SITES STORAGE ──
+// 18 Dec 2026: purana local sites cache delete hui sites ko database mein
+// wapas sync kar raha tha. Aik dafa saara purana sites cache saaf karo
+// (orders/balance/profile mehfooz), phir database hi source of truth hai.
+(function(){
+try{
+if(localStorage.getItem('uplyncio_sites_cache_v')==='20261218-no-autosync')return;
+Object.keys(localStorage).forEach(function(k){
+ if(k.indexOf('uplyncio_data_')===0){
+  try{var d=JSON.parse(localStorage.getItem(k)||'{}');if(d&&Array.isArray(d.sites)){d.sites=[];localStorage.setItem(k,JSON.stringify(d));}}catch(e){}
+ }else if(k.indexOf('uplyncio_last_sheet_')===0||k.indexOf('uplyncio_sheet_')===0){
+  localStorage.removeItem(k);
+ }
+});
+localStorage.removeItem('uplyncio_pub_registry');
+localStorage.removeItem('uplyncio_sites_lastUpdate');
+localStorage.removeItem('uplyncio_pub_lastchange');
+localStorage.setItem('uplyncio_sites_cache_v','20261218-no-autosync');
+}catch(e){}
+})();
 function loadSites(){
 try{
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
@@ -2494,7 +2513,7 @@ return userData.sites; // Return even if empty array — user's real data
 }catch(e){ console.warn('loadSites error:', e); }
 return [];
 }
-function saveSites(){
+function saveSites(explicitSites){
 try{
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 if(!uid) return;
@@ -2528,8 +2547,10 @@ return st==='live'||st==='active'||st==='approved'||st==='';
 localStorage.setItem('uplyncio_pub_registry', JSON.stringify(reg));
 localStorage.setItem('uplyncio_pub_lastchange', Date.now().toString());
 }catch(e){}
-// ── Push to Supabase (background, non-blocking) ──
-syncSitesToSupabase(uid, mySites);
+// ── Database write SIRF explicit action par (add/edit/bulk/compete) ──
+// Page load, login, tab counts, unload waghera par saveSites() sirf local
+// cache likhta hai, database mein kuch add/upsert nahi karta.
+if(Array.isArray(explicitSites)&&explicitSites.length)syncSitesToSupabase(uid, explicitSites);
 }catch(e){ console.warn('saveSites error:', e); }
 }
 function syncSitesToSupabase(uid, sites){
@@ -2780,7 +2801,12 @@ var li = document.getElementById('loadingIndicator');
 if(li) li.remove();
 
 if(!sbSites.length){
-  if(mySites.length === 0) applyFilters(); // show empty state
+  // Database khaali hai to dashboard bhi khaali — purana local cache
+  // delete hui sites ko wapas nahi layega.
+  mySites = [];
+  saveSites();
+  applyFilters();
+  updateTabCounts();
   return;
 }
 
@@ -2825,12 +2851,8 @@ competePrevPrice: sb.compete_prev_price||''
 });
 });
 
-// Also add any localStorage-only sites not in Supabase
-mySites.forEach(function(m){
-var d=_uplDomainKey(m.url||m.domain);
-if(d && !supaMap[d]) supaList.push(m);
-});
-
+// LocalStorage-only sites database mein wapas add NAHI hoti.
+// Database hi source of truth hai (18 Dec 2026 auto-sync band).
 mySites = supaList;
 saveSites();
 applyFilters();
@@ -2859,25 +2881,8 @@ if(mySites.length === 0){
   var mainEl = document.querySelector('.mp-table-wrap');
   if(mainEl) mainEl.insertAdjacentHTML('beforebegin', '<div id="loadingIndicator" style="text-align:center;padding:40px"><div style="font-size:24px;margin-bottom:8px">⏳</div><div style="font-size:14px;color:#64748b;font-weight:600">Loading your sites from database...</div></div>');
 }
-// Force-push ALL local sites to Supabase on load (catches sites added before sync was implemented)
-setTimeout(function(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-// Never use placeholder string as UUID
-if(uid === 'uplyncio_team_official'){
-var ud = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
-uid = ud.id || ud.uid || '';
-}
-if(uid && mySites.length > 0){
-// Only sync sites that were added/changed locally, NOT ones loaded from Supabase
-var localOnly = mySites.filter(function(s){ return s._local && !s._fromSB; });
-if(localOnly.length > 0){
-console.log('[Uplyncio] Syncing', localOnly.length, 'new/changed sites to Supabase (skipping', mySites.length - localOnly.length, 'already synced)');
-syncSitesToSupabase(uid, localOnly);
-} else {
-console.log('[Uplyncio] All', mySites.length, 'sites already in Supabase, no sync needed');
-}
-}
-}, 3000);
+// Auto-sync on load band hai (18 Dec 2026): page load/login par sites
+// database mein khud se add/upsert nahi hoti.
 
 // ── Required single-site fields: DA, DR, Traffic, price, link type, links count, role, special requirements (min 2 words) ──
 window._validateSingleSite=function(){
@@ -3077,7 +3082,7 @@ if(window._editingId){
 }
 // Run price analysis — if issues found, site goes to Issues tab
 checkAndMarkSiteIssues(_savedSite);
-saveSites();
+saveSites([_savedSite]);
 applyFilters();
 document.getElementById('urlIn').value = '';
 window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
@@ -3580,7 +3585,7 @@ if(priceNum === 1){ s.price = '$'+newPrice; s.guestPostPrice = newPrice.toString
 if(priceNum === 2){ s.writePublishPrice = newPrice.toString(); }
 // Re-check for issues after price change
 checkAndMarkSiteIssues(s);
-saveSites();
+saveSites([s]);
 applyFilters();
 toast('✅ Price updated to $'+newPrice, '#16a34a');
 }
@@ -4098,7 +4103,7 @@ mySites = mySites.concat(newSites.filter(function(s){ return s.status !== 'dupli
 mySites.forEach(function(s){ checkAndMarkSiteIssues(s); });
 // Duplicates are tracked separately (not re-added to mySites)
 parsedSites=[];
-saveSites();
+saveSites(newSites.filter(function(s){return s.status!=='duplicate';}));
 clearUpload();
 
 // Show loading progress popup for gradual approval (skip for admin)
@@ -8685,12 +8690,13 @@ function bulkDeactivate(){
   var ids = getSelectedSiteIds();
   if(!ids.length){ showToast('⚠ No sites selected'); return; }
   if(!confirm('Deactivate ' + ids.length + ' selected sites?')) return;
+  var _deactivated=[];
   ids.forEach(function(sid){
     var s = mySites.find(function(x){ return String(x.id)===String(sid); });
-    if(s) s.status = 'Inactive';
+    if(s){ s.status = 'Inactive'; _deactivated.push(s); }
   });
   _selectedSiteIds = [];
-  saveSites();
+  saveSites(_deactivated);
   applyFilters();
   if(document.getElementById('selectAllSites')) document.getElementById('selectAllSites').checked = false;
   updateBulkBar();
@@ -9315,7 +9321,7 @@ window.importSites=async function(){
       var s=b.site;s.p1=String(v);s.price=v;s.guestPostPrice=String(v);
       s.status=(parseFloat(s.da)||0)>=5?'Live':'pending';s._local=true;
       if(typeof mySites!=='undefined')mySites.push(s);
-      if(typeof saveSites==='function')saveSites();
+      if(typeof saveSites==='function')saveSites([s]);
       if(typeof applyFilters==='function')applyFilters();
       btn.parentElement.innerHTML='<div style="font-size:13px;color:#15803d;font-weight:700">✅ '+esc(b.domain)+' added under your account at '+money(v)+' (was '+money(b.existingPrice)+')</div>';
     };
