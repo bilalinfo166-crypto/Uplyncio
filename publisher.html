@@ -9799,12 +9799,8 @@ function render(){
   btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
   sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800;font-size:12.5px">● Not connected</span><span style="color:#64748b;font-size:12px"> · Connect for one-tap Google sign-in</span>';
  }
- var badge=$('uplGoogleHeroBadge');
- var badges=document.querySelector('.upl-sett-badges');
- if(badges&&!badge){badge=document.createElement('span');badge.id='uplGoogleHeroBadge';badge.className='upl-sett-badge';badges.appendChild(badge)}
- if(badge){badge.textContent=state.connected?'✓ Google connected':'Google not connected';
-  badge.style.background=state.connected?'#16a34a':'rgba(255,255,255,.13)';
-  badge.style.borderColor=state.connected?'#22c55e':'rgba(255,255,255,.22)';badge.style.color='#fff'}
+ /* No Google badge in the settings hero; status stays in Link Accounts only. */
+ var badge=$('uplGoogleHeroBadge');if(badge)badge.remove();
 }
 async function check(){
  var loc=localState();
