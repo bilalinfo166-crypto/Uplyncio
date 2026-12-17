@@ -4236,16 +4236,23 @@ function _ordDetailsHtml(o,st,oid,siteDisplay,sc){
  return h;
 }
 
-async function renderOrders(){
+async function renderOrders(_ordForce){
 var list = document.getElementById('ordersList');
 if(!list) return;
-if(!list.innerHTML) list.innerHTML = '<div class="ord-empty"><div style="font-size:42px">📦</div><div style="font-weight:800;color:#334155;margin-top:8px">Loading your orders…</div></div>';
-
+var _ordSeq=(window._ordRenderSeq=(window._ordRenderSeq||0)+1);
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 var user = {}; try{ user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}'); }catch(e){}
 var localOrders=[]; try{ localOrders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]'); }catch(e){}
 if(!Array.isArray(localOrders)) localOrders=[];
+// Pehle local orders + side menu FORAN paint karo — database slow ho to
+// page "Loading your orders…" aur blank side menu par atka na rahe.
+_paintOrders(localOrders,true,false);
 var dbOrders=[];
+var _ordFetchFailed=false;
+var _ordCache=window._ordDbCache;
+if(!_ordForce&&_ordCache&&(Date.now()-_ordCache.t<15000)&&_ordCache.uid===uid&&_ordCache.email===(user.email||'')){
+  dbOrders=_ordCache.orders;
+}else{
 // Direct Supabase read (live /api/orders is not available on static hosting)
 try{
   var sbUrl=(typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)||(typeof _SB_URL!=='undefined'&&_SB_URL)||'';
@@ -4254,11 +4261,18 @@ try{
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid)) conds.push('buyer_id.eq.'+uid);
   if(user.email) conds.push('buyer_email.eq.'+encodeURIComponent(user.email));
   if(sbUrl&&sbKey&&conds.length){
-    var rr=await fetch(sbUrl+'/rest/v1/orders?select=*&or=('+conds.join(',')+')&order=created_at.desc&limit=200',{headers:{'apikey':sbKey,'Authorization':'Bearer '+sbKey}});
-    var dd=await rr.json().catch(function(){return null;});
-    if(rr.ok&&Array.isArray(dd)) dbOrders=dd;
+    var _ordCtrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var _ordTimer=_ordCtrl?setTimeout(function(){try{_ordCtrl.abort();}catch(_e){}},7000):null;
+    try{
+      var rr=await fetch(sbUrl+'/rest/v1/orders?select=*&or=('+conds.join(',')+')&order=created_at.desc&limit=200',{headers:{'apikey':sbKey,'Authorization':'Bearer '+sbKey},signal:_ordCtrl?_ordCtrl.signal:undefined});
+      var dd=await rr.json().catch(function(){return null;});
+      if(rr.ok&&Array.isArray(dd)){ dbOrders=dd; window._ordDbCache={t:Date.now(),uid:uid,email:(user.email||''),orders:dd}; }
+      else _ordFetchFailed=true;
+    }catch(_fe){ _ordFetchFailed=true; }
+    if(_ordTimer) clearTimeout(_ordTimer);
   }
-}catch(e){}
+}catch(e){ _ordFetchFailed=true; }
+}
 // Merge: database status wins, local copy fills missing details
 var byKey={};
 function _key(o){return String(o.tracking_id||o.order_id||o.id||'');}
@@ -4267,7 +4281,13 @@ dbOrders.forEach(function(o){ if(!o)return; var k=_key(o); if(k&&byKey[k]) byKey
 var orders=Object.keys(byKey).map(function(k){return byKey[k];});
 orders.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
 try{ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders.slice(0,200))); }catch(e){}
-
+if(_ordSeq!==window._ordRenderSeq) return; // purani call nayi paint ko overwrite na kare
+_paintOrders(orders,false,_ordFetchFailed&&!dbOrders.length);
+}
+function _paintOrders(orders,_ordLoading,_ordFailed){
+var list = document.getElementById('ordersList');
+if(!list) return;
+orders=Array.isArray(orders)?orders:[];
 // Side menu (buyer sites wali bar jaisa): All Orders / Acceptance (jo abi
 // accept nahi hue) / Pending / Completed / Rejected / Improvement.
 var total=orders.length;
@@ -4309,6 +4329,14 @@ var filtered = orders.filter(function(o){
 });
 
 if(!filtered.length){
+if(_ordLoading&&!total){
+list.innerHTML='<div class="ord-empty"><div style="font-size:42px">📦</div><div style="font-weight:800;color:#334155;margin-top:8px">Loading your orders…</div></div>';
+return;
+}
+if(_ordFailed&&!total){
+list.innerHTML='<div class="ord-empty"><div style="font-size:52px;opacity:.35">📦</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">Orders could not load</div><div style="font-size:13px;line-height:1.6">The connection was slow. Please try again.</div><button onclick="renderOrders(true)" style="margin-top:18px;padding:12px 26px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit">Retry</button></div>';
+return;
+}
 var emptyTitle=total?'No orders in this section':'No orders yet';
 var emptyText=total?'Try another option from the side menu, or clear the search.':'Browse sites and place your first order — it will appear here for live tracking.';
 list.innerHTML='<div class="ord-empty"><div style="font-size:52px;opacity:.35">📦</div><div style="font-size:17px;font-weight:900;color:#1e293b;margin:10px 0 6px">'+emptyTitle+'</div><div style="font-size:13px;line-height:1.6">'+emptyText+'</div><button onclick="closeOrdersPage()" style="margin-top:18px;padding:12px 26px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit">Browse Sites</button></div>';
@@ -10652,7 +10680,7 @@ function enhance(){
   img.src=url;
  };
  $('uplSettAddFunds').onclick=function(){if(window.openAddFunds)openAddFunds()};
- $('uplSettMyOrders').onclick=function(){if(window.closeBuyerSettings)closeBuyerSettings();if(window.showMyOrders)showMyOrders();else if(window.openOrders)openOrders();else location.hash='orders'};
+ $('uplSettMyOrders').onclick=function(){if(window.closeBuyerSettings)closeBuyerSettings();if(window.openOrdersPage)openOrdersPage();else location.hash='orders'};
  $('uplSettBalanceBtn').onclick=function(){if(window.openBalancePage)openBalancePage()};
  /* Facebook login removed platform-wide: do not offer linking it here. */
  var fb=$('fbBtn');if(fb&&fb.parentElement)fb.parentElement.style.display='none'; var gg=$('googleBtn'); if(gg&&gg.parentElement&&gg.parentElement.parentElement)gg.parentElement.parentElement.style.gridTemplateColumns='1fr';
