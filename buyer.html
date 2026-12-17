@@ -1790,7 +1790,7 @@ function _sitesCacheGet(cb){
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
   req.onerror=function(){cb(null);};
   req.onsuccess=function(){
-   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all');
+   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v2-20261218');
    g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}
    catch(e){cb(null);}
   };
@@ -1800,7 +1800,7 @@ function _sitesCacheSet(rows){
  try{
   var req=indexedDB.open('uplyncio-sites-cache',1);
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
-  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all');}catch(e){}};
+  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v2-20261218');}catch(e){}};
  }catch(e){}
 }
 function fetchSitesFromSupabase(){
@@ -1817,7 +1817,7 @@ function _finish(allRows,failedPages){
  _sbFetching=false;
  var _complete=(failedPages===0&&allRows.length>0);
  if(_complete)window.__uplSitesFullyLoaded=true;
- if(allRows.length>0&&(_complete||allRows.length>_allSites.length)){
+ if(allRows.length>0&&(_complete||allRows.length>_allSites.length||!_rendered)){
   if(loadEl&&document.body.contains(loadEl))loadEl.remove();
   try{_processSBSites(allRows);}catch(e){}
   if(_complete)_sitesCacheSet(allRows);
@@ -1836,11 +1836,11 @@ function _finish(allRows,failedPages){
 // Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
- fetch('buyer-sites.json?v=20261217',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
-  if(rows&&rows.length&&rows.length>_allSites.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
+ fetch('buyer-sites.json?v=20261218',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+  if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
-  if(cached&&cached.rows&&cached.rows.length>_allSites.length&&Date.now()-cached.ts<12*3600*1000){
+  if(cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
    try{_processSBSites(cached.rows);_rendered=true;}catch(e){}
   }
  });
