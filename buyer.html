@@ -10884,9 +10884,9 @@ setTimeout(check,700);
 (function(){
  /* Settings se Balance / My Orders / Add Funds khule to Back dabane par
     buyer home/marketplace par nahi, wapas Account Settings par jao.
-    Add Funds / Balance ka X bhi Settings se aaye hon to wapas Settings
-    par hi jayega (Bilal 17 Dec); kahin aur se khule hon to X pehle
-    ki tarah mukammal close karega. */
+    Add Funds / Balance / My Orders ka X bhi Settings se aaye hon to
+    wapas Settings par hi jayega (Bilal 17 Dec); kahin aur se khule
+    hon to X pehle ki tarah mukammal close karega. */
  var returnTo=null; /* {id,time} */
  var keepOriginUntil=0;
  function settingsVisible(){var s=document.getElementById('settingsPage');return !!s&&window.getComputedStyle(s).display!=='none';}
@@ -10912,6 +10912,11 @@ setTimeout(check,700);
   else if(e.target.closest('#uplSettAddFunds'))mark('addFundsModal');
   else if(e.target.closest('#balanceModal button')&&/Add Funds/.test(e.target.closest('#balanceModal button').textContent||''))keepOriginUntil=Date.now()+1500;
   else if(e.target.closest('#ordersModal .ord-side-back')&&returnTo&&returnTo.id==='ordersModal'){
+   e.preventDefault();e.stopPropagation();goSettings('ordersModal');
+  }
+  /* My Orders ka X (oper wala + mobile menu wala): Settings se aaye
+     hon to home par nahi, wapas Settings par. */
+  else if(returnTo&&returnTo.id==='ordersModal'&&e.target.closest('#ordersModal .ord-close,#ordersModal .ord-menu-close')){
    e.preventDefault();e.stopPropagation();goSettings('ordersModal');
   }
   /* Add Funds / Balance ka X: Settings se aaye hon to home par nahi,
