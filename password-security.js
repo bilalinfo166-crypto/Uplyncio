@@ -121,11 +121,26 @@
     };
     var token = tokenOverride || findToken();
     if (token) headers.Authorization = 'Bearer ' + token;
-    var r = await fetch(SB + '/auth/v1/' + path, {
-      method: opts.method || 'GET',
-      headers: headers,
-      body: opts.body == null ? undefined : JSON.stringify(opts.body)
-    });
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, opts.timeoutMs || 20000) : null;
+    var r;
+    try {
+      r = await fetch(SB + '/auth/v1/' + path, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body == null ? undefined : JSON.stringify(opts.body),
+        signal: ctl ? ctl.signal : undefined
+      });
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      if (e && e.name === 'AbortError') {
+        var te = new Error('❌ Server is taking too long. The code may still arrive — check your inbox and spam. You can resend after 1 minute.');
+        te.code = 'timeout';
+        throw te;
+      }
+      throw new Error('❌ Connection error. Please check your internet and try again.');
+    }
+    if (timer) clearTimeout(timer);
     var d = {};
     try { d = await r.json(); } catch (e) {}
     return { ok: r.ok, status: r.status, data: d };
@@ -391,7 +406,7 @@
     });
   }
   function resendCooldownLeft() {
-    return Math.max(0, 30 - Math.floor((Date.now() - state.lastEmailSentAt) / 1000));
+    return Math.max(0, 60 - Math.floor((Date.now() - state.lastEmailSentAt) / 1000));
   }
   function startResendCooldown() {
     if (state.resendTimer) clearInterval(state.resendTimer);
@@ -400,7 +415,7 @@
       if (!btn) { clearInterval(state.resendTimer); return; }
       var left = resendCooldownLeft();
       btn.disabled = left > 0;
-      btn.textContent = left > 0 ? 'Resend code in ' + left + 's' : 'Resend verification code';
+      btn.textContent = left > 0 ? 'Resend code in 0:' + (left < 10 ? '0' : '') + left : 'Resend verification code';
       if (left <= 0) clearInterval(state.resendTimer);
     };
     tick();
@@ -418,6 +433,7 @@
       status('uplPwEmailStatus', '❌ Account email was not found. Please sign in again.', 'err');
       return;
     }
+    state.lastEmailSentAt = Date.now();
     setBusy(true, 'uplPwSendEmail', 'Sending code…');
     status('uplPwEmailStatus', 'Sending 6-digit code…', '');
     try {
@@ -432,16 +448,16 @@
         if (!r.ok) throw new Error(errText(r.data, 'Could not send code.'));
       }
       state.emailSent = true;
-      state.lastEmailSentAt = Date.now();
       status('uplPwEmailStatus',
         '✅ Code sent to ' + state.email + '. Check inbox and spam, then enter the newest code.', 'ok');
       var input = $('uplPwEmailCode');
       if (input) { input.value = ''; input.focus(); }
     } catch (e) {
+      if (e && (e.code === 'timeout' || /taking too long/i.test(e.message || ''))) state.emailSent = true;
       status('uplPwEmailStatus', e.message || '❌ Could not send code. Please try again.', 'err');
     } finally {
       setBusy(false, 'uplPwSendEmail', '', 'Resend verification code');
-      if (state.emailSent) startResendCooldown();
+      startResendCooldown();
     }
   }
   async function verifyEmailCode() {
