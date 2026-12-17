@@ -10850,5 +10850,73 @@ setTimeout(check,700);
 })();
 </script>
 
+<script id="upl-settings-return-back-2026-12-17">
+(function(){
+ /* Settings se Balance / My Orders / Add Funds khule to Back dabane par
+    buyer home/marketplace par nahi, wapas Account Settings par jao.
+    X (mukammal close) pehle ki tarah hi band karega. */
+ var returnTo=null; /* {id,time} */
+ var keepOriginUntil=0;
+ function settingsVisible(){var s=document.getElementById('settingsPage');return !!s&&window.getComputedStyle(s).display!=='none';}
+ function mark(id){returnTo={id:id,time:Date.now()};labelOrdersBack();}
+ function labelOrdersBack(){
+  var b=document.querySelector('#ordersModal .ord-side-back');
+  if(b)b.innerHTML=(returnTo&&returnTo.id==='ordersModal')?'&#8592; Back to Settings':'&#8592; Back to Menu';
+ }
+ function goSettings(id){
+  returnTo=null;
+  if(id==='balanceModal'&&typeof window.closeBalancePage==='function')window.closeBalancePage();
+  else if(id==='ordersModal'&&typeof window.closeOrdersPage==='function')window.closeOrdersPage();
+  else if(id==='addFundsModal'&&typeof window.closeAddFunds==='function')window.closeAddFunds();
+  else{var e=document.getElementById(id);if(e)e.style.display='none';}
+  if(typeof window.showBuyerSettings==='function')window.showBuyerSettings();
+  try{history.replaceState(null,'','#settings');}catch(err){}
+ }
+ /* Settings hero ke buttons (dynamically bante hain, is liye delegation) */
+ document.addEventListener('click',function(e){
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest('#uplSettBalanceBtn'))mark('balanceModal');
+  else if(e.target.closest('#uplSettMyOrders'))mark('ordersModal');
+  else if(e.target.closest('#uplSettAddFunds'))mark('addFundsModal');
+  else if(e.target.closest('#balanceModal button')&&/Add Funds/.test(e.target.closest('#balanceModal button').textContent||''))keepOriginUntil=Date.now()+1500;
+  else if(e.target.closest('#ordersModal .ord-side-back')&&returnTo&&returnTo.id==='ordersModal'){
+   e.preventDefault();e.stopPropagation();goSettings('ordersModal');
+  }
+ },true);
+ /* Kisi aur raste se bhi Settings khuli ho aur ye khulein to origin yaad rakho;
+    marketplace se khulein to purana origin saaf kar do. */
+ [['openBalancePage','balanceModal'],['openOrdersPage','ordersModal'],['openAddFunds','addFundsModal']].forEach(function(cfg){
+  var orig=window[cfg[0]];if(typeof orig!=='function')return;
+  window[cfg[0]]=function(){
+   if(settingsVisible())mark(cfg[1]);
+   else if(returnTo&&returnTo.id===cfg[1]&&(Date.now()-returnTo.time)>=2000)returnTo=null;
+   var r=orig.apply(this,arguments);labelOrdersBack();return r;
+  };
+ });
+ /* X / backdrop / Browse Sites se band ho to origin bhool jao */
+ [['closeBalancePage','balanceModal'],['closeOrdersPage','ordersModal'],['closeAddFunds','addFundsModal']].forEach(function(cfg){
+  var orig=window[cfg[0]];if(typeof orig!=='function')return;
+  window[cfg[0]]=function(){
+   var r=orig.apply(this,arguments);
+   if(returnTo&&returnTo.id===cfg[1]&&Date.now()>keepOriginUntil)returnTo=null;
+   labelOrdersBack();return r;
+  };
+ });
+ /* Settings dobara khule to purana origin saaf (goSettings pehle hi null karta hai) */
+ var origSettings=window.showBuyerSettings;
+ if(typeof origSettings==='function'){
+  window.showBuyerSettings=function(){returnTo=null;return origSettings.apply(this,arguments);};
+ }
+ /* Oper wala Back button (popup-back system) */
+ var origBack=window.uplPopupBack;
+ window.uplPopupBack=function(id){
+  if(returnTo&&returnTo.id===id&&(id==='balanceModal'||id==='ordersModal'||id==='addFundsModal')){goSettings(id);return;}
+  if(typeof origBack==='function')return origBack.apply(this,arguments);
+ };
+ /* Orders list re-render par side button ka label wapas na badle */
+ setInterval(labelOrdersBack,400);
+})();
+</script>
+
 </body>
 </html>
