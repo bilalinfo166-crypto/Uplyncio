@@ -4077,7 +4077,7 @@ showToast('Removed from saved');
 localStorage.setItem(key,'1');
 var sv=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');
 sv=sv.filter(function(s){return s.url!==site.url;});
-sv.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:site.gP,savedAt:new Date().toISOString()});
+sv.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:site.gP,gP:site.gP,wP:site.wP,liP:site.liP,liOk:site.liOk,linkType:site.linkType,country:site.country,lang:site.lang,tat:site.tat,tatLabel:site.tatLabel,maxL:site.maxL,req:site.req,keywords:site.keywords,sampleUrl:site.sampleUrl,domainAge:site.domainAge,minWords:site.minWords,pub:site.pub,role:site.role,publisherName:site.publisherName,isTeamSite:site.isTeamSite,savedAt:new Date().toISOString()});
 localStorage.setItem('uplyncio_saved_sites',JSON.stringify(sv));
 if(btn) btn.innerHTML='❤️';
 showToast('❤️ Saved! <a href="cart.html" style="color:#4f7cff;font-weight:700;text-decoration:none">View →</a>');
