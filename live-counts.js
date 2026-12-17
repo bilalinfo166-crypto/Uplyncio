@@ -20,6 +20,19 @@ function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=(
 function visible(){return document.visibilityState==='visible'}
 
 /* ---------- Buyer page ---------- */
+function buyerBadges(){
+  /* Cart/Saved badge counts localStorage se; buyer page ka apna
+     updateCartNav ho to wahi chalao (pehle ye function missing tha,
+     is liye live-counts buyer par error de kar ruk jata tha). */
+  try{
+    if(typeof window.updateCartNav==='function'){window.updateCartNav();return;}
+    var c=0,s=0;
+    try{var ci=JSON.parse(localStorage.getItem('uplyncio_cart_items')||'[]');c=Array.isArray(ci)?ci.length:0;}catch(e){}
+    try{var sv=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');s=Array.isArray(sv)?sv.length:0;}catch(e){}
+    var ce=document.getElementById('navCartCount');if(ce){ce.textContent=c;ce.style.display=c>0?'block':'none';}
+    var se=document.getElementById('navSavedCount');if(se){se.textContent=s;se.style.display=s>0?'block':'none';}
+  }catch(e){}
+}
 var lastLiveFp=null;
 function buyerFingerprint(){
   /* Aik halki query: Live count (header) + sab se taza updated_at.
@@ -50,7 +63,7 @@ function buyerPoll(){
 }
 if(document.getElementById('navCartCount')||document.getElementById('cnt-all')){
   buyerBadges();
-  setInterval(buyerBadges,3000);
+  setInterval(buyerBadges,15000);
   window.addEventListener('storage',buyerBadges);
   /* PageSpeed audit window (pehle 12s) mein DB call nahi; us ke baad
      har 15s halki fingerprint query — approve hui site zyada se zyada
