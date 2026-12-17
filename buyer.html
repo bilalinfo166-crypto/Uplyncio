@@ -1242,7 +1242,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div class="m-sec"><span class="m-step">3</span>Order Details</div>
 <div class="fg" id="anchorPairsWrap">
 <label class="fl">Anchor Text &amp; Link *</label>
-<div class="upl-pair-note" id="anchorLimitNote">Add at least <strong>1 anchor text with its link</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.</div>
+<div class="upl-pair-note" id="anchorLimitNote">Add at least <strong>1 anchor text with its link</strong>. The <strong>same anchor text and link must be inside your article/doc exactly</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.</div>
 <div id="anchorPairs">
 <div class="upl-anchor-pair">
 <span class="upl-pair-num">1</span>
@@ -2435,14 +2435,73 @@ var href=(a.getAttribute('href')||'').trim();
 return !!href&&href!=='#'&&!/^javascript:/i.test(href);
 }).length;
 }
+function _uplNormAnchorText(v){
+return String(v||'').replace(/[\u00a0\u200b\ufeff]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function _uplNormLinkForMatch(v){
+var href=_uplNormUrl(v); if(!href) return '';
+try{
+var u=new URL(href);
+var path=u.pathname||'/';
+try{ path=decodeURI(path); }catch(e){}
+if(path.length>1) path=path.replace(/\/+$/,'');
+if(path==='/') path='';
+var port=u.port?(':'+u.port):'';
+return u.hostname.toLowerCase()+port+path+(u.search||'')+(u.hash||'');
+}catch(e){ return href.toLowerCase(); }
+}
+function _uplCompleteAnchorPairs(){
+var pairs=getAnchorPairs(), complete=[], attempted=0;
+for(var i=0;i<pairs.length;i++){
+var pr=pairs[i];
+if(!(pr.anchor||pr.link)) continue;
+attempted++;
+var norm=_uplNormUrl(pr.link);
+if(!pr.anchor||!norm) return null;
+complete.push({anchor:pr.anchor,link:norm});
+}
+return attempted?complete:null;
+}
+function _uplArticleLinks(){
+var ed=document.getElementById('oArticleEditor'); if(!ed) return [];
+var links=[];
+Array.prototype.slice.call(ed.querySelectorAll('a[href]')).forEach(function(a){
+var href=_uplNormUrl(a.getAttribute('href')||'');
+if(href) links.push({anchor:(a.textContent||'').replace(/\s+/g,' ').trim()||href,link:href});
+});
+return links;
+}
+function _uplFormatAnchorLinks(list){
+return list.map(function(l){ return '“'+l.anchor+'” → '+l.link; }).join('; ');
+}
+function _uplAnchorLinkMatch(expected,actual,source){
+function key(l){ return _uplNormAnchorText(l.anchor)+'\n'+_uplNormLinkForMatch(l.link); }
+var counts={}, byKey={};
+(expected||[]).forEach(function(l){ var k=key(l); counts[k]=(counts[k]||0)+1; if(!byKey[k]) byKey[k]=l; });
+var extra=[];
+(actual||[]).forEach(function(l){
+var k=key(l);
+if(counts[k]>0) counts[k]--;
+else extra.push(l);
+});
+var missing=[];
+Object.keys(counts).forEach(function(k){ for(var i=0;i<counts[k];i++) missing.push(byKey[k]); });
+if(!missing.length&&!extra.length) return {ok:true,missing:[],extra:[],message:''};
+var where=(source==='doc')?'doc':'article';
+var msg='Anchor/link mismatch in your '+where+'. Your '+where+' must contain exactly the same anchor text and link added above.';
+if(missing.length) msg+=' Missing or different: '+_uplFormatAnchorLinks(missing)+'.';
+if(extra.length) msg+=' Extra or different in the '+where+': '+_uplFormatAnchorLinks(extra)+'.';
+msg+=' Please fix the '+where+' or the anchor/link above, then try again.';
+return {ok:false,missing:missing,extra:extra,message:msg};
+}
 function _uplUpdateAnchorLimitNote(){
 var note=document.getElementById('anchorLimitNote'); if(!note) return;
 var allowed=_uplAllowedLinks();
 if(allowed===null){
-note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.';
+note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. The <strong>same anchor text and link must be inside your article/doc exactly</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.';
 return;
 }
-note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. This publisher allows maximum <strong>'+allowed+' '+_uplLinkWord(allowed)+'</strong> in this order. Press <strong>+</strong> to add another anchor and link.';
+note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. The <strong>same anchor text and link must be inside your article/doc exactly</strong>. This publisher allows maximum <strong>'+allowed+' '+_uplLinkWord(allowed)+'</strong> in this order. Press <strong>+</strong> to add another anchor and link.';
 }
 function _uplClearLinkLimitErrorIfFixed(){
 var allowed=_uplAllowedLinks(); if(allowed===null) return;
@@ -2459,8 +2518,56 @@ row.querySelectorAll('.upl-invalid').forEach(function(el){ _uplMarkInvalid(el,fa
 var wrap=document.getElementById('articleEditorWrap');
 if(wrap) wrap.classList.remove('upl-invalid-wrap');
 }
+function _uplTrimNodeStart(node){
+if(!node) return false;
+var changed=false;
+while(node.firstChild){
+var child=node.firstChild;
+if(child.nodeType===3){
+var before=child.nodeValue||'';
+var after=before.replace(/^[\s\u00a0\u200b\ufeff]+/,'');
+if(after!==before) changed=true;
+if(!after){ child.remove(); continue; }
+child.nodeValue=after;
+break;
+}
+if(child.nodeType!==1){ child.remove(); changed=true; continue; }
+if(child.tagName==='BR'){ child.remove(); changed=true; continue; }
+if(child.tagName==='IMG') break;
+var hasImg=!!child.querySelector('img');
+var hasText=!!String(child.textContent||'').replace(/[\s\u00a0\u200b\ufeff]/g,'');
+if(!hasText&&!hasImg){ child.remove(); changed=true; continue; }
+if(_uplTrimNodeStart(child)) changed=true;
+break;
+}
+return changed;
+}
+function _uplTrimEditorStart(ed){
+if(!ed) return;
+var sel=window.getSelection(), anchorNode=null, anchorOffset=0, hadCaret=false;
+if(sel&&sel.rangeCount){
+anchorNode=sel.anchorNode; anchorOffset=sel.anchorOffset;
+hadCaret=!!(anchorNode&&(anchorNode===ed||ed.contains(anchorNode)));
+}
+var changed=_uplTrimNodeStart(ed);
+if(!changed||!hadCaret||!sel) return;
+try{
+var range=document.createRange();
+if(anchorNode&&ed.contains(anchorNode)){
+var max=(anchorNode.nodeType===3)?(anchorNode.nodeValue||'').length:anchorNode.childNodes.length;
+range.setStart(anchorNode,Math.min(anchorOffset,max));
+}else{
+var firstText=null, walker=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,null,false), n;
+while((n=walker.nextNode())){ if(String(n.nodeValue||'').trim()){ firstText=n; break; } }
+if(firstText) range.setStart(firstText,0); else range.setStart(ed,0);
+}
+range.collapse(true);
+sel.removeAllRanges(); sel.addRange(range);
+}catch(e){}
+}
 function syncArticleEditor(){
 var ed=document.getElementById('oArticleEditor'), ta=document.getElementById('oArticleContent');
+if(ed) _uplTrimEditorStart(ed);
 var text='';
 if(ed){ var _xBtns=Array.prototype.slice.call(ed.querySelectorAll('.upl-img-remove')); _xBtns.forEach(function(b){ b.style.display='none'; }); text=ed.innerText.replace(/ /g,' ').trim(); _xBtns.forEach(function(b){ b.style.display=''; }); }
 if(ta) ta.value=text;
@@ -2488,6 +2595,7 @@ if(child.tagName==='IMG'){ var src=child.getAttribute('src')||''; if(!(/^(https?
 walk(child);
 });
 })(doc.body);
+_uplTrimNodeStart(doc.body);
 return doc.body.innerHTML.trim();
 }
 function getArticleData(){
@@ -2809,6 +2917,13 @@ if(_docCheck.status==='error') return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(
 if(_docCheck.status==='done'){
 var list=_docCheck.links.length?('<div class="upl-doc-link-list">'+_docCheck.links.map(function(l,i){return '<div>'+(i+1)+'. <strong>'+escapeHtml(l.anchor||l.link)+'</strong> → '+escapeHtml(l.link)+'</div>';}).join('')+'</div>'):'';
 if(allowed!==null&&n>allowed) return {cls:'upl-doc-bad',html:'❌ Doc checked — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found. '+escapeHtml(_uplLinkLimitMessage(allowed,n))+list};
+if(_placementType!=='write'){
+var expectedPairs=_uplCompleteAnchorPairs();
+if(!expectedPairs) return {cls:'upl-doc-checking',html:'Doc checked — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found. Add the <strong>same anchor text and link above</strong> exactly as in the doc, then proceed.'+list};
+var match=_uplAnchorLinkMatch(expectedPairs,_docCheck.links,'doc');
+if(!match.ok) return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(match.message)+list};
+return {cls:'upl-doc-ok',html:'✅ Doc checked &amp; approved — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found'+(allowed!==null?(', publisher allows '+allowed):'')+', and they match the anchor/link added above.'+list};
+}
 return {cls:'upl-doc-ok',html:'✅ Doc checked &amp; approved — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found'+(allowed!==null?(', publisher allows '+allowed):'')+'.'+list};
 }
 return null;
@@ -3062,7 +3177,16 @@ if(!firstBad) firstBad=document.getElementById('oArticleEditor');
 var msg='Please paste your full article in the text box, or select Upload Doc above.';
 if(errors.indexOf(msg)<0) errors.push(msg);
 _uplShowError('articleError',msg);
+} else {
+var expectedTextPairs=(complete.length&&complete.length===attemptedLinks)?complete:null;
+var textMatch=expectedTextPairs?_uplAnchorLinkMatch(expectedTextPairs,_uplArticleLinks(),'article'):null;
+if(textMatch&&!textMatch.ok){
+var wrap3=document.getElementById('articleEditorWrap'); if(wrap3) wrap3.classList.add('upl-invalid-wrap');
+if(!firstBad) firstBad=document.getElementById('oArticleEditor');
+if(errors.indexOf(textMatch.message)<0) errors.push(textMatch.message);
+_uplShowError('articleError',textMatch.message);
 } else { var wrap2=document.getElementById('articleEditorWrap'); if(wrap2) wrap2.classList.remove('upl-invalid-wrap'); }
+}
 } else {
 if(rawFile&&!_uplNormUrl(rawFile)){
 bad(fileEl,'Please enter a valid article file link, starting with https://');
@@ -3088,6 +3212,14 @@ var docLimitMsg=_uplLinkLimitMessage(allowedLinks,checked.links.length);
 if(errors.indexOf(docLimitMsg)<0) errors.push(docLimitMsg);
 _uplShowError('articleError',docLimitMsg);
 if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElementById('uplDocDrop');
+} else {
+var expectedDocPairs=(complete.length&&complete.length===attemptedLinks)?complete:null;
+var docMatch=expectedDocPairs?_uplAnchorLinkMatch(expectedDocPairs,checked.links,'doc'):null;
+if(docMatch&&!docMatch.ok){
+if(errors.indexOf(docMatch.message)<0) errors.push(docMatch.message);
+_uplShowError('articleError',docMatch.message);
+if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElementById('uplDocDrop');
+}
 }
 }
 }
@@ -3100,7 +3232,27 @@ return null;
 return {pairs:complete, article:getArticleData()};
 }
 document.addEventListener('input',function(e){
-if(e.target&&e.target.id==='oArticleEditor'){ _uplDecorateArticleImages(e.target); syncArticleEditor(); }
+if(e.target&&e.target.id==='oArticleEditor'){
+_uplTrimEditorStart(e.target); _uplDecorateArticleImages(e.target); syncArticleEditor();
+var _exp=_uplCompleteAnchorPairs();
+if(_placementType!=='write'&&_articleInputMode==='text'&&_exp&&_uplAnchorLinkMatch(_exp,_uplArticleLinks(),'article').ok){
+var _ae=document.getElementById('articleError');
+if(_ae&&/Anchor\/link mismatch/.test(_ae.textContent||'')) _uplShowError('articleError','');
+var _aw=document.getElementById('articleEditorWrap'); if(_aw) _aw.classList.remove('upl-invalid-wrap');
+}
+}
+if(e.target&&e.target.classList&&(e.target.classList.contains('upl-anchor-input')||e.target.classList.contains('upl-link-input'))){
+_uplRenderDocStatus();
+var _exp2=_uplCompleteAnchorPairs();
+if(_placementType!=='write'&&_exp2){
+var _actual=(_articleInputMode==='doc'&&_docCheck.status==='done')?_docCheck.links:_uplArticleLinks();
+if(_uplAnchorLinkMatch(_exp2,_actual,_articleInputMode==='doc'?'doc':'article').ok){
+var _ae2=document.getElementById('articleError');
+if(_ae2&&/Anchor\/link mismatch/.test(_ae2.textContent||'')) _uplShowError('articleError','');
+var _aw2=document.getElementById('articleEditorWrap'); if(_aw2) _aw2.classList.remove('upl-invalid-wrap');
+}
+}
+}
 if(e.target&&e.target.closest&&e.target.closest('#orderModal')){
 if(e.target.classList.contains('upl-invalid')&&e.target.value.trim()) _uplMarkInvalid(e.target,false);
 _uplClearLinkLimitErrorIfFixed();
@@ -3113,7 +3265,7 @@ document.addEventListener('paste',function(e){
 var ed=document.getElementById('oArticleEditor');
 if(!ed||!e.target||!(e.target===ed||ed.contains(e.target))) return;
 var html=e.clipboardData?e.clipboardData.getData('text/html'):'';
-if(html){ e.preventDefault(); document.execCommand('insertHTML',false,_uplSanitizeArticleHtml(html)); _uplDecorateArticleImages(ed); syncArticleEditor(); }
+if(html){ e.preventDefault(); document.execCommand('insertHTML',false,_uplSanitizeArticleHtml(html)); _uplTrimEditorStart(ed); _uplDecorateArticleImages(ed); syncArticleEditor(); }
 });
 function initPlacementPrices(){
 var site = selectedSite;
@@ -9426,6 +9578,9 @@ setTimeout(reveal,1200);
 #orderModal .upl-article-editor h3{font-size:17px;line-height:1.35;margin:12px 0 7px;color:#123a8f}
 #orderModal .upl-article-editor h4{font-size:15px;line-height:1.4;margin:11px 0 6px;color:#33507e}
 #orderModal .upl-article-editor p{margin:0 0 10px}
+#orderModal .upl-article-editor{text-indent:0}
+#orderModal .upl-article-editor>*:first-child{margin-top:0!important}
+#orderModal .upl-article-editor h1,#orderModal .upl-article-editor h2,#orderModal .upl-article-editor h3,#orderModal .upl-article-editor h4,#orderModal .upl-article-editor p{margin-left:0;padding-left:0;text-indent:0}
 #orderModal .upl-article-editor a{color:#2563eb;text-decoration:underline}
 .upl-link-pop-bg{position:fixed;inset:0;z-index:1400;background:rgba(8,15,35,.55);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
 .upl-link-pop{background:#fff;width:min(420px,100%);border-radius:18px;box-shadow:0 24px 70px rgba(8,15,35,.35);padding:20px;animation:popupSlide .22s ease;font-family:'Plus Jakarta Sans',sans-serif}
