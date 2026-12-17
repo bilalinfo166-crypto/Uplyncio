@@ -1286,8 +1286,8 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div id="uplArticleTextPanel">
 <div class="upl-editor-wrap" id="articleEditorWrap">
 <div class="upl-editor-tools" role="toolbar" aria-label="Article formatting">
-<button type="button" id="uplUndoBtn" class="upl-undo-redo-btn" onmousedown="event.preventDefault()" onclick="uplEditorUndo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="upl-undo-redo-icon" aria-hidden="true">↶</span></button>
-<button type="button" id="uplRedoBtn" class="upl-undo-redo-btn" onmousedown="event.preventDefault()" onclick="uplEditorRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><span class="upl-undo-redo-icon" aria-hidden="true">↷</span></button>
+<button type="button" id="uplUndoBtn" class="upl-undo-redo-btn" onmousedown="event.preventDefault()" onclick="uplEditorUndo()" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="upl-undo-redo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span></button>
+<button type="button" id="uplRedoBtn" class="upl-undo-redo-btn" onmousedown="event.preventDefault()" onclick="uplEditorRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><span class="upl-undo-redo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></span></button>
 <span class="upl-heading-wrap"><button type="button" id="uplHeadingBtn" onmousedown="event.preventDefault()" onclick="toggleHeadingMenu(event)" title="Heading style" aria-label="Heading style" aria-haspopup="true" aria-expanded="false"><strong id="uplHeadingLabel">H1</strong><span class="upl-heading-chev" aria-hidden="true">▾</span></button><span class="upl-heading-menu" id="uplHeadingMenu" role="menu" style="display:none"><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h1','H1')"><span class="upl-hm-h1">H1</span><small>Heading 1</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h2','H2')"><span class="upl-hm-h2">H2</span><small>Heading 2</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h3','H3')"><span class="upl-hm-h3">H3</span><small>Heading 3</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h4','H4')"><span class="upl-hm-h4">H4</span><small>Heading 4</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('p','Normal')"><span class="upl-hm-p">Normal text</span><small>Paragraph</small></button></span></span>
 <button type="button" onmousedown="event.preventDefault()" onclick="formatArticle('bold')" title="Bold" aria-label="Bold"><strong>B</strong></button>
 <button type="button" onmousedown="event.preventDefault()" onclick="addArticleLink()" title="Add link to selected text" aria-label="Add link">🔗<span>Link</span></button>
@@ -9860,8 +9860,9 @@ setTimeout(reveal,1200);
 #orderModal .upl-editor-tools button{border:1.5px solid #c7d8f5;background:#fff;color:#123a8f;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;min-height:34px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
 #orderModal .upl-editor-tools button span{font-size:11px;font-weight:800}
 #orderModal .upl-editor-tools button:hover{border-color:#4f7cff;background:#eff6ff}
-#orderModal .upl-editor-tools button.upl-undo-redo-btn{padding:5px 7px}
-#orderModal .upl-editor-tools button .upl-undo-redo-icon{font-size:16px;font-weight:900;line-height:1}
+#orderModal .upl-editor-tools button.upl-undo-redo-btn{padding:5px 7px;color:#0f2a5c;border-width:2px}
+#orderModal .upl-editor-tools button .upl-undo-redo-icon{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+#orderModal .upl-editor-tools button .upl-undo-redo-icon svg{width:19px;height:19px;display:block}
 #orderModal .upl-editor-tools button:disabled{opacity:.35;cursor:not-allowed;background:#f1f5f9}
 #orderModal .upl-editor-tools button:disabled:hover{border-color:#c7d8f5;background:#f1f5f9}
 @media(max-width:768px){
