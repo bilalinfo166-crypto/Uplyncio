@@ -10746,5 +10746,75 @@ setTimeout(function(){enhance();loadNotifPrefs()},600);
 })();
 </script>
 
+
+<script id="upl-google-connected-status-2026-12-17">
+(function(){
+'use strict';
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function $(id){return document.getElementById(id)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function token(){try{return localStorage.getItem('uplyncio_access_token')||''}catch(e){return ''}}
+var state={checked:false,connected:false,email:'',identityId:'',identities:0};
+function render(){
+ var btn=$('googleBtn');if(!btn)return;
+ var card=btn.parentElement;
+ var sub=$('uplGoogleStatusText');
+ if(card&&!sub){sub=document.createElement('div');sub.id='uplGoogleStatusText';sub.style.cssText='font-size:12px;color:#64748b;margin-top:3px';
+  var left=card.querySelector('div');if(left)left.appendChild(sub);}
+ if(!state.checked){btn.textContent='Checking…';btn.disabled=true;if(sub)sub.textContent='Checking Google connection…';return}
+ btn.disabled=false;
+ if(state.connected){
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="unlinkGoogle()" title="Click to disconnect Google" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">✓ Connected</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#15803d;font-weight:800">● Connected</span>'+(state.email?' · '+esc(state.email):'');
+ }else{
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800">● Not connected</span> · Connect for one-tap Google sign-in';
+ }
+ var badge=$('uplGoogleHeroBadge');
+ var badges=document.querySelector('.upl-sett-badges');
+ if(badges&&!badge){badge=document.createElement('span');badge.id='uplGoogleHeroBadge';badge.className='upl-sett-badge';badges.appendChild(badge)}
+ if(badge)badge.textContent=state.connected?'✓ Google connected':'Google not connected';
+}
+async function check(){
+ render();
+ var tok=token();
+ if(!tok){state={checked:true,connected:false,email:'',identityId:'',identities:0};render();return}
+ try{
+  var r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+tok}});
+  if(!r.ok)throw new Error('session');
+  var u=await r.json();
+  var ids=Array.isArray(u.identities)?u.identities:[];
+  var g=ids.filter(function(i){return i.provider==='google'})[0];
+  var providers=(u.app_metadata&&u.app_metadata.providers)||[];
+  var connected=!!g||providers.indexOf('google')>=0||(u.app_metadata&&u.app_metadata.provider==='google');
+  state={checked:true,connected:connected,email:(g&&g.identity_data&&g.identity_data.email)||u.email||'',identityId:g?g.id:'',identities:ids.length};
+ }catch(e){state={checked:true,connected:false,email:'',identityId:'',identities:0}}
+ render();
+}
+window.linkGoogle=function(){
+ try{localStorage.setItem('uplyncio_oauth_role','buyer');localStorage.setItem('uplyncio_oauth_role_explicit','1');localStorage.setItem('uplyncio_open_settings_after_oauth','1')}catch(e){}
+ location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent('https://uplyncio.com/oauth-bridge.html');
+};
+window.unlinkGoogle=async function(){
+ if(!state.connected)return;
+ if(state.identities<=1){if(window.toast)toast('Google is your only sign-in method, so it cannot be disconnected. Add a password first.','#d97706');return}
+ if(!confirm('Disconnect Google account? You will no longer sign in with Google.'))return;
+ try{
+  var r=await fetch(SB+'/auth/v1/user/identities/'+encodeURIComponent(state.identityId),{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token()}});
+  if(!r.ok)throw new Error('failed');
+  if(window.toast)toast('Google account disconnected.','#64748b');
+  state.checked=false;check();
+ }catch(e){if(window.toast)toast('Could not disconnect Google. Please try again.','#dc2626')}
+};
+var oldShow=window.showBuyerSettings;
+if(typeof oldShow==='function'&&!oldShow._uplGoogleStatus){
+ var wrapped=function(){var r=oldShow.apply(this,arguments);setTimeout(check,120);return r};
+ wrapped._uplGoogleStatus=true;window.showBuyerSettings=wrapped;
+}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(check,600)});
+setTimeout(check,800);
+})();
+</script>
 </body>
 </html>
