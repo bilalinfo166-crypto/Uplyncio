@@ -10884,7 +10884,9 @@ setTimeout(check,700);
 (function(){
  /* Settings se Balance / My Orders / Add Funds khule to Back dabane par
     buyer home/marketplace par nahi, wapas Account Settings par jao.
-    X (mukammal close) pehle ki tarah hi band karega. */
+    Add Funds / Balance ka X bhi Settings se aaye hon to wapas Settings
+    par hi jayega (Bilal 17 Dec); kahin aur se khule hon to X pehle
+    ki tarah mukammal close karega. */
  var returnTo=null; /* {id,time} */
  var keepOriginUntil=0;
  function settingsVisible(){var s=document.getElementById('settingsPage');return !!s&&window.getComputedStyle(s).display!=='none';}
@@ -10911,6 +10913,14 @@ setTimeout(check,700);
   else if(e.target.closest('#balanceModal button')&&/Add Funds/.test(e.target.closest('#balanceModal button').textContent||''))keepOriginUntil=Date.now()+1500;
   else if(e.target.closest('#ordersModal .ord-side-back')&&returnTo&&returnTo.id==='ordersModal'){
    e.preventDefault();e.stopPropagation();goSettings('ordersModal');
+  }
+  /* Add Funds / Balance ka X: Settings se aaye hon to home par nahi,
+     wapas Settings par. Balance se Add Funds gaye hon (chain) tab bhi. */
+  else if(returnTo&&e.target.closest('#addFundsModal .af-close')&&(returnTo.id==='addFundsModal'||returnTo.id==='balanceModal')){
+   e.preventDefault();e.stopPropagation();goSettings('addFundsModal');
+  }
+  else if(returnTo&&returnTo.id==='balanceModal'&&e.target.closest('#balanceModal button')&&(e.target.closest('#balanceModal button').getAttribute('onclick')||'').trim()==='closeBalancePage()'){
+   e.preventDefault();e.stopPropagation();goSettings('balanceModal');
   }
  },true);
  /* Kisi aur raste se bhi Settings khuli ho aur ye khulein to origin yaad rakho;
