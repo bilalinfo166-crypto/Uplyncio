@@ -993,6 +993,8 @@ if(location.hash==='#saved')renderSaved();
 #sumStatus.ok{color:#15803d!important}#sumStatus.low{color:#dc2626!important}
 .ct-checkout-overlay{position:fixed;inset:0;z-index:200000;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
 .ct-checkout-card{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 28px 90px rgba(15,23,42,.35)}
+.ct-checkout-card{scrollbar-width:none;-ms-overflow-style:none}
+.ct-checkout-card::-webkit-scrollbar{display:none;width:0;height:0}
 .ct-co-head{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(120deg,#0f2a5c,#2563eb 58%,#00a98a);color:#fff;border-radius:20px 20px 0 0}
 .ct-co-back{flex:0 0 auto;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;min-height:38px}
 .ct-co-title{min-width:0;flex:1}.ct-co-title small{display:block;color:#bfdbfe;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
