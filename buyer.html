@@ -2600,18 +2600,43 @@ return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+
 }
 }
 /* Pagination/filter par nayi list pehli site se dikhe: full top nahi,
-   filters ke neeche pehli site card par scroll rukta hai. */
+   filters ke neeche pehli site card par ~1 second smooth scroll se rukta hai,
+   taake upar jate hue sites nazar bhi ayen, direct jump nahi. */
 var _uplScrollSitesAt=0;
+var _uplScrollAnim=0;
 function scrollToFirstSite(){
 requestAnimationFrame(function(){
 var mw=document.querySelector('.main-wrap');
 var list=document.getElementById('sitesList');
 if(!mw||!list) return;
 var first=list.querySelector('.site-card')||list;
-var top=mw.scrollTop+first.getBoundingClientRect().top-mw.getBoundingClientRect().top-12;
-mw.scrollTo({top:Math.max(0,top),behavior:'auto'});
+var target=Math.max(0,mw.scrollTop+first.getBoundingClientRect().top-mw.getBoundingClientRect().top-12);
+var start=mw.scrollTop;
+var dist=target-start;
+if(Math.abs(dist)<4) return;
+if(_uplScrollAnim) cancelAnimationFrame(_uplScrollAnim);
+var prevBehavior=mw.style.scrollBehavior;
+mw.style.scrollBehavior='auto';
+var duration=1000;
+var t0=null;
+function step(ts){
+if(t0===null) t0=ts;
+var p=Math.min(1,(ts-t0)/duration);
+var e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+mw.scrollTop=start+dist*e;
+if(p<1){_uplScrollAnim=requestAnimationFrame(step);}
+else{_uplScrollAnim=0;mw.scrollTop=target;mw.style.scrollBehavior=prevBehavior;}
+}
+_uplScrollAnim=requestAnimationFrame(step);
 });
 }
+/* User khud scroll kare to animation wahin ruk jaye, us se lade nahi. */
+['wheel','touchstart'].forEach(function(ev){
+document.addEventListener(ev,function(){
+if(_uplScrollAnim){cancelAnimationFrame(_uplScrollAnim);_uplScrollAnim=0;
+var mw=document.querySelector('.main-wrap');if(mw)mw.style.scrollBehavior='';}
+},{passive:true});
+});
 function _uplMaybeScrollToFirstSite(){
 if(_uplScrollSitesAt&&Date.now()-_uplScrollSitesAt<3000){_uplScrollSitesAt=0;scrollToFirstSite();}
 }
