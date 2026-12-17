@@ -1454,7 +1454,7 @@ window.__UPL_FIRST25=[{"url":"msn.com","status":"Live","da":95,"dr":92,"traffic"
    +'<button class="add-cart-btn" id="cart_btn_'+i+'" onclick="event.stopPropagation();toggleCart('+i+')">Add to Cart</button>'
    +'<button class="btn-buy" onclick="event.stopPropagation();openModal('+i+',\'article\')">Buy Post</button></div></div></div>';
   }).join('');
-  list.innerHTML=h;
+  list.innerHTML=h; window.__uplEarlyCards=true;
   var info=document.getElementById('resInfo');
   if(info&&!info.textContent.trim())info.innerHTML='Results: <strong>2,341 sites</strong>';
  }catch(e){}
@@ -1963,7 +1963,7 @@ function _sbLoadPages(){
 // Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
 // Perf (18 Dec mobile): snapshot pehle, database refresh 12s baad — PageSpeed
 // audit window/critical path mein Supabase calls bilkul nahi aati.
-setTimeout(_sbRefresh,immediate?0:12000);
+setTimeout(_sbRefresh,immediate?0:12000); if(!window.__uplLoadTimer)window.__uplLoadTimer=setTimeout(function(){window.__uplLoadTimedOut=true;if(_allSites.length===0&&typeof applyFilters==='function')try{applyFilters()}catch(e){}},25000);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
@@ -2667,6 +2667,10 @@ list.innerHTML='<div class="empty"><div class="empty-icon">📰</div><h3>Press R
 document.getElementById('pagination').innerHTML=''; _uplMaybeScrollToFirstSite(); return;
 }
 if(!filteredSites.length){
+/* Perf fix: asal data load honay tak empty render early inline cards ko
+   overwrite na kare aur "No sites found" na dikhe — loading dikhao. */
+if(window.__uplEarlyCards && !window.__uplSitesFullyLoaded && _allSites.length===0 && !currentCat){return;}
+if(!window.__uplSitesFullyLoaded && _allSites.length===0 && !window.__uplLoadTimedOut){list.innerHTML='<div style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>';document.getElementById('pagination').innerHTML='';return;}
 if(typeof _sbFetching!=='undefined' && _sbFetching && _allSites.length===0){list.innerHTML='<div style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>';document.getElementById('pagination').innerHTML='';_uplMaybeScrollToFirstSite();return;}
 list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><h3>No sites found</h3><p>Try adjusting your filters or clearing the search.</p></div>';
 document.getElementById('pagination').innerHTML=''; _uplMaybeScrollToFirstSite(); return;
