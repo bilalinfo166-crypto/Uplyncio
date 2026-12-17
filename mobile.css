@@ -55,6 +55,8 @@
  input,select,textarea{font-size:16px!important;min-height:44px!important;max-width:100%!important}
  textarea{min-height:96px!important}
  button,.btn,.btn-a,.btn-g,.btn-primary,.btn-secondary,.btn-buy,.btn-li,.add-cart-btn,.nav-btn,.btnSm,.pg,.stab,.utab,.svc-tab,.tx-filter,.cp-type-btn,.af-amt,.af-method{min-height:44px!important}
+ /* popup close X: keep perfect round, never stretched oval by the 44px rule */
+ button.m-close,button.ord-close,button.ord-menu-close,button.upl-page-close,button.upl-page-menu-close,button.af-close,button.upl-link-pop-x,button.upl-img-remove,button[aria-label="Close"],button[style*="border-radius:50%"],button[style*="border-radius: 50%"]{min-width:32px!important;min-height:32px!important;aspect-ratio:1/1!important;border-radius:50%!important;flex-shrink:0!important;padding:0!important;line-height:1!important}
  .fi,.fi2,.cp-input,.cp-select{min-height:46px!important}
  .field-group,.f-group,.fgroup,.fg{width:100%!important;min-width:0!important}
  .range-sep{display:none!important}
