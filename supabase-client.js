@@ -22,11 +22,20 @@ function _sbUser(u, fallbackRole, fallbackName){
     verified:!!(u&&u.email_confirmed_at), email_verified:!!(u&&u.email_confirmed_at)};
 }
 async function _sbAuth(path, body){
-  var r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',
-    headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify(body)});
-  var d={}; try{d=await r.json();}catch(e){}
-  return {ok:r.ok,status:r.status,data:d};
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort()},20000):null;
+  try{
+    var r=await fetch(SUPABASE_URL+'/auth/v1/'+path,{method:'POST',
+      headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
+    if(timer)clearTimeout(timer);
+    var d={}; try{d=await r.json();}catch(e){}
+    return {ok:r.ok,status:r.status,data:d};
+  }catch(e){
+    if(timer)clearTimeout(timer);
+    if(e&&e.name==='AbortError') return {ok:false,status:0,timeout:true,data:{message:'Server is taking too long. The code may still arrive — check your inbox and spam. You can resend after 1 minute.'}};
+    return {ok:false,status:0,data:{message:'Connection error. Please check your internet and try again.'}};
+  }
 }
 function _sbErr(d,fallback){
   var msg=(d&&(d.msg||d.message||d.error_description||d.error))||fallback;
