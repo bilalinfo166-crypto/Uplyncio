@@ -2518,9 +2518,10 @@ Object.keys(counts).forEach(function(k){ for(var i=0;i<counts[k];i++) missing.pu
 if(!missing.length&&!extra.length) return {ok:true,missing:[],extra:[],message:''};
 var where=(source==='doc')?'doc':'article';
 var msg;
-if(missing.length&&extra.length) msg='Anchor/link mismatch: the link in your '+where+' is different. Make the anchor and link exactly the same as above.';
-else if(missing.length) msg='Anchor/link mismatch: it is missing in your '+where+'. Add the same anchor and link as above.';
-else msg='Anchor/link mismatch: your '+where+' has a different or extra link. Remove it, or make it match above.';
+var required=_uplFormatAnchorLinks(missing.length?missing:(expected||[]));
+if(missing.length&&extra.length) msg='Anchor/link mismatch: the link in your '+where+' is different. It must match: '+required+'.';
+else if(missing.length) msg='Anchor/link mismatch: it is missing in your '+where+'. Add exactly: '+required+'.';
+else msg='Anchor/link mismatch: your '+where+' has a different or extra link. Keep only: '+required+'.';
 return {ok:false,missing:missing,extra:extra,message:msg};
 }
 function _uplUpdateAnchorLimitNote(){
@@ -9850,7 +9851,7 @@ setTimeout(reveal,1200);
 #orderModal .upl-add-anchor{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#2563eb;font-weight:800;background:#eff6ff;border:1.5px dashed #4f7cff;border-radius:11px;padding:9px 14px;cursor:pointer;font-family:inherit;margin-top:2px}
 #orderModal .upl-add-anchor:hover{background:#dbeafe}
 #orderModal .upl-plus{width:20px;height:20px;border-radius:50%;background:#4f7cff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
-#orderModal .upl-field-error{margin-top:9px;background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c;border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.5}
+#orderModal .upl-field-error{overflow-wrap:anywhere;margin-top:9px;background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c;border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.5}
 #orderModal .upl-form-error{margin:14px 0 0}
 #orderModal .fi2.upl-invalid{border-color:#ef4444!important;background:#fef2f2!important;box-shadow:0 0 0 3px rgba(239,68,68,.16)!important}
 #orderModal .upl-editor-wrap{border:1.5px solid #dbe4f2;border-radius:14px;overflow:hidden;background:#fff}
@@ -9969,7 +9970,7 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
 #orderModal .upl-doc-chip button{width:28px;height:28px;border:none;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:17px;font-weight:900;cursor:pointer;flex-shrink:0}
 #orderModal .upl-doc-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 #orderModal .upl-doc-or::before,#orderModal .upl-doc-or::after{content:'';flex:1;border-top:1px solid #e2e8f0}
-#orderModal .upl-doc-status{margin-top:10px;border-radius:11px;padding:11px 13px;font-size:12.5px;font-weight:700;line-height:1.55}
+#orderModal .upl-doc-status{overflow-wrap:anywhere;margin-top:10px;border-radius:11px;padding:11px 13px;font-size:12.5px;font-weight:700;line-height:1.55}
 #orderModal .upl-doc-status.upl-doc-ok{background:#f0fdf4;border:1.5px solid #bbf7d0;color:#15803d}
 #orderModal .upl-doc-status.upl-doc-bad{background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c}
 #orderModal .upl-doc-status.upl-doc-checking{background:#eff6ff;border:1.5px solid #bfdbfe;color:#1d4ed8}
