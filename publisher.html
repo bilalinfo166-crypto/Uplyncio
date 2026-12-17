@@ -9751,5 +9751,112 @@ try{
 }catch(e){}
 })();
 </script>
+<script id="upl-google-connected-status-2026-12-17">
+(function(){
+'use strict';
+var ROLE='publisher';
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function $(id){return document.getElementById(id)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function json(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function token(){try{return localStorage.getItem('uplyncio_access_token')||''}catch(e){return ''}}
+function localUser(){
+ var u=json('uplyncio_user')||{};
+ try{var uid=localStorage.getItem('uplyncio_currentUid')||u.uid||u.id;var d=uid?json('uplyncio_data_'+uid):null;if(d&&d.email)u=Object.assign({},d,u)}catch(e){}
+ return u||{};
+}
+function localState(){
+ var u=localUser();
+ var email=String(u.email||'').trim();
+ var gmail=/@(gmail|googlemail)\.com$/i.test(email);
+ var google=!!(u.google===true||u.provider==='google'||u.auth_provider==='google'||u.login_provider==='google');
+ return {connected:google||gmail,email:email,identityId:'',identities:0,source:google?'google-login':(gmail?'gmail':'')};
+}
+var state=Object.assign({checked:false},localState());
+function render(){
+ var btn=$('googleBtn');if(!btn)return;
+ var card=btn.parentElement;
+ var sub=$('uplGoogleStatusText');
+ if(card&&!sub){
+  sub=document.createElement('div');sub.id='uplGoogleStatusText';
+  var left=card.querySelector('div');
+  if(left){left.style.flexWrap='wrap';var wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:2px';
+   var label=left.querySelector('span:last-child');if(label)wrap.appendChild(label);wrap.appendChild(sub);left.appendChild(wrap);}
+ }
+ if(!state.checked&&!state.connected){
+  if(card){card.style.background='#f8faff';card.style.border='1px solid var(--br)';card.style.boxShadow='none'}
+  btn.outerHTML='<button id="googleBtn" type="button" disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;font-family:inherit">Checking…</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#64748b;font-weight:700;font-size:12px">Checking Google connection…</span>';
+  return;
+ }
+ if(state.connected){
+  if(card){card.style.background='linear-gradient(90deg,#f0fdf4,#dcfce7)';card.style.border='1.5px solid #22c55e';card.style.boxShadow='0 8px 22px rgba(34,197,94,.16)';card.style.borderRadius='14px'}
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="unlinkGoogle()" title="Google account connected" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(22,163,74,.28)">✓ Connected</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#15803d;font-weight:900;font-size:12.5px">● Google connected</span>'+(state.email?'<span style="color:#166534;font-size:12px"> · '+esc(state.email)+'</span>':'');
+ }else{
+  if(card){card.style.background='#f8faff';card.style.border='1px solid var(--br)';card.style.boxShadow='none'}
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800;font-size:12.5px">● Not connected</span><span style="color:#64748b;font-size:12px"> · Connect for one-tap Google sign-in</span>';
+ }
+ var badge=$('uplGoogleHeroBadge');
+ var badges=document.querySelector('.upl-sett-badges');
+ if(badges&&!badge){badge=document.createElement('span');badge.id='uplGoogleHeroBadge';badge.className='upl-sett-badge';badges.appendChild(badge)}
+ if(badge){badge.textContent=state.connected?'✓ Google connected':'Google not connected';
+  badge.style.background=state.connected?'#16a34a':'rgba(255,255,255,.13)';
+  badge.style.borderColor=state.connected?'#22c55e':'rgba(255,255,255,.22)';badge.style.color='#fff'}
+}
+async function check(){
+ var loc=localState();
+ if(loc.connected){state=Object.assign({},state,loc,{checked:state.checked});render()}
+ else render();
+ var tok=token();
+ if(!tok){state=Object.assign({checked:true},loc);render();return}
+ try{
+  var r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+tok}});
+  if(!r.ok)throw new Error('session');
+  var u=await r.json();
+  var ids=Array.isArray(u.identities)?u.identities:[];
+  var g=ids.filter(function(i){return i.provider==='google'})[0];
+  var providers=(u.app_metadata&&u.app_metadata.providers)||[];
+  var real=!!g||providers.indexOf('google')>=0||(u.app_metadata&&u.app_metadata.provider==='google');
+  var email=(g&&g.identity_data&&g.identity_data.email)||u.email||loc.email||'';
+  var gmail=/@(gmail|googlemail)\.com$/i.test(email);
+  state={checked:true,connected:real||loc.connected||gmail,email:email,identityId:g?g.id:'',identities:ids.length,source:real?'identity':loc.source};
+ }catch(e){
+  state=Object.assign({checked:true},loc);
+ }
+ render();
+}
+window.linkGoogle=function(){
+ try{localStorage.setItem('uplyncio_oauth_role',ROLE);localStorage.setItem('uplyncio_oauth_role_explicit','1');localStorage.setItem('uplyncio_open_settings_after_oauth','1')}catch(e){}
+ location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent('https://uplyncio.com/oauth-bridge.html');
+};
+window.unlinkGoogle=async function(){
+ if(!state.connected)return;
+ if(!state.identityId){if(window.toast)toast('✅ Google account connected'+(state.email?' · '+state.email:''),'#16a34a');return}
+ if(state.identities<=1){if(window.toast)toast('Google is your only sign-in method, so it cannot be disconnected. Add a password first.','#d97706');return}
+ if(!confirm('Disconnect Google account? You will no longer sign in with Google.'))return;
+ try{
+  var r=await fetch(SB+'/auth/v1/user/identities/'+encodeURIComponent(state.identityId),{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token()}});
+  if(!r.ok)throw new Error('failed');
+  try{var u=json('uplyncio_user')||{};u.google=false;localStorage.setItem('uplyncio_user',JSON.stringify(u))}catch(e){}
+  if(window.toast)toast('Google account disconnected.','#64748b');
+  state={checked:false,connected:false,email:state.email,identityId:'',identities:0,source:''};check();
+ }catch(e){if(window.toast)toast('Could not disconnect Google. Please try again.','#dc2626')}
+};
+['showBuyerSettings','showSettings'].forEach(function(name){
+ var old=window[name];
+ if(typeof old==='function'&&!old._uplGoogleStatus){
+  var wrapped=function(){var r=old.apply(this,arguments);setTimeout(check,150);return r};
+  wrapped._uplGoogleStatus=true;window[name]=wrapped;
+ }
+});
+render();
+document.addEventListener('DOMContentLoaded',function(){setTimeout(check,500)});
+setTimeout(check,700);
+})();
+</script>
+
 </body>
 </html>
