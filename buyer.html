@@ -23,7 +23,7 @@ html.upl-embed-order #ace-launcher,html.upl-embed-order #ace-btn,html.upl-embed-
  }catch(e){}
 })();
 </script>
-<style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
+<style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin><link rel="preload" as="fetch" href="buyer-sites.json?v=20261218d" crossorigin>
 <meta name="description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"><meta name="twitter:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <title>Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio</title>
 <script src="/supabase-client.js?v=20261218-perf2" defer></script><script src="/role-chooser.js?v=20261218-perf2" defer></script><script src="/google-onetap.js?v=20261218-perf2" defer></script><script src="/order-id.js?v=20261218-perf2" defer></script>
 <script>
@@ -1839,7 +1839,8 @@ function _finish(allRows,failedPages){
 // Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
- fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+ try{var _f25=JSON.parse(localStorage.getItem('upl_buyer_first25_v1')||'null');if(_f25&&_f25.rows&&_f25.rows.length&&Date.now()-_f25.ts<12*3600*1000){_processSBSites(_f25.rows);}}catch(e){}
+ fetch('buyer-sites.json?v=20261218d',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
   if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
@@ -1910,7 +1911,7 @@ function _sbLoadPages(){
 // Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
 // Perf (18 Dec mobile): snapshot pehle, database refresh 12s baad — PageSpeed
 // audit window/critical path mein Supabase calls bilkul nahi aati.
-setTimeout(_sbRefresh,(immediate||_allSites.length>0)?0:12000);
+setTimeout(_sbRefresh,immediate?0:12000);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
@@ -1944,6 +1945,7 @@ return ((b.traffic||0)-(a.traffic||0))||((a.gP||0)-(b.gP||0));
 });
 applyFilters();
 updateLiveSiteCount();
+try{if(sbSites.length>25)localStorage.setItem('upl_buyer_first25_v1',JSON.stringify({ts:Date.now(),rows:sbSites.slice().sort(function(a,b){return (b.traffic||0)-(a.traffic||0);}).slice(0,25)}));}catch(e){}
 }
 }
 function loadAllSites(){
