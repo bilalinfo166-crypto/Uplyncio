@@ -1596,25 +1596,33 @@ function _loading(){
  loadEl.innerHTML='<div style="text-align:center;padding:12px;color:#4f7cff;font-size:13px;font-weight:600">⏳ Loading all sites... '+_loaded.toLocaleString()+(_total?' / '+_total.toLocaleString():'')+' loaded</div>';
 }
 function _finish(allRows,failedPages){
- _sbFetching=false; window.__uplSitesFullyLoaded=true;
- if(allRows.length>0){
+ _sbFetching=false;
+ var _complete=(failedPages===0&&allRows.length>0);
+ if(_complete)window.__uplSitesFullyLoaded=true;
+ if(allRows.length>0&&(_complete||allRows.length>_allSites.length)){
   if(loadEl&&document.body.contains(loadEl))loadEl.remove();
   try{_processSBSites(allRows);}catch(e){}
-  _sitesCacheSet(allRows);
-  try{localStorage.setItem('uplyncio_sites_cache_v1',JSON.stringify(allRows.slice(0,300)));}catch(e){}
-  if(failedPages>0&&loadEl){/* kuch pages phir bhi fail: 20s baad khud dobara try */
-   setTimeout(function(){fetchSitesFromSupabase();},20000);
+  if(_complete)_sitesCacheSet(allRows);
+ }
+ if(allRows.length>0){
+  if(failedPages>0){/* partial data snapshot ko replace nahi karega; thodi der baad dobara try */
+   setTimeout(function(){fetchSitesFromSupabase();},60000);
   }
  }else{
   if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
   setTimeout(function(){fetchSitesFromSupabase();},15000);
  }
 }
-// Pehle cache se foran dikhao (full cache ho to sara data aik dam), phir fresh lao.
+// Pehle static snapshot se SARA data aik dam dikhao (database slow ho tab bhi
+// saari sites/pages nazar ayen), phir fresh database data peeche refresh ho.
+// Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
+try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
- try{var _c=JSON.parse(localStorage.getItem('uplyncio_sites_cache_v1')||'[]');if(_c.length){_processSBSites(_c);_rendered=true;}}catch(e){}
+ fetch('buyer-sites.json?v=20261217',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+  if(rows&&rows.length&&rows.length>_allSites.length){try{_processSBSites(rows);_rendered=true;}catch(e){}}
+ }).catch(function(){});
  _sitesCacheGet(function(cached){
-  if(cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
+  if(cached&&cached.rows&&cached.rows.length>_allSites.length&&Date.now()-cached.ts<12*3600*1000){
    try{_processSBSites(cached.rows);_rendered=true;}catch(e){}
   }
  });
@@ -1624,38 +1632,34 @@ _loading();
 // aik saath parallel (bina traffic sorting ke — sorting client par hoti hai,
 // database par har page ki mehngi sort hi slow/kam load ki bari wajah thi).
 // Fail honay wala page retry hota hai, loading beech mein rukti/truncate nahi hoti.
-_sbSitesCount().then(function(total){
- _total=total||0; _loading();
- var PAGE=1000;
- var pages=_total>0?Math.ceil(_total/PAGE):30;
- var results=new Array(pages), failed=0, next=0, done=0;
+(function(){
+ var PAGE=1000, MAXPAGES=40;
+ var results=[], failed=0, next=0, stopped=false;
  function fetchPage(i,attempt){
   return _sbSitesFetch('limit='+PAGE+'&offset='+(i*PAGE),'id.asc').then(function(r){
    if(r.success)return r.sites;
-   if(attempt<3)return new Promise(function(res){setTimeout(res,800*attempt);}).then(function(){return fetchPage(i,attempt+1);});
-   failed++; return [];
+   if(attempt<2)return new Promise(function(res){setTimeout(res,1500*attempt);}).then(function(){return fetchPage(i,attempt+1);});
+   failed++; return null;
   });
  }
  function worker(){
-  if(next>=pages)return Promise.resolve();
+  if(stopped||next>=MAXPAGES)return Promise.resolve();
   var i=next++;
   return fetchPage(i,1).then(function(rows){
-   results[i]=rows; _loaded+=rows.length; done++; _loading();
-   // Pehla page aate hi dikha do taake screen khaali na rahe (cache na ho to)
-   if(!_rendered&&rows.length){_rendered=true;try{_processSBSites(rows);}catch(e){}}
-   // Count maloom na ho aur short page aye to aage pages nahi hain
-   if(!_total&&rows.length>0&&rows.length<PAGE){next=pages;}
+   if(rows){results[i]=rows;_loaded+=rows.length;_loading();
+    if(rows.length<PAGE)stopped=true;
+    if(!_rendered&&rows.length){_rendered=true;try{_processSBSites(rows);}catch(e){}}
+   }
    return worker();
   });
  }
- var workers=[];var CONC=Math.min(8,pages);
- for(var w=0;w<CONC;w++)workers.push(worker());
+ var workers=[];for(var w=0;w<3;w++)workers.push(worker());
  return Promise.all(workers).then(function(){
   var all=[];
   results.forEach(function(rows){if(rows)all=all.concat(rows);});
   _finish(all,failed);
  });
-}).catch(function(e){
+})().catch(function(e){
  _sbFetching=false;
  if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
  setTimeout(function(){fetchSitesFromSupabase();},15000);
@@ -1674,8 +1678,9 @@ _loadLocal().forEach(function(e){ if(e) allEntries.push(e); });
 var seen = {};
 var merged = [];
 allEntries.forEach(function(e){
-var key = (e.url||'') + '|' + (e._uid||e.publisherUid||'');
-if(!seen[key]){ seen[key]=true; merged.push(e); }
+var key = (e.url||'').toLowerCase() + '|' + String(e.publisherEmail||e._uid||e.publisherUid||'').toLowerCase();
+if(seen[key]===undefined){ seen[key]=merged.length; merged.push(e); }
+else if((e.gP||0)>0 && ((merged[seen[key]].gP||0)===0 || e.gP<merged[seen[key]].gP)){ merged[seen[key]]=e; }
 });
 if(merged.length > 0 || _allSites.length === 0){
 _allSites = merged;
@@ -1943,7 +1948,7 @@ function applyFilters(){
 var search = (document.getElementById('globalSearch').value||'').toLowerCase().trim();
 
 // SERVER-SIDE SEARCH: if user searched, fetch from API directly (instant!)
-if(search && search.length >= 2){
+if(search && search.length >= 2 && _allSites.length < 1000){
 var searchEl = document.getElementById('sitesList');
 if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:40px;color:#4f7cff;font-size:14px">🔍 Searching...</div>';
 // Track search activity
@@ -1987,7 +1992,7 @@ return;
 // LOCAL FILTER: no search text, filter loaded sites locally
 var all = _allSites.length > 0 ? _allSites : _loadLocal();
 buildCatSidebar(all);
-var search = ''; // empty because server-side handles text search
+var search = (document.getElementById('globalSearch').value||'').toLowerCase().trim();
 var pMin = parseFloat(document.getElementById('fPriceMin').value)||0;
 var pMax = parseFloat(document.getElementById('fPriceMax').value)||999999;
 var daMin = parseInt(document.getElementById('fDAMin').value)||0;
@@ -2309,8 +2314,8 @@ function renderPagination(){
 var total=Math.ceil(filteredSites.length/perPage);
 if(total<=1){ document.getElementById('pagination').innerHTML=''; return; }
 var h='<button class="pg" onclick="goPage('+(currentPage-1)+')" '+(currentPage===1?'disabled':'')+'>‹</button>';
-for(var i=1;i<=Math.min(total,7);i++) h+='<button class="pg'+(i===currentPage?' active':'')+'" onclick="goPage('+i+')">'+i+'</button>';
-if(total>7) h+='<span style="color:#94a3b8;padding:0 3px">...</span><button class="pg'+(currentPage===total?' active':'')+'" onclick="goPage('+total+')">'+total+'</button>';
+var _win=[];for(var i=1;i<=total;i++){if(i===1||i===total||Math.abs(i-currentPage)<=2)_win.push(i);}
+var _prev=0;_win.forEach(function(i){if(_prev&&i-_prev>1)h+='<span style="color:#94a3b8;padding:0 3px">...</span>';h+='<button class="pg'+(i===currentPage?' active':'')+'" onclick="goPage('+i+')">'+i+'</button>';_prev=i;});
 h+='<button class="pg" onclick="goPage('+(currentPage+1)+')" '+(currentPage===total?'disabled':'')+'>›</button>';
 document.getElementById('pagination').innerHTML=h;
 }
