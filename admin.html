@@ -591,7 +591,7 @@ async function notifySiteModeration(row,status,reason){
 async function moderate(id,status,btn){
  var _row=(D.sites||[]).filter(function(x){return String(x.id)===String(id)})[0]||null;
  if(!_row&&_uplCompeteCache){_uplCompeteCache.groups.forEach(function(g){g.rows.forEach(function(r){if(String(r.id)===String(id))_row=r})});}
- var body={status:status,reviewed_at:new Date().toISOString()};
+ var body={status:status,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
  if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.review_reason=reason;body.rejection_reason=reason}
  else{body.review_reason=null;body.rejection_reason=null}
  btn.disabled=true;btn.textContent='…';
