@@ -109,7 +109,8 @@ function _sbSitesReq(path,opts){
  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
  var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
  if(method==='GET'){
-  var qs=['select=*'];
+  var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
+  var qs=['select='+_cols];
   if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
   if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
   var st=q.get('status');
@@ -117,9 +118,12 @@ function _sbSitesReq(path,opts){
   qs.push('order=da.desc');
   qs.push('limit='+(q.get('limit')||1000));
   if(q.get('offset'))qs.push('offset='+q.get('offset'));
-  return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+qs.join('&'),{headers:headers})
-   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});})
-   .catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
+  var _get=function(q){return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+q.join('&'),{headers:headers})
+   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});});};
+  return _get(qs).then(function(res){
+   if(res.ok)return res;
+   var q2=qs.slice(); q2[0]='select=*'; return _get(q2);
+  }).catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
  }
  if(method==='DELETE'){
   var dq=[];
@@ -2778,24 +2782,28 @@ _loadOffset = 0;
 _loadPage(uid);
 }
 function _loadPage(uid){
-_sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+_loadOffset)
-.then(function(r){ return r.json(); })
-.then(function(res){
-if(!res.success || !Array.isArray(res.sites)) return;
-_allSupabaseSites = _allSupabaseSites.concat(res.sites);
-console.log('[Supabase] Loaded page, offset='+_loadOffset+', got='+res.sites.length+', total so far='+_allSupabaseSites.length);
-if(res.sites.length >= 1000){
-// More pages exist
-_loadOffset += 1000;
-setTimeout(function(){ _loadPage(uid); }, 300);
-} else {
-// All pages loaded — merge into mySites
-console.log('[Supabase] All pages loaded, total='+_allSupabaseSites.length);
+var _page=function(off){return _sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+off)
+.then(function(r){return r.json();})
+.then(function(res){return (res.success&&Array.isArray(res.sites))?res.sites:[];})
+.catch(function(){return[];});};
+// Pehla page aate hi prices ke saath render — baqi pages ka wait nahi
+_page(0).then(function(first){
+_allSupabaseSites=first.slice();
+if(first.length)_mergeSBSites(_allSupabaseSites,true);
+if(first.length<1000){_mergeSBSites(_allSupabaseSites);return;}
+var wave=function(start){
+var offs=[];for(var i=0;i<9;i++)offs.push(start+i*1000);
+return Promise.all(offs.map(_page)).then(function(pages){
+var full=false;
+pages.forEach(function(pg){_allSupabaseSites=_allSupabaseSites.concat(pg);if(pg.length>=1000)full=true;});
+if(full&&pages[pages.length-1].length>=1000)return wave(start+9000);
 _mergeSBSites(_allSupabaseSites);
+});
+};
+return wave(1000);
+});
 }
-}).catch(function(e){ console.warn('Load page error:', e); });
-}
-function _mergeSBSites(sbSites){
+function _mergeSBSites(sbSites,_partial){
 // Remove loading indicator
 var li = document.getElementById('loadingIndicator');
 if(li) li.remove();
@@ -2854,7 +2862,7 @@ competePrevPrice: sb.compete_prev_price||''
 // LocalStorage-only sites database mein wapas add NAHI hoti.
 // Database hi source of truth hai (18 Dec 2026 auto-sync band).
 mySites = supaList;
-saveSites();
+if(!_partial)saveSites();
 applyFilters();
 updateTabCounts();
 var countEl = document.getElementById('siteCount');
@@ -2874,6 +2882,8 @@ var mySites = [];
 // Load from localStorage as fast cache
 var _cachedSites = loadSites();
 if(_cachedSites.length > 0) mySites = _cachedSites;
+// Cached sites/prices pehle foran render, fresh data background mein
+try{ if(mySites.length&&document.getElementById('sitesTbody')){ applyFilters(); } }catch(e){}
 // Immediately load ALL sites from Supabase (replaces cache)
 loadSitesFromSupabase();
 // Show loading indicator if localStorage is empty
@@ -3242,7 +3252,8 @@ if(dupEl) dupEl.textContent = mySites.filter(function(s){return s.status==='dupl
 try{renderPubCategories();}catch(e){}
 var compEl = document.getElementById('tabCompeteCount');
 if(compEl) compEl.textContent = mySites.filter(function(s){return s._compete;}).length;
-saveSites(); // Always persist current state
+// saveSites yahan nahi: har render par poori list localStorage mein
+// likhna load slow karta tha. Cache explicit actions/merge par banta hai.
 }
 var _sitePage = 1;
 var _SITES_PER_PAGE = 25;
