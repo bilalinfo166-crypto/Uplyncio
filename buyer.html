@@ -1537,63 +1537,128 @@ function _isPremiumSite(s){ if(!s) return false; if(!((s.da||0)>=50)) return fal
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
 function _loadVerifiedPublishers(){ fetch(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
-function _sbSitesFetch(qs){var _cols='url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,tat_min,tat_max,max_links,min_words,requirements,publisher_id,publisher_name,role,organic_keywords,updated_at,sample_url,domain_age';var _get=function(cols){return fetch(_SB_URL+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&'+qs,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}}).then(function(r){return r.json();});};return _get(_cols).then(function(d){if(Array.isArray(d))return {success:true,sites:d};return _get(_cols.replace(',tat_min,tat_max','')).then(function(d2){return {success:Array.isArray(d2),sites:Array.isArray(d2)?d2:[]};});}).catch(function(){return _get(_cols.replace(',tat_min,tat_max','')).then(function(d2){return {success:Array.isArray(d2),sites:Array.isArray(d2)?d2:[]};}).catch(function(){return {success:false,sites:[]};});});}
+function _sbFetchTimeout(url,opts,ms){opts=opts||{};if(typeof AbortController!=='undefined'){var c=new AbortController();opts.signal=c.signal;var t=setTimeout(function(){try{c.abort();}catch(e){}},ms||30000);return fetch(url,opts).then(function(r){clearTimeout(t);return r;}).catch(function(e){clearTimeout(t);throw e;});}return fetch(url,opts);}
+function _sbSitesFetch(qs,order){
+ var _cols='url,status,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,country,language,tat,tat_min,tat_max,max_links,min_words,requirements,publisher_id,publisher_name,role,organic_keywords,updated_at,sample_url,domain_age';
+ var _ord=(order===undefined?'traffic.desc':order);
+ function _get(cols){
+  var url=_SB_URL+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)'+(_ord?'&order='+_ord:'')+'&'+qs;
+  return _sbFetchTimeout(url,{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}},30000).then(function(r){
+   return r.json().catch(function(){return null;}).then(function(d){
+    if(r.ok&&Array.isArray(d))return {success:true,sites:d};
+    return {success:false,sites:[],status:r.status,error:(d&&(d.message||d.error||d.hint))||('HTTP '+r.status)};
+   });
+  }).catch(function(e){return {success:false,sites:[],error:(e&&e.name==='AbortError')?'timeout':String(e&&e.message||e)};});
+ }
+ return _get(_cols).then(function(r){
+  if(r.success)return r;
+  // Sirf column-missing par slim columns dobara try karo; timeout/5xx par
+  // dobara wohi mehngi query database par bojh barhati hai, is liye nahi.
+  if(r.error&&/tat_min|tat_max|column/i.test(r.error))return _get(_cols.replace(',tat_min,tat_max',''));
+  return r;
+ });
+}
+function _sbSitesCount(){
+ return _sbFetchTimeout(_SB_URL+'/rest/v1/publisher_sites?select=url&status=in.(Live,live,Approved,approved,Active,active)&limit=1',
+  {headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY,'Prefer':'count=exact','Range':'0-0'}},20000)
+ .then(function(r){var cr=r.headers.get('content-range')||'';var m=cr.match(/\/(\d+)\s*$/);return m?parseInt(m[1],10):0;})
+ .catch(function(){return 0;});
+}
+// Full sites cache (IndexedDB): dobara visit par sara data foran, refresh peeche.
+function _sitesCacheGet(cb){
+ try{
+  var req=indexedDB.open('uplyncio-sites-cache',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
+  req.onerror=function(){cb(null);};
+  req.onsuccess=function(){
+   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all');
+   g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}
+   catch(e){cb(null);}
+  };
+ }catch(e){cb(null);}
+}
+function _sitesCacheSet(rows){
+ try{
+  var req=indexedDB.open('uplyncio-sites-cache',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
+  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all');}catch(e){}};
+ }catch(e){}
+}
 function fetchSitesFromSupabase(){
 if('requestIdleCallback' in window)requestIdleCallback(function(){_loadVerifiedPublishers();},{timeout:5000});else setTimeout(_loadVerifiedPublishers,2000);
 if(_sbFetching) return;
 _sbFetching = true;
 window.__uplSitesFullyLoaded=false;
-var _sbAll = [];
-// Stale-while-revalidate: render last visit's first sites instantly
-if(_allSites.length===0){try{var _c=JSON.parse(localStorage.getItem('uplyncio_sites_cache_v1')||'[]');if(_c.length)_processSBSites(_c);}catch(e){}}
 var loadEl = document.getElementById('sitesLoading');
-if(loadEl) loadEl.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b;font-size:13px">Fetching sites...</div>';
-function _loading(){if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:12px;color:#4f7cff;font-size:13px;font-weight:600">⏳ Loading sites... '+_sbAll.length.toLocaleString()+' loaded</div>';}
-function _finish(){
- _sbFetching=false; window.__uplSitesFullyLoaded=true;
- if(_sbAll.length>0){if(loadEl)loadEl.remove();try{_processSBSites(_sbAll);}catch(e){}}
- else if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px">No sites found</div>';
+var _loaded=0,_total=0,_rendered=false;
+function _loading(){
+ if(!loadEl||!document.body.contains(loadEl))return;
+ loadEl.innerHTML='<div style="text-align:center;padding:12px;color:#4f7cff;font-size:13px;font-weight:600">⏳ Loading all sites... '+_loaded.toLocaleString()+(_total?' / '+_total.toLocaleString():'')+' loaded</div>';
 }
-// Bilal 16Dec: sites fast load. First 60 render immediately, then the rest
-// loads in parallel waves (6 x 1000) with no idle/250ms delays, processing
-// progressively so sites + every category appear as soon as possible.
-_sbSitesFetch('limit=60&offset=0').then(function(res){
- var first=(res.success&&Array.isArray(res.sites))?res.sites:[];
- _sbAll=_sbAll.concat(first);
- if(first.length){try{localStorage.setItem('uplyncio_sites_cache_v1',JSON.stringify(_sbAll.slice(0,200)));}catch(e){}}
- _loading();
- if(first.length){try{_processSBSites(_sbAll);}catch(e){}}
- if(first.length<60){_finish();return;}
- var offset=60, wave=0;
- function _wave(){
-  var offsets=[]; for(var i=0;i<6;i++)offsets.push(offset+i*1000);
-  Promise.all(offsets.map(function(off){
-   return _sbSitesFetch('limit=1000&offset='+off).then(function(r){
-    return {off:off,sites:(r.success&&Array.isArray(r.sites))?r.sites:[]};
-   }).catch(function(){return {off:off,sites:[]};});
-  })).then(function(pages){
-   pages.sort(function(a,b){return a.off-b.off;});
-   var ended=false;
-   pages.forEach(function(pg){
-    if(ended)return;
-    _sbAll=_sbAll.concat(pg.sites);
-    if(pg.sites.length<1000)ended=true;
-   });
-   offset+=6000; wave++;
-   _loading();
-   if(ended){_finish();return;}
-   // Progressive render every wave; full category counts keep updating.
-   try{_processSBSites(_sbAll);}catch(e){}
-   _wave();
-  }).catch(function(e){
-   _sbFetching=false;
-   if(loadEl)loadEl.innerHTML='<div style="color:red;padding:20px">Fetch error: '+e.message+'</div>';
+function _finish(allRows,failedPages){
+ _sbFetching=false; window.__uplSitesFullyLoaded=true;
+ if(allRows.length>0){
+  if(loadEl&&document.body.contains(loadEl))loadEl.remove();
+  try{_processSBSites(allRows);}catch(e){}
+  _sitesCacheSet(allRows);
+  try{localStorage.setItem('uplyncio_sites_cache_v1',JSON.stringify(allRows.slice(0,300)));}catch(e){}
+  if(failedPages>0&&loadEl){/* kuch pages phir bhi fail: 20s baad khud dobara try */
+   setTimeout(function(){fetchSitesFromSupabase();},20000);
+  }
+ }else{
+  if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
+  setTimeout(function(){fetchSitesFromSupabase();},15000);
+ }
+}
+// Pehle cache se foran dikhao (full cache ho to sara data aik dam), phir fresh lao.
+if(_allSites.length===0){
+ try{var _c=JSON.parse(localStorage.getItem('uplyncio_sites_cache_v1')||'[]');if(_c.length){_processSBSites(_c);_rendered=true;}}catch(e){}
+ _sitesCacheGet(function(cached){
+  if(cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
+   try{_processSBSites(cached.rows);_rendered=true;}catch(e){}
+  }
+ });
+}
+_loading();
+// Bilal 17Dec: sara data aik dam load. Total count pehle, phir saaray pages
+// aik saath parallel (bina traffic sorting ke — sorting client par hoti hai,
+// database par har page ki mehngi sort hi slow/kam load ki bari wajah thi).
+// Fail honay wala page retry hota hai, loading beech mein rukti/truncate nahi hoti.
+_sbSitesCount().then(function(total){
+ _total=total||0; _loading();
+ var PAGE=1000;
+ var pages=_total>0?Math.ceil(_total/PAGE):30;
+ var results=new Array(pages), failed=0, next=0, done=0;
+ function fetchPage(i,attempt){
+  return _sbSitesFetch('limit='+PAGE+'&offset='+(i*PAGE),'id.asc').then(function(r){
+   if(r.success)return r.sites;
+   if(attempt<3)return new Promise(function(res){setTimeout(res,800*attempt);}).then(function(){return fetchPage(i,attempt+1);});
+   failed++; return [];
   });
  }
- _wave();
+ function worker(){
+  if(next>=pages)return Promise.resolve();
+  var i=next++;
+  return fetchPage(i,1).then(function(rows){
+   results[i]=rows; _loaded+=rows.length; done++; _loading();
+   // Pehla page aate hi dikha do taake screen khaali na rahe (cache na ho to)
+   if(!_rendered&&rows.length){_rendered=true;try{_processSBSites(rows);}catch(e){}}
+   // Count maloom na ho aur short page aye to aage pages nahi hain
+   if(!_total&&rows.length>0&&rows.length<PAGE){next=pages;}
+   return worker();
+  });
+ }
+ var workers=[];var CONC=Math.min(8,pages);
+ for(var w=0;w<CONC;w++)workers.push(worker());
+ return Promise.all(workers).then(function(){
+  var all=[];
+  results.forEach(function(rows){if(rows)all=all.concat(rows);});
+  _finish(all,failed);
+ });
 }).catch(function(e){
- if(loadEl)loadEl.innerHTML='<div style="color:red;padding:20px">Fetch error: '+e.message+'</div>';
  _sbFetching=false;
+ if(loadEl)loadEl.innerHTML='<div style="text-align:center;padding:20px;color:#ef4444;font-size:13px;font-weight:600">Sites load nahi ho sakin — dobara try ho raha hai…</div>';
+ setTimeout(function(){fetchSitesFromSupabase();},15000);
 });
 }
 function _processSBSites(sbSites){
