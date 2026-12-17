@@ -1232,7 +1232,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <li><strong>Your anchors must match exactly.</strong> The anchor text and link you add at the top must appear <strong>exactly the same inside your article or doc</strong> — same anchor words, same link, nothing missing and no extra links. Our system reads your article/doc and checks every link and anchor against the publisher’s limit. If everything matches and is within the limit, it is approved. If an anchor/link is different, missing or extra, you will see a red error explaining what to fix, and the order will not proceed until you fix it.</li>
 <li><strong>Optional details.</strong> Target keywords and special instructions are optional — add them if you want the publisher to follow specific requirements.</li>
 <li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. The invoice shows your <strong>Invoice number</strong> and your <strong>Order ID</strong> (UPL-…) — the same Order ID stays with your order after payment, so note it down for tracking and support. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved, including the Order ID.</li>
-<li><strong>After you order.</strong> The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
+<li><strong>After you order.</strong> As soon as your order is done, your <strong>invoice is emailed to your account email</strong> with your Invoice number, Order ID, site, service and total paid — keep that email for your records. The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
 </ol>
 </div>
 </div>
@@ -5965,14 +5965,29 @@ var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 orders.unshift({...orderData, order_id: orderId, tracking_id: orderId, id: orderId, domain: site.url||''});
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders.slice(0,200)));
 
-try{if(window.UplyncioEmail){var _ed={name:userData.name||'Buyer',order_id:orderId,site_url:site.url||'',service_type:orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,target_url:orderData.target_url,anchor_text:orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);}}catch(e){}
+var _invoiceMailOk=false;
+try{
+var _inv=window._currentInvoice||{};
+var _ed={name:userData.name||'Buyer',buyer_name:userData.name||'Buyer',invoice_id:_inv.id?('#'+_inv.id):'',date:_inv.date||new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),order_id:orderId,site_url:site.url||'',site_da:(site.da!=null&&site.da!=='')?site.da:'—',site_dr:(site.dr!=null&&site.dr!=='')?site.dr:'—',service_type:(_inv.svcType?_inv.svcType+' · ':'')+orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,payment_method:(payMethod==='Balance'?'Account Balance':payMethod),target_url:_pairs.length?_pairs.map(function(pr){return pr.link;}).join(' • '):orderData.target_url,anchor_text:_pairs.length?_pairs.map(function(pr){return pr.anchor;}).join(' • '):orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};
+// notifications.js lazy-loads on first interaction; make sure it is here
+// before queueing, otherwise the invoice email would be silently skipped.
+if(!window.UplyncioEmail){await new Promise(function(res){var _sc=document.createElement('script');_sc.src='/emails/notifications.js';_sc.onload=res;_sc.onerror=res;document.body.appendChild(_sc);setTimeout(res,4000);});}
+if(window.UplyncioEmail){
+// Client invoice email — exactly once per order (no duplicate on retry).
+var _mailKey='uplyncio_invoice_mailed_'+orderId;
+var _alreadyMailed=false;try{_alreadyMailed=!!localStorage.getItem(_mailKey);}catch(e){}
+if(_alreadyMailed){_invoiceMailOk=true;}
+else{_invoiceMailOk=await UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(_invoiceMailOk){try{localStorage.setItem(_mailKey,'1');}catch(e){}}}
+if(orderData.publisher_email)UplyncioEmail.queue('publisher_new_order',orderData.publisher_email,Object.assign({},_ed,{name:orderData.publisher_name}));
+UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEmail,_ed);
+}}catch(e){}
 _pubNotify(orderData.publisher_id,orderData.publisher_email,'🛒 New order '+orderId,'Order '+orderId+' for '+(site.url||'your site')+' — your earnings $'+orderData.publisher_price+'. Open Orders to accept.','🛒');
 addBuyerNotification('order_placed', '✅ Order Placed! ' + orderId,
 'Your order on ' + (site.url||'') + ' is pending publisher acceptance. We\'ll notify you when they respond.', 'orders');
 window._pendingOrder = null;
 closePaymentModal();
 closeModal();
-showToast('✅ Order ' + orderId + ' placed! Publisher will respond within 24 hours.');
+showToast(_invoiceMailOk ? ('✅ Order ' + orderId + ' done! Your invoice has been sent to ' + (orderData.buyer_email||'your email') + '. The publisher has 3 days to accept.') : ('✅ Order ' + orderId + ' done! The publisher has 3 days to accept.')); 
 updateCartNav();
 }
 // ── BUYER VERIFIED BADGE ──
