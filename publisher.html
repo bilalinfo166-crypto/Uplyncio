@@ -1553,17 +1553,18 @@ av.textContent = initials.toUpperCase();
 </div>
 </div>
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:13px;font-weight:800;color:var(--tx);text-transform:uppercase;letter-spacing:.5px">💳 Payment Methods</div>
 <div>
-<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">💳 PayPal email</label></div>
+<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">PayPal email</label></div>
 <div style="display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px">
 <input id="settPaypal" type="email" placeholder="your@paypal.com" oninput="checkVerification()" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--tx);background:transparent">
 <button onclick="editField('settPaypal')" style="background:none;border:none;cursor:pointer;color:var(--mu);font-size:15px">✏️</button>
 </div>
 </div>
 <div>
-<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">🪙 USDT (TRC20) address</label></div>
+<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">Binance — USDT (TRC20) address</label></div>
 <div style="display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px">
-<input id="settUsdt" type="text" placeholder="T..." oninput="checkVerification()" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--tx);background:transparent;font-family:monospace">
+<input id="settUsdt" type="text" placeholder="Binance USDT (TRC20) address (T...)" oninput="checkVerification()" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--tx);background:transparent;font-family:monospace">
 <button onclick="editField('settUsdt')" style="background:none;border:none;cursor:pointer;color:var(--mu);font-size:15px">✏️</button>
 </div>
 </div>
