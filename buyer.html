@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script><style id="upl-direct-view-css">html.upl-direct-view .main-wrap,html.upl-direct-view #siteFooter,html.upl-direct-view #verifiedTicker{visibility:hidden!important}html.upl-direct-view .layout,html.upl-direct-view .sidebar{visibility:visible!important}html.upl-direct-view body{background:#eef3f9!important}html.upl-direct-view body::after{content:"Loading\2026";position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:#64748b;z-index:5}</style><script id="upl-direct-view-js">(function(){try{var h=(location.hash||'').replace('#','').toLowerCase();var views=['orders','content','campaigns','balance','settings','add-funds','addfunds'];var direct=views.indexOf(h)>=0;if(!direct&&!h){var raw=sessionStorage.getItem('buyer_page_state');if(raw){var st=JSON.parse(raw);if(st&&['orders','content','campaigns','balance','settings'].indexOf(st.page)>=0&&(Date.now()-st.ts<30*60*1000)&&localStorage.getItem('uplyncio_loggedIn')==='1')direct=true;}}if(direct){document.documentElement.classList.add('upl-direct-view');setTimeout(function(){document.documentElement.classList.remove('upl-direct-view');},4000);}}catch(e){}})();</script> <style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#4f7cff!important;-webkit-text-fill-color:#4f7cff!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script><style id="upl-direct-view-css">html.upl-direct-view .main-wrap,html.upl-direct-view #siteFooter,html.upl-direct-view #verifiedTicker{visibility:hidden!important}html.upl-direct-view .layout,html.upl-direct-view .sidebar{visibility:visible!important}html.upl-direct-view body{background:#eef3f9!important}html.upl-direct-view body::after{content:"Loading\2026";position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:#64748b;z-index:5}</style><script id="upl-direct-view-js">(function(){try{var h=(location.hash||'').replace('#','').toLowerCase();var views=['orders','content','campaigns','balance','settings','add-funds','addfunds'];var direct=views.indexOf(h)>=0;if(!direct&&!h){var raw=sessionStorage.getItem('buyer_page_state');if(raw){var st=JSON.parse(raw);if(st&&['orders','content','campaigns','balance','settings'].indexOf(st.page)>=0&&(Date.now()-st.ts<30*60*1000)&&localStorage.getItem('uplyncio_loggedIn')==='1')direct=true;}}if(direct){document.documentElement.classList.add('upl-direct-view');setTimeout(function(){document.documentElement.classList.remove('upl-direct-view');},4000);}}catch(e){}})();</script> <style id="upl-embed-order-css">
+html.upl-embed-order,html.upl-embed-order body{background:transparent!important;overflow:hidden!important}
+html.upl-embed-order body>*{visibility:hidden!important}
+html.upl-embed-order body>#orderModal,html.upl-embed-order body>#paymentModal,html.upl-embed-order body>#addFundsModal,html.upl-embed-order body>#loginModal,html.upl-embed-order body>#signupModal,html.upl-embed-order body>#verifyModal,html.upl-embed-order body>#forgotModal,html.upl-embed-order body>#usdtPayModal,html.upl-embed-order body>#payComingSoonModal,html.upl-embed-order body>#uplLinkPopup,html.upl-embed-order body>#roleModal,html.upl-embed-order body>#oauthModal,html.upl-embed-order body>#signupStep2Modal,html.upl-embed-order body>#buyerSwitchModal,html.upl-embed-order body>#cpWarningModal,html.upl-embed-order body>#toast{visibility:visible!important}
+html.upl-embed-order #ace-launcher,html.upl-embed-order #ace-btn,html.upl-embed-order #ace-box,html.upl-embed-order .ace-btn{display:none!important;pointer-events:none!important}
+</style>
+<script id="upl-embed-order-early">
+(function(){
+ try{
+  var q=new URLSearchParams(location.search);
+  var mode=q.get('embed');
+  if(mode!=='order'&&mode!=='addFunds')return;
+  var origin=q.get('origin')==='saved'?'saved':'cart';
+  window.__uplEmbed={mode:mode,origin:origin};
+  document.documentElement.classList.add('upl-embed-order');
+  sessionStorage.removeItem('buyer_page_state');
+  if(mode==='order'){
+   var raw=localStorage.getItem('uplyncio_embed_pending_buy');
+   if(raw)sessionStorage.setItem('uplyncio_pending_buy',raw);
+  }
+ }catch(e){}
+})();
+</script>
+<style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#4f7cff!important;-webkit-text-fill-color:#4f7cff!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
 <meta name="description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"><meta name="twitter:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <title>Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio</title>
 <script src="/supabase-client.js?v=20261217-country" defer></script><script src="/role-chooser.js" defer></script><script src="/google-onetap.js" defer></script><script src="/order-id.js" defer></script>
 <script>
@@ -11045,7 +11068,7 @@ setTimeout(check,700);
   var site=null;
   if(matches.length){var wantPrice=parseFloat((p.site&&(p.site.gP||p.site.price))||0);site=matches.slice().sort(function(a,b){return Math.abs((a.gP||a.price||0)-wantPrice)-Math.abs((b.gP||b.price||0)-wantPrice);})[0];}
   /* Database slow ho tab bhi exact saved site se popup khul jaye, buyer home par atke nahi. */
-  if(!site&&tries<8)return;
+  if(!site&&tries<(window.__uplEmbed?1:8))return;
   if(!site)site=p.site||{url:p.url};
   clearInterval(timer);try{sessionStorage.removeItem('uplyncio_pending_buy');}catch(e){}
   try{if(location.hash==='#buy-post')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -11054,5 +11077,65 @@ setTimeout(check,700);
 })();
 </script>
 <script src="/password-security.js?v=20261217-password-verify"></script>
+
+<script id="upl-embed-order-controller-2026-12-17">
+(function(){
+ var cfg=window.__uplEmbed;
+ if(!cfg||window.parent===window)return;
+ var IDS=['orderModal','paymentModal','addFundsModal','loginModal','signupModal','verifyModal','forgotModal','usdtPayModal','payComingSoonModal','uplLinkPopup','roleModal','oauthModal','signupStep2Modal','buyerSwitchModal','cpWarningModal'];
+ var seen=false,readySent=false,closeSent=false,emptySince=0,loginAsked=false,addFundsOpened=false;
+ function visible(id){
+  var e=document.getElementById(id);if(!e)return false;
+  if(id==='orderModal')return e.classList.contains('open');
+  var cs=getComputedStyle(e);
+  return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0';
+ }
+ function anyVisible(){return IDS.some(visible);}
+ function post(type,extra){
+  var msg={type:type,origin:cfg.origin,mode:cfg.mode};
+  if(extra)Object.keys(extra).forEach(function(k){msg[k]=extra[k];});
+  try{window.parent.postMessage(msg,location.origin);}catch(e){}
+ }
+ function close(reason){
+  if(closeSent)return;closeSent=true;
+  var toast=document.getElementById('toast');
+  var text=toast&&getComputedStyle(toast).display!=='none'?String(toast.textContent||'').trim():'';
+  try{localStorage.removeItem('uplyncio_embed_pending_buy');}catch(e){}
+  post('upl-embed-close',{reason:reason||'closed',toast:text});
+ }
+ window.uplEmbedClose=close;
+ /* Invoice/Add Funds/USDT/Payment-coming-soon ka X complete close hai:
+    peeche order/invoice khula ho tab bhi Cart/Saved par wapas. Back is se alag hai. */
+ document.addEventListener('click',function(ev){
+  var btn=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+  if(!btn)return;
+  var txt=String(btn.textContent||'').trim();
+  var isX=txt==='✕'||txt==='×'||btn.classList.contains('upl-pay-x');
+  if(!isX)return;
+  if(btn.closest('#paymentModal,#addFundsModal,#usdtPayModal,#payComingSoonModal')){
+   setTimeout(function(){close('x');},30);
+  }
+ },true);
+ function openAddFundsWhenReady(){
+  if(cfg.mode!=='addFunds'||addFundsOpened||visible('addFundsModal'))return;
+  var signed=false;
+  try{signed=typeof isBuyerSignedIn==='function'?isBuyerSignedIn():localStorage.getItem('uplyncio_loggedIn')==='1';}catch(e){}
+  if(signed&&typeof openAddFunds==='function'){addFundsOpened=true;try{openAddFunds();}catch(e){}}
+  else if(!signed&&!loginAsked&&typeof requireBuyerLogin==='function'){loginAsked=true;try{requireBuyerLogin();}catch(e){}}
+ }
+ setInterval(function(){
+  openAddFundsWhenReady();
+  if(anyVisible()){
+   seen=true;emptySince=0;
+   if(!readySent){readySent=true;post('upl-embed-ready');}
+   return;
+  }
+  if(seen&&!closeSent){
+   if(!emptySince)emptySince=Date.now();
+   else if(Date.now()-emptySince>650)close('popup-closed');
+  }
+ },180);
+})();
+</script>
 </body>
 </html>
