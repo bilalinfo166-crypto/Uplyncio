@@ -133,16 +133,21 @@
       pendingRole = role || pageRole();
       explicitClick = true;
       try { localStorage.setItem('uplyncio_oauth_role', pendingRole); localStorage.setItem('uplyncio_oauth_role_explicit', '1'); } catch (e) {}
-      if (promptOneTap()) {
-        // Safety net: if nothing displayed within 2.5s, classic flow.
-        clearTimeout(fallbackTimer);
-        fallbackTimer = setTimeout(function () { fallbackRedirect(); }, 2500);
-      } else if (typeof original === 'function' &&
-                 !/requires backend setup/.test(String(original))) {
-        original(pendingRole);
-      } else {
-        fallbackRedirect(pendingRole);
-      }
+      // Perf (18 Dec): GIS (104KiB) page load par nahi, sirf click par load.
+      loadGis(function () {
+        if (promptOneTap()) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = setTimeout(function () { fallbackRedirect(); }, 2500);
+        } else if (typeof original === 'function' &&
+                   !/requires backend setup/.test(String(original))) {
+          original(pendingRole);
+        } else {
+          fallbackRedirect(pendingRole);
+        }
+      });
+      // GIS load hi na ho to classic flow (user atakna nahi chahiye).
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(function () { if (!gisReady) fallbackRedirect(); }, 4000);
     };
   }
 
@@ -165,13 +170,35 @@
     }).catch(function () { /* One Tap unavailable — classic flow remains */ });
   }
 
-  function boot() {
-    wrapGoogleLogin();
+  var gisLoading = false, gisCallbacks = [];
+  function loadGis(cb) {
+    if (gisReady) { if (cb) cb(); return; }
+    if (cb) gisCallbacks.push(cb);
+    if (gisLoading) return;
+    gisLoading = true;
     var s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true; s.defer = true;
-    s.onload = init;
+    s.onload = function () {
+      init();
+      // init async hai (nonce) — gisReady honay tak thoda wait karke callbacks
+      var tries = 0;
+      (function wait() {
+        if (gisReady || ++tries > 40) { gisCallbacks.splice(0).forEach(function (f) { f(); }); }
+        else setTimeout(wait, 100);
+      })();
+    };
+    s.onerror = function () { gisCallbacks.splice(0).forEach(function (f) { f(); }); };
     document.head.appendChild(s);
+  }
+
+  function boot() {
+    wrapGoogleLogin();
+    // Perf: GIS sirf pehli interaction par load ho (login/signup khulna bhi
+    // interaction hai), page load / PageSpeed audit mein 104KiB nahi aata.
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, function () { loadGis(); }, { once: true, passive: true });
+    });
   }
 
   if (document.readyState === 'loading') {
