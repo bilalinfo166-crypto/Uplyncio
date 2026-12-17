@@ -4720,7 +4720,7 @@ try{
 var saved = localStorage.getItem('uplyncio_settings');
 if(saved){
 settingsData = JSON.parse(saved);
-var fields = ['settName','settPhone','settCountry','settState','settCity','settAddr','settApt','settZip','settEmail'];
+var fields = ['settName','settPhone','settCountry','settEmail'];
 fields.forEach(function(id){
 var el = document.getElementById(id);
 if(el && settingsData[id]) el.value = settingsData[id];
@@ -4949,7 +4949,7 @@ if(thumb) thumb.style.left='21px';
 }
 function checkVerification(){
 try{
-var required = ['settName','settPhone','settCountry','settState','settCity','settAddr','settZip'];
+var required = ['settName','settPhone','settCountry'];
 var allFilled = required.every(function(id){
 var el=document.getElementById(id);
 return el && el.value && el.value.trim();
@@ -4964,7 +4964,7 @@ if(evb) evb.style.display = allFilled?'flex':'none';
 }
 function saveSettings(){
 try{
-var fields = ['settName','settPhone','settCountry','settState','settCity','settAddr','settApt','settZip','settEmail'];
+var fields = ['settName','settPhone','settCountry','settEmail'];
 fields.forEach(function(id){
 var el = document.getElementById(id);
 if(el) settingsData[id] = el.value;
@@ -4974,11 +4974,6 @@ try{ localStorage.setItem('uplyncio_settings', JSON.stringify(settingsData)); }c
 var nameEl = document.getElementById('settName');
 var emailEl = document.getElementById('settEmail');
 var phoneEl = document.getElementById('settPhone');
-var stateEl = document.getElementById('settState');
-var cityEl = document.getElementById('settCity');
-var addrEl = document.getElementById('settAddr');
-var aptEl = document.getElementById('settApt');
-var zipEl = document.getElementById('settZip');
 var cntryEl = document.getElementById('settCountry');
 // Update billing panel elements if they exist
 var names = document.querySelectorAll('#txnDetailModal [data-field]');
@@ -7965,34 +7960,6 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 </div>
 </div>
-<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;margin-bottom:16px">
-<div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px">📍 Address</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-<div>
-<label style="font-size:12px;font-weight:700;color:var(--tx);display:block;margin-bottom:6px">State / Region *</label>
-<input id="settState" type="text" placeholder="e.g. Greater London" oninput="checkVerification()" style="width:100%;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-</div>
-<div>
-<label style="font-size:12px;font-weight:700;color:var(--tx);display:block;margin-bottom:6px">City / Town *</label>
-<input id="settCity" type="text" placeholder="e.g. London" oninput="checkVerification()" style="width:100%;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-</div>
-</div>
-<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px">
-<div>
-<label style="font-size:12px;font-weight:700;color:var(--tx);display:block;margin-bottom:6px">Street Address *</label>
-<input id="settAddr" type="text" placeholder="e.g. 12 Baker Street" oninput="checkVerification()" style="width:100%;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-</div>
-<div>
-<label style="font-size:12px;font-weight:700;color:var(--tx);display:block;margin-bottom:6px">Apt / Suite <span style="color:var(--mu);font-weight:400">(optional)</span></label>
-<input id="settApt" type="text" placeholder="Apt, unit, suite..." style="width:100%;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-</div>
-<div>
-<label style="font-size:12px;font-weight:700;color:var(--tx);display:block;margin-bottom:6px">Zip / Postal Code *</label>
-<input id="settZip" type="text" placeholder="e.g. W1U 3BH" oninput="checkVerification()" style="width:100%;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box" onfocus="this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'">
-</div>
-</div>
-</div>
-</div>
 <div id="stab-contact-content" style="display:none">
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:24px;margin-bottom:16px">
 <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px">📞 Contact Information</div>
@@ -10732,11 +10699,11 @@ function orders(){var a=json('uplyncio_buyer_orders',[]);return Array.isArray(a)
 function money(n){return '$'+(Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function initials(name,email){var s=(name||email||'Buyer').trim().split(/\s+/);return ((s[0]||'B')[0]+(s.length>1?s[s.length-1][0]:'')).toUpperCase()}
 function completion(){
- var ids=['settName','settEmail','settPhone','settCountry','settState','settCity','settAddr','settZip'];
+ var ids=['settName','settEmail','settPhone','settCountry'];
  var done=ids.filter(function(id){var e=$(id);return e&&String(e.value||'').trim()}).length;
  var saved=json('uplyncio_settings',{}); if(saved.billName&&saved.billEmail&&saved.billCountry)done++;
  if(json('uplyncio_notif',{}).email||json('uplyncio_notif',{}).whatsapp)done++;
- return Math.round(done/10*100);
+ return Math.round(done/6*100);
 }
 function refreshHero(){
  var user=json('uplyncio_user',{}),saved=json('uplyncio_settings',{});
