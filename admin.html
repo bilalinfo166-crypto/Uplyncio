@@ -173,7 +173,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <button class="btnMain" id="googleBtn" onclick="doGoogle()" style="margin-top:10px;background:#fff;color:#1f2937;border:1px solid #d1d5db">Continue with Google</button>
     <div id="loginStatus" style="margin-top:14px;color:#8fa8c4;font-size:13px;line-height:1.5"></div>
     <div id="loginErr"></div>
-    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in. <span style="opacity:.6">v4</span></div>
+    <div class="loginNote">🔒 Restricted area — only Uplyncio admins can sign in. <span style="opacity:.6">v5 complete</span></div>
   </div>
 </div>
 
@@ -371,7 +371,11 @@ function sessionExpired(){
  toast('⚠️ Session expire — dobara login karo');
 }
 async function q(path,retried){
- var r=await fetch(SB+'/rest/v1/'+path,{headers:hdrs()});var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}
+ var ctl=('AbortController' in window)?new AbortController():null;
+ var tm=ctl?setTimeout(function(){ctl.abort()},25000):null;
+ var r;try{r=await fetch(SB+'/rest/v1/'+path,{headers:hdrs(),signal:ctl?ctl.signal:undefined})}catch(e){if(tm)clearTimeout(tm);throw{status:0,body:{message:e&&e.name==='AbortError'?'Request timed out (25s) — connection slow hai, Refresh dabao':'Network error — connection check karo'}}}
+ if(tm)clearTimeout(tm);
+ var t=await r.text();var j=null;try{j=JSON.parse(t)}catch(e){}
  if(r.status===401&&session&&session.access_token&&!retried){
   if(await refreshSession())return q(path,true);
   sessionExpired();
@@ -479,8 +483,8 @@ function renderOvOrders(){
   return '<div class="actItem"><div class="actIc">🛎️</div><div><div class="t"><b>'+esc(window.UplOrderId?UplOrderId.display(o):(o.tracking_id||o.order_id||'Order'))+'</b> · '+esc(o.site_url||o.site_domain||o.domain||o.site||'')+' · '+money(ordAmount(o))+'</div><div class="w">'+pill(o.status)+' '+ago(o.created_at)+'</div></div></div>'}).join('');
 }
 async function loadOrders(){
- try{var o=await q('orders?select=*&order=created_at.desc&limit=500');D.orders=Array.isArray(o)?o:[]}
- catch(e){D.orders=[]}
+ try{var o=await q('orders?select=*&order=created_at.desc&limit=1000');D.orders=Array.isArray(o)?o:[];window._ordersErr=null}
+ catch(e){D.orders=[];window._ordersErr=e}
  var sel=document.getElementById('ordStatus');var cur=sel.value;
  var sts=[...new Set(D.orders.map(function(o){return o.status}).filter(Boolean))];
  sel.innerHTML='<option value="">All statuses</option>'+sts.map(function(s){return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>'}).join('');
@@ -687,8 +691,9 @@ async function processLinkRemovals(btn){
  btn.disabled=false;btn.textContent='⏰ Process overdue deductions';
 }
 async function loadUsers(){
- try{D.users=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,orders_completed,balance,reserved,total_earned,account_status,badge,created_at&order=created_at.desc&limit=1000')}
- catch(e){D.users=[]}
+ try{D.users=await q('users?select=*&order=created_at.desc&limit=2000');window._usersErr=null}
+ catch(e){D.users=[];window._usersErr=e;
+  var tb=document.getElementById('userTbody');if(tb)tb.innerHTML='<tr><td colspan="6" class="empty">⚠️ Users load nahi hue (HTTP '+(e.status||'?')+'). '+(e.status===401||e.status===403?'Session/permission masla — logout karke dobara login karo, phir bhi aaye to ADMIN_PANEL_COMPLETE.sql run karo.':'Refresh dabao.')+'</td></tr>';}
  renderUsers();renderPeople('buyer');renderPeople('publisher');
 }
 function renderUsers(){
@@ -828,7 +833,7 @@ async function openDetail(email){
  wrap.classList.add('on');dr.innerHTML='<div class="spin"></div><div class="empty">Record load ho raha hai…</div>';
  var u=D.users.filter(function(x){return x.email===email})[0];
  try{
-  if(!u){var r=await q('users?select=id,email,name,role,verified,email_verified,publisher_verified,completed_orders,orders_completed,balance,reserved,total_earned,account_status,badge,created_at&email=eq.'+encodeURIComponent(email));u=r[0]}
+  if(!u){var r=await q('users?select=*&email=eq.'+encodeURIComponent(email));u=r[0]}
   if(!u)throw new Error('User nahi mila');
   var isPub=u.role==='publisher';
   var em=encodeURIComponent(u.email),id=encodeURIComponent(u.id);
@@ -1287,6 +1292,200 @@ try{
   var t=null;
   new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,400)}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
+})();
+</script>
+<style id="upl-admin-complete-css">
+.healthBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(160deg,rgba(13,33,66,.85),rgba(10,26,51,.9));border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:20px}
+.healthBar b{font-size:13px;margin-right:4px}
+.hChip{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted)}
+.hChip.ok{color:var(--green);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
+.hChip.bad{color:var(--red);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.08)}
+.hChip.warn{color:var(--amber);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.healthBar .when{margin-left:auto;color:var(--muted);font-size:12px;font-weight:700}
+.csvBtn{padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--teal);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+</style>
+<script id="upl-admin-complete-2026-12-17">
+/* Bilal 17Dec: admin panel 100/100 — health check har source ka, Payments
+   page, Login country/activity, auto-refresh, CSV export, error kabhi
+   chup-chaap empty nahi. */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+var health={},lastRefresh=null,autoTimer=null;
+window._admHealth=health;
+function setH(name,ok,detail){health[name]={ok:ok,detail:detail||'',at:new Date()};renderHealth()}
+function renderHealth(){
+ var bar=$('admHealth');if(!bar)return;
+ var names=Object.keys(health);
+ var chips=names.map(function(n){var h=health[n];
+  return '<span class="hChip '+(h.ok===true?'ok':h.ok===false?'bad':'warn')+'" title="'+esc(h.detail)+'">'+(h.ok===true?'✓':h.ok===false?'✕':'…')+' '+esc(n)+(h.detail?' · '+esc(h.detail):'')+'</span>'}).join('');
+ bar.innerHTML='<b>🩺 System health</b>'+(chips||'<span class="hChip warn">… checking</span>')
+  +'<span class="when">'+(lastRefresh?'Last refresh '+lastRefresh.toLocaleTimeString('en-GB')+' · auto 60s':'')+'</span>';
+}
+function csv(name,rows){
+ if(!rows||!rows.length){toast('⚠️ Export ke liye data nahi hai');return}
+ var keys=[];rows.forEach(function(r){Object.keys(r||{}).forEach(function(k){if(keys.indexOf(k)<0&&k!=='password_hash'&&k!=='password')keys.push(k)})});
+ var out=[keys.join(',')].concat(rows.map(function(r){return keys.map(function(k){var v=r[k]==null?'':String(r[k]);return '"'+v.replace(/"/g,'""')+'"'}).join(',')})).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));
+ a.download='uplyncio-'+name+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast('⬇️ '+name+' CSV download ho gaya ('+rows.length+' rows)');
+}
+window.admCsv=function(kind){
+ if(kind==='orders')csv('orders',D.orders);
+ else if(kind==='users')csv('users',D.users);
+ else if(kind==='withdrawals')csv('withdrawals',window._wdRows||[]);
+ else if(kind==='logins')csv('login-country',window._loginRows||[]);
+};
+/* ---------- Payments page ---------- */
+async function loadPayments(){
+ var box=$('payBox');if(!box)return;
+ box.innerHTML='<div class="empty">Loading payments…</div>';
+ var wd=[],wdErr=null;
+ try{wd=await q('withdrawals?select=*&order=created_at.desc&limit=500');window._wdRows=wd;setH('Withdrawals',true,fmt(wd.length))}
+ catch(e){wdErr=e;setH('Withdrawals',false,'HTTP '+(e.status||'?'))}
+ var orders=D.orders||[],users=D.users||[];
+ var buyerPaid=orders.reduce(function(a,o){return a+Number(ordBuyerAmount(o)||0)},0);
+ var pubPay=orders.reduce(function(a,o){return a+Number(ordAmount(o)||0)},0);
+ var wdPend=wd.filter(function(w){return /pend/i.test(w.status||'')});
+ var wdPaid=wd.filter(function(w){return /paid|complete/i.test(w.status||'')});
+ var pendAmt=wdPend.reduce(function(a,w){return a+Number(w.amount||0)},0);
+ var paidAmt=wdPaid.reduce(function(a,w){return a+Number(w.amount||0)},0);
+ var buyerBal=users.filter(function(u){return u.role==='buyer'}).reduce(function(a,u){return a+Number(u.balance||0)},0);
+ var pubBal=users.filter(function(u){return u.role==='publisher'}).reduce(function(a,u){return a+Number(u.balance||0)},0);
+ var reserved=users.reduce(function(a,u){return a+Number(u.reserved||0)},0);
+ box.innerHTML='<div class="statGrid">'
+  +statCard('🧾',money(buyerPaid),'Buyer order value',fmt(orders.length)+' orders (latest 1000)')
+  +statCard('📰',money(pubPay),'Publisher payable','Orders mein publisher hissa')
+  +statCard('⏳',money(pendAmt),'Withdrawals pending',fmt(wdPend.length)+' requests — action chahiye',wdPend.length?'warn':'')
+  +statCard('🏦',money(paidAmt),'Withdrawals paid',fmt(wdPaid.length)+' payouts ho chuke')
+  +statCard('🛒',money(buyerBal),'Buyer wallet balance','Sab buyers ke wallet mein')
+  +statCard('💰',money(pubBal),'Publisher balance','Sab publishers ke account mein')
+  +statCard('🔒',money(reserved),'Reserved','Running orders mein phansa hua')
+  +'</div>'
+  +(wdErr?'<div class="notice">🔒 Withdrawals read nahi ho rahe (HTTP '+(wdErr.status||'?')+'). Supabase SQL Editor mein <code>ADMIN_PANEL_COMPLETE.sql</code> run karo — phir payments pura live hoga.</div>':'')
+  +'<div class="panel"><h2>⏳ Pending payout requests</h2><div class="psub">Ye paisay bhejne baqi hain. Net = amount − 10% fee.</div>'
+  +(wdPend.length?'<div class="tblWrap"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Fee 10%</th><th>Net to send</th><th>Method</th><th>Account</th><th>Date</th><th>Action</th></tr></thead><tbody>'
+    +wdPend.map(function(w){var a=Number(w.amount||0);return '<tr><td>'+esc(w.publisher_email||w.email||w.publisher_id||'—')+'</td><td>'+money(a)+'</td><td>'+money(a*.1)+'</td><td><b>'+money(a*.9)+'</b></td><td>'+esc(w.method||'—')+'</td><td>'+esc(w.account_details||w.account||w.wallet||w.paypal_email||'—')+'</td><td>'+dstr(w.created_at)+'</td><td style="white-space:nowrap"><button class="btnSm btnOk" onclick="wdAction(\''+w.id+'\',\'Paid\',this);setTimeout(loadPayments,900)">✓ Mark paid</button> <button class="btnSm btnNo" onclick="wdAction(\''+w.id+'\',\'Rejected\',this);setTimeout(loadPayments,900)">✕ Reject</button></td></tr>'}).join('')
+    +'</tbody></table></div>'
+    :'<div class="empty"><span class="big">🎉</span>Koi pending payout nahi — sab clear hai.</div>')
+  +'</div>';
+ var b=$('bdgPay');if(b){b.textContent=wdPend.length;b.style.display=wdPend.length?'inline-block':'none'}
+}
+window.loadPayments=loadPayments;
+/* ---------- Logins / country / activity ---------- */
+async function loadLogins(){
+ var box=$('loginBox');if(!box)return;
+ box.innerHTML='<div class="empty">Loading login activity…</div>';
+ var rows=[],err=null,act=[];
+ try{rows=await q('login_country_events?select=*&order=created_at.desc&limit=200');setH('Login country',true,fmt(rows.length))}
+ catch(e){err=e;setH('Login country',false,'HTTP '+(e.status||'?'))}
+ try{act=await q('account_activity?select=*&order=last_login_at.desc&limit=100')}catch(e){act=[]}
+ window._loginRows=rows;
+ var byCountry={};rows.forEach(function(r){var k=(r.country_name||r.country_code||'?');byCountry[k]=(byCountry[k]||0)+1});
+ var top=Object.keys(byCountry).map(function(k){return{k:k,n:byCountry[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,8);
+ var buyers=rows.filter(function(r){return r.role==='buyer'}).length;
+ box.innerHTML='<div class="statGrid">'
+  +statCard('🔐',fmt(rows.length),'Recent logins','Latest 200 login events')
+  +statCard('🛒',fmt(buyers),'Buyer logins','In recent events')
+  +statCard('📰',fmt(rows.length-buyers),'Publisher logins','In recent events')
+  +statCard('🌍',fmt(Object.keys(byCountry).length),'Countries','Jahan se log aa rahe hain')
+  +'</div>'
+  +(err?'<div class="notice">🔒 Login country history abhi read nahi ho rahi (HTTP '+(err.status||'?')+'). <code>LOGIN_COUNTRY_TRACKING.sql</code> + <code>ADMIN_PANEL_COMPLETE.sql</code> Supabase SQL Editor mein run karo — phir har buyer/publisher login, country ke saath, yahan live ayega.</div>':'')
+  +(top.length?'<div class="panel"><h2>🌍 Top login countries</h2><div class="psub">Kon kahan se aa raha hai</div>'
+    +top.map(function(t){return bar(esc(t.k),t.n,top[0].n)}).join('')+'</div>':'')
+  +'<div class="panel"><h2>🔐 Latest logins</h2><div class="psub">Buyer ho ya publisher — har login, country aur time ke saath.</div>'
+  +(rows.length?'<div class="tblWrap"><table><thead><tr><th>Email</th><th>Role</th><th>Country</th><th>When</th></tr></thead><tbody>'
+    +rows.slice(0,100).map(function(r){return '<tr><td>'+esc(r.email)+'</td><td>'+(r.role==='publisher'?'<span class="pill p-vio">Publisher</span>':'<span class="pill p-blue">Buyer</span>')+'</td><td>🌍 '+esc(r.country_name||'')+' ('+esc(r.country_code||'')+')</td><td>'+ago(r.created_at)+' · '+dstr(r.created_at)+'</td></tr>'}).join('')
+    +'</tbody></table></div>'
+    :'<div class="empty"><span class="big">🔐</span>Abhi login country events nahi hain. SQL run karne ke baad har naya login yahan record hoga.</div>')
+  +'</div>'
+  +(act.length?'<div class="panel"><h2>⚡ Last seen accounts</h2><div class="psub">Har account ki aakhri login activity</div><div class="tblWrap"><table><thead><tr><th>Email</th><th>Role</th><th>Country</th><th>Last login</th><th>Status</th></tr></thead><tbody>'
+    +act.slice(0,50).map(function(a){return '<tr><td>'+esc(a.email||'—')+'</td><td>'+esc(a.role||'—')+'</td><td>'+esc(a.login_country_name||a.country||'—')+'</td><td>'+(a.last_login_at?ago(a.last_login_at)+' · '+dstr(a.last_login_at):'—')+'</td><td>'+pill(a.status||'active')+'</td></tr>'}).join('')
+    +'</tbody></table></div></div>':'');
+}
+window.loadLogins=loadLogins;
+/* ---------- health probes + overview extras ---------- */
+async function probe(){
+ var jobs=[
+  ['Sites',count('publisher_sites?select=id')],
+  ['Users',count('users?select=id')],
+  ['Orders',count('orders?select=id')],
+  ['Email queue',count('email_queue?select=id')]
+ ];
+ var r=await Promise.allSettled(jobs.map(function(j){return j[1]}));
+ jobs.forEach(function(j,i){var x=r[i];
+  if(x.status==='fulfilled')setH(j[0],true,fmt(x.value));
+  else setH(j[0],false,'HTTP '+((x.reason&&x.reason.status)||'?'))});
+ if(window._usersErr)setH('Users',false,'HTTP '+(window._usersErr.status||'?'));
+ if(window._ordersErr)setH('Orders',false,'HTTP '+(window._ordersErr.status||'?'));
+ lastRefresh=new Date();renderHealth();
+ var today=new Date();today.setHours(0,0,0,0);
+ var nu=(D.users||[]).filter(function(u){return new Date(u.created_at)>=today}).length;
+ var no=(D.orders||[]).filter(function(o){return new Date(o.created_at)>=today}).length;
+ var el=$('admToday');
+ if(el)el.innerHTML=statCard('🆕',fmt(nu),'New users today','Buyer + publisher signups')
+  +statCard('🛎️',fmt(no),'New orders today','Aaj ke orders')
+  +statCard('👥',fmt((D.users||[]).length),'Users loaded','Panel mein record maujood')
+  +statCard('🧾',fmt((D.orders||[]).length),'Orders loaded','Latest 1000 orders');
+}
+function inject(){
+ if($('admHealth'))return;
+ var main=document.querySelector('.main');if(!main)return;
+ var bar=document.createElement('div');bar.id='admHealth';bar.className='healthBar';
+ var ov=$('page-overview');
+ if(ov)ov.insertBefore(bar,ov.firstChild);
+ var today=document.createElement('div');today.id='admToday';today.className='statGrid';
+ if(ov)ov.insertBefore(today,bar.nextSibling);
+ /* nav: Payments + Logins */
+ var side=$('sidebar');
+ function nav(page,label,afterPage){
+  if(document.querySelector('[data-page="'+page+'"]'))return;
+  var d=document.createElement('div');d.className='navItem';d.dataset.page=page;
+  d.innerHTML=label;d.onclick=function(){showPage(page,d);if(page==='payments')loadPayments();if(page==='logins')loadLogins()};
+  var ref=document.querySelector('[data-page="'+afterPage+'"]');
+  if(ref&&ref.nextSibling)side.insertBefore(d,ref.nextSibling);else side.appendChild(d);
+ }
+ TITLES.payments=['💳 Payments','Buyer paisa, publisher payout, pending — sab aik jagah.'];
+ TITLES.logins=['🔐 Logins & Countries','Kon aa raha hai, kahan se aa raha hai — buyer aur publisher dono.'];
+ nav('payments','💳 Payments <span class="bdg" id="bdgPay" style="display:none"></span>','withdraw');
+ nav('logins','🔐 Logins & Countries','activity');
+ /* pages */
+ ['payments','logins'].forEach(function(pg){
+  if($('page-'+pg))return;
+  var sec=document.createElement('section');sec.className='page';sec.id='page-'+pg;
+  sec.innerHTML='<div id="'+(pg==='payments'?'payBox':'loginBox')+'"><div class="empty">Loading…</div></div>';
+  main.appendChild(sec);
+ });
+ /* CSV buttons */
+ function csvBtn(pageId,kind,label){
+  var pg=$(pageId);if(!pg||pg.querySelector('[data-csv="'+kind+'"]'))return;
+  var row=pg.querySelector('.searchRow')||pg.querySelector('.panel');
+  if(!row)return;var b=document.createElement('button');b.className='csvBtn';b.dataset.csv=kind;
+  b.textContent='⬇️ '+label;b.onclick=function(){admCsv(kind)};row.appendChild(b);
+ }
+ csvBtn('page-orders','orders','Orders CSV');
+ csvBtn('page-users','users','Users CSV');
+ csvBtn('page-withdraw','withdrawals','Withdrawals CSV');
+ csvBtn('page-logins','logins','Logins CSV');
+ renderHealth();
+}
+var oldEnter=window.enterApp;
+window.enterApp=function(){var r=oldEnter.apply(this,arguments);
+ setTimeout(function(){inject();probe();loadPayments();loadLogins();
+  if(autoTimer)clearInterval(autoTimer);
+  autoTimer=setInterval(function(){if(document.visibilityState==='visible'&&session){loadAll();setTimeout(probe,1200)}},60000);
+ },300);return r};
+var oldLoad=window.loadAll;
+window.loadAll=async function(manual){var r=await oldLoad(manual);inject();await probe();
+ var pg=document.querySelector('.page.on');
+ if(pg&&pg.id==='page-payments')loadPayments();
+ if(pg&&pg.id==='page-logins')loadLogins();
+ return r};
+function boot(){inject();if(session&&$('app')&&$('app').style.display==='block'){probe();loadPayments();loadLogins();
+  if(autoTimer)clearInterval(autoTimer);
+  autoTimer=setInterval(function(){if(document.visibilityState==='visible'&&session){loadAll()}},60000);}}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,500);setTimeout(boot,2500)});
+setTimeout(boot,800);setTimeout(boot,3000);
 })();
 </script>
 </body>
