@@ -1231,7 +1231,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <li><strong>Format your article in the editor.</strong> Select text and press <strong>H1 ▾</strong> to apply H1, H2, H3, H4 or Normal text (paragraph), or <strong>B</strong> for bold. To add a link, first <strong>select the anchor text</strong> in the article, then press <strong>🔗 Link</strong> — a small popup shows your selected anchor, you paste the link, press <strong>Add Link</strong>, and the anchor turns blue. Press <strong>🖼 Image</strong> to upload images, click an image to change its size (S / M / L / Full or − / +), and press the red <strong>×</strong> on an image corner to remove it. Deleted something by mistake? Press <strong>↶ Undo</strong> (or <strong>Ctrl+Z</strong>) to bring back deleted text or an image, and <strong>↷ Redo</strong> (or <strong>Ctrl+Shift+Z</strong> / <strong>Ctrl+Y</strong>) to re-apply it.</li>
 <li><strong>Your anchors must match exactly.</strong> The anchor text and link you add at the top must appear <strong>exactly the same inside your article or doc</strong> — same anchor words, same link, nothing missing and no extra links. Our system reads your article/doc and checks every link and anchor against the publisher’s limit. If everything matches and is within the limit, it is approved. If an anchor/link is different, missing or extra, you will see a red error explaining what to fix, and the order will not proceed until you fix it.</li>
 <li><strong>Optional details.</strong> Target keywords and special instructions are optional — add them if you want the publisher to follow specific requirements.</li>
-<li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved.</li>
+<li><strong>Proceed to Payment.</strong> Check the total amount and press <strong>Proceed to Payment</strong>. If anything required is missing or wrong, the field turns red with an error message — fix it and press Proceed again. The amount is deducted from your balance through secure checkout. The invoice shows your <strong>Invoice number</strong> and your <strong>Order ID</strong> (UPL-…) — the same Order ID stays with your order after payment, so note it down for tracking and support. On the invoice screen, press <strong>Back to Edit</strong> any time to change your order — everything you filled in stays saved, including the Order ID.</li>
 <li><strong>After you order.</strong> The publisher has <strong>3 days to accept</strong> your order; if they do not accept in time, the order is auto-rejected and refunded. Once accepted, the publisher completes it within the delivery time and submits the live URL. Our system checks the live article contains your exact anchor and link before it comes to you for approval. You can approve it or request an improvement (up to 3), and your link is covered by our <strong>6-month link guarantee</strong>.</li>
 </ol>
 </div>
@@ -5487,11 +5487,20 @@ var svcLabel = _placementType === 'write' ? 'Write + Publish' : 'Publish Only';
 var svcType = selectedSvcType === 'li' ? 'Link Insertion' : 'Article Posting';
 var balance = parseFloat(localStorage.getItem('uplyncio_balance')||'0');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
-var orderId = 'INV-' + Date.now().toString().slice(-8);
+var invoiceNo = 'INV-' + Date.now().toString().slice(-8);
+// Reserve the Order ID now so the invoice shows the exact ID this order
+// will carry after Confirm. Back-to-Edit + Proceed again keeps the same ID.
+var _invKey = (site.url||'')+'|'+selectedSvcType+'|'+_placementType;
+var reservedOrderId = (window._pendingOrder && window._pendingOrder.key===_invKey) ? window._pendingOrder.id : null;
+if(!reservedOrderId){
+reservedOrderId = window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
+window._pendingOrder = {key:_invKey, id:reservedOrderId};
+}
 var now = new Date();
 var dateStr = now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 // Populate invoice
-document.getElementById('invoiceId').textContent = '#' + orderId;
+document.getElementById('invoiceId').textContent = '#' + invoiceNo;
+document.getElementById('invoiceOrderId').textContent = reservedOrderId;
 document.getElementById('invoiceDate').textContent = dateStr;
 document.getElementById('invClientName').textContent = user.name || 'Valued Client';
 document.getElementById('invClientEmail').textContent = user.email || '';
@@ -5513,7 +5522,7 @@ document.getElementById('payModalSite').textContent = siteName;
 var bsa = document.getElementById('balanceShowAmt'); if(bsa) bsa.textContent = '$' + balance.toFixed(2);
 if(document.getElementById('balanceShowAmt')) document.getElementById('balanceShowAmt').textContent = '$' + balance.toFixed(2);
 // Store for download
-window._currentInvoice = {id:orderId, date:dateStr, client:user, site:site, price:price, svcType:svcType, svcLabel:svcLabel};
+window._currentInvoice = {id:invoiceNo, orderId:reservedOrderId, date:dateStr, client:user, site:site, price:price, svcType:svcType, svcLabel:svcLabel};
 // Show balance warning if insufficient
 var balWarn = document.getElementById('balanceWarning');
 if(balWarn) balWarn.style.display = balance < price ? 'block' : 'none';
@@ -5627,12 +5636,35 @@ showPaymentComingSoon();
 }
 }
 function downloadInvoice(orderId){
+if(!orderId && window._currentInvoice){
+var ci = window._currentInvoice;
+var ctext = 'UPLYNCIO INVOICE\n'
++'====================\n'
++'Invoice: '+ci.id+'\n'
++'Order ID: '+(ci.orderId||'')+'\n'
++'Date: '+ci.date+'\n'
++'Bill To: '+((ci.client&&ci.client.name)||'Valued Client')+' ('+((ci.client&&ci.client.email)||'')+')\n'
++'Site: '+((ci.site&&(ci.site.url||ci.site.n))||'')+'\n'
++'Service: '+ci.svcType+' ('+ci.svcLabel+')\n'
++'Price: $'+ci.price+'\n'
++'====================\n'
++'Uplyncio | info@uplyncio.com\n';
+var cblob = new Blob([ctext], {type:'text/plain'});
+var curl = URL.createObjectURL(cblob);
+var ca = document.createElement('a');
+ca.href = curl;
+ca.download = 'Uplyncio-Invoice-'+ci.id+(ci.orderId?'-'+ci.orderId:'')+'.txt';
+ca.click();
+URL.revokeObjectURL(curl);
+return;
+}
 var inv = null;
 try{ var orders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]'); inv=orders.find(function(o){return o.order_id===orderId||o.id===orderId;}); }catch(e){}
 if(!inv){ toast('Order not found','#ef4444'); return; }
 var text = 'UPLYNCIO INVOICE\n'
 +'====================\n'
-+'Invoice: '+orderId+'\n'
++'Invoice: '+(inv.invoice_id||orderId)+'\n'
++'Order ID: '+(window.UplOrderId?UplOrderId.display(inv):(inv.tracking_id||inv.order_id||orderId))+'\n'
 +'Date: '+(inv.created_at?new Date(inv.created_at).toLocaleDateString():'N/A')+'\n'
 +'Site: '+(inv.site_url||inv.domain||'')+'\n'
 +'Service: '+(inv.service_type||'Guest Post')+'\n'
@@ -5899,8 +5931,8 @@ var orderData = {
 };
 
 // Save to Supabase via API (real order)
-var orderId = window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0'));
-orderData.tracking_id = orderId; orderData.order_id = orderId;
+var orderId = (window._pendingOrder && window._pendingOrder.id) ? window._pendingOrder.id : (window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0')));
+orderData.tracking_id = orderId; orderData.order_id = orderId; orderData.invoice_id = (window._currentInvoice&&window._currentInvoice.id)||'';
 try {
   var r = await fetch('/api/orders?action=place', {
     method: 'POST',
@@ -5937,6 +5969,7 @@ try{if(window.UplyncioEmail){var _ed={name:userData.name||'Buyer',order_id:order
 _pubNotify(orderData.publisher_id,orderData.publisher_email,'🛒 New order '+orderId,'Order '+orderId+' for '+(site.url||'your site')+' — your earnings $'+orderData.publisher_price+'. Open Orders to accept.','🛒');
 addBuyerNotification('order_placed', '✅ Order Placed! ' + orderId,
 'Your order on ' + (site.url||'') + ' is pending publisher acceptance. We\'ll notify you when they respond.', 'orders');
+window._pendingOrder = null;
 closePaymentModal();
 closeModal();
 showToast('✅ Order ' + orderId + ' placed! Publisher will respond within 24 hours.');
@@ -7886,6 +7919,7 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 #invoicePreview .upl-inv-meta-lbl{font-size:9.5px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.12em}
 #invoiceId{font-family:Manrope,sans-serif;font-size:15px;font-weight:800;color:#fff}
 #invoiceDate{font-size:10.5px;color:#b9cdf2;margin-top:1px;font-weight:600}
+#invoiceOrderId{font-family:Manrope,sans-serif;font-size:14px;font-weight:800;color:#5eead4;letter-spacing:.02em}
 #invoicePreview .upl-inv-pad{padding:16px 20px 18px}
 #invoicePreview .upl-inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 #invoicePreview .upl-inv-party{background:#f8fbff;border:1px solid #e3edfb;border-radius:13px;padding:11px 14px;min-width:0}
@@ -7971,6 +8005,8 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 <div class="upl-inv-meta-lbl">Invoice</div>
 <div id="invoiceId"></div>
 <div id="invoiceDate"></div>
+<div class="upl-inv-meta-lbl" style="margin-top:7px;color:#5eead4">Order ID</div>
+<div id="invoiceOrderId"></div>
 </div>
 </div>
 <div class="upl-inv-pad">
