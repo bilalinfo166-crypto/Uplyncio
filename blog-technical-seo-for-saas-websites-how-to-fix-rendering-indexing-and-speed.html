@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}body{min-height:100dvh}footer{position:sticky;top:100dvh}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script>
+<title>Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed | Uplyncio</title><meta name="description" content="Technical SEO for SaaS websites explained: JavaScript rendering, app and docs subdomains, index bloat, programmatic pages, Core Web Vitals and structured data.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html"><meta property="og:type" content="article"><meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed | Uplyncio"><meta property="og:description" content="Technical SEO for SaaS websites explained: JavaScript rendering, app and docs subdomains, index bloat, programmatic pages, Core Web Vitals and structured data.">
+<meta property="og:url" content="https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html"><meta property="og:site_name" content="Uplyncio">
+<meta property="og:image" content="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&amp;q=70&amp;auto=format&amp;fit=crop"><meta property="og:image:width" content="1260"><meta property="og:image:height" content="750">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@uplyncio">
+<meta name="twitter:title" content="Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed | Uplyncio"><meta name="twitter:description" content="Technical SEO for SaaS websites explained: JavaScript rendering, app and docs subdomains, index bloat, programmatic pages, Core Web Vitals and structured data.">
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&amp;q=70&amp;auto=format&amp;fit=crop">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--teal:#00b894;--border:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#334155;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.7}
+h1,h2,h3,h4{font-family:Manrope,'Plus Jakarta Sans',sans-serif;line-height:1.2;color:#0f172a}
+a{color:#2563eb}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 5%;background:rgba(7,9,15,.95);border-bottom:1px solid #1c2a45;backdrop-filter:blur(10px)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff;text-decoration:none;letter-spacing:-0.8px;margin-right:auto}.nav-logo em{font-style:normal;color:#4f7cff}
+.nl{display:flex;gap:26px;list-style:none;margin:0;padding:0}.nl a{color:#a8bde0;text-decoration:none;font-weight:600;font-size:15px}.nl a:hover{color:#ffffff}
+.btn{display:inline-block;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+.btn-ghost{display:inline-block;border:1px solid #cbd5e1;color:#0f172a!important;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;background:#f8fafc}
+.hero{padding:150px 5% 40px;background:linear-gradient(180deg,#eff6ff,#ffffff)}
+.wrap{max-width:980px;margin:0 auto}.eyebrow{color:#2563eb;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,5vw,54px);margin:14px 0}.lead{color:#475569;font-size:19px;max-width:820px}
+.answer{background:#f8fafc;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:14px;padding:22px 26px;margin:28px 0;color:#334155}
+main{padding:20px 5% 70px;background:#ffffff}section{margin:44px 0}h2{font-size:30px;margin:0 0 14px}h3{font-size:21px;margin:26px 0 8px}
+p,li{color:#334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:22px 0}
+.card{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:22px}.card h3{margin-top:0;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:20px 0;background:#ffffff}th,td{border:1px solid var(--border);padding:12px;text-align:left;color:#334155}th{color:#0f172a;background:#f1f5f9}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:12px 0}summary{cursor:pointer;font-weight:700;color:#0f172a}
+.cta{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid var(--border);border-radius:20px;padding:36px;text-align:center;margin:50px 0}
+footer{background:#0f1628;border-top:1px solid #1c2a45;padding:56px 5% 28px}.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;max-width:1180px;margin:0 auto}
+footer h4{margin:0 0 14px;color:#eef2ff}footer p{color:#a8bde0}footer ul{list-style:none;padding:0;margin:0}footer li{margin:9px 0}footer a{color:#a8bde0;text-decoration:none}footer a:hover{color:#00e5b8}
+.fbot{max-width:1180px;margin:36px auto 0;padding-top:20px;border-top:1px solid #1c2a45;color:#6b7fa0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.meta{color:#64748b;font-size:14px}.crumbs{color:#64748b;font-size:14px}.crumbs a{color:#2563eb;text-decoration:none}
+@media(max-width:768px){.nl{display:none}.fg{grid-template-columns:1fr}.hero{padding-top:110px}table{display:block;overflow-x:auto}}
+</style>
+<style>
+/* Uplyncio homepage header/footer — same on every public page (2026-12-14) */
+.uplh-nav{position:sticky!important;top:0;left:0;right:0;z-index:9000;height:66px;display:flex!important;align-items:center;gap:18px;padding:0 32px!important;background:rgba(7,9,15,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #1c2a45!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box}
+.uplh-logo{display:flex;align-items:center;gap:10px;text-decoration:none!important;margin-right:auto;flex-shrink:0}
+.uplh-logo span{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:#eef2ff!important;letter-spacing:-.8px}
+.uplh-logo em{font-style:normal;color:#4f7cff!important}
+.uplh-links{display:flex;gap:26px;list-style:none;margin:0 auto;padding:0;white-space:nowrap;align-items:center}
+.uplh-links>li{position:relative}
+.uplh-links a,.uplh-svc{color:#c7d6f2!important;-webkit-text-fill-color:#c7d6f2;font-size:14.5px;font-weight:600;text-decoration:none!important;background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 2px}
+.uplh-links a:hover,.uplh-svc:hover{color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-arr{font-size:10px;color:#00d4aa}
+.uplh-drop{display:none;position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);z-index:9100}
+.uplh-hasdrop.open .uplh-drop{display:block}
+.uplh-dropin{background:#0b1220;border:1px solid #1c2a45;border-radius:14px;padding:14px;min-width:230px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.uplh-dropin a{color:#e6eefc!important;-webkit-text-fill-color:#e6eefc;padding:8px 12px;border-radius:8px;font-size:14px}
+.uplh-dropin a:hover{background:rgba(79,124,255,.16);color:#fff!important;-webkit-text-fill-color:#fff}
+.uplh-dlabel{color:#7ea2d8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.uplh-ddiv{height:1px;background:#1c2a45;margin:8px 4px}
+.uplh-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.uplh-ghost{color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid #2ee6c8;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent{background:#4f7cff;color:#fff!important;-webkit-text-fill-color:#fff;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none!important}
+.uplh-accent:hover{background:#3a68e8}
+.uplh-burger{display:none;background:none;border:1px solid #1c2a45;color:#eef2ff;border-radius:9px;font-size:19px;padding:5px 12px;cursor:pointer}
+.uplh-footer{background:#07090f!important;border-top:1px solid #1c2a45;padding:64px 48px 0!important;font-family:'Plus Jakarta Sans',Arial,sans-serif;box-sizing:border-box;clear:both}
+.uplh-fgrid{display:grid;grid-template-columns:2.5fr 1fr 1fr 1fr;gap:52px;max-width:1180px;margin:0 auto;padding-bottom:52px;border-bottom:1px solid #1c2a45}
+.uplh-flogo{margin:0 0 16px}.uplh-flogo span{font-size:24px}
+.uplh-fbrand p{color:#a8bde0!important;font-size:14.5px;line-height:1.7;max-width:340px;margin:0}
+.uplh-socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.uplh-soc{width:38px;height:38px;border-radius:9px;border:1px solid #24365c;background:#0f1628;display:flex;align-items:center;justify-content:center}
+.uplh-soc:hover{border-color:#00d4aa}
+.uplh-soc img{display:block}
+.uplh-fcol h4{color:#fff!important;font-size:15px;font-weight:800;margin:0 0 18px;font-family:'Manrope',sans-serif}
+.uplh-fcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.uplh-fcol a{color:#a8bde0!important;-webkit-text-fill-color:#a8bde0;text-decoration:none!important;font-size:14px}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 90px 22px 0}
+.uplh-fbot p{color:#7c90b5!important;font-size:13px;margin:0}
+.uplh-pay{display:flex;gap:8px;flex-wrap:wrap}
+.uplh-pay span{background:#0f1628;border:1px solid #1c2a45;border-radius:6px;padding:4px 11px;font-size:11px;font-weight:700;color:#a8bde0}
+.uplh-fextra{text-align:center;padding:0 0 18px;margin:0}
+.uplh-fextra a{color:#7ea2d8!important;-webkit-text-fill-color:#7ea2d8;font-size:13px;text-decoration:none!important}
+.uplh-fextra a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+@media(max-width:980px){.uplh-links{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1220;flex-direction:column;align-items:stretch;gap:2px;padding:14px 20px 20px;border-bottom:1px solid #1c2a45;white-space:normal}
+.uplh-nav.open .uplh-links{display:flex}.uplh-burger{display:block;order:3}.uplh-right{margin-left:auto}
+.uplh-drop{position:static;transform:none}.uplh-dropin{box-shadow:none;border:none;padding:4px 0 4px 14px;background:transparent}
+.uplh-fgrid{grid-template-columns:1fr 1fr;gap:36px}.uplh-footer{padding:44px 22px 0!important}}
+@media(max-width:560px){.uplh-nav{padding:0 14px!important}.uplh-ghost{display:none}.uplh-fgrid{grid-template-columns:1fr}.uplh-fbot{padding-right:0}}
+</style>
+<style id="upl-light-blog">body{background:#ffffff!important;color:#334155!important}main,main section,.wrap{background:transparent}h1,h2,h3,h4{color:#0f172a!important}p,li,td,th,summary,details{color:#334155!important}a{color:#2563eb}header.hero{background:#ffffff!important}.hero .lead,.hero .meta,.hero .crumbs{color:#334155!important}</style>
+<style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style>
+<style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html#article", "headline": "Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed", "description": "Technical SEO for SaaS websites explained: JavaScript rendering, app and docs subdomains, index bloat, programmatic pages, Core Web Vitals and structured data.", "author": {"@type": "Organization", "name": "Uplyncio Team"}, "publisher": {"@type": "Organization", "name": "Uplyncio", "url": "https://uplyncio.com/"}, "datePublished": "2026-12-17", "dateModified": "2026-12-17", "mainEntityOfPage": "https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html", "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&q=70&auto=format&fit=crop", "inLanguage": "en-GB"}, {"@type": "FAQPage", "@id": "https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html#faq", "mainEntity": [{"@type": "Question", "name": "What is technical SEO for a SaaS website?", "acceptedAnswer": {"@type": "Answer", "text": "It is the engineering work that lets search engines crawl, render, index and understand a software company's public pages: the marketing site, pricing, blog, documentation and integration or comparison pages. It covers JavaScript rendering, robots.txt and sitemap rules, canonicals, indexation control, site speed, structured data and migration safety. The logged-in product itself is not meant to rank; everything public around it is."}}, {"@type": "Question", "name": "Why do SaaS websites have more technical SEO problems than normal sites?", "acceptedAnswer": {"@type": "Answer", "text": "Because a SaaS site is an application with a marketing site attached. Pages are often built in React, Vue or similar frameworks and rendered by JavaScript, the product sits behind a login on an app subdomain, docs often live on another subdomain, and programmatic templates can generate hundreds of similar integration, template or comparison URLs. Each of those choices creates a specific way for pages to be missed, duplicated or indexed when they should not be."}}, {"@type": "Question", "name": "Should a SaaS marketing site use server-side rendering?", "acceptedAnswer": {"@type": "Answer", "text": "For every page you want to rank, yes: server-side rendering or static generation means the headline, copy, internal links and canonical tag are in the first HTML response, before any JavaScript runs. Google can render JavaScript, but it crawls the raw HTML first and renders later, so client-only content can be indexed late or missed if rendering fails. Client-side rendering is fine behind the login, where nothing needs to rank."}}, {"@type": "Question", "name": "Should docs live on a subdomain or a subfolder?", "acceptedAnswer": {"@type": "Answer", "text": "A subfolder such as /docs/ usually consolidates signals on one host and is simpler to manage with one sitemap and one set of rules. A docs subdomain can still rank well, but search engines treat it as a separate host, so it needs its own crawl, canonical and internal-linking discipline. Whichever you choose, link docs and marketing pages to each other contextually so neither section is orphaned."}}, {"@type": "Question", "name": "How do I stop programmatic pages from hurting my SaaS site?", "acceptedAnswer": {"@type": "Answer", "text": "Apply a quality gate before a template scales: each generated page needs genuinely useful, distinct content for its combination, a self-referencing canonical, internal links from relevant hub pages, and inclusion in the sitemap only if it is index-worthy. Thin permutations that only swap a product name create index bloat and dilute quality signals, so noindex or do not generate combinations that cannot clear the bar."}}, {"@type": "Question", "name": "How often should a SaaS company run a technical SEO audit?", "acceptedAnswer": {"@type": "Answer", "text": "Run a full audit quarterly and after any redesign, migration, framework change or large programmatic launch, and check Google Search Console's page indexing and Core Web Vitals reports weekly. SaaS sites change constantly, so small template or routing changes can quietly block or duplicate whole sections between audits."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://uplyncio.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://uplyncio.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed", "item": "https://uplyncio.com/blog-technical-seo-for-saas-websites-how-to-fix-rendering-indexing-and-speed.html"}]}]}</script>
+</head><body><nav class="uplh-nav" role="navigation" aria-label="Main navigation">
+<a class="uplh-logo" href="/?home"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLg" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLg)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<button class="uplh-burger" aria-label="Open menu" aria-expanded="false" onclick="uplhMenu(this)">&#9776;</button>
+<ul class="uplh-links">
+<li><a href="buyer.html">Marketplace</a></li>
+<li class="uplh-hasdrop"><button class="uplh-svc" aria-expanded="false" onclick="uplhDrop(event,this)">Services <span class="uplh-arr">&#9660;</span></button>
+<div class="uplh-drop"><div class="uplh-dropin">
+<span class="uplh-dlabel">SEO Services</span>
+<a href="local-seo.html">Local SEO</a><a href="on-page-seo.html">On-Page SEO</a>
+<a href="off-page-seo.html">Off-Page SEO</a><a href="technical-seo.html">Technical SEO</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Link Building</span>
+<a href="guest-posting.html">Guest Posting</a><a href="link-building.html">Link Building</a>
+<a href="niche-edits.html">Niche Edits</a><a href="press-release.html">Press Release</a>
+<a href="high-da-links.html">High DA Links</a><a href="white-label.html">White Label</a>
+<div class="uplh-ddiv"></div><span class="uplh-dlabel">Growth Services</span>
+<a href="ai-agents.html">AI Agents</a><a href="web-development.html">Web Development</a>
+<a href="content-writing-services.html">Content Writing</a><a href="social-media.html">Social Media</a>
+</div></div></li>
+<li><a href="pricing.html">Pricing</a></li>
+<li><a href="how-uplyncio-works.html">How It Works</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="/blog.html">Blog</a></li>
+</ul>
+<div class="uplh-right"><a class="uplh-ghost" href="buyer.html">Sign In</a><a class="uplh-accent" href="buyer.html">Get Started</a></div>
+</nav>
+
+<header class="hero"><div class="wrap"><p class="crumbs"><a href="/?home">Home</a> / <a href="blog.html">Blog</a> / Technical SEO for SaaS Websites</p><p class="eyebrow">Technical SEO</p><h1>Technical SEO for SaaS Websites: How to Fix Rendering, Indexing and Speed</h1><p class="meta">By Uplyncio Team · 17 December 2026</p><p class="lead">A SaaS website is not a set of documents. It is an application with a marketing site attached, and that single fact creates most of its technical SEO problems.</p>
+<div class="answer"><strong>Short answer:</strong> Technical SEO for SaaS websites means making sure search engines can crawl, render and index every public page — marketing, pricing, blog, docs and integration pages — while keeping the logged-in app out of the index. Fix rendering first (server-side rendering or static generation for public pages), then indexation control (robots.txt, canonicals, sitemap discipline), then Core Web Vitals and structured data. Content and backlinks only pay off once that foundation holds.</div>
+</div></header>
+<figure style="margin:28px auto;max-width:980px;padding:0 5%"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&amp;q=70&amp;auto=format&amp;fit=crop" alt="SaaS analytics dashboard on a laptop screen, representing technical SEO checks for a software website" width="1000" height="563" fetchpriority="high" decoding="async" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+<main>
+<section><h2>Why SaaS sites break technically</h2>
+<p>Most websites fail technical SEO in ordinary ways: a stray noindex tag, a slow template, a broken redirect. SaaS websites fail in structural ways, because of how they are built. The marketing site is often built in React, Vue or a similar framework, so what a visitor sees is assembled by JavaScript in the browser. The product lives behind a login, usually on an <em>app.</em> subdomain. Documentation and help content often sit on a <em>docs.</em> or <em>help.</em> subdomain. And growth teams generate pages at scale — integrations, templates, comparisons, use cases — from a single layout and a database.</p>
+<p>None of those choices is wrong. Each one simply creates a specific failure mode: content Google renders late or not at all, login and password-reset pages leaking into the index, docs that never benefit from the main domain's authority, and hundreds of near-identical URLs diluting the pages that actually convert. Our <a href="technical-seo.html">technical SEO services</a> page covers the general discipline; this guide focuses on the SaaS-specific version of it. If the fundamentals are new to you, start with <a href="blog-what-is-technical-seo-the-complete-guide-to-crawling-indexing-and-site-speed.html">what technical SEO is</a> first.</p></section>
+
+<section><h2>1. Fix JavaScript rendering before anything else</h2>
+<p>Google crawls the raw HTML of a page first and renders JavaScript afterwards, in a separate, resource-limited queue. If your headline, copy, internal links and canonical tag only exist after client-side rendering, they can be indexed late — or missed entirely if a script errors, times out or is blocked. The page looks perfect to you and empty to the crawler.</p>
+<p>The rule that works is simple: <strong>every public page you want to rank should return its real content in the first HTML response.</strong> Use server-side rendering or static generation for marketing pages, pricing, blog posts, docs, comparison pages and programmatic templates. Frameworks such as Next.js, Nuxt and Astro make this a configuration choice rather than a rebuild. Client-side rendering is fine behind the login, where nothing needs to rank.</p>
+<p>Watch the in-between cases: interactive calculators, configurators and live demos that are the reason the page exists. Render a meaningful static version for crawlers, then hydrate the interactivity on top. To verify what Google actually sees, use the URL Inspection tool in Google Search Console and compare the rendered HTML against your source HTML on your most important templates — not just the homepage.</p></section>
+
+<section><h2>2. Keep the app, logins and staging out of the index</h2>
+<p>Search engines should index your marketing site, blog and docs — never the logged-in product. Block app routes in robots.txt and add a <code>noindex</code> robots tag or X-Robots-Tag header to anything behind authentication. The classic leak is a login, signup or password-reset flow getting indexed through shared links, creating thin duplicate pages that compete with your real landing pages.</p>
+<p>The opposite mistake is just as common: a blanket <code>Disallow: /app/</code> rule that also catches public pages living under the same path, or staging rules that leak into production and block whole sections. Audit robots.txt against your actual sitemap and site architecture, not against what engineering assumes it says. Staging environments should be password-protected or noindexed, and never linked from production.</p></section>
+
+<section><h2>3. Decide where the blog and docs live</h2>
+<p>Subfolder or subdomain is a real decision for SaaS, because docs and blog content carry a large share of organic visibility when the product itself cannot rank. A subfolder (<code>/blog/</code>, <code>/docs/</code>) keeps everything on one host, with one sitemap, one set of canonical rules and internal links flowing naturally between sections. A subdomain is treated as a separate host: it can rank, but it needs its own crawl and indexation discipline, and it benefits less directly from links earned by the main site.</p>
+<p>Whichever structure you already have, the practical work is the same: link docs, blog and product pages to each other contextually, keep commercial pages within a few clicks of the homepage, and make sure no important section is orphaned. Internal linking is the one ranking signal you control completely, and on SaaS sites it is usually underused between teams — marketing, docs and product rarely link to each other's pages.</p></section>
+
+<section><h2>4. Control index bloat from parameters and programmatic pages</h2>
+<p>SaaS sites multiply URLs without anyone deciding to. Pricing toggles, plan tiers, feature filters and comparison matrices each generate their own URL. Faceted navigation creates combinations no one would ever search for. Programmatic templates — “X integration”, “alternative to Y”, “X vs Y” — can grow from dozens of pages to thousands in a quarter.</p>
+<p>The controls are canonicals, noindex rules and a quality gate:</p>
+<ul>
+<li><strong>Self-referencing canonicals</strong> on every indexable page, with tracking and session parameters stripped, so signals consolidate on one URL.</li>
+<li><strong>Noindex or block</strong> low-value filter and parameter combinations instead of letting crawlers wander an infinite URL space.</li>
+<li><strong>A quality gate for programmatic pages:</strong> each generated page needs genuinely distinct, useful content for its combination — real integration details, real screenshots, real limitations — plus internal links from a hub page. Pages that only swap a product name are thin duplicates, and shipping thousands of them dilutes the whole site.</li>
+<li><strong>A truthful sitemap:</strong> only canonical, indexable, 200-status URLs. If a page is in the sitemap, you are telling Google it matters; drafts, redirects and noindexed pages do not belong there.</li>
+</ul>
+<p>Check Google Search Console's page indexing report by section. A large “Crawled – currently not indexed” count concentrated in one template usually means that template is generating pages Google does not consider worth storing — a quality or duplication problem, not a crawl problem. Our <a href="blog-technical-seo-audit-checklist-how-to-find-and-fix-what-stops-pages-ranking.html">technical SEO audit checklist</a> walks through how to run this diagnosis in order.</p></section>
+
+<section><h2>5. Hit Core Web Vitals targets on marketing templates</h2>
+<p>SaaS marketing pages carry heavy third-party scripts: chat widgets, analytics, A/B testing, tag managers, heatmaps. Each one competes with your content for loading and interactivity. Google's Core Web Vitals thresholds are a Largest Contentful Paint under 2.5 seconds, an Interaction to Next Paint under 200 milliseconds and a Cumulative Layout Shift under 0.1 — measured on real users in Search Console, not just lab tests.</p>
+<p>The usual fixes are unglamorous and effective: serve hero images in modern formats at the right dimensions with explicit width and height so the layout does not shift, defer or remove third-party scripts that no longer earn their place, and reserve space for banners and cookie notices so they do not push content around. Fix the worst template first; on most SaaS sites a handful of layouts generate nearly all the failing URLs.</p></section>
+
+<section><h2>6. Add structured data that matches the page</h2>
+<p>Once rendering and indexing are sound, structured data helps search engines and AI systems understand what each page is. For SaaS, the practical set is Organization markup site-wide, SoftwareApplication or Product markup on product pages, Article and BreadcrumbList markup on blog posts, and FAQPage markup where a page genuinely answers questions. Keep it honest: mark up what is visibly on the page, with real prices and real features, or do not mark it up at all.</p></section>
+
+<section><h2>7. Protect rankings during migrations and redesigns</h2>
+<p>SaaS companies rebrand, move frameworks and restructure pricing pages more often than most businesses, and each change can quietly break URLs that took years to rank. Before any migration: crawl and export every ranking URL, map old to new with permanent one-to-one redirects, keep titles and internal links pointing at the final URLs rather than redirect chains, and monitor Search Console daily for the first weeks after launch. A redesign that changes URLs without a redirect map is the single most expensive technical SEO mistake a SaaS team can make.</p>
+<p>Finally, remember that technical health is what makes your other SEO investment count. A comparison page that renders correctly, indexes cleanly and loads fast is a page worth building links to; the same page behind a rendering bug wastes every link it earns. If you are scaling content and authority together, our <a href="link-building.html">link building services</a> and <a href="/?home">guest post marketplace</a> list 13,500+ verified sites, with guest posts from $15 and link building from $29, typical delivery in 3–5 days, a 6% buyer fee and a 10% publisher fee.</p></section>
+
+<section><h2>SaaS technical SEO checklist</h2>
+<table><thead><tr><th>Check</th><th>What good looks like</th></tr></thead><tbody>
+<tr><td>Rendering</td><td>Public pages return real content in the first HTML response (SSR or static generation)</td></tr>
+<tr><td>App exclusion</td><td>App, login and staging routes blocked or noindexed; no leaks into the index</td></tr>
+<tr><td>Structure</td><td>Blog and docs linked contextually to product pages; key pages within a few clicks of home</td></tr>
+<tr><td>Canonicals</td><td>Self-referencing, parameter-free canonical on every indexable page</td></tr>
+<tr><td>Programmatic pages</td><td>Quality gate applied; thin permutations noindexed or never generated</td></tr>
+<tr><td>Sitemap</td><td>Only canonical, indexable, 200-status URLs, submitted in Search Console</td></tr>
+<tr><td>Core Web Vitals</td><td>LCP under 2.5s, INP under 200ms, CLS under 0.1 on real-user data</td></tr>
+<tr><td>Structured data</td><td>Organization, SoftwareApplication, Article and FAQ markup matching visible content</td></tr>
+<tr><td>Migrations</td><td>Full redirect map, no chains, daily Search Console monitoring after launch</td></tr>
+</tbody></table>
+<p>Run a full audit quarterly and after any redesign, migration or large programmatic launch, and check Search Console weekly in between. SaaS sites change constantly; the audit cadence is what stops small template changes from becoming silent ranking losses.</p></section>
+
+<section><h2>Frequently asked questions</h2>
+<details><summary>What is technical SEO for a SaaS website?</summary><p>It is the engineering work that lets search engines crawl, render, index and understand a software company's public pages: the marketing site, pricing, blog, documentation and integration or comparison pages. It covers JavaScript rendering, robots.txt and sitemap rules, canonicals, indexation control, site speed, structured data and migration safety. The logged-in product itself is not meant to rank; everything public around it is.</p></details>
+<details><summary>Why do SaaS websites have more technical SEO problems than normal sites?</summary><p>Because a SaaS site is an application with a marketing site attached. Pages are often built in React, Vue or similar frameworks and rendered by JavaScript, the product sits behind a login on an app subdomain, docs often live on another subdomain, and programmatic templates can generate hundreds of similar integration, template or comparison URLs. Each of those choices creates a specific way for pages to be missed, duplicated or indexed when they should not be.</p></details>
+<details><summary>Should a SaaS marketing site use server-side rendering?</summary><p>For every page you want to rank, yes: server-side rendering or static generation means the headline, copy, internal links and canonical tag are in the first HTML response, before any JavaScript runs. Google can render JavaScript, but it crawls the raw HTML first and renders later, so client-only content can be indexed late or missed if rendering fails. Client-side rendering is fine behind the login, where nothing needs to rank.</p></details>
+<details><summary>Should docs live on a subdomain or a subfolder?</summary><p>A subfolder such as /docs/ usually consolidates signals on one host and is simpler to manage with one sitemap and one set of rules. A docs subdomain can still rank well, but search engines treat it as a separate host, so it needs its own crawl, canonical and internal-linking discipline. Whichever you choose, link docs and marketing pages to each other contextually so neither section is orphaned.</p></details>
+<details><summary>How do I stop programmatic pages from hurting my SaaS site?</summary><p>Apply a quality gate before a template scales: each generated page needs genuinely useful, distinct content for its combination, a self-referencing canonical, internal links from relevant hub pages, and inclusion in the sitemap only if it is index-worthy. Thin permutations that only swap a product name create index bloat and dilute quality signals, so noindex or do not generate combinations that cannot clear the bar.</p></details>
+<details><summary>How often should a SaaS company run a technical SEO audit?</summary><p>Run a full audit quarterly and after any redesign, migration, framework change or large programmatic launch, and check Google Search Console's page indexing and Core Web Vitals reports weekly. SaaS sites change constantly, so small template or routing changes can quietly block or duplicate whole sections between audits.</p></details>
+</section>
+
+<div class="cta"><h2>Want the technical foundation checked properly?</h2><p>Start with our <a href="technical-seo.html">technical SEO services</a> or browse the <a href="/?home">Uplyncio marketplace</a> — 13,500+ sites, guest posts from $15, link building from $29, delivery typically 3–5 days.</p><p><a class="btn" href="technical-seo.html">Explore Technical SEO</a> <a class="btn-ghost" href="blog.html">Read More Guides</a></p></div>
+</main>
+<footer class="uplh-footer" role="contentinfo">
+<div class="uplh-fgrid">
+<div class="uplh-fbrand">
+<a href="/?home" class="uplh-logo uplh-flogo"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;display:block;filter:drop-shadow(0 0 7px rgba(46,230,200,.65))" aria-hidden="true"><defs><linearGradient id="uplLgF" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#2ee6c8"/></linearGradient><linearGradient id="uplLgFBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#223a73"/><stop offset="100%" stop-color="#063b36"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#uplLgFBg)" stroke="#2ee6c8" stroke-opacity=".85" stroke-width="2"/><ellipse cx="22" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><ellipse cx="42" cy="30" rx="12" ry="9" fill="none" stroke="url(#uplLgF)" stroke-width="5.5"/><rect x="31" y="26" width="6" height="8" fill="#142a52"/></svg><span>Up<em>lyncio</em></span></a>
+<p>Premium guest posting and link building marketplace. Traffic-checked publisher sites across 30+ niches. Trusted by agencies and brands worldwide.</p>
+<div class="uplh-socials"><a class="uplh-soc" aria-label="LinkedIn" href="https://www.linkedin.com/company/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/linkedin.png" alt="LinkedIn" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61579091653953" target="_blank" rel="noopener"><img src="/emails/icons/facebook.png" alt="Facebook" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Instagram" href="https://www.instagram.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/instagram.png" alt="Instagram" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="X" href="https://x.com/uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/x.png" alt="X" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="YouTube" href="https://www.youtube.com/@uplyncio" target="_blank" rel="noopener"><img src="/emails/icons/youtube.png" alt="YouTube" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="Pinterest" href="https://www.pinterest.com/uplyncio/" target="_blank" rel="noopener"><img src="/emails/icons/pinterest.png" alt="Pinterest" width="18" height="18" loading="lazy"></a><a class="uplh-soc" aria-label="TikTok" href="https://www.tiktok.com/@uplyncio1" target="_blank" rel="noopener"><img src="/emails/icons/tiktok.png" alt="TikTok" width="18" height="18" loading="lazy"></a></div>
+</div>
+<div class="uplh-fcol"><h4>Services</h4><ul>
+<li><a href="guest-posting.html">Guest Posting</a></li><li><a href="link-building.html">Link Building</a></li>
+<li><a href="press-release.html">Press Release</a></li><li><a href="content-writing-services.html">Content Writing</a></li>
+<li><a href="high-da-links.html">High DA Links</a></li><li><a href="white-label.html">White Label</a></li>
+<li><a href="link-building-packages.html">Link Building Packages</a></li><li><a href="on-page-seo.html">On-Page SEO</a></li>
+<li><a href="off-page-seo.html">Off-Page SEO</a></li><li><a href="technical-seo.html">Technical SEO</a></li>
+<li><a href="technical-seo-audit.html">Technical SEO Audit</a></li><li><a href="local-seo.html">Local SEO</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Company</h4><ul>
+<li><a href="about.html">About Us</a></li><li><a href="/blog.html">Blog</a></li>
+<li><a href="contact.html">Contact Us</a></li><li><a href="become-publisher.html">Become a Publisher</a></li>
+</ul></div>
+<div class="uplh-fcol"><h4>Support</h4><ul>
+<li><a href="faq.html">FAQ</a></li><li><a href="refund.html">Refund Policy</a></li>
+<li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li>
+<li><a href="marketplace-rules.html">Marketplace Rules</a></li><li><a href="contact.html">Contact Us</a></li>
+</ul></div>
+</div>
+<div class="uplh-fbot"><p>&copy; 2026 Uplyncio. All rights reserved.</p>
+<p class="uplh-fextra"><a href="knowledge.html">Knowledge Hub</a> &middot; <a href="how-uplyncio-verifies-publishers.html">How We Verify Publishers</a></p><div class="uplh-pay"><span>PayPal</span><span>Wise</span><span>USDT</span><span>Bank Transfer</span></div></div>
+
+</footer><script id="upl-mobile-js">
+(function(){try{
+ var nav=document.querySelector('nav,.nav');if(!nav)return;
+ if(nav.querySelector('.mob-ham,.upl-ham'))return;
+ if(!nav.querySelector('.nav-links,.nl'))return;
+ var b=document.createElement('button');b.className='upl-ham';b.type='button';
+ b.setAttribute('aria-label','Menu');b.innerHTML='&#9776;';
+ b.addEventListener('click',function(){nav.classList.toggle('upl-open');b.innerHTML=nav.classList.contains('upl-open')?'&#10005;':'&#9776;';});
+ nav.appendChild(b);
+ nav.querySelectorAll('.nav-links a,.nl a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('upl-open');b.innerHTML='&#9776;';});});
+}catch(e){}})();
+</script><script src="/chatbot.js?v=16" defer></script><script>
+function uplhMenu(b){var n=b.closest('.uplh-nav');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
+function uplhDrop(e,b){e.stopPropagation();var li=b.closest('.uplh-hasdrop');var o=li.classList.contains('open');document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')});if(!o)li.classList.add('open');b.setAttribute('aria-expanded',!o)}
+document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdrop'))document.querySelectorAll('.uplh-hasdrop.open').forEach(function(x){x.classList.remove('open')})});
+</script><style id="upl-clean-fit">
+/* Clean simple design + contrast + fit footer (2026-12-14) */
+/* homepage logo, same everywhere */
+.uplh-logo span{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff}
+.uplh-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+/* heroes: simple spacing, readable text */
+.hero,.page-hero,.faq-hero{padding-top:44px!important;padding-bottom:40px!important;min-height:0!important}
+.hero h1,.page-hero h1,.faq-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,3.6vw,40px)!important;line-height:1.15!important;letter-spacing:-.8px!important}
+.hero p,.page-hero p,.faq-hero p,.hero .hero-sub,.page-hero .hero-sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15px!important;line-height:1.65!important}
+.hero .crumb,.hero .crumb a,.page-hero .crumb,.page-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc;opacity:1!important}
+/* Local / On-Page / Off-Page: all like Off-Page page */
+.ts-hero{background:radial-gradient(700px 420px at 90% 0%,rgba(99,102,241,.38),transparent 60%),radial-gradient(560px 360px at 0% 110%,rgba(0,212,170,.22),transparent 60%),linear-gradient(160deg,#07090f,#141033)!important;color:#eef2ff!important;padding:52px 24px 48px!important}
+.ts-hero h1{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(30px,3.8vw,44px)!important;line-height:1.12!important;letter-spacing:-1px!important}
+.ts-hero h1 .hl{background:linear-gradient(92deg,#818cf8,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ts-hero .sub{color:#dbe7f7!important;-webkit-text-fill-color:#dbe7f7;opacity:1!important;font-size:15.5px!important;line-height:1.7!important}
+.ts-hero .crumb,.ts-hero .crumb a{color:#a5b4fc!important;-webkit-text-fill-color:#a5b4fc}
+.ts-badge{background:rgba(99,102,241,.18)!important;color:#c7d2fe!important;-webkit-text-fill-color:#c7d2fe;border:1px solid rgba(129,140,248,.55)!important}
+.ts-chip{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;-webkit-text-fill-color:#eef2ff;border:1px solid rgba(165,180,252,.4)!important}
+.ts-meta{color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8;opacity:1!important}
+.ts-hero .btn-sec{color:#ffffff!important;-webkit-text-fill-color:#ffffff;border:1.5px solid #818cf8!important;background:transparent!important}
+.upl-visual{border-radius:16px!important;padding:22px!important;box-shadow:0 16px 40px rgba(7,9,15,.25)!important}
+.ts-sec{padding:48px 24px!important}
+.ts-sec h2{font-size:clamp(24px,3vw,32px)!important;letter-spacing:-.6px!important}
+/* footer: fit, no extra space */
+.uplh-footer{padding:34px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.2fr 1.1fr .8fr .8fr!important;gap:32px!important;padding-bottom:26px!important}
+.uplh-flogo{margin:0 0 10px!important}
+.uplh-fbrand p{font-size:13.5px!important;line-height:1.55!important;max-width:300px!important;color:#b9c8e8!important}
+.uplh-socials{margin-top:14px!important;gap:8px!important}
+.uplh-soc{width:34px!important;height:34px!important}
+.uplh-fcol h4{font-size:14px!important;margin:0 0 12px!important;color:#ffffff!important}
+.uplh-fcol ul{gap:7px!important}
+.uplh-fcol a{font-size:13.5px!important;color:#b9c8e8!important;-webkit-text-fill-color:#b9c8e8}
+.uplh-fcol a:hover{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8}
+.uplh-fbot{padding:14px 90px 6px 0!important}
+.uplh-fbot p{color:#93a7c9!important}
+.uplh-fextra{padding:0 0 14px!important;font-size:12.5px!important}
+.uplh-fextra a{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9}
+@media(max-width:980px){.uplh-footer{padding:28px 18px 0!important}.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:22px!important;padding-bottom:20px!important}.uplh-fbrand{grid-column:1/-1!important}}
+@media(max-width:560px){.hero,.page-hero,.faq-hero{padding-top:32px!important;padding-bottom:30px!important}.ts-hero{padding:36px 18px 34px!important}.ts-sec{padding:36px 18px!important}.uplh-fbot{padding:12px 0 4px!important}}
+</style><style id="upl-light-hero">
+/* light hero background -> dark readable text */
+.hero h1,.page-hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628}
+.hero p,.page-hero p,.hero .hero-sub{color:#334155!important;-webkit-text-fill-color:#334155}
+.hero .crumb,.hero .crumb a{color:#2952ff!important;-webkit-text-fill-color:#2952ff}
+</style>
+<script src="/auth-chooser.js?v=1" defer></script>
+
+
+
+
+<style id="upl-light-hero-fix">
+.hero h1{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.hero p,.hero .lead,.hero .meta{color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important}
+.hero .crumbs,.hero .crumbs a{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}
+.hero .eyebrow{color:#007a63!important;-webkit-text-fill-color:#007a63!important}
+.hero .btn-ghost{color:#14213a!important;-webkit-text-fill-color:#14213a!important;border:1.5px solid #94a3b8!important;background:#fff!important}
+.hero a.btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#2f5fe8!important}
+</style>
+<style id="upl-footer-compact">
+/* Footer compact 2026-12-14: fit, kam height */
+.uplh-footer{padding:22px 32px 0!important}
+.uplh-fgrid{grid-template-columns:2.1fr 1.7fr .75fr .85fr!important;gap:28px!important;padding-bottom:14px!important;align-items:start!important}
+.uplh-flogo{margin:0 0 8px!important}
+.uplh-flogo svg{width:30px!important;height:30px!important}
+.uplh-flogo span{font-size:22px!important}
+.uplh-fbrand p{font-size:13px!important;line-height:1.5!important;max-width:320px!important}
+.uplh-socials{margin-top:10px!important;gap:7px!important}
+.uplh-soc{width:30px!important;height:30px!important;border-radius:8px!important}
+.uplh-fcol h4{font-size:13.5px!important;margin:0 0 9px!important}
+.uplh-fcol ul{gap:5px!important}
+.uplh-fcol a{font-size:13px!important;line-height:1.35!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+.uplh-fbot{padding:10px 90px 12px 0!important;gap:8px 18px!important}
+.uplh-fextra{padding:0!important;margin:0!important;text-align:left!important;font-size:12.5px!important}
+.uplh-pay span{padding:3px 9px!important}
+@media(max-width:980px){
+.uplh-footer{padding:20px 18px 0!important}
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:16px 20px!important;padding-bottom:12px!important}
+.uplh-fbrand{grid-column:1/-1!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2){grid-column:1/-1!important}
+.uplh-fbot{padding:10px 0 12px!important}
+}
+@media(max-width:560px){
+.uplh-fgrid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+.uplh-fbrand p{display:none!important}
+.uplh-socials{margin-top:0!important}
+.uplh-fcol a{font-size:12.5px!important}
+.uplh-fgrid>.uplh-fcol:nth-child(2) ul{gap:4px 12px!important}
+.uplh-fbot{gap:6px 12px!important}
+.uplh-fbot p,.uplh-fextra{font-size:12px!important}
+}
+</style>
+</body></html>
