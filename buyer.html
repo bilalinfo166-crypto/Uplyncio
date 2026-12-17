@@ -1261,7 +1261,12 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 </div>
 <div id="publishOnlyFields">
 <div class="fg">
-<label class="fl">Paste Your Article * <span style="color:#94a3b8;font-weight:400">(or add the article file link below)</span></label>
+<label class="fl">Your Article *</label>
+<div class="upl-article-tabs" role="tablist" aria-label="Article input method">
+<button type="button" class="upl-article-tab sel" id="uplTabText" role="tab" aria-selected="true" onclick="switchArticleInput('text')">📝 Paste Article</button>
+<button type="button" class="upl-article-tab" id="uplTabDoc" role="tab" aria-selected="false" onclick="switchArticleInput('doc')">📄 Upload Doc</button>
+</div>
+<div id="uplArticleTextPanel">
 <div class="upl-editor-wrap" id="articleEditorWrap">
 <div class="upl-editor-tools" role="toolbar" aria-label="Article formatting">
 <span class="upl-heading-wrap"><button type="button" id="uplHeadingBtn" onmousedown="event.preventDefault()" onclick="toggleHeadingMenu(event)" title="Heading style" aria-label="Heading style" aria-haspopup="true" aria-expanded="false"><strong id="uplHeadingLabel">H1</strong><span class="upl-heading-chev" aria-hidden="true">▾</span></button><span class="upl-heading-menu" id="uplHeadingMenu" role="menu" style="display:none"><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h1','H1')"><span class="upl-hm-h1">H1</span><small>Heading 1</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h2','H2')"><span class="upl-hm-h2">H2</span><small>Heading 2</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h3','H3')"><span class="upl-hm-h3">H3</span><small>Heading 3</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('h4','H4')"><span class="upl-hm-h4">H4</span><small>Heading 4</small></button><button type="button" role="menuitem" onmousedown="event.preventDefault()" onclick="applyHeading('p','Normal')"><span class="upl-hm-p">Normal text</span><small>Paragraph</small></button></span></span>
@@ -1279,12 +1284,22 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <div style="font-size:11px;color:#94a3b8">Min 300 words recommended · Images are resized automatically</div>
 <div id="wordCounter" style="font-size:11px;color:#94a3b8">0 words</div>
 </div>
-<div class="upl-field-error" id="articleError" role="alert" style="display:none"></div>
 </div>
-<div class="fg">
-<label class="fl">Article File Link <span style="color:#94a3b8;font-weight:400">(instead of pasting — Google Docs, Dropbox, Notion etc.)</span></label>
+<div id="uplArticleDocPanel" style="display:none">
+<button type="button" class="upl-doc-drop" id="uplDocDrop" onclick="document.getElementById('oArticleDocFile').click()">
+<span class="upl-doc-drop-icon">📄</span>
+<span class="upl-doc-drop-title">Upload your article doc</span>
+<span class="upl-doc-drop-sub">Tap to choose a DOCX, TXT, MD or HTML file. We will read the doc and check its links &amp; anchors against this publisher's limit.</span>
+</button>
+<input type="file" id="oArticleDocFile" accept=".docx,.txt,.md,.html,.htm" style="display:none" onchange="handleArticleDocFile(this)">
+<div id="uplDocFileChip" style="display:none"></div>
+<div class="upl-doc-or"><span>or paste a doc link</span></div>
+<label class="fl">Article File Link <span style="color:#94a3b8;font-weight:400">(Google Docs — set sharing to “Anyone with the link can view”)</span></label>
 <input class="fi2" type="url" id="oArticleFileLink" placeholder="https://docs.google.com/document/d/..." aria-label="Article file link">
-<div style="font-size:11px;color:#94a3b8;margin-top:4px">Paste the full article above <strong>or</strong> share the article file link here — one of the two is required. Set sharing to “Anyone with the link can view”.</div>
+<div style="font-size:11px;color:#94a3b8;margin-top:4px">We read the doc and count its links &amp; anchors. If the doc has more links than this publisher allows, you will see an error and the order will not proceed.</div>
+</div>
+<div class="upl-doc-status" id="uplDocStatus" role="status" style="display:none"></div>
+<div class="upl-field-error" id="articleError" role="alert" style="display:none"></div>
 </div>
 </div>
 <div id="writePublishFields" style="display:none">
@@ -2480,7 +2495,12 @@ var ed=document.getElementById('oArticleEditor');
 var text=syncArticleEditor();
 var html=ed?_uplSanitizeArticleHtml(ed.innerHTML):'';
 var fileEl=document.getElementById('oArticleFileLink');
-return {text:text, html:html, images:_orderArticleImages.slice(), fileLink:fileEl?_uplNormUrl(fileEl.value):''};
+var base={text:text, html:html, images:_orderArticleImages.slice(), fileLink:fileEl?_uplNormUrl(fileEl.value):'', inputMode:_articleInputMode, docName:'', docLinks:[], docChecked:false};
+if(_articleInputMode==='doc'&&_docCheck.status==='done'){
+base.text=_docCheck.text; base.html=_docCheck.html; base.docName=_docCheck.name||'';
+base.docLinks=_docCheck.links.slice(); base.docChecked=true;
+}
+return base;
 }
 function formatArticle(kind){
 var ed=document.getElementById('oArticleEditor'); if(!ed) return;
@@ -2768,7 +2788,223 @@ img.src=reader.result;
 reader.readAsDataURL(file);
 });
 }
-function validateOrderDetails(){
+
+var _articleInputMode='text';
+var _docCheck={status:'empty',key:'',name:'',links:[],text:'',html:'',error:''};
+function switchArticleInput(mode){
+_articleInputMode=(mode==='doc')?'doc':'text';
+var tp=document.getElementById('uplArticleTextPanel'), dp=document.getElementById('uplArticleDocPanel');
+var tt=document.getElementById('uplTabText'), dt=document.getElementById('uplTabDoc');
+if(tp) tp.style.display=_articleInputMode==='text'?'block':'none';
+if(dp) dp.style.display=_articleInputMode==='doc'?'block':'none';
+if(tt){ tt.classList.toggle('sel',_articleInputMode==='text'); tt.setAttribute('aria-selected',_articleInputMode==='text'?'true':'false'); }
+if(dt){ dt.classList.toggle('sel',_articleInputMode==='doc'); dt.setAttribute('aria-selected',_articleInputMode==='doc'?'true':'false'); }
+_uplShowError('articleError','');
+_uplRenderDocStatus();
+}
+function _uplDocStatusHtml(){
+var allowed=_uplAllowedLinks(), n=_docCheck.links.length;
+if(_docCheck.status==='checking') return {cls:'upl-doc-checking',html:'⏳ Reading your doc and checking its links &amp; anchors…'};
+if(_docCheck.status==='error') return {cls:'upl-doc-bad',html:'❌ '+escapeHtml(_docCheck.error||'We could not read this doc.')};
+if(_docCheck.status==='done'){
+var list=_docCheck.links.length?('<div class="upl-doc-link-list">'+_docCheck.links.map(function(l,i){return '<div>'+(i+1)+'. <strong>'+escapeHtml(l.anchor||l.link)+'</strong> → '+escapeHtml(l.link)+'</div>';}).join('')+'</div>'):'';
+if(allowed!==null&&n>allowed) return {cls:'upl-doc-bad',html:'❌ Doc checked — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found. '+escapeHtml(_uplLinkLimitMessage(allowed,n))+list};
+return {cls:'upl-doc-ok',html:'✅ Doc checked &amp; approved — <strong>'+n+' '+_uplLinkWord(n)+' / anchors</strong> found'+(allowed!==null?(', publisher allows '+allowed):'')+'.'+list};
+}
+return null;
+}
+function _uplRenderDocStatus(){
+var el=document.getElementById('uplDocStatus'); if(!el) return;
+if(_articleInputMode!=='doc'||_docCheck.status==='empty'){ el.style.display='none'; el.innerHTML=''; return; }
+var r=_uplDocStatusHtml(); if(!r){ el.style.display='none'; return; }
+el.className='upl-doc-status '+r.cls; el.innerHTML=r.html; el.style.display='block';
+}
+function _uplResetDocCheck(){
+_docCheck={status:'empty',key:'',name:'',links:[],text:'',html:'',error:''};
+var chip=document.getElementById('uplDocFileChip'); if(chip){ chip.style.display='none'; chip.innerHTML=''; }
+var fi=document.getElementById('oArticleDocFile'); if(fi) fi.value='';
+_uplRenderDocStatus();
+}
+function removeArticleDoc(){ _uplResetDocCheck(); _uplShowError('articleError',''); }
+function _uplDocLinksFromHtml(html){
+var doc=new DOMParser().parseFromString(String(html||''),'text/html');
+var links=[];
+doc.querySelectorAll('a[href]').forEach(function(a){
+var href=_uplNormUrl(a.getAttribute('href')||'');
+if(href) links.push({anchor:(a.textContent||'').trim()||href,link:href});
+});
+return {links:links,text:(doc.body?doc.body.innerText:'').trim()};
+}
+function _uplDocLinksFromText(text){
+var links=[], seenText=String(text||'');
+seenText.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,function(m,anchor,url){
+var href=_uplNormUrl(url); if(href) links.push({anchor:anchor.trim(),link:href}); return m;
+});
+var rest=seenText.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'$1');
+var bare=rest.match(/https?:\/\/[^\s<>"')\]]+/g)||[];
+bare.forEach(function(url){ var href=_uplNormUrl(url.replace(/[.,;:]$/,'')); if(href) links.push({anchor:href,link:href}); });
+return links;
+}
+function _uplDocHtmlFromText(text,links){
+var esc=function(t){ return escapeHtml(t); };
+return String(text||'').split(/\n{2,}/).map(function(para){
+var h=esc(para.trim()).replace(/\n/g,'<br>');
+(links||[]).forEach(function(l){
+var a=esc(l.anchor);
+if(a&&a!==esc(l.link)&&h.indexOf(a)>=0&&h.indexOf('href=')<0) h=h.replace(a,'<a href="'+esc(l.link)+'" target="_blank" rel="noopener">'+a+'</a>');
+});
+return h?'<p>'+h+'</p>':'';
+}).join('');
+}
+async function _uplUnzipEntry(buf,wanted){
+var bytes=new Uint8Array(buf), view=new DataView(buf);
+var eocd=-1;
+for(var i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){
+if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+}
+if(eocd<0) throw new Error('notzip');
+var count=view.getUint16(eocd+10,true), off=view.getUint32(eocd+16,true);
+var dec=new TextDecoder('utf-8');
+for(var n=0;n<count;n++){
+if(view.getUint32(off,true)!==0x02014b50) break;
+var method=view.getUint16(off+10,true);
+var compSize=view.getUint32(off+20,true);
+var nameLen=view.getUint16(off+28,true), extraLen=view.getUint16(off+30,true), commentLen=view.getUint16(off+32,true);
+var localOff=view.getUint32(off+42,true);
+var name=dec.decode(bytes.subarray(off+46,off+46+nameLen));
+if(name===wanted){
+var lNameLen=view.getUint16(localOff+26,true), lExtraLen=view.getUint16(localOff+28,true);
+var start=localOff+30+lNameLen+lExtraLen;
+var comp=bytes.subarray(start,start+compSize);
+if(method===0) return comp.slice().buffer;
+if(method===8){
+if(typeof DecompressionStream==='undefined') throw new Error('nodecompress');
+var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+return await new Response(stream).arrayBuffer();
+}
+throw new Error('badmethod');
+}
+off+=46+nameLen+extraLen+commentLen;
+}
+return null;
+}
+async function _uplParseDocx(buf){
+var docBuf=await _uplUnzipEntry(buf,'word/document.xml');
+if(!docBuf) throw new Error('This DOCX file could not be read. Please upload a valid .docx article file.');
+var relBuf=await _uplUnzipEntry(buf,'word/_rels/document.xml.rels');
+var rels={};
+if(relBuf){
+var relDoc=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(relBuf),'application/xml');
+Array.prototype.slice.call(relDoc.getElementsByTagName('*')).forEach(function(el){
+if(el.localName==='Relationship'){ var id=el.getAttribute('Id'), target=el.getAttribute('Target'); if(id&&target) rels[id]=target; }
+});
+}
+var xml=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(docBuf),'application/xml');
+function nodeText(node){
+var out='';
+Array.prototype.slice.call(node.getElementsByTagName('*')).forEach(function(el){
+if(el.localName==='t') out+=el.textContent||'';
+else if(el.localName==='tab') out+=' ';
+else if(el.localName==='br') out+='\n';
+});
+return out;
+}
+var links=[];
+Array.prototype.slice.call(xml.getElementsByTagName('*')).forEach(function(el){
+if(el.localName==='hyperlink'){
+var rid=el.getAttribute('r:id')||el.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+var href=_uplNormUrl(rid?rels[rid]:'');
+var anchor=nodeText(el).trim();
+if(href) links.push({anchor:anchor||href,link:href});
+}
+});
+var paras=[];
+Array.prototype.slice.call(xml.getElementsByTagName('*')).forEach(function(el){
+if(el.localName==='p'){ var t=nodeText(el).trim(); if(t) paras.push(t); }
+});
+var text=paras.join('\n\n');
+if(!links.length) links=_uplDocLinksFromText(text);
+return {text:text,links:links,html:_uplDocHtmlFromText(text,links)};
+}
+async function _uplParseDocBuffer(name,buf){
+var lower=String(name||'').toLowerCase();
+if(/\.docx$/.test(lower)) return await _uplParseDocx(buf);
+if(/\.doc$/.test(lower)) throw new Error('Old .doc files cannot be read here. Please save the article as .docx and upload it again.');
+var text=new TextDecoder('utf-8').decode(buf);
+if(/\.(html|htm)$/.test(lower)){
+var parsed=_uplDocLinksFromHtml(text);
+return {text:parsed.text,links:parsed.links,html:_uplSanitizeArticleHtml(text)};
+}
+var links=_uplDocLinksFromText(text);
+return {text:text.trim(),links:links,html:_uplDocHtmlFromText(text,links)};
+}
+async function _uplCheckUploadedDoc(file){
+_docCheck={status:'checking',key:'file:'+file.name+':'+file.size+':'+file.lastModified,name:file.name,links:[],text:'',html:'',error:''};
+_uplRenderDocStatus();
+try{
+if(file.size>10*1024*1024) throw new Error('This doc is too large. Please upload an article doc under 10 MB.');
+var parsed=await _uplParseDocBuffer(file.name,await file.arrayBuffer());
+if(!parsed.text) throw new Error('No article text was found in this doc. Please upload the full article doc.');
+_docCheck.status='done'; _docCheck.links=parsed.links; _docCheck.text=parsed.text; _docCheck.html=parsed.html; _docCheck.error='';
+}catch(e){
+_docCheck.status='error'; _docCheck.error=(e&&e.message&&!/notzip|nodecompress|badmethod/.test(e.message))?e.message:'We could not read this doc. Please upload a valid DOCX, TXT, MD or HTML article file.';
+}
+_uplRenderDocStatus();
+return _docCheck;
+}
+function handleArticleDocFile(input){
+var file=input&&input.files&&input.files[0]; if(!file) return;
+var linkEl=document.getElementById('oArticleFileLink'); if(linkEl) linkEl.value='';
+var chip=document.getElementById('uplDocFileChip');
+if(chip){
+chip.style.display='flex';
+chip.className='upl-doc-chip';
+chip.innerHTML='<span>📄 '+escapeHtml(file.name)+'</span><button type="button" onclick="removeArticleDoc()" aria-label="Remove doc">×</button>';
+}
+_uplShowError('articleError','');
+_uplCheckUploadedDoc(file);
+}
+async function _uplCheckDocLink(link){
+var key='link:'+link;
+if(_docCheck.key===key&&(_docCheck.status==='done'||_docCheck.status==='error')) return _docCheck;
+_docCheck={status:'checking',key:key,name:'',links:[],text:'',html:'',error:''};
+_uplRenderDocStatus();
+try{
+var fetchUrl=link, name=link;
+var g=link.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+if(g){ fetchUrl='https://docs.google.com/document/d/'+g[1]+'/export?format=html'; name='Google Doc'; }
+var res=await fetch(fetchUrl);
+if(!res.ok) throw new Error('fetchfailed');
+var buf=await res.arrayBuffer();
+var parsed;
+if(g||/\.html?($|\?)/i.test(link)){
+var htmlText=new TextDecoder('utf-8').decode(buf);
+var p=_uplDocLinksFromHtml(htmlText);
+parsed={text:p.text,links:p.links,html:_uplSanitizeArticleHtml(htmlText)};
+}else{
+parsed=await _uplParseDocBuffer(link.split('?')[0],buf);
+}
+if(!parsed.text) throw new Error('empty');
+_docCheck.status='done'; _docCheck.name=name; _docCheck.links=parsed.links; _docCheck.text=parsed.text; _docCheck.html=parsed.html; _docCheck.error='';
+}catch(e){
+_docCheck.status='error';
+_docCheck.error='We could not read this doc link, so its links cannot be checked. Set Google Docs sharing to “Anyone with the link can view”, or upload the DOCX file above instead.';
+}
+_uplRenderDocStatus();
+return _docCheck;
+}
+async function _uplEnsureDocChecked(){
+if(_docCheck.status==='done') return _docCheck;
+if(_docCheck.status==='checking'){
+for(var i=0;i<100&&_docCheck.status==='checking';i++) await new Promise(function(r){setTimeout(r,100);});
+return _docCheck;
+}
+var fileEl=document.getElementById('oArticleFileLink');
+var link=fileEl?_uplNormUrl(fileEl.value):'';
+if(link) return await _uplCheckDocLink(link);
+return _docCheck;
+}
+async function validateOrderDetails(){
 var errors=[], firstBad=null;
 function bad(el,msg){ _uplMarkInvalid(el,true); if(msg) errors.push(msg); if(!firstBad) firstBad=el; }
 document.querySelectorAll('#orderModal .upl-invalid').forEach(function(el){ _uplMarkInvalid(el,false); });
@@ -2790,7 +3026,7 @@ else if(!norm) bad(pr.linkEl,'Please enter a valid link for anchor '+(i+1)+', st
 if(!complete.length && !errors.length) errors.push('Please add at least 1 anchor text with its link.');
 var allowedLinks=_uplAllowedLinks();
 var attemptedLinks=_uplAttemptedAnchorCount(pairs);
-var articleLinks=(_placementType==='write')?0:_uplArticleLinkCount();
+var articleLinks=(_placementType==='write')?0:(_articleInputMode==='doc'?(_docCheck.status==='done'?_docCheck.links.length:0):_uplArticleLinkCount());
 if(allowedLinks!==null&&attemptedLinks>allowedLinks){
 var pairLimitMsg=_uplLinkLimitMessage(allowedLinks,attemptedLinks);
 var seenAttempted=0;
@@ -2807,7 +3043,7 @@ if(errors.indexOf(pairLimitMsg)<0) errors.push(pairLimitMsg);
 }
 var anchorMsgs=errors.slice();
 if(anchorMsgs.length) _uplShowError('anchorError',anchorMsgs[0]);
-if(allowedLinks!==null&&articleLinks>allowedLinks){
+if(_articleInputMode==='text'&&allowedLinks!==null&&articleLinks>allowedLinks){
 var articleLimitMsg=_uplLinkLimitMessage(allowedLinks,articleLinks);
 var articleWrap=document.getElementById('articleEditorWrap');
 if(articleWrap) articleWrap.classList.add('upl-invalid-wrap');
@@ -2816,16 +3052,45 @@ if(errors.indexOf(articleLimitMsg)<0) errors.push(articleLimitMsg);
 _uplShowError('articleError',articleLimitMsg);
 }
 if(_placementType!=='write'){
-var art=getArticleData(), fileEl=document.getElementById('oArticleFileLink');
+var fileEl=document.getElementById('oArticleFileLink');
 var rawFile=fileEl?fileEl.value.trim():'';
-if(rawFile&&!art.fileLink){ bad(fileEl,'Please enter a valid article file link, starting with https://'); _uplShowError('articleError','Please enter a valid article file link, starting with https://'); }
-if(!art.text&&!art.fileLink){
+if(_articleInputMode==='text'){
+var artText=getArticleData();
+if(!artText.text){
 var wrap=document.getElementById('articleEditorWrap'); if(wrap) wrap.classList.add('upl-invalid-wrap');
 if(!firstBad) firstBad=document.getElementById('oArticleEditor');
-var msg='Please paste your full article or add the article file link.';
+var msg='Please paste your full article in the text box, or select Upload Doc above.';
 if(errors.indexOf(msg)<0) errors.push(msg);
 _uplShowError('articleError',msg);
 } else { var wrap2=document.getElementById('articleEditorWrap'); if(wrap2) wrap2.classList.remove('upl-invalid-wrap'); }
+} else {
+if(rawFile&&!_uplNormUrl(rawFile)){
+bad(fileEl,'Please enter a valid article file link, starting with https://');
+_uplShowError('articleError','Please enter a valid article file link, starting with https://');
+} else if(_docCheck.status!=='done'&&!rawFile){
+var drop=document.getElementById('uplDocDrop'); if(drop) drop.classList.add('upl-invalid-wrap');
+if(!firstBad) firstBad=drop;
+var msg2='Please upload your article doc or paste the doc link.';
+if(errors.indexOf(msg2)<0) errors.push(msg2);
+_uplShowError('articleError',msg2);
+} else {
+var checked=await _uplEnsureDocChecked();
+_uplRenderDocStatus();
+if(checked.status!=='done'){
+var badEl=rawFile?fileEl:document.getElementById('uplDocDrop');
+if(badEl&&badEl.classList) badEl.classList.add('upl-invalid-wrap');
+if(!firstBad) firstBad=badEl;
+var msg3=checked.error||'We could not read this doc. Please upload a valid DOCX article file.';
+if(errors.indexOf(msg3)<0) errors.push(msg3);
+_uplShowError('articleError',msg3);
+} else if(allowedLinks!==null&&checked.links.length>allowedLinks){
+var docLimitMsg=_uplLinkLimitMessage(allowedLinks,checked.links.length);
+if(errors.indexOf(docLimitMsg)<0) errors.push(docLimitMsg);
+_uplShowError('articleError',docLimitMsg);
+if(!firstBad) firstBad=document.getElementById('uplDocStatus')||document.getElementById('uplDocDrop');
+}
+}
+}
 }
 if(errors.length){
 _uplShowError('orderFormError',errors[0]);
@@ -2841,6 +3106,7 @@ if(e.target.classList.contains('upl-invalid')&&e.target.value.trim()) _uplMarkIn
 _uplClearLinkLimitErrorIfFixed();
 var wrap=document.getElementById('articleEditorWrap');
 if(wrap&&e.target.id==='oArticleFileLink'&&e.target.value.trim()) wrap.classList.remove('upl-invalid-wrap');
+if(e.target.id==='oArticleFileLink'&&_docCheck.key.indexOf('link:')===0){ _docCheck={status:'empty',key:'',name:'',links:[],text:'',html:'',error:''}; _uplRenderDocStatus(); }
 }
 });
 document.addEventListener('paste',function(e){
@@ -2867,6 +3133,7 @@ _uplUpdateAnchorLimitNote();
 _orderArticleImages = [];
 var _ed=document.getElementById('oArticleEditor'); if(_ed) _ed.innerHTML=''; clearArticleImageSelection();
 var _fl=document.getElementById('oArticleFileLink'); if(_fl) _fl.value='';
+_uplResetDocCheck(); switchArticleInput('text');
 _uplRenderImageList(); syncArticleEditor();
 _uplShowError('anchorError',''); _uplShowError('articleError',''); _uplShowError('orderFormError','');
 document.querySelectorAll('#orderModal .upl-invalid').forEach(function(el){_uplMarkInvalid(el,false);});
@@ -4756,9 +5023,14 @@ setTimeout(function(){ openCampaigns(); }, 300);
 }
 // ── PAYMENT MODAL ──
 var _selectedPayMethod = 'balance';
-function openPaymentModal(){
+async function openPaymentModal(){
 if(!requireBuyerLogin()) return;
-if(!validateOrderDetails()) return;
+var _payBtn=document.querySelector('#orderModal .m-submit');
+var _payBtnText=_payBtn?_payBtn.textContent:'';
+if(_payBtn){ _payBtn.disabled=true; _payBtn.textContent=(_placementType!=='write'&&_articleInputMode==='doc')?'Checking doc…':'Checking…'; }
+var _valid=null;
+try{ _valid=await validateOrderDetails(); }finally{ if(_payBtn){ _payBtn.disabled=false; _payBtn.textContent=_payBtnText||'Proceed to Payment →'; } }
+if(!_valid) return;
 try{
 var site = selectedSite;
 if(!site) return;
@@ -5140,6 +5412,7 @@ if(oNote&&oNote.value.trim()) _reqParts.push(oNote.value.trim());
 if(_titleEl&&_titleEl.value.trim()) _reqParts.push('Suggested article title: '+_titleEl.value.trim());
 if(_pairs.length) _reqParts.push('Anchor texts & links:\n'+_pairs.map(function(pr,i){return (i+1)+'. '+pr.anchor+' → '+pr.link;}).join('\n'));
 if(_art.fileLink) _reqParts.push('Article file link: '+_art.fileLink);
+if(_art.docChecked) _reqParts.push('Article doc checked by Uplyncio: '+_art.docLinks.length+' link(s)/anchor(s) found'+(_art.docLinks.length?(':\n'+_art.docLinks.map(function(l,i){return (i+1)+'. '+l.anchor+' → '+l.link;}).join('\n')):''));
 if(_art.images.length) _reqParts.push('Article images uploaded: '+_art.images.length+' (included in the article)');
 if(oKw&&oKw.value.trim()) _reqParts.push('Target keywords: '+oKw.value.trim());
 
@@ -5163,6 +5436,10 @@ var orderData = {
   article_html: _art.html,
   article_images: _art.images,
   article_file_link: _art.fileLink,
+  article_input_mode: _art.inputMode||'text',
+  article_doc_name: _art.docName||'',
+  article_doc_links: _art.docLinks||[],
+  article_doc_checked: !!_art.docChecked,
   tat: site.tat||7,
   status: 'Pending', created_at: now, updated_at: now
 };
@@ -9200,6 +9477,26 @@ setTimeout(reveal,1200);
  #orderModal .upl-heading-menu button{min-height:36px!important}
  #orderModal .upl-article-editor .upl-img-remove{width:36px;height:36px;min-width:36px;min-height:36px;top:7px;right:7px;font-size:21px}
 }
+
+#orderModal .upl-article-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#orderModal .upl-article-tab{border:1.5px solid #dbe4f2;background:#f8fbff;color:#33507e;border-radius:12px;padding:11px 10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;min-height:46px}
+#orderModal .upl-article-tab.sel{border-color:#4f7cff;background:linear-gradient(120deg,#eff6ff,#ecfdf5);color:#123a8f;box-shadow:0 6px 16px rgba(79,124,255,.14)}
+#orderModal .upl-doc-drop{width:100%;box-sizing:border-box;border:2px dashed #93b8f8;background:linear-gradient(160deg,#f8fbff,#ecfdf5);border-radius:14px;padding:22px 16px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+#orderModal .upl-doc-drop:hover{border-color:#4f7cff;background:#eff6ff}
+#orderModal .upl-doc-drop.upl-invalid-wrap{border-color:#ef4444;background:#fef2f2}
+#orderModal .upl-doc-drop-icon{font-size:30px;line-height:1}
+#orderModal .upl-doc-drop-title{font-size:14.5px;font-weight:900;color:#0f2a5c}
+#orderModal .upl-doc-drop-sub{font-size:11.5px;color:#64748b;font-weight:600;line-height:1.55;max-width:520px}
+#orderModal .upl-doc-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:800;color:#123a8f;overflow-wrap:anywhere}
+#orderModal .upl-doc-chip button{width:28px;height:28px;border:none;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:17px;font-weight:900;cursor:pointer;flex-shrink:0}
+#orderModal .upl-doc-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#94a3b8;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+#orderModal .upl-doc-or::before,#orderModal .upl-doc-or::after{content:'';flex:1;border-top:1px solid #e2e8f0}
+#orderModal .upl-doc-status{margin-top:10px;border-radius:11px;padding:11px 13px;font-size:12.5px;font-weight:700;line-height:1.55}
+#orderModal .upl-doc-status.upl-doc-ok{background:#f0fdf4;border:1.5px solid #bbf7d0;color:#15803d}
+#orderModal .upl-doc-status.upl-doc-bad{background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c}
+#orderModal .upl-doc-status.upl-doc-checking{background:#eff6ff;border:1.5px solid #bfdbfe;color:#1d4ed8}
+#orderModal .upl-doc-link-list{margin-top:7px;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:640px){#orderModal .upl-article-tab{min-height:48px;font-size:13.5px}#orderModal .upl-doc-drop{padding:20px 13px}}
 </style>
 </body>
 </html>
