@@ -131,6 +131,15 @@ function render(key,data){var t=TEMPLATES[key];if(!t)throw new Error('Unknown em
   if(key==='forgot_password')authHtml+='<p style="margin:0 0 18px;color:#334155;font:400 14px/1.65 Segoe UI,Helvetica,Arial,sans-serif">Tap the button below, choose a strong new password (at least 8 characters, mix of letters and numbers), and sign in again. The link works only once and expires soon — if it has expired, request a fresh one from the sign-in screen.</p>';
  }
 
+ var invoiceSocial='';
+ if(key==='buyer_order_placed'||key==='payment_receipt_invoice'||key==='payment_added_success'){
+  var soc=[['Facebook','https://www.facebook.com/profile.php?id=61579091653953','facebook'],['Instagram','https://www.instagram.com/uplyncio','instagram'],['X','https://x.com/uplyncio','x'],['LinkedIn','https://www.linkedin.com/company/uplyncio','linkedin'],['YouTube','https://www.youtube.com/@uplyncio','youtube'],['Pinterest','https://www.pinterest.com/uplyncio/','pinterest'],['TikTok','https://www.tiktok.com/@uplyncio1','tiktok']];
+  invoiceSocial='<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7faff;border:1.5px solid #dbe7fb;border-radius:16px;margin:24px 0 0"><tr><td align="center" style="padding:18px 14px 8px;color:#0b1b2e;font:900 15px '+F+'">Follow Uplyncio</td></tr>'
+  +'<tr><td align="center" style="padding:0 14px 6px;color:#64748b;font:400 12.5px '+F+'">Tips, updates and new publisher sites</td></tr>'
+  +'<tr><td align="center" style="padding:6px 10px 18px">'
+  +soc.map(function(x){return '<a href="'+x[1]+'" title="'+x[0]+'" style="display:inline-block;margin:0 4px;text-decoration:none"><img src="'+SITE+'/emails/icons/'+x[2]+'.png" width="38" height="38" alt="'+x[0]+'" style="display:block;width:38px;height:38px;border:0"></a>';}).join('')
+  +'</td></tr></table>';
+ }
  var subject=fill(t[0],data);
  var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(subject)+'</title></head>'
  +'<body style="margin:0;background:linear-gradient(180deg,#dbeafe,#e0e7ff 40%,#fdf2f8);background-color:#e8eef7;padding:28px 12px;font-family:'+F+'">'
@@ -155,6 +164,7 @@ function render(key,data){var t=TEMPLATES[key];if(!t)throw new Error('Unknown em
  +stepsHtml
  +'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:linear-gradient(90deg,'+c1+','+c2+');background-color:'+c1+';box-shadow:0 10px 22px rgba(11,27,46,.25)"><a href="'+esc(url)+'" style="display:inline-block;color:#ffffff;text-decoration:none;font:900 16px '+F+';padding:16px 30px;border-radius:999px">'+esc(ctaLabel)+' &nbsp;→</a></td></tr></table>'
  +'<p style="margin:24px 0 0;color:#64748b;font:400 13px/1.6 '+F+'">💬 Need help? Email <a href="mailto:'+ADMIN+'" style="color:'+c1+';font-weight:800">'+ADMIN+'</a> — we usually reply within 24 hours.</p>'
+ +invoiceSocial
  +'</td></tr>'
  /* footer */
  +'<tr><td style="background-color:#06121f;'+gradBg(-860,'linear-gradient(120deg,#06121f,'+c1+' 160%)')+'padding:24px 30px;color:#c7d5ea;font:400 12px/1.7 '+F+'">'
