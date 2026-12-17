@@ -4720,7 +4720,7 @@ try{
 var saved = localStorage.getItem('uplyncio_settings');
 if(saved){
 settingsData = JSON.parse(saved);
-var fields = ['settName','settPhone','settCountry','settEmail'];
+var fields = ['settName','settPhone','settCountry','settEmail','settPaypal','settBinance'];
 fields.forEach(function(id){
 var el = document.getElementById(id);
 if(el && settingsData[id]) el.value = settingsData[id];
@@ -4964,7 +4964,7 @@ if(evb) evb.style.display = allFilled?'flex':'none';
 }
 function saveSettings(){
 try{
-var fields = ['settName','settPhone','settCountry','settEmail'];
+var fields = ['settName','settPhone','settCountry','settEmail','settPaypal','settBinance'];
 fields.forEach(function(id){
 var el = document.getElementById(id);
 if(el) settingsData[id] = el.value;
@@ -7911,8 +7911,8 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 </div>
 </div>
 </div>
-<div style="margin-bottom:16px">
-<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px">
+<div class="upl-account-payment-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:stretch">
+<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0">
 <div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
 <label style="font-size:12px;font-weight:700;color:var(--tx)">Account email *</label>
@@ -7930,6 +7930,25 @@ localStorage.setItem('uplyncio_pub_registry', JSON.stringify(registry));
 <button onclick="editField('settPass')" style="background:none;border:none;cursor:pointer;color:var(--mu);font-size:15px">✏️</button>
 </div>
 </div>
+</div>
+<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0">
+<div style="font-size:13px;font-weight:800;color:var(--tx);text-transform:uppercase;letter-spacing:.5px">💳 Payment Methods</div>
+<div>
+<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">PayPal email</label></div>
+<div style="display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px">
+<input id="settPaypal" type="email" placeholder="your@paypal.com" autocomplete="email" style="flex:1;min-width:0;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--tx);background:transparent">
+<span aria-hidden="true" style="font-size:15px">🅿️</span>
+</div>
+</div>
+<div>
+<div style="margin-bottom:6px"><label style="font-size:12px;font-weight:700;color:var(--tx)">Binance Pay ID / USDT (TRC20) address</label></div>
+<div style="display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid var(--br);border-radius:8px;padding:10px 13px">
+<input id="settBinance" type="text" placeholder="Binance Pay ID or T..." autocomplete="off" style="flex:1;min-width:0;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--tx);background:transparent">
+<span aria-hidden="true" style="font-size:15px">🪙</span>
+</div>
+</div>
+<div style="font-size:11.5px;color:var(--mu);line-height:1.5">Add one or both. We will use these details for refunds or payments when needed.</div>
+<button type="button" onclick="savePaymentMethods()" style="margin-top:auto;padding:10px 18px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Save Payment Methods</button>
 </div>
 </div>
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;margin-bottom:16px">
@@ -10678,6 +10697,7 @@ button.upl-round-x{border-radius:50%!important;aspect-ratio:1/1!important;min-wi
 .upl-sett-order:last-child{border-bottom:0}
 .upl-sett-pill{padding:5px 10px;border-radius:999px;background:#eaf1ff;color:#2563eb;font-size:11.5px;font-weight:900;white-space:nowrap}
 @media(max-width:820px){
+ .upl-account-payment-grid{grid-template-columns:1fr!important}
  #settingsPage{padding:14px 12px 28px!important}
  .upl-sett-hero{padding:20px;border-radius:20px}
  .upl-sett-name{font-size:24px}.upl-sett-avatar{width:66px;height:66px;border-radius:19px;font-size:24px}
@@ -10745,9 +10765,36 @@ function enhance(){
  var fb=$('fbBtn');if(fb&&fb.parentElement)fb.parentElement.style.display='none'; var gg=$('googleBtn'); if(gg&&gg.parentElement&&gg.parentElement.parentElement)gg.parentElement.parentElement.style.gridTemplateColumns='1fr';
  var pass=$('settPass');if(pass){pass.placeholder='New password (leave blank to keep current)';pass.autocomplete='new-password';var lab=pass.closest('div').parentElement.querySelector('label');if(lab)lab.textContent='Change password (optional)'}
  page.addEventListener('input',function(){var s=$('uplSettSaveState');if(s)s.textContent='● Unsaved changes';refreshHero()});
+ loadPaymentMethods();
  page.addEventListener('click',function(e){if(e.target.closest('button[onclick^="save"]'))setTimeout(function(){var s=$('uplSettSaveState');if(s)s.textContent='✓ All changes saved';refreshHero()},350)});
  refreshHero();
 }
+function loadPaymentMethods(){
+ var saved=json('uplyncio_settings',{}),user=json('uplyncio_user',{});
+ if($('settPaypal')&&!$('settPaypal').value)$('settPaypal').value=saved.settPaypal||saved.paypal_email||'';
+ if($('settBinance')&&!$('settBinance').value)$('settBinance').value=saved.settBinance||saved.binance_id||'';
+ var tok=localStorage.getItem('uplyncio_access_token')||'',email=($('settEmail')&&$('settEmail').value)||saved.settEmail||user.email||'';
+ if(!tok||!email)return;
+ fetch('https://ridafwpazwqjhimecyyl.supabase.co/rest/v1/users?select=paypal_email,binance_id&email=eq.'+encodeURIComponent(email)+'&limit=1',{headers:{apikey:'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3',Authorization:'Bearer '+tok}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){
+  var row=rows&&rows[0];if(!row)return;
+  if(row.paypal_email&&$('settPaypal'))$('settPaypal').value=row.paypal_email;
+  if(row.binance_id&&$('settBinance'))$('settBinance').value=row.binance_id;
+ }).catch(function(){});
+}
+window.savePaymentMethods=async function(){
+ var pp=$('settPaypal'),bn=$('settBinance');
+ var paypal=pp?pp.value.trim():'',binance=bn?bn.value.trim():'';
+ if(paypal&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paypal)){pp.focus();pp.style.borderColor='#dc2626';if(window.toast)toast('❌ Please enter a valid PayPal email.','#dc2626');return}
+ if(binance&&binance.length<4){bn.focus();bn.style.borderColor='#dc2626';if(window.toast)toast('❌ Please enter a valid Binance Pay ID or USDT address.','#dc2626');return}
+ var saved=json('uplyncio_settings',{});saved.settPaypal=paypal;saved.settBinance=binance;
+ localStorage.setItem('uplyncio_settings',JSON.stringify(saved));
+ var tok=localStorage.getItem('uplyncio_access_token')||'',user=json('uplyncio_user',{}),email=($('settEmail')&&$('settEmail').value)||saved.settEmail||user.email||'';
+ if(tok&&email){
+  try{await fetch('https://ridafwpazwqjhimecyyl.supabase.co/rest/v1/users?email=eq.'+encodeURIComponent(email),{method:'PATCH',headers:{apikey:'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3',Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({paypal_email:paypal||null,binance_id:binance||null})})}catch(e){}
+ }
+ var st=$('uplSettSaveState');if(st)st.textContent='✓ All changes saved';
+ if(window.toast)toast('✅ Payment methods saved!','#16a34a');
+};
 var oldShow=window.showBuyerSettings;
 if(typeof oldShow==='function')window.showBuyerSettings=function(){var r=oldShow.apply(this,arguments);setTimeout(function(){enhance();loadNotifPrefs();updateActivityStats();refreshHero()},80);return r};
 /* Billing: old duplicate function demanded a non-existent guarantee checkbox. */
@@ -10812,6 +10859,7 @@ window.saveSettings=async function(){
  var em=$('settEmail'),nm=$('settName'),pass=$('settPass');
  if(nm&&!nm.value.trim()){nm.focus();if(window.toast)toast('❌ Please enter your full name.','#dc2626');return}
  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){em.focus();if(window.toast)toast('❌ Please enter a valid account email.','#dc2626');return}
+ var pp=$('settPaypal');if(pp&&pp.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pp.value.trim())){pp.focus();if(window.toast)toast('❌ Please enter a valid PayPal email.','#dc2626');return}
  if(pass&&pass.value&&pass.value.length<8){pass.focus();if(window.toast)toast('❌ New password must be at least 8 characters.','#dc2626');return}
  if(typeof oldSave==='function')oldSave();
  if(pass&&pass.value){
