@@ -1271,7 +1271,7 @@ function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; }
 <input type="file" id="oArticleImage" accept="image/*" multiple style="display:none" onchange="uploadArticleImages(this)">
 </div>
 <div class="upl-img-size-bar" id="uplImageSizeBar" style="display:none"><span class="upl-img-size-lbl">🖼 Image size</span><button type="button" onmousedown="event.preventDefault()" data-size="25" onclick="setArticleImageSize(25)" title="Small image">S</button><button type="button" onmousedown="event.preventDefault()" data-size="50" onclick="setArticleImageSize(50)" title="Medium image">M</button><button type="button" onmousedown="event.preventDefault()" data-size="75" onclick="setArticleImageSize(75)" title="Large image">L</button><button type="button" onmousedown="event.preventDefault()" data-size="100" onclick="setArticleImageSize(100)" title="Full width image">Full</button><span class="upl-img-size-sep" aria-hidden="true"></span><button type="button" onmousedown="event.preventDefault()" onclick="stepArticleImageSize(-10)" title="Make image smaller" aria-label="Make image smaller">−</button><span class="upl-img-size-pct" id="uplImageSizePct">100%</span><button type="button" onmousedown="event.preventDefault()" onclick="stepArticleImageSize(10)" title="Make image bigger" aria-label="Make image bigger">+</button><button type="button" class="upl-img-size-done" onmousedown="event.preventDefault()" onclick="clearArticleImageSelection()">Done</button></div>
-<div class="upl-article-editor" id="oArticleEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste your full article here" data-placeholder="Paste your full article here. Select text and use H1, Bold or Add Link above — or upload an image, then click it to change its size."></div>
+<div class="upl-article-editor" id="oArticleEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste your full article here" data-placeholder="Paste your full article here. Select text and use H1, Bold or Add Link above — or upload an image, click it to change its size, or press × on the image to remove it."></div>
 <textarea id="oArticleContent" style="display:none" aria-hidden="true"></textarea>
 <div class="upl-image-list" id="articleImageList"></div>
 </div>
@@ -2446,7 +2446,8 @@ if(wrap) wrap.classList.remove('upl-invalid-wrap');
 }
 function syncArticleEditor(){
 var ed=document.getElementById('oArticleEditor'), ta=document.getElementById('oArticleContent');
-var text=ed?ed.innerText.replace(/ /g,' ').trim():'';
+var text='';
+if(ed){ var _xBtns=Array.prototype.slice.call(ed.querySelectorAll('.upl-img-remove')); _xBtns.forEach(function(b){ b.style.display='none'; }); text=ed.innerText.replace(/ /g,' ').trim(); _xBtns.forEach(function(b){ b.style.display=''; }); }
 if(ta) ta.value=text;
 var counter=document.getElementById('wordCounter');
 if(counter){ var count=text?text.split(/\s+/).filter(function(w){return w.length>0;}).length:0;
@@ -2455,6 +2456,8 @@ return text;
 }
 function _uplSanitizeArticleHtml(html){
 var doc=new DOMParser().parseFromString(String(html||''),'text/html');
+doc.querySelectorAll('.upl-img-remove').forEach(function(b){ b.remove(); });
+doc.querySelectorAll('.upl-img-wrap').forEach(function(w){ var img=w.querySelector('img'); if(img){ var sz=parseInt(w.getAttribute('data-upl-size')||img.getAttribute('data-upl-size')||'',10); if(sz>=10&&sz<=100) img.setAttribute('data-upl-size',sz); w.replaceWith(img); } else w.remove(); });
 var allowed={P:1,BR:1,STRONG:1,B:1,EM:1,I:1,U:1,H1:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,A:1,IMG:1,BLOCKQUOTE:1,DIV:1,SPAN:1};
 (function walk(node){
 Array.prototype.slice.call(node.childNodes).forEach(function(child){
@@ -2519,7 +2522,49 @@ function _uplImgSize(img){
 var sz=img?parseInt(img.getAttribute('data-upl-size')||'',10):100;
 return (sz>=10&&sz<=100)?sz:100;
 }
+function removeArticleImageElement(img){
+if(!img) return;
+var id=img.getAttribute('data-upl-img');
+var wrap=img.closest?img.closest('.upl-img-wrap'):null;
+var holder=wrap?wrap.parentNode:img.parentNode;
+if(_uplSelectedArticleImg===img) clearArticleImageSelection();
+(wrap||img).remove();
+if(holder&&holder.tagName==='P'&&!holder.querySelector('img')&&!(holder.textContent||'').trim()) holder.remove();
+if(id){ _orderArticleImages=_orderArticleImages.filter(function(im){return im.id!==id;}); _uplRenderImageList(); }
+syncArticleEditor();
+}
+function _uplDecorateArticleImage(img){
+if(!img||!img.parentNode) return null;
+var existing=img.closest?img.closest('.upl-img-wrap'):null;
+if(existing) return existing;
+var pct=_uplImgSize(img);
+img.setAttribute('data-upl-size',pct);
+var wrap=document.createElement('span');
+wrap.className='upl-img-wrap';
+wrap.contentEditable='false';
+wrap.setAttribute('data-upl-size',pct);
+wrap.style.width=pct+'%';
+img.parentNode.insertBefore(wrap,img);
+wrap.appendChild(img);
+img.setAttribute('width','100%');
+img.style.width='100%'; img.style.height='auto'; img.style.maxWidth='100%';
+var btn=document.createElement('button');
+btn.type='button';
+btn.className='upl-img-remove';
+btn.textContent='×';
+btn.title='Remove image';
+btn.setAttribute('aria-label','Remove image');
+btn.addEventListener('mousedown',function(e){ e.preventDefault(); e.stopPropagation(); });
+btn.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); removeArticleImageElement(img); });
+wrap.appendChild(btn);
+return wrap;
+}
+function _uplDecorateArticleImages(root){
+var ed=root||document.getElementById('oArticleEditor');
+if(ed) ed.querySelectorAll('img').forEach(function(img){ _uplDecorateArticleImage(img); });
+}
 function selectArticleImage(img){
+if(img) _uplDecorateArticleImage(img);
 var ed=document.getElementById('oArticleEditor');
 if(ed) ed.querySelectorAll('img.upl-img-selected').forEach(function(i){ i.classList.remove('upl-img-selected'); });
 _uplSelectedArticleImg=img||null;
@@ -2535,8 +2580,10 @@ function setArticleImageSize(pct){
 var img=_uplSelectedArticleImg; if(!img) return;
 pct=Math.max(10,Math.min(100,Math.round(pct)));
 img.setAttribute('data-upl-size',pct);
-img.setAttribute('width',pct+'%');
-img.style.width=pct+'%'; img.style.height='auto'; img.style.maxWidth='100%';
+var wrap=img.closest?img.closest('.upl-img-wrap'):null;
+if(wrap){ wrap.setAttribute('data-upl-size',pct); wrap.style.width=pct+'%'; img.setAttribute('width','100%'); img.style.width='100%'; }
+else { img.setAttribute('width',pct+'%'); img.style.width=pct+'%'; }
+img.style.height='auto'; img.style.maxWidth='100%';
 var id=img.getAttribute('data-upl-img');
 _orderArticleImages.forEach(function(im){ if(im.id===id) im.size=pct; });
 selectArticleImage(img);
@@ -2684,9 +2731,10 @@ return '<span class="upl-image-chip"><img src="'+im.dataUrl+'" alt=""><span>'+es
 }).join('');
 }
 function removeArticleImage(id){
-_orderArticleImages=_orderArticleImages.filter(function(im){return im.id!==id;});
 var ed=document.getElementById('oArticleEditor');
-if(ed){ var img=ed.querySelector('img[data-upl-img="'+id+'"]'); if(img){ if(_uplSelectedArticleImg===img) clearArticleImageSelection(); img.remove(); } }
+var img=ed?ed.querySelector('img[data-upl-img="'+id+'"]'):null;
+if(img){ removeArticleImageElement(img); return; }
+_orderArticleImages=_orderArticleImages.filter(function(im){return im.id!==id;});
 _uplRenderImageList(); syncArticleEditor();
 }
 function uploadArticleImages(input){
@@ -2712,7 +2760,7 @@ _orderArticleImages.push({id:id,name:file.name,dataUrl:dataUrl,size:100});
 ed.focus();
 document.execCommand('insertHTML',false,'<p><img data-upl-img="'+id+'" data-upl-size="100" width="100%" style="width:100%;height:auto;max-width:100%" src="'+dataUrl+'" alt="'+escapeHtml(file.name)+'"></p><p><br></p>');
 _uplRenderImageList(); syncArticleEditor();
-var newImg=ed.querySelector('img[data-upl-img="'+id+'"]'); if(newImg) selectArticleImage(newImg);
+var newImg=ed.querySelector('img[data-upl-img="'+id+'"]'); if(newImg){ _uplDecorateArticleImage(newImg); selectArticleImage(newImg); }
 };
 img.onerror=function(){ _uplShowError('articleError','Could not read “'+file.name+'”. Please try another image.'); };
 img.src=reader.result;
@@ -2787,7 +2835,7 @@ return null;
 return {pairs:complete, article:getArticleData()};
 }
 document.addEventListener('input',function(e){
-if(e.target&&e.target.id==='oArticleEditor') syncArticleEditor();
+if(e.target&&e.target.id==='oArticleEditor'){ _uplDecorateArticleImages(e.target); syncArticleEditor(); }
 if(e.target&&e.target.closest&&e.target.closest('#orderModal')){
 if(e.target.classList.contains('upl-invalid')&&e.target.value.trim()) _uplMarkInvalid(e.target,false);
 _uplClearLinkLimitErrorIfFixed();
@@ -2796,9 +2844,10 @@ if(wrap&&e.target.id==='oArticleFileLink'&&e.target.value.trim()) wrap.classList
 }
 });
 document.addEventListener('paste',function(e){
-if(!e.target||e.target.id!=='oArticleEditor') return;
+var ed=document.getElementById('oArticleEditor');
+if(!ed||!e.target||!(e.target===ed||ed.contains(e.target))) return;
 var html=e.clipboardData?e.clipboardData.getData('text/html'):'';
-if(html){ e.preventDefault(); document.execCommand('insertHTML',false,_uplSanitizeArticleHtml(html)); syncArticleEditor(); }
+if(html){ e.preventDefault(); document.execCommand('insertHTML',false,_uplSanitizeArticleHtml(html)); _uplDecorateArticleImages(ed); syncArticleEditor(); }
 });
 function initPlacementPrices(){
 var site = selectedSite;
@@ -2816,7 +2865,7 @@ var anchorPairs = document.getElementById('anchorPairs');
 if(anchorPairs) anchorPairs.innerHTML = '<div class="upl-anchor-pair">'+_uplPairRow(1,false)+'</div>';
 _uplUpdateAnchorLimitNote();
 _orderArticleImages = [];
-var _ed=document.getElementById('oArticleEditor'); if(_ed) _ed.innerHTML='';
+var _ed=document.getElementById('oArticleEditor'); if(_ed) _ed.innerHTML=''; clearArticleImageSelection();
 var _fl=document.getElementById('oArticleFileLink'); if(_fl) _fl.value='';
 _uplRenderImageList(); syncArticleEditor();
 _uplShowError('anchorError',''); _uplShowError('articleError',''); _uplShowError('orderFormError','');
@@ -9124,12 +9173,17 @@ setTimeout(reveal,1200);
 @media(max-width:640px){.upl-link-pop{padding:17px;border-radius:16px}.upl-link-url-input{font-size:16px;min-height:48px}.upl-link-anchor-box{font-size:15px}}
 #orderModal .upl-article-editor img{max-width:100%;height:auto;border-radius:12px;margin:8px 0;display:block;cursor:pointer}
 #orderModal .upl-article-editor img.upl-img-selected{outline:3px solid #4f7cff;outline-offset:2px}
+#orderModal .upl-article-editor .upl-img-wrap{position:relative;display:block;max-width:100%;margin:8px 0;line-height:0}
+#orderModal .upl-article-editor .upl-img-wrap img{width:100%!important;margin:0}
+#orderModal .upl-article-editor .upl-img-remove{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;min-width:30px;min-height:30px;aspect-ratio:1;border:2px solid rgba(255,255,255,.94);border-radius:50%;background:rgba(220,38,38,.95);color:#fff;font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.3);padding:0;font-family:inherit}
+#orderModal .upl-article-editor .upl-img-remove:hover{background:#b91c1c;transform:scale(1.06)}
+#orderModal .upl-article-editor .upl-img-remove:focus-visible{outline:3px solid #4f7cff;outline-offset:2px}
 #orderModal .upl-image-list{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px}
 #orderModal .upl-image-list:not(:empty){padding:10px;border-top:1px solid #eef2f7}
 #orderModal .upl-image-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fbff;border:1px solid #dbe7fb;border-radius:100px;padding:4px 6px 4px 4px;font-size:11.5px;font-weight:700;color:#33507e;max-width:100%}
 #orderModal .upl-image-chip img{width:34px;height:26px;object-fit:cover;border-radius:100px}
 #orderModal .upl-image-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
-#orderModal .upl-image-chip button{width:24px;height:24px;border:none;border-radius:50%;background:#fee2e2;color:#dc2626;font-weight:900;cursor:pointer;flex-shrink:0}
+#orderModal .upl-image-chip button{width:24px;height:24px;min-width:24px;min-height:24px;aspect-ratio:1;border:none;border-radius:50%;background:#fee2e2;color:#dc2626;font-weight:900;cursor:pointer;flex-shrink:0}
 @media(max-width:640px){
  #orderModal .upl-anchor-pair{grid-template-columns:26px 1fr 34px}
  #orderModal .upl-anchor-pair .upl-link-input{grid-column:2/3}
@@ -9144,6 +9198,7 @@ setTimeout(reveal,1200);
  #orderModal #uplHeadingBtn{height:34px!important;min-height:34px!important;padding:4px 8px!important}
  #orderModal .upl-heading-menu{min-width:165px}
  #orderModal .upl-heading-menu button{min-height:36px!important}
+ #orderModal .upl-article-editor .upl-img-remove{width:36px;height:36px;min-width:36px;min-height:36px;top:7px;right:7px;font-size:21px}
 }
 </style>
 </body>
