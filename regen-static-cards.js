@@ -32,6 +32,7 @@ let cards=(function(){
    +(s.link_type?'<span>🔗 <strong style="color:#1a202c">'+esc(s.link_type)+'</strong></span>':'')
    +(s.language?'<span>🌐 Language: <strong style="color:#1a202c">'+esc(s.language)+'</strong></span>':'')
    +((s.max_links!==''&&s.max_links!==null&&s.max_links!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+esc(String(s.max_links))+'</strong></span>':'')
+   +((s.li_accepted!==false&&mk(s.link_insertion_price))?'<span>🔗 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':'')
    +upd+sample+'</div>';
    var pubName=isTeam?'Uplyncio Team':(s.role||'Owner');
    var pubLine='<div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#fafbff;border-top:1px solid #f1f5f9;flex-wrap:wrap">'
