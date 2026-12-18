@@ -3103,6 +3103,7 @@ renderTxHistory();
 function closeBalancePage(){
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='block';
 saveBuyerState('browse');
+try{if(location.hash==='#balance')history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 document.getElementById('balanceModal').style.display='none';
 document.body.style.overflow='';
 }
@@ -3963,15 +3964,18 @@ function applyFilters_pub(){ /* stub */ }
 function showBuyerSettings(){
 if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
-saveBuyerState('settings');
+var _settTab=(window.__uplRestore&&window.__uplRestore.tab)||null;
+if(!_settTab){try{var _ss=JSON.parse(sessionStorage.getItem('buyer_page_state')||'null');if(_ss&&_ss.page==='settings'&&_ss.data)_settTab=_ss.data.tab;}catch(e){}}
+if(['account','contact','billing','notif','activity'].indexOf(_settTab)<0)_settTab='account';
+saveBuyerState('settings',{tab:_settTab});
 setTimeout(load2FAState, 100);
 setTimeout(loadContactInfo, 150);
 var sp=document.getElementById('settingsPage');
 if(sp){ sp.style.display='block'; document.body.style.overflow='hidden'; }
 document.querySelectorAll('.si').forEach(function(s){s.classList.remove('on');});
 // Activate first tab
-var firstTab = document.getElementById('stab-account');
-if(firstTab) switchSettTab(firstTab, 'account');
+var firstTab = document.getElementById('stab-'+_settTab);
+if(firstTab) switchSettTab(firstTab, _settTab);
 // Load saved settings
 try{
 var saved = localStorage.getItem('uplyncio_settings');
@@ -4015,6 +4019,7 @@ if(evb) evb.style.display=emailVal&&emailVal!=='Not set'?'inline':'none';
 }
 }
 function switchSettTab(el, tab){
+try{saveBuyerState('settings',{tab:tab});history.replaceState(null,'','#settings-'+tab);}catch(e){}
 // Update tab styles
 document.querySelectorAll('#settingsPage .stab').forEach(function(t){
 t.style.color='var(--mu)';
@@ -4747,6 +4752,7 @@ document.body.style.overflow='';
 }
 function closeBuyerSettings(){
 saveBuyerState('browse');
+try{if(location.hash.indexOf('#settings')===0)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 var sp=document.getElementById('settingsPage');
 if(sp) sp.style.display='none';
 document.body.style.overflow='';
@@ -4848,21 +4854,22 @@ var state = JSON.parse(raw);
 if(Date.now() - state.ts > 30*60*1000){ sessionStorage.removeItem('buyer_page_state'); return; }
 var page = state.page;
 if(page === 'balance'){
-setTimeout(function(){ openBalancePage(); }, 300);
+openBalancePage();
 } else if(page === 'addFunds'){
 /* Legacy state from before this fix: clear it, do not reopen Top Up on refresh. */
 sessionStorage.removeItem('buyer_page_state');
 } else if(page === 'settings'){
-setTimeout(function(){ showBuyerSettings(); }, 300);
+showBuyerSettings();
 } else if(page === 'cart'){
-setTimeout(function(){ window.location.href='cart.html#cart'; }, 100);
+window.location.href='cart.html#cart';
 } else if(page === 'orders'){
-setTimeout(function(){ openOrdersPage(); }, 300);
+openOrdersPage();
 } else if(page === 'content'){
-setTimeout(function(){ openContentPurchase(); }, 300);
+openContentPurchase();
 } else if(page === 'campaigns'){
-setTimeout(function(){ openCampaigns(); }, 300);
+openCampaigns();
 }
+var _de=document.documentElement;_de.classList.remove('upl-restore','upl-restore-settings','upl-restore-orders','upl-restore-content','upl-restore-campaigns','upl-restore-balance');_de.removeAttribute('data-upl-sett-tab');
 }catch(e){}
 }
 // ── PAYMENT MODAL ──
@@ -7576,7 +7583,7 @@ function uplOpenFromHash(){
  else if(h==='content') openContentPurchase();
  else if(h==='campaigns') openCampaigns();
  else if(h==='balance'&&typeof openBalancePage==='function') openBalancePage();
- else if(h==='settings'&&typeof showBuyerSettings==='function') showBuyerSettings();
+ else if(h.indexOf('settings')===0&&typeof showBuyerSettings==='function'){var _t=h.split('-')[1];if(_t)window.__uplRestore={view:'settings',tab:_t};showBuyerSettings();}
  else if(h==='add-funds'||h==='addfunds'){ if(typeof openAddFunds==='function') openAddFunds(); setTimeout(function(){uplSetHash('');},0); }
  else if(h==='saved') window.location.href='cart.html#saved';
 }
@@ -7589,7 +7596,7 @@ if(location.hash) uplOpenFromHash();
 /* ==== extracted inline script #20 orig-pos 782839 attrs:id="upl-direct-nav-2026-12-16" ==== */
 
 (function(){
-function reveal(){document.documentElement.classList.remove('upl-direct-view');}
+function reveal(){var de=document.documentElement;de.classList.remove('upl-direct-view','upl-restore','upl-restore-settings','upl-restore-orders','upl-restore-content','upl-restore-campaigns','upl-restore-balance');de.removeAttribute('data-upl-sett-tab');}
 function overlay(label){ /* Bilal 18 Dec: full-screen Loading overlay nahi ana chahiye */ }
 window.uplGoSaved=function(){
  if(typeof requireBuyerLogin==='function'&&!requireBuyerLogin()) return;
