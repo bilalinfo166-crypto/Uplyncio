@@ -53,10 +53,18 @@ function render(){
  /* Billing details card (settings-tabs) live update */
  var bc=$('uplBillingExtra');
  if(bc){
-  var rows=bc.querySelectorAll('.upl-tab-row');
-  /* pehli do rows PayPal/Binance hain */
-  if(rows[0])rows[0].outerHTML=methodRow('PayPal',m.paypal).replace('class="upl-tab-row"','');
-  if(rows[1])rows[1].outerHTML=methodRow('Binance / USDT (TRC20)',m.binance).replace('class="upl-tab-row"','');
+  /* Tagged rows hi update karo; tag na ho to pehli do rows (PayPal/Binance) tag kar ke badlo.
+     Pehle replacement par class nahi thi, is liye agli render Available balance row ko
+     PayPal bana deti thi aur PayPal do dafa dikhta tha. */
+  var tagged=bc.querySelectorAll('[data-upl-pay-row]');
+  var rows=tagged.length?tagged:bc.querySelectorAll('.upl-tab-row');
+  if(rows[0])rows[0].outerHTML=methodRow('PayPal',m.paypal).replace('<div style=','<div class="upl-tab-row" data-upl-pay-row="paypal" style=');
+  if(rows[1])rows[1].outerHTML=methodRow('Binance / USDT (TRC20)',m.binance).replace('<div style=','<div class="upl-tab-row" data-upl-pay-row="binance" style=');
+  /* koi purani duplicate tagged row reh gayi ho to hata do, har method aik hi dafa */
+  ['paypal','binance'].forEach(function(k){
+   var all=bc.querySelectorAll('[data-upl-pay-row="'+k+'"]');
+   for(var i=1;i<all.length;i++)all[i].remove();
+  });
  }
  /* Balance modal (buyer) connected card */
  var bm=$('balanceModal');
