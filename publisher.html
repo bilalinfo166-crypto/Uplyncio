@@ -98,7 +98,7 @@ html,body{overflow-x:clip!important;max-width:100%}
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
 var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords','tat_min','tat_max'];
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords','tat_min','tat_max','updated_at'];
 
 /* upl-fake-domain-block 2026-12-16: example/placeholder domains can never be added */
 function _uplFakeDomainReason(v){
@@ -203,7 +203,7 @@ function _sbSitesReq(path,opts){
    rows=body.sites;
   } else if(body.domain||body.url){ rows=[body]; }
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
-  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o.domain=_uplDomainKey(o.domain||o.url);return o;}).filter(function(o){return o.domain;});
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o.domain=_uplDomainKey(o.domain||o.url);o.updated_at=new Date().toISOString();return o;}).filter(function(o){return o.domain;});
   var _signedEmail=_uplSignedEmail();
   if(rows.some(_uplIsTeamRow)&&_signedEmail!==_UPL_TEAM_EMAIL)
    return Promise.resolve(_sbResp({success:false,error:'Team sites can only be added from info@uplyncio.com.'},false));
@@ -9113,7 +9113,7 @@ async function transfer(row,existing){
   }catch(e){}
   /* 2) Fallback (verified live 2026-12-12): PATCH lowest existing row to new publisher, delete other duplicate rows */
   var target=existing.rows[0];
-  var patch=Object.assign({},row);delete patch.id;
+  var patch=Object.assign({},row);delete patch.id;patch.updated_at=new Date().toISOString();
   var h=headers();h['Prefer']='return=representation';
   var r2=await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(target.id),{method:'PATCH',headers:h,body:JSON.stringify(patch)});
   if(!r2.ok)return false;
