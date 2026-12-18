@@ -30,6 +30,8 @@ function build(){
  var st=document.createElement('style');st.id='uplTabsCss';st.textContent=css;document.head.appendChild(st);
  /* Fix nesting: tab contents were inside Account tab, so switching hid everything. */
  ['contact','billing','notif','activity'].forEach(function(t){var c=$('stab-'+t+'-content');if(c&&c.parentElement!==page)page.appendChild(c)});
+ /* Footer hamesha settings content ke bilkul end par: tab contents move honay se footer beech mein reh jata tha. */
+ var _vf=page.querySelector(':scope > .upl-view-footer');if(_vf)page.appendChild(_vf);
  var u=user(),saved=json('uplyncio_settings',{}),extra=json('uplyncio_settings_extra',{}),os=orders();
  /* CONTACT */
  var contact=$('stab-contact-content');
