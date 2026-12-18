@@ -4536,7 +4536,7 @@ toast('Connection cancelled.','#64748b');
 function onOAuthSuccess(provider){
 if(provider==='google'){
 var gBtn = document.getElementById('googleBtn');
-if(gBtn) gBtn.outerHTML = '<div id="googleBtn" onclick="unlinkGoogle()" style="display:flex;align-items:center;gap:8px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;color:#15803d;cursor:pointer">Connected ✓</div>';
+if(gBtn) gBtn.outerHTML = '<div id="googleBtn" onclick="unlinkGoogle()" style="white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;color:#15803d;cursor:pointer">Connected ✓</div>';
 } else {
 var fBtn = document.getElementById('fbBtn');
 if(fBtn){ fBtn.textContent='Connected ✓'; fBtn.style.background='#e7f3ff'; fBtn.style.color='#1877F2'; fBtn.style.border='1px solid #bfdbfe'; fBtn.disabled=false; fBtn.style.opacity='1'; fBtn.onclick=function(){unlinkFacebook();}; }
@@ -4546,7 +4546,7 @@ toast('✅ '+(provider==='google'?'Google':'Facebook')+' account connected!','#1
 function unlinkGoogle(){
 if(!confirm('Unlink Google account?')) return;
 var gBtn = document.getElementById('googleBtn');
-if(gBtn) gBtn.outerHTML = '<button id="googleBtn" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Link Account</button>';
+if(gBtn) gBtn.outerHTML = '<button id="googleBtn" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex:0 0 auto;">Link Account</button>';
 toast('Google account unlinked.','#64748b');
 }
 function unlinkFacebook(){
@@ -8047,22 +8047,22 @@ function render(){
  if(card&&!sub){
   sub=document.createElement('div');sub.id='uplGoogleStatusText';
   var left=card.querySelector('div');
-  if(left){left.style.flexWrap='wrap';var wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:2px';
+  if(left){left.style.flexWrap='nowrap';left.style.minWidth='0';left.style.flex='1 1 auto';var wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:2px';
    var label=left.querySelector('span:last-child');if(label)wrap.appendChild(label);wrap.appendChild(sub);left.appendChild(wrap);}
  }
  if(!state.checked&&!state.connected){
   if(card){card.style.background='#f8faff';card.style.border='1px solid var(--br)';card.style.boxShadow='none'}
-  btn.outerHTML='<button id="googleBtn" type="button" disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;font-family:inherit">Checking…</button>';
+  btn.outerHTML='<button id="googleBtn" type="button" disabled style="white-space:nowrap;flex:0 0 auto;background:#e2e8f0;color:#64748b;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;font-family:inherit">Checking…</button>';
   sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#64748b;font-weight:700;font-size:12px">Checking Google connection…</span>';
   return;
  }
  if(state.connected){
-  if(card){card.style.background='linear-gradient(90deg,#f0fdf4,#dcfce7)';card.style.border='1.5px solid #22c55e';card.style.boxShadow='0 8px 22px rgba(34,197,94,.16)';card.style.borderRadius='14px'}
-  btn.outerHTML='<button id="googleBtn" type="button" onclick="unlinkGoogle()" title="Google account connected" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(22,163,74,.28)">✓ Connected</button>';
-  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#15803d;font-weight:900;font-size:12.5px">● Google connected</span>'+(state.email?'<span style="color:#166534;font-size:12px"> · '+esc(state.email)+'</span>':'');
+  if(card){card.style.gap='10px';card.style.padding='14px';var _l=card.querySelector('div');if(_l){_l.style.minWidth='0';_l.style.flex='1 1 auto'}card.style.background='linear-gradient(90deg,#f0fdf4,#dcfce7)';card.style.border='1.5px solid #22c55e';card.style.boxShadow='0 8px 22px rgba(34,197,94,.16)';card.style.borderRadius='14px'}
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="unlinkGoogle()" title="Google account connected" style="white-space:nowrap;flex:0 0 auto;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(22,163,74,.28)">✓ Connected</button>';
+  sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#15803d;font-weight:900;font-size:12.5px">● Google connected</span>'+(state.email?'<span style="color:#166534;font-size:12px;overflow-wrap:anywhere"> · '+esc(state.email)+'</span>':'');
  }else{
   if(card){card.style.background='#f8faff';card.style.border='1px solid var(--br)';card.style.boxShadow='none'}
-  btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
+  btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="white-space:nowrap;flex:0 0 auto;background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
   sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800;font-size:12.5px">● Not connected</span><span style="color:#64748b;font-size:12px"> · Connect for one-tap Google sign-in</span>';
  }
  /* No Google badge in the settings hero; status stays in Link Accounts only. */
