@@ -65,12 +65,13 @@ if(document.getElementById('navCartCount')||document.getElementById('cnt-all')){
   buyerBadges();
   setInterval(buyerBadges,15000);
   window.addEventListener('storage',buyerBadges);
-  /* PageSpeed audit window (pehle 12s) mein DB call nahi; us ke baad
-     har 15s halki fingerprint query — approve hui site zyada se zyada
-     ~15s mein buyer par, bina page reload. Tab par wapas aate hi foran. */
-  setTimeout(function(){buyerPoll();setInterval(buyerPoll,15000)},12000);
+  /* Bilal 18 Dec: price/LI/category/status change foran buyer par —
+     har 5s halki fingerprint query (1 row), tab focus par foran.
+     Change mile to poori list fresh database se, bina page reload. */
+  setTimeout(function(){buyerPoll();setInterval(buyerPoll,5000)},1500);
   document.addEventListener('visibilitychange',function(){if(visible())buyerPoll()});
   window.addEventListener('focus',buyerPoll);
+  window.__uplBuyerPollNow=buyerPoll;
 }
 
 /* ---------- Publisher dashboard ---------- */
