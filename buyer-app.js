@@ -747,6 +747,23 @@ function _sitesCacheSet(rows){
   req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v5-20261218li');}catch(e){}};
  }catch(e){}
 }
+function _mergeFreshPage(rows){
+/* Database ka har page aate hi maujooda cards ki price/LI/category foran
+   fresh kar do — poora 2,300+ load khatam honay tak purani price nahi. */
+var byKey={};
+_allSites.forEach(function(e){byKey[String(e.url||'').toLowerCase()+'|'+String(e.publisherUid||e._uid||'')]=e;});
+var changed=false;
+rows.forEach(function(r){
+ var d=String(r.url||'').toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'');
+ var e=byKey[d+'|'+String(r.publisher_id||'')];
+ if(!e)return;
+ var ne=_siteEntry(r,r.publisher_id); if(!ne)return;
+ if(e.gP!==ne.gP||e.wP!==ne.wP||e.liP!==ne.liP||e.liOk!==ne.liOk||String(e.cats)!==String(ne.cats)){
+  e.gP=ne.gP;e.wP=ne.wP;e.liP=ne.liP;e.liOk=ne.liOk;e.cats=ne.cats;e.tat=ne.tat;e.tatLabel=ne.tatLabel;e.updatedAt=ne.updatedAt;changed=true;
+ }
+});
+if(changed&&typeof window.__uplPatchFreshPrices==='function'){try{window.__uplPatchFreshPrices(rows);}catch(e){}}
+}
 function fetchSitesFromSupabase(immediate){
 /* Bilal asool (18 Dec): approve = foran buyer. Pehla load snapshot se
    paint hota hai (PageSpeed ke liye DB 12s baad), lekin us ke baad har
@@ -842,6 +859,7 @@ function _sbLoadPages(){
    if(rows){results[i]=rows;_loaded+=rows.length;_loading();
     if(rows.length<PAGE)stopped=true;
     if(!_rendered&&rows.length){_rendered=true;try{_processSBSites(rows);}catch(e){}}
+    else if(rows.length&&_allSites.length){try{_mergeFreshPage(rows);}catch(e){}}
    }
    return worker();
   });
@@ -860,10 +878,28 @@ function _sbLoadPages(){
 // Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
 // Perf (18 Dec mobile): snapshot pehle, database refresh 12s baad — PageSpeed
 // audit window/critical path mein Supabase calls bilkul nahi aati.
-setTimeout(_sbRefresh,immediate?0:12000); if(!window.__uplLoadTimer)window.__uplLoadTimer=setTimeout(function(){window.__uplLoadTimedOut=true;if(_allSites.length===0&&typeof applyFilters==='function')try{applyFilters()}catch(e){}},25000);
+setTimeout(_sbRefresh,immediate?0:800); if(!window.__uplLoadTimer)window.__uplLoadTimer=setTimeout(function(){window.__uplLoadTimedOut=true;if(_allSites.length===0&&typeof applyFilters==='function')try{applyFilters()}catch(e){}},25000);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
+/* Bilal 18 Dec: page khulte hi fresh DB prices (head script) snapshot/cache
+   ki purani price par hamesha jeet-ti hain — purani price flash nahi hogi. */
+try{
+ var _fr=window.__uplFreshRows;
+ if(_fr&&_fr.length&&sbSites.length){
+  var _fm={};
+  _fr.forEach(function(r){var d=String(r.url||'').toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'');(_fm[d]=_fm[d]||[]).push(r);});
+  sbSites=sbSites.map(function(x){
+   var d=String(x.url||'').toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'');
+   var cands=_fm[d]; if(!cands||!cands.length)return x;
+   var m=cands.filter(function(r){return String(r.publisher_id||'')===String(x.publisher_id||'');})[0]||(cands.length===1?cands[0]:null);
+   if(!m)return x;
+   var y=Object.assign({},x);
+   ['price','write_publish_price','link_insertion_price','li_accepted','category','tat','tat_min','tat_max','status','updated_at'].forEach(function(k){if(m[k]!==undefined)y[k]=m[k];});
+   return y;
+  });
+ }
+}catch(e){}
 var allEntries = [];
 sbSites.forEach(function(s){
 var entry = _siteEntry(s, s.publisher_id);
