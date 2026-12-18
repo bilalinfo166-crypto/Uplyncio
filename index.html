@@ -3856,3 +3856,36 @@ txt.innerHTML = '<span style="color:' + (colors[score-1]||'#94a3b8') + ';font-we
 }
 }
 </script>
+
+<script id="upl-google-terms-fix-2026-12-18">
+(function(){
+  // Google buttons hamesha clickable
+  document.querySelectorAll('#publisherModal button, #buyerModal button').forEach(function(b){
+    if((b.getAttribute('onclick')||'').indexOf('googleLogin')>-1){
+      b.type='button'; b.style.pointerEvents='auto'; b.style.position='relative'; b.style.zIndex='5'; b.style.minHeight='50px'; b.style.touchAction='manipulation';
+    }
+  });
+  var orig=window.uplTermsOk;
+  window.uplTermsOk=function(id,errId){
+    var c=document.getElementById(id);
+    if(c&&c.checked){ c.style.outline=''; return true; }
+    var e=document.getElementById(errId);
+    if(e){e.textContent='Please tick the Terms & Conditions box above, then tap Continue with Google again.';e.style.color='#ef4444';e.style.display='block';e.style.fontWeight='700';}
+    if(c){
+      c.style.outline='3px solid #ef4444'; c.style.outlineOffset='2px'; c.style.borderRadius='4px';
+      var lbl=c.closest('label'); if(lbl){lbl.style.background='#fef2f2';lbl.style.borderRadius='8px';lbl.style.padding='8px';}
+      c.scrollIntoView({block:'center',behavior:'smooth'});
+      setTimeout(function(){try{c.focus({preventScroll:true});}catch(_){c.focus();}},350);
+      c.addEventListener('change',function h(){ if(c.checked){c.style.outline=''; if(lbl)lbl.style.background=''; if(e)e.textContent=''; c.removeEventListener('change',h);} });
+    }
+    return false;
+  };
+  // Chatbot popup ke upar na aye
+  function syncChat(){
+    var open=['publisherModal','buyerModal','loginModal','signupModal'].some(function(id){var m=document.getElementById(id);return m&&m.style.display&&m.style.display!=='none';});
+    ['ace-launcher','ace-box','ace-help-pill'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.visibility=open?'hidden':'';});
+  }
+  new MutationObserver(syncChat).observe(document.body,{attributes:true,subtree:true,attributeFilter:['style']});
+  setInterval(syncChat,800); syncChat();
+})();
+</script>
