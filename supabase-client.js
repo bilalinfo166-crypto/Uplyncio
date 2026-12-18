@@ -171,7 +171,7 @@ const UplyncioAuth = {
     var d=res.data||{};
     if(!res.ok || !d.access_token){
       var msg=_sbErr(d,'Invalid code. Please try again.');
-      if(/expired|invalid|otp|token/i.test(msg)) msg='Invalid or expired code. Please check the 6-digit code in your email, or resend a new code.';
+      if(/expired|invalid|otp|token/i.test(msg)) msg='Invalid or expired code. Please check the code in your email, or resend a new code.';
       return {success:false,error:msg};
     }
     return {success:true,access_token:d.access_token,refresh_token:d.refresh_token||'',
