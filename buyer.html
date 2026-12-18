@@ -117,6 +117,15 @@ html,body{overflow-x:clip!important;max-width:100%}
 #settingsPage .stab{flex:0 0 auto}
 #settingsPage *{animation:none!important;transition:none!important}
 #settingsPage .upl-view-footer{margin-top:16px}
+/* Bilal 18Dec: notification channels mobile stack — text vertical na toote, input poori width neeche */
+#settingsPage{overflow-wrap:break-word}
+#settingsPage [id^="stab-"] div{word-break:normal}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp),#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail){flex-wrap:wrap!important}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp)>div,#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail)>div{flex:1 1 calc(100% - 44px)!important;min-width:0}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp)>input,#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail)>input{flex:1 1 100%!important;width:100%!important;margin-top:2px}
+#settingsPage #stab-notif-content div:has(>span+input#notifWhatsapp){flex-wrap:nowrap!important}
+#settingsPage #stab-notif-content div:has(>span+input#notifWhatsapp)>input{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+#settingsPage .upl-tab-row>div,#settingsPage [style*="justify-content:space-between"]>div:first-child{min-width:0}
 }
 </style></head>
 <body>
