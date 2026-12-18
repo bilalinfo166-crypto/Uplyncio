@@ -3210,7 +3210,7 @@ if(_roleNow&&_roleNow.value==='Owner'&&_meNow.email!=='info@uplyncio.com'&&!_alr
     window._uplOwnershipSubmitted=!!submitted;
     if(!submitted){
       var c=document.getElementById('role-contrib');if(c){c.checked=true;if(typeof updateRoleDisplay==='function')updateRoleDisplay();}
-      toast('ℹ️ Ownership not verified — site will be added as Contributor. You can verify ownership later from your dashboard.','#d97706');
+      toast('❌ Ownership not verified — add this site as a Contributor at a compete price (lower than the existing listing).','#ef4444');
     }
     window.submit();
   });
@@ -3257,7 +3257,7 @@ var maxLinks = maxLinksEl?maxLinksEl.value:'No limit';
 // Get Owner/Contributor role
 var roleInp = document.querySelector('input[name="siteRole"]:checked');
 var siteRole = roleInp ? roleInp.value : 'Contributor';
-if(siteRole==='Owner'&&window._uplOwnershipSubmitted&&window._uplOwnershipResolved===cleanUrl)siteRole='Owner (pending verification)';
+if(siteRole==='Owner'&&window._uplOwnershipSubmitted&&window._uplOwnershipResolved===cleanUrl)siteRole='Owner'; /* submitted = system auto-verified proof */
 // Uplyncio Team account override
 var _currentUser = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 if(_currentUser.email === 'info@uplyncio.com'){ siteRole = 'Uplyncio Team'; }
@@ -9270,6 +9270,12 @@ window._sbSitesReq=async function(path,opts){
     }
     var low=lowestOther(existing,s.domain,s.publisher_id||myUid);
     if(!low){_cache[k]=Date.now();keep.push(s);continue;}
+    if(String(s.role||'')==='Owner'&&window._uplOwnershipVerified===s.domain){
+      /* Verified owner: apni marzi ki price, compete limit nahi.
+         Admin/info row phir bhi first rahegi, transfer nahi hogi. */
+      if(!iAmAdmin())s.status='Pending Review';
+      keep.push(s);continue;
+    }
     if(s._competeBulk||String(s.status||'').toLowerCase().indexOf('pending')>-1){
       /* Bulk flow (Bilal 18 Dec): already platform par hai to compete
          section (Pending Review) mein jayegi — review/Ahrefs check se
@@ -9349,14 +9355,21 @@ window.submit=async function(){
       var rows=await fetchExisting([domain]);
       var low=lowestOther(rows,domain,uid());
       if(low&&price>=low.price){
-        var w=modal('<h3 style="margin:0 0 10px;font-size:19px">⚠️ This site is already added</h3>'
-        +'<p style="font-size:14px;color:#475569;line-height:1.6"><strong>'+esc(domain)+'</strong> has already been added by another publisher at <strong>'+money(low.price)+'</strong>. One domain can be listed by only one publisher.</p>'
+        var w=modal('<h3 style="margin:0 0 10px;font-size:19px;color:#b91c1c">❌ This site is already added</h3>'
+        +'<p style="font-size:14px;color:#475569;line-height:1.6"><strong>'+esc(domain)+'</strong> is already listed on Uplyncio at <strong>'+money(low.price)+'</strong>. <strong>You cannot add this site at a higher price</strong> ('+money(price)+') because it is already listed at '+money(low.price)+'. Please add it at a <strong>lower compete price</strong> than '+money(low.price)+'.</p>'
+        +'<p style="font-size:14px;color:#475569;line-height:1.6">Are you the real owner of this site? Verify ownership (DNS, meta tag, file or domain email) — our system checks the proof itself. A verified owner is approved and can set their own price. If ownership is not verified, add the site as a Contributor at a compete price.</p>'
         +(low.rows.some(isAdminRow)
           ?'<p style="font-size:14px;color:#475569;line-height:1.6">This is an official Uplyncio listing. To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). Your listing will go to the <strong>Compete section</strong> for review; the official listing stays first.</p>'
           :'<p style="font-size:14px;color:#475569;line-height:1.6">To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). If your price is lower, the site will be added under your account; otherwise it cannot be added.</p>')
         +'<label style="font-size:13px;font-weight:700">Your competing price ($)</label>'
         +'<input id="uplDupPrice" type="number" min="1" step="1" value="'+Math.max(1,Math.floor(low.price-1))+'" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 14px;font-size:15px;box-sizing:border-box">'
-        +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplDupCompete" style="background:#0f766e;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">Compete &amp; Add Site</button>'+closeBtn()+'</div>');
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplDupCompete" style="background:#0f766e;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">Compete &amp; Add Site</button><button id="uplDupOwner" style="background:#b45309;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">👑 I am the owner — verify ownership</button>'+closeBtn()+'</div>');
+        w.querySelector('#uplDupOwner').onclick=function(){
+          w.remove();
+          var ro=document.getElementById('role-owner');if(ro){ro.checked=true;if(typeof updateRoleDisplay==='function')updateRoleDisplay();}
+          window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
+          window.submit(); /* ownership proof flow khulega, system khud check karega */
+        };
         w.querySelector('#uplDupCompete').onclick=function(){
           var v=parseFloat(document.getElementById('uplDupPrice').value)||0;
           if(!(v>0&&v<low.price)){alert('Your price must be lower than '+money(low.price)+' to compete.');return;}
@@ -9457,7 +9470,7 @@ window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther,isO
 })();
 </script>
 <script src="/emails/notifications.js?v=20261216-bulk"></script>
-<script src="/ownership-claim.js?v=20261215-no-url-claim"></script>
+<script src="/ownership-claim.js?v=20261218-auto-verify"></script>
 
 <script>
 /* upl-compete-tab 2026-12-13: Compete tab = meri woh sites jin ke domain par
