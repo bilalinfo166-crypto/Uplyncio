@@ -24,7 +24,7 @@ var css='.upl-tab-card{background:#fff;border:1px solid #dbe7f2;border-radius:16
 +'.upl-tab-empty{color:#64748b;font-size:13.5px;padding:10px 0;line-height:1.6}'
 +'@media(max-width:640px){.upl-tab-grid{grid-template-columns:1fr}.upl-tab-card{padding:16px}}';
 function card(id,title,sub,body){return '<div class="upl-tab-card" id="'+id+'"><div class="upl-tab-h">'+title+'</div>'+(sub?'<div class="upl-tab-sub">'+sub+'</div>':'')+body+'</div>'}
-function row(a,b,pill){return '<div class="upl-tab-row"><div>'+a+'</div>'+(pill?'<span class="upl-tab-pill">'+esc(pill)+'</span>':'<b>'+esc(b)+'</b>')+'</div>'}
+function row(a,b,pill){return '<div class="upl-tab-row"><div>'+a+'</div>'+(pill?(/Connected/.test(pill)?'<span class="upl-tab-pill" style="background:#dcfce7;color:#15803d">'+esc(pill)+'</span>':'<span class="upl-tab-pill">'+esc(pill)+'</span>'):'<b>'+esc(b)+'</b>')+'</div>'}
 function build(){
  var page=$('settingsPage');if(!page||$('uplTabsCss'))return;
  var st=document.createElement('style');st.id='uplTabsCss';st.textContent=css;document.head.appendChild(st);
@@ -58,8 +58,8 @@ function build(){
   var pp=saved.settPaypal||saved.paypal_email||'',bn=saved.settBinance||saved.binance_id||saved.settUsdt||'';
   var inv=os.slice().reverse().slice(0,8);
   var bhtml=card('uplBillingExtra','💳 Payment Methods & Invoices','Your saved payout/refund methods and recent order invoices. Full history is in Balance.',
-   row('<b>PayPal</b><div style="color:#64748b;font-size:12px">'+esc(pp||'Not added yet — add it in Account settings')+'</div>','',pp?'Saved':'')
-   +row('<b>Binance / USDT (TRC20)</b><div style="color:#64748b;font-size:12px;word-break:break-all">'+esc(bn||'Not added yet — add it in Account settings')+'</div>','',bn?'Saved':'')
+   row('<b>PayPal</b><div style="color:#64748b;font-size:12px">'+esc(pp||'Not added yet — add it in Account settings')+'</div>','',pp?'● Connected':'')
+   +row('<b>Binance / USDT (TRC20)</b><div style="color:#64748b;font-size:12px;word-break:break-all">'+esc(bn||'Not added yet — add it in Account settings')+'</div>','',bn?'● Connected':'')
    +row('<b>Available balance</b>',money(parseFloat(localStorage.getItem('uplyncio_balance')||'0')))
    +'<div class="upl-tab-h" style="margin-top:18px">🧾 Recent Invoices</div>'
    +(inv.length?inv.map(function(o){return row('<b>'+esc(o.invoice_id||o.order_id||o.id||o.tracking_id||'Order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.site||o.siteUrl||o.domain||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No invoices yet. When you place or complete an order, its invoice will appear here and in your email.</div>'));
