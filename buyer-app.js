@@ -1423,7 +1423,7 @@ var stats='<div class="card-stats">'
 +(s.keywords>0?'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+fmtExact(s.keywords)+'</strong></span>':'')
 +(s.linkType?'<span>🔗 <strong style="color:#1a202c">'+escapeHtml(s.linkType)+'</strong></span>':'')
 +(s.lang?'<span>🌐 Language: <strong style="color:#1a202c">'+escapeHtml(s.lang)+'</strong></span>':'')
-+(currentTab==='link'?'<span>🔢 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+escapeHtml(String(s.maxL))+'</strong></span>':'')+(s.liOk&&s.liP>0?'<span>🔗 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':''))
++(currentTab==='link'?'<span>🔢 Links Allowed: <strong style="color:#1a202c">1</strong></span>':((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+escapeHtml(String(s.maxL))+'</strong></span>':'')+(s.liOk&&s.liP>0?'<span>🔗 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':''))
 +(function(){ if(!s.updatedAt) return ''; var d=new Date(s.updatedAt); if(isNaN(d)) return ''; var days=Math.floor((Date.now()-d.getTime())/86400000); if(days>60) return ''; var lbl=days<=0?'Today':days===1?'Yesterday':days+' days ago'; return '<span>🕒 Updated: <strong style="color:#1a202c">'+d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' ('+lbl+')</strong></span>'; })()
 +(s.sampleUrl?'<span>📄 <a href="'+escapeHtml(s.sampleUrl.indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#4f7cff;font-weight:700;text-decoration:none">Sample Post ↗</a></span>':'')
 +'</div>'
@@ -1514,7 +1514,7 @@ var expandHtml2='<div class="card-expand" id="'+expandId2+'" onclick="event.stop
 +'<div class="eg-col"><div class="eg-title">📋 LI Requirements</div>'+liReqList+'</div>'
 +'<div class="eg-col"><div class="eg-title">🔗 Link Details</div>'
 +(s.linkType?'<div class="eg-item"><div class="eg-dot green"></div>Type: <strong>'+escapeHtml(s.linkType)+'</strong></div>':'')
-+'<div class="eg-item"><div class="eg-dot green"></div>LI Links Allowed: <strong>1</strong> (2 links = price +50%)</div>'
++'<div class="eg-item"><div class="eg-dot green"></div>Links Allowed: <strong>1</strong> (2 links = price +50%)</div>'
 +(s.lang?'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+escapeHtml(s.lang)+'</strong></div>':'')
 +'<div class="eg-item"><div class="eg-dot amber"></div>TAT: <strong>'+tatText(s)+'</strong></div>'
 +'</div>'
@@ -1727,7 +1727,7 @@ document.getElementById('mTags').innerHTML=
 '<div class="m-tag" style="display:inline-flex;align-items:center">'+uplFlagHtml(selectedSite.country||'Global',26)+'</div>'+
 '<div class="m-tag">🔗 <strong>'+escapeHtml(String(selectedSite.linkType||'Dofollow'))+'</strong></div>'+
 '<div class="m-tag">📁 <strong>'+escapeHtml((selectedSite.cats||[]).join(', '))+'</strong></div>'+
-(type==='li'?'<div class="m-tag">🔢 LI Links Allowed <strong>1</strong></div>':((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':''))+
+(type==='li'?'<div class="m-tag">🔢 Links Allowed <strong>1</strong></div>':((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':''))+
 (selectedSite.req?'<div class="m-tag m-tag-req">📌 '+escapeHtml(String(selectedSite.req))+'</div>':'');
 // ── PUBLISHER TRUST STRIP (only real policy facts; no invented performance) ──
 var _perf = getPubPerformance(selectedSite.url, _isOfficialSite(selectedSite));
