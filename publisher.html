@@ -4331,7 +4331,7 @@ newSites.push(s);
 // Brand new site — run approval checks
 var daNum = parseFloat(s.da)||0;
 var rejectReason = '';
-if(daNum === 0) rejectReason = 'DA is 0';
+/* DA missing/0 = review mein Ahrefs check hoga, bulk se auto-reject/approve nahi (Bilal 18 Dec) */
 else if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(cleanUrl)) rejectReason = 'Prohibited domain';
 if(rejectReason){ s.status='rejected'; s.rejectReason=rejectReason; rejected++; }
@@ -9270,6 +9270,12 @@ window._sbSitesReq=async function(path,opts){
     }
     var low=lowestOther(existing,s.domain,s.publisher_id||myUid);
     if(!low){_cache[k]=Date.now();keep.push(s);continue;}
+    if(s._competeBulk||String(s.status||'').toLowerCase().indexOf('pending')>-1){
+      /* Bulk flow (Bilal 18 Dec): already platform par hai to compete
+         section (Pending Review) mein jayegi — review/Ahrefs check se
+         pehle transfer/auto-approve bilkul nahi. */
+      s.status='Pending Review';keep.push(s);continue;
+    }
     if(!iAmAdmin()&&low.rows.some(isAdminRow)){
       /* Admin site pehle se hai: publisher ki site compete section mein
          jayegi (Pending Review), admin row waisi hi rahegi, buyer par
@@ -9374,70 +9380,58 @@ window.importSites=async function(){
   var list=(window.parsedSites||[]).slice();
   if(!list.length)return _origImport();
   var myUid=uid();
-  /* Same site twice in one file, or already in this account = exact duplicate error */
+  /* Bilal bulk flow 18 Dec 2026: 30 upload, har site 2-3 bar ho to
+     duplicate auto remove, unique review mein, already platform wali
+     compete section mein, sample reject. Approve sirf admin review mein
+     Ahrefs check ke baad — bulk se auto-approve kabhi nahi. */
   var byDomain={},fileDups=0,fileDupDomains=[];
   list.forEach(function(s){var d=norm(s.url);s._domain=d;
     if(byDomain[d]){fileDups++;fileDupDomains.push(d);}
     else byDomain[d]=s;});
   var uniq=Object.values(byDomain);
   var existing=await fetchExisting(uniq.map(function(s){return s._domain;}));
-  var blocked=[],won=[],keep=[],ownDupDomains=[];
+  var compete=[],review=[],ownDupDomains=[];
   uniq.forEach(function(s){
     var ownDb=existing.some(function(r){return norm(r.domain)===s._domain&&isOwnRow(r,myUid);});
     var ownLocal=typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(s._domain);
     if(ownDb||ownLocal){ownDupDomains.push(s._domain);return;}
     var price=parseFloat(s.p1||s.price)||0;
     var low=lowestOther(existing,s._domain,myUid);
-    if(low&&price>=low.price){blocked.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price});}
-    else{if(low)won.push(s);keep.push(s);}
+    if(low){s._competeBulk=true;s._competeExistingPrice=low.price;s.status='pending';
+      compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow)});}
+    else{s.status='pending';review.push(s);}
   });
   var parseDupDomains=(window._uplBulkParseDuplicates||[]).slice();
   var parseSampleDomains=(window._uplBulkParseSamples||[]).slice();
   window._uplBulkParseDuplicates=[];window._uplBulkParseSamples=[];
-  var ownExisting=ownDupDomains.length+parseDupDomains.length;
-  var newCount=keep.length;
-  var approved=keep.filter(function(s){return (parseFloat(s.da)||0)>=5&&!/casino|gambl|porn|xxx|adult/i.test(s._domain);}).length;
-  keep.forEach(function(s){if(!s.role)s.role='Contributor';});
+  var dupRemoved=fileDups+ownDupDomains.length+parseDupDomains.length;
+  var total=list.length+parseDupDomains.length+parseSampleDomains.length;
+  var keep=review.concat(compete.map(function(c){return c.site;}));
+  keep.forEach(function(s){if(!s.role)s.role='Contributor';s.status='pending';});
   window.parsedSites=keep;
   _origImport();
-  queueEmailSummary('bulk',{added:keep.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0};}),notAdded:blocked.map(function(b){return {domain:b.domain,reason:'Already added by another publisher',existingPrice:b.existingPrice,yourPrice:b.yourPrice};}).concat(ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'This site is already added in your account.'};}).concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample domain — please add your real website domain.'};})))});
-  var already=blocked.length+ownExisting+fileDups+parseSampleDomains.length;
-  var rowsHtml=blocked.map(function(b,i){
-    return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding:10px 0">'
-    +'<div style="flex:1;min-width:170px"><div style="font-weight:700;font-size:13px">'+esc(b.domain)+'</div>'
-    +'<div style="font-size:12px;color:#64748b">Already added at <strong>'+money(b.existingPrice)+'</strong> · your price '+money(b.yourPrice)+'</div></div>'
-    +'<input id="uplDupBulk'+i+'" type="number" min="1" step="1" value="'+Math.max(1,Math.floor(b.existingPrice-1))+'" style="width:90px;padding:8px;border:1px solid #cbd5e1;border-radius:8px">'
-    +'<button data-compete="'+i+'" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit">Compete</button></div>';
-  }).join('');
-  var w=modal('<h3 style="margin:0 0 12px;font-size:19px">📊 Upload summary</h3>'
+  queueEmailSummary('bulk',{added:review.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:'Sent to review'};})
+    .concat(compete.map(function(c){return {domain:c.domain,price:c.yourPrice,note:'Compete section'};})),
+    notAdded:ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'Duplicate removed — this site is already added in your account.'};})
+    .concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample domain rejected — please add your real website domain.'};}))});
+  function listBox(title,items,color,bg,border){
+    if(!items.length)return '';
+    return '<div style="background:'+bg+';border:1px solid '+border+';border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px;color:'+color+'"><strong>'+title+'</strong>'
+      +'<div style="margin-top:6px;font-size:13px;line-height:1.6">'+items.map(function(d){return esc(d);}).join(', ')+'</div></div>';
+  }
+  var w=modal('<h3 style="margin:0 0 12px;font-size:19px">📊 Bulk upload summary</h3>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin-bottom:14px">'
-  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+newCount+'</strong> new sites</div>'
-  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approved+'</strong> approved / added</div>'
-  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+already+'</strong> already added</div>'
-  +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+won.length+'</strong> won by competing (lower price)</div></div>'
-  +((ownDupDomains.length||fileDupDomains.length||parseDupDomains.length)?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#991b1b"><strong>❌ Duplicates — not added again (This site is already added in your account.)</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
-  +(parseSampleDomains.length?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#92400e"><strong>❌ Sample domains — not added. Please add your real website domain.</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+parseSampleDomains.map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
-  +(blocked.length?'<button id="uplDupCheck" style="background:#fff;border:1.5px solid #0f766e;color:#0f766e;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Click to check already-added sites ('+blocked.length+')</button>'
-  +'<div id="uplDupList" style="display:none"><p style="font-size:13px;color:#475569">These sites are already added by another publisher. Offer a lower price to compete — official Uplyncio listings stay first and your listing goes to the Compete section for review; other listings move to your account at a lower price.</p>'+rowsHtml+'</div>':'')
+  +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+total+'</strong> total uploaded</div>'
+  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+review.length+'</strong> unique sent to review</div>'
+  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+dupRemoved+'</strong> duplicates removed</div>'
+  +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+parseSampleDomains.length+'</strong> sample rejected</div>'
+  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px;grid-column:1/-1"><strong>'+compete.length+'</strong> already on platform — sent to Compete section</div></div>'
+  +'<p style="font-size:13px;color:#475569;line-height:1.6">Unique sites are in <strong>Pending Review</strong>. Our team checks each site on Ahrefs (DR, traffic, keywords) against the listing rules, then approves or rejects it. Approved sites go Live on the buyer page automatically.</p>'
+  +listBox('⏳ Sent to review ('+review.length+')',review.map(function(s){return s._domain;}),'#166534','#f0fdf4','#bbf7d0')
+  +listBox('⚔️ Compete section — already on platform ('+compete.length+')',compete.map(function(c){return c.domain+' (existing '+money(c.existingPrice)+' · yours '+money(c.yourPrice)+')';}),'#9a3412','#fff7ed','#fed7aa')
+  +listBox('❌ Duplicates removed ('+dupRemoved+')',ownDupDomains.concat(fileDupDomains).concat(parseDupDomains),'#991b1b','#fef2f2','#fecaca')
+  +listBox('❌ Sample domains rejected — add your real website ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
   +'<div style="margin-top:14px">'+closeBtn()+'</div>');
-  var chk=w.querySelector('#uplDupCheck');
-  if(chk)chk.onclick=function(){var el=document.getElementById('uplDupList');el.style.display=el.style.display==='none'?'block':'none';};
-  w.querySelectorAll('[data-compete]').forEach(function(btn){
-    btn.onclick=async function(){
-      var b=blocked[parseInt(btn.getAttribute('data-compete'))];
-      var v=parseFloat(document.getElementById('uplDupBulk'+btn.getAttribute('data-compete')).value)||0;
-      if(!(v>0&&v<b.existingPrice)){alert('Your price must be lower than '+money(b.existingPrice)+' to compete for '+b.domain);return;}
-      if(typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(b.domain)){alert('This site is already added in your account.');return;}
-      var _exB=await fetchExisting([b.domain]);
-      if(_exB.some(function(r){return norm(r.domain)===b.domain&&isOwnRow(r,uid());})){alert('This site is already added in your account.');return;}
-      var s=b.site;s.p1=String(v);s.price=v;s.guestPostPrice=String(v);
-      s.status=_exB.some(function(r){return norm(r.domain)===b.domain&&isAdminRow(r);})?'Pending Review':((parseFloat(s.da)||0)>=5?'Live':'pending');s._local=true;
-      if(typeof mySites!=='undefined')mySites.push(s);
-      if(typeof saveSites==='function')saveSites([s]);
-      if(typeof applyFilters==='function')applyFilters();
-      btn.parentElement.innerHTML='<div style="font-size:13px;color:#15803d;font-weight:700">✅ '+esc(b.domain)+' added under your account at '+money(v)+' (was '+money(b.existingPrice)+')</div>';
-    };
-  });
 };
 }
 
@@ -9447,11 +9441,11 @@ function queueEmailSummary(kind,summary){
     var user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
     if(!user.email)return;
     var rows='';
-    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:8px;border-bottom:1px solid #eee">✅ '+esc(s.domain)+'</td><td style="padding:8px;border-bottom:1px solid #eee">Added / approved at '+money(s.price)+'</td></tr>';});
+    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:8px;border-bottom:1px solid #eee">✅ '+esc(s.domain)+'</td><td style="padding:8px;border-bottom:1px solid #eee">Sent to review at '+money(s.price)+'</td></tr>';});
     (summary.notAdded||[]).forEach(function(s){rows+='<tr><td style="padding:8px;border-bottom:1px solid #eee">❌ '+esc(s.domain)+'</td><td style="padding:8px;border-bottom:1px solid #eee">'+esc(s.reason)+(s.existingPrice?' (already added at '+money(s.existingPrice)+', your price '+money(s.yourPrice)+')':'')+'</td></tr>';});
     var html='<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto"><div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — Sites Summary</h2></div>'
       +'<div style="padding:24px;border:1px solid #e2e8f0"><p>Hi '+esc(user.name||'Publisher')+',</p>'
-      +'<p><strong>'+(summary.added||[]).length+' site(s) added/approved</strong> · <strong>'+(summary.notAdded||[]).length+' site(s) not added</strong></p>'
+      +'<p><strong>'+(summary.added||[]).length+' site(s) sent to review / compete</strong> · <strong>'+(summary.notAdded||[]).length+' site(s) not added</strong></p>'
       +'<table style="width:100%;border-collapse:collapse">'+rows+'</table>'
       +'<p style="color:#64748b;font-size:13px">Duplicate sites can be won by offering a lower price than the existing publisher. <a href="https://uplyncio.com/publisher.html">Open your dashboard</a></p></div></div>';
     var rec={to_email:user.email,publisher_id:uid(),subject:'Uplyncio — '+(kind==='bulk'?'Bulk upload':'Site submission')+' summary: '+(summary.added||[]).length+' added, '+(summary.notAdded||[]).length+' not added',html:html,summary:summary,status:'pending'};
