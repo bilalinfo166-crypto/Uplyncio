@@ -257,7 +257,7 @@
       '.upl-pw-back{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;' +
       'border-radius:999px;padding:7px 12px;font:800 12.5px inherit;cursor:pointer;white-space:nowrap}' +
       '.upl-pw-title{flex:1;min-width:0}.upl-pw-title b{display:block;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      'body.upl-pw-open #ace-launcher,body.upl-pw-open #ace-box{display:none!important}' +
+      'html body.upl-pw-open #ace-launcher,html body.upl-pw-open #ace-box{display:none!important;visibility:hidden!important;pointer-events:none!important}' +
       '.upl-pw-title span{display:block;font-size:12px;opacity:.82;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}' +
       '.upl-pw-x{width:36px;height:36px;min-width:36px;border-radius:50%;border:1px solid rgba(255,255,255,.45);' +
       'background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}' +
@@ -291,7 +291,7 @@
       '.upl-pw-req{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:10px;font-size:12px;color:#94a3b8}' +
       '.upl-pw-req .ok{color:#15803d;font-weight:800}.upl-pw-center{text-align:center}' +
       '.upl-pw-bigcheck{width:68px;height:68px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;font-size:34px;margin:8px auto 14px}' +
-      '@media(max-width:520px){.upl-pw-overlay{padding:8px;align-items:flex-end}.upl-pw-card{border-radius:22px 22px 16px 16px;max-height:calc(100dvh - 16px)}' +
+      '@media(max-width:520px){.upl-pw-overlay{padding:10px;align-items:center;height:100dvh;overscroll-behavior:contain}.upl-pw-card{border-radius:22px;max-height:calc(100dvh - 20px);margin:auto}' +
       '.upl-pw-head{padding:13px 12px;gap:8px}.upl-pw-back{padding:6px 9px;font-size:12px}' +
       '.upl-pw-x{width:32px;height:32px;min-width:32px}.upl-pw-body{padding:16px}' +
       '.upl-pw-title b{font-size:15.5px}.upl-pw-title span{font-size:11.5px}' +
