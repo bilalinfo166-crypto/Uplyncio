@@ -1,7 +1,7 @@
 
-/* ==== extracted inline script #0 orig-pos 40524 attrs: ==== */
+ 
 
-// ── UPLYNCIO AUTH SYSTEM v3 ──
+
 function getUsers(){
 try{
 var _u=JSON.parse(localStorage.getItem('uplyncio_users')||'[]');
@@ -30,14 +30,14 @@ function saveUserData(uid,data){
 try{ localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(data)); }
 catch(e){}
 }
-// ── SHOW/HIDE PASSWORD ──
+
 function togglePwd(inputId, btn){
 var inp = document.getElementById(inputId);
 if(!inp) return;
 if(inp.type==='password'){ inp.type='text'; if(btn) btn.textContent='Hide'; }
 else { inp.type='password'; if(btn) btn.textContent='Show'; }
 }
-// ── INLINE ERROR HELPERS ──
+
 function showLoginError(field, msg){
 var wrap = document.getElementById('login'+field+'Wrap');
 var err = document.getElementById('login'+field+'Err');
@@ -58,10 +58,10 @@ if(wrap){ wrap.style.background='rgba(255,255,255,.08)'; wrap.style.border='1px 
 if(err){ err.style.display='none'; err.textContent=''; }
 });
 }
-// Bilal 16Dec: sirf is mail ko verification code nahi chahiye (buyer access)
+
 var _CODE_EXEMPT_EMAIL='ahmad.bradvertisers@gmail.com';
 function _isCodeExempt(email){ return String(email||'').trim().toLowerCase()===_CODE_EXEMPT_EMAIL; }
-// ── LOGIN — strict validation ──
+
 function handleLogin(){
 clearLoginError();
 var emEl = document.getElementById('loginEmail');
@@ -88,20 +88,20 @@ btn.disabled=false;
 }
 }
 setTimeout(function(){
-// Step 1: Check account exists
+
 var user = findUser(email);
 if(!user){
 resetBtn();
 showLoginError('Email','No account found with this email. Please sign up first.');
 return;
 }
-// Step 2: Check password
+
 if(user.password !== password){
 resetBtn();
 showLoginError('Pass','Incorrect password. Please try again.');
 return;
 }
-// Step 3: Check verified (exempt mail: code ke baghair seedha login)
+
 if(!user.verified && _isCodeExempt(email)){
 user.verified=true; user.verifyCode=''; user.emailVerified=true;
 var _us=getUsers(); var _i=_us.findIndex(function(u){ return u.email.toLowerCase()===email; });
@@ -120,12 +120,12 @@ closeLogin();
 openVerifyModal(user.email, false);
 return;
 }
-// All checks passed!
+
 resetBtn();
 _loginSuccess(user);
 }, 600);
 }
-// ── SIGNUP — strict validation ──
+
 function completeSignup(){
 var nEl = document.getElementById('su2Name');
 var eEl = document.getElementById('su2Email');
@@ -149,9 +149,9 @@ return;
 var name = nEl.value.trim();
 var email = eEl.value.trim().toLowerCase();
 var password = pEl.value.trim();
-// Check duplicate
+
 if(findUser(email)){
-// Show inline error on email field
+
 var emailInp = document.getElementById('su2Email');
 var emailErr = document.getElementById('su2EmailErr');
 if(emailInp){ emailInp.style.borderColor='#ef4444'; emailInp.style.background='rgba(239,68,68,.1)'; }
@@ -172,7 +172,7 @@ verified: _isCodeExempt(email),
 verifyCode: _isCodeExempt(email)?'':code,
 createdAt: new Date().toISOString()
 };
-// Init empty data for this user
+
 saveUserData(uid, {sites:[], orders:[], balance:0, reserved:0, bonus:0});
 var users = getUsers();
 users.push(newUser);
@@ -180,11 +180,11 @@ saveUsers(users);
 if(btn){ btn.textContent='Next →'; btn.disabled=false; }
 if(typeof closeSignupStep2==='function') closeSignupStep2(); if(typeof closeSignup==='function') closeSignup();
 if(_isCodeExempt(email)){ _loginSuccess(newUser); return; }
-// Show verification
+
 setTimeout(function(){ openVerifyModal(email, true); }, 300);
 }
-// ── EMAILJS CONFIG ──
-// ── EMAIL via Vercel Serverless (Resend) ──
+
+
 function _sendVerifyEmail(email, code, onDone){
 var userName = '';
 try{
@@ -204,7 +204,7 @@ console.log('[Uplyncio] Email sent OK to:', email);
 if(onDone) onDone(true);
 } else {
 console.warn('[Uplyncio] Resend error:', data.error);
-// Show code in modal as fallback
+
 _showCodeFallback(code);
 if(onDone) onDone(false);
 }
@@ -216,7 +216,7 @@ if(onDone) onDone(false);
 });
 }
 function _showCodeFallback(code){
-// Show code directly in verify modal as temporary fallback
+
 var infoBox = document.querySelector('#verifyModal .info-box-text');
 var fallback = document.getElementById('codeFallback');
 if(!fallback){
@@ -228,7 +228,7 @@ var otpBoxes = document.getElementById('otpBoxes');
 if(otpBoxes) otpBoxes.parentNode.insertBefore(fallback, otpBoxes);
 }
 }
-// OTP boxes + timer logic
+
 var _otpTimerInterval = null;
 var _otpExpired = false;
 function _initOtpBoxes(){
@@ -237,11 +237,11 @@ boxes.forEach(function(box, i){
 box.value = ''; box.disabled = false; box.style.opacity='1';
 box.style.borderColor = 'rgba(255,255,255,.12)';
 box.style.background = 'rgba(255,255,255,.07)';
-// Remove old listeners by cloning
+
 var nb = box.cloneNode(true);
 box.parentNode.replaceChild(nb, box);
 });
-// Re-query after clone
+
 boxes = document.querySelectorAll('.otp-box');
 boxes.forEach(function(box, i){
 box.addEventListener('input', function(){
@@ -337,7 +337,7 @@ return;
 var inp = document.getElementById('verifyCodeInput');
 var code = inp ? inp.value.trim() : '';
 if(code.length < 6){
-// Shake the boxes
+
 document.querySelectorAll('.otp-box').forEach(function(b){ b.style.borderColor='#ef4444'; });
 var err = document.getElementById('verifyError');
 if(err){ err.textContent='⚠ Please enter all 6 digits of the code.'; err.style.display='block'; }
@@ -360,13 +360,13 @@ var s=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
 s['settEmail']=user.email; s['emailVerified']=true;
 localStorage.setItem('uplyncio_settings',JSON.stringify(s));
 }catch(e){}
-// Show success briefly
+
 document.querySelectorAll('.otp-box').forEach(function(b){ b.style.borderColor='#4ade80'; b.style.background='rgba(74,222,128,.08)'; });
 var vBtn=document.getElementById('verifyBtn');
 if(vBtn){ vBtn.textContent='✅ Verified!'; vBtn.style.background='linear-gradient(135deg,#4ade80,#00d4aa)'; }
 setTimeout(function(){ closeVerifyModal(); _loginSuccess(user); }, 600);
 } else {
-// Wrong code — red boxes + error
+
 document.querySelectorAll('.otp-box').forEach(function(b){ b.style.borderColor='#ef4444'; b.style.background='rgba(239,68,68,.08)'; });
 var err = document.getElementById('verifyError');
 if(err){ err.textContent='❌ Incorrect code. Please try again.'; err.style.display='block'; }
@@ -381,10 +381,10 @@ var email = window._verifyingEmail||'';
 var users = getUsers();
 var idx = users.findIndex(function(u){ return u.email.toLowerCase()===email.toLowerCase(); });
 if(idx===-1) return;
-// Generate new code
+
 users[idx].verifyCode = genCode();
 saveUsers(users);
-// Reset boxes
+
 document.querySelectorAll('.otp-box').forEach(function(b){
 b.value=''; b.disabled=false; b.style.opacity='1';
 b.style.borderColor='rgba(255,255,255,.12)'; b.style.background='rgba(255,255,255,.07)';
@@ -393,15 +393,15 @@ var inp=document.getElementById('verifyCodeInput'); if(inp) inp.value='';
 var err=document.getElementById('verifyError');
 if(err){ err.style.color='#4ade80'; err.textContent='✅ New code sent! Please check your email.'; err.style.display='block'; }
 setTimeout(function(){ if(err){ err.style.display='none'; err.style.color='#ef4444'; } }, 3000);
-// Reset & restart timer
+
 _startOtpTimer();
-// Send new email
+
 var user=findUser(email);
 if(user) _sendVerifyEmail(user.email, user.verifyCode, function(){});
-// Focus first box
+
 setTimeout(function(){ var f=document.querySelector('.otp-box'); if(f) f.focus(); }, 100);
 }
-// ── FORGOT PASSWORD ──
+
 function openForgotModal(){
 closeLogin();
 var m = document.getElementById('forgotModal');
@@ -501,7 +501,7 @@ if(btn){btn.disabled=false;btn.textContent='✅ Reset Password';}
 if(err){err.textContent='Connection error. Try again.';err.style.color='#f87171';}
 });
 }
-// ── LOGIN SUCCESS ──
+
 function _loginSuccess(user){
 try{
 var s = JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
@@ -512,7 +512,7 @@ localStorage.setItem('uplyncio_loggedIn', '1');
 localStorage.setItem('uplyncio_currentUid', user.uid||'');
 localStorage.setItem('uplyncio_user', JSON.stringify(user));
 if(user.role==='publisher'){ window.location.replace('publisher.html'); return; }
-// Load user's personal data
+
 var userData = getUserData(user.uid);
 localStorage.setItem('uplyncio_orders', JSON.stringify(userData.orders||[]));
 }catch(ex){}
@@ -523,20 +523,20 @@ function facebookLogin(){ alert('Facebook login requires backend setup. Please u
 function completeSignupSocial(pr){ if(pr!=='google'){ facebookLogin(); return; } var terms=document.getElementById('su2Terms'); var err=document.getElementById('su2Err'); if(!terms||!terms.checked){ if(err){ err.textContent='Please tick the Terms & Conditions first.'; err.style.display='block'; } if(terms){ try{terms.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){} setTimeout(function(){try{terms.focus();}catch(e){}},250); } return; } if(err){ err.style.display='none'; err.textContent=''; } googleLogin('buyer'); }
 
 ;
-/* ==== extracted inline script #1 orig-pos 111682 attrs: ==== */
+ 
 
-// ── ROLE GUARD removed — modal shown on publisher.html instead ──
+
 
 ;
-/* ==== extracted inline script #2 orig-pos 191884 attrs: ==== */
+ 
 
-// ═══════════════════════════════════
-// SAMPLE SITES (merged with publisher localStorage sites)
-// ═══════════════════════════════════
-var SAMPLE = []; // Removed dummy sites - only real publisher sites show
-// ═══════════════════════════════════
-// STATE
-// ═══════════════════════════════════
+
+
+
+var SAMPLE = []; 
+
+
+
 var currentTab = 'article';
 var currentCat = '';
 var currentPage = 1;
@@ -545,9 +545,9 @@ var filteredSites = [];
 var selectedSite = null;
 var selectedSvcType = '';
 var selectedPrice = 0;
-// ═══════════════════════════════════
-// UPLYNCIO PRICING (Internal Only)
-// ═══════════════════════════════════
+
+
+
 var _MARGIN = 0.30;
 function _parseTraffic(t){
 if(!t) return 0;
@@ -559,14 +559,14 @@ return parseInt(s.replace(/[^0-9.]/g,''))||0;
 function _mkup(publisherPrice){
 if(!publisherPrice || publisherPrice <= 0) return 0;
 var p = parseFloat(publisherPrice);
-if(p <= 5) return 10;   // $1–$5 publisher → $10 buyer
-if(p <= 10) return 20;  // $6–$10 publisher → $20 buyer
+if(p <= 5) return 10;   
+if(p <= 10) return 20;  
 return Math.ceil(p * (1 + _MARGIN));
 }
-// ═══════════════════════════════════
-// LIVE SITE INVENTORY SYSTEM
-// ═══════════════════════════════════
-// Read ALL publisher sites from localStorage (any browser tab/session)
+
+
+
+
 function debugPublisherSites(){
 console.log('=== BUYER DEBUG ===');
 var keys = Object.keys(localStorage);
@@ -584,8 +584,8 @@ console.log('Registry:', reg ? JSON.parse(reg) : 'EMPTY');
 var all = _allSites.length > 0 ? _allSites : _loadLocal();
 console.log('allSites result:', all.length, 'sites');
 }
-// ── GLOBAL SITES STORE ──
-var _allSites = []; // global cache
+
+var _allSites = []; 
 if(typeof escapeHtml==='undefined'){window.escapeHtml=function(s){if(typeof s!=='string')return '';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};var escapeHtml=window.escapeHtml;}
 var _sbTimer = null;
 function _mkupFromPub(publisherPrice){
@@ -593,15 +593,15 @@ var p = parseFloat(publisherPrice)||0;
 if(p <= 0) return 0;
 return Math.ceil(p * 1.3);
 }
-// Official account (Bilal, 18 Dec 2026): sirf info@uplyncio.com Verified hai,
-// 5.0 stars / 103 reviews. Baqi publishers: 10+ completed orders ya $20 verified payment.
+
+
 var _OFFICIAL_PUB_ID='ae12d527-68b2-495a-9d7e-c2b52db58b59';
 function _isOfficialPublisher(pid,email){ return pid===_OFFICIAL_PUB_ID||pid==='uplyncio_team_official'||String(email||'').trim().toLowerCase()==='info@uplyncio.com'; }
 function _isOfficialSite(s){ if(!s) return false; return !!(s.isTeamSite||_isOfficialPublisher(s.publisherUid||s._uid||s.publisher_id||s.publisherId, s.publisherEmail||s.publisher_email)); }
 function _siteEntry(s, uid){
 if(!s || !s.url) return null;
 var st = (s.status||'').toLowerCase();
-// Skip non-live statuses
+
 if(['rejected','deactivated','inactive','issues','pending',
 'hold','pending review','on hold',''].includes(st) && st !== '') return null;
 var domain = s.url.replace(/https?:\/\//,'').replace(/\/$/,'');
@@ -633,9 +633,9 @@ return out.length?out:['General'];
 linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
-liOk: liPrice>0&&s.li_accepted!==false&&s.liAccepted!=='No', /* Bilal 18 Dec: LI sirf tab jab publisher ne asal LI price add kiya ho; formula/extra-size LI nahi */
+liOk: liPrice>0&&s.li_accepted!==false&&s.liAccepted!=='No',  
 liP: _mkupFromPub(liPrice),
-liMaxL: 1, /* Bilal 18 Dec: LI mein hamesha 1 link; 2 links = LI price +50% */
+liMaxL: 1,  
 country: s.country||'',
 lang: s.language||s.lang||'',
 tat: _tatMax||0,
@@ -672,10 +672,10 @@ else if(entry.gP > 0 && entry.gP < urlMap[k].gP) urlMap[k] = entry;
 }
 var _localSitesCache = null;
 var _localCacheTime = 0;
-// Load from all localStorage sources immediately (same-browser, instant)
+
 function _loadLocal(){
-// 18 Dec 2026: buyer page purana localStorage publisher cache nahi parhta.
-// Delete hui sites wahan se wapas nahi ayengi; sirf snapshot + database.
+
+
 try{
  localStorage.removeItem('uplyncio_pub_registry');
  Object.keys(localStorage).forEach(function(k){
@@ -687,15 +687,15 @@ try{
 _localSitesCache=[];_localCacheTime=Date.now();
 return _localSitesCache;
 }
-// Fetch sites from API — fast, reliable
+
 var _sbFetching = false;
 var _SB_URL='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-// Verified publisher rule: crown only for Uplyncio Team, $20-paid verified (publisher_verified) or 10+ completed orders.
+
 var _verifiedPubIds={};
-// Premium rule (Bilal, 15 Dec 2026, updated): DA 50+, DR 50+, traffic 20,000+ monthly and ranked
-// keywords 50+ are highlighted as Premium for buyers. Live listings with no keyword data yet are
-// judged on DA + DR + traffic so the highlight is not empty until the keyword backfill lands.
+
+
+
 var _premiumOnly=false;
 function _isPremiumSite(s){ if(!s) return false; if(!((s.da||0)>=50)) return false; if(!((s.dr||0)>=50)) return false; if(!((s.traffic||0)>=20000)) return false; if((s.keywords||0)>0 && s.keywords<50) return false; return true; }
 function _isVerifiedPublisherSite(s){ if(!s) return false; if(_isOfficialSite(s)) return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
@@ -716,8 +716,8 @@ function _sbSitesFetch(qs,order){
  }
  return _get(_cols).then(function(r){
   if(r.success)return r;
-  // Sirf column-missing par slim columns dobara try karo; timeout/5xx par
-  // dobara wohi mehngi query database par bojh barhati hai, is liye nahi.
+  
+  
   if(r.error&&/tat_min|tat_max|column/i.test(r.error))return _get(_cols.replace(',tat_min,tat_max',''));
   return r;
  });
@@ -728,7 +728,7 @@ function _sbSitesCount(){
  .then(function(r){var cr=r.headers.get('content-range')||'';var m=cr.match(/\/(\d+)\s*$/);return m?parseInt(m[1],10):0;})
  .catch(function(){return 0;});
 }
-// Full sites cache (IndexedDB): dobara visit par sara data foran, refresh peeche.
+
 function _sitesCacheGet(cb){
  try{
   var req=indexedDB.open('uplyncio-sites-cache',1);
@@ -749,8 +749,7 @@ function _sitesCacheSet(rows){
  }catch(e){}
 }
 function _mergeFreshPage(rows){
-/* Database ka har page aate hi maujooda cards ki price/LI/category foran
-   fresh kar do — poora 2,300+ load khatam honay tak purani price nahi. */
+ 
 var byKey={};
 _allSites.forEach(function(e){byKey[String(e.url||'').toLowerCase()+'|'+String(e.publisherUid||e._uid||'')]=e;});
 var changed=false;
@@ -766,9 +765,7 @@ rows.forEach(function(r){
 if(changed&&typeof window.__uplPatchFreshPrices==='function'){try{window.__uplPatchFreshPrices(rows);}catch(e){}}
 }
 function fetchSitesFromSupabase(immediate){
-/* Bilal asool (18 Dec): approve = foran buyer. Pehla load snapshot se
-   paint hota hai (PageSpeed ke liye DB 12s baad), lekin us ke baad har
-   refresh FORAN database se aata hai — snapshot asal source nahi hai. */
+ 
 if(_sbFetching){
  if(immediate&&!window.__uplSbQueued){window.__uplSbQueued=true;
   var _qi=setInterval(function(){if(!_sbFetching){clearInterval(_qi);window.__uplSbQueued=false;fetchSitesFromSupabase(true);}},2000);}
@@ -792,7 +789,7 @@ function _finish(allRows,failedPages){
   if(_complete)_sitesCacheSet(allRows);
  }
  if(allRows.length>0){
-  if(failedPages>0){/* partial data snapshot ko replace nahi karega; thodi der baad dobara try */
+  if(failedPages>0){ 
    setTimeout(function(){fetchSitesFromSupabase(true);},60000);
   }
  }else{
@@ -800,9 +797,9 @@ function _finish(allRows,failedPages){
   setTimeout(function(){fetchSitesFromSupabase(true);},15000);
  }
 }
-// Pehle static snapshot se SARA data aik dam dikhao (database slow ho tab bhi
-// saari sites/pages nazar ayen), phir fresh database data peeche refresh ho.
-// Purana partial localStorage cache (60/300 sites = sirf chand pages) hata diya.
+
+
+
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
  try{if(window.__UPL_FIRST25&&window.__UPL_FIRST25.length){_processSBSites(window.__UPL_FIRST25);}}catch(e){}
@@ -811,9 +808,9 @@ if(_allSites.length===0){
   if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;window.__uplSitesFullyLoaded=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
-  // Purana cache fresh snapshot ko kabhi overwrite nahi karega: sirf tab
-  // dikhao jab snapshot abhi tak render nahi hua, aur snapshot aate hi
-  // _processSBSites usay replace kar dega. Purani keys saaf kar do.
+  
+  
+  
   try{var _rq=indexedDB.open('uplyncio-sites-cache',1);_rq.onsuccess=function(){try{var _st=_rq.result.transaction('kv','readwrite').objectStore('kv');['all','all-v1','all-v2','all-v3-20261218b','all-v3'].forEach(function(k){try{_st.delete(k);}catch(e){}});}catch(e){}};}catch(e){}
   if(!_rendered&&_allSites.length===0&&cached&&cached.rows&&cached.rows.length&&Date.now()-cached.ts<12*3600*1000){
    try{_processSBSites(cached.rows);}catch(e){}
@@ -821,15 +818,15 @@ if(_allSites.length===0){
  });
 }
 if(_allSites.length===0)_loading();
-// Bilal 17Dec: sara data aik dam load. Total count pehle, phir saaray pages
-// aik saath parallel (bina traffic sorting ke — sorting client par hoti hai,
-// database par har page ki mehngi sort hi slow/kam load ki bari wajah thi).
-// Fail honay wala page retry hota hai, loading beech mein rukti/truncate nahi hoti.
-// Console-error fix (18 Dec): snapshot pehle dikhta hai; database refresh
-// page load ke baad idle mein, pehle aik halki probe call — server slow/down
-// ho to baqi saari calls (pages + users) hoti hi nahi, snapshot par rehte
-// hain aur 60s baad khamoshi se dobara try hota hai. Is se PageSpeed audit
-// mein ERR_TIMED_OUT console errors nahi aate aur database par bojh bhi kam.
+
+
+
+
+
+
+
+
+
 function _sbRefresh(){
  _sbSitesCount().then(function(total){
   if(!total){
@@ -876,15 +873,14 @@ function _sbLoadPages(){
  setTimeout(function(){fetchSitesFromSupabase(true);},15000);
 });
 }
-// Snapshot ko pehle render honay do, phir idle mein refresh (audit window se bahar).
-// Perf (18 Dec mobile): snapshot pehle, database refresh 12s baad — PageSpeed
-// audit window/critical path mein Supabase calls bilkul nahi aati.
+
+
+
 setTimeout(_sbRefresh,immediate?0:800); if(!window.__uplLoadTimer)window.__uplLoadTimer=setTimeout(function(){window.__uplLoadTimedOut=true;if(_allSites.length===0&&typeof applyFilters==='function')try{applyFilters()}catch(e){}},25000);
 }
 function _processSBSites(sbSites){
 if(!sbSites.length && _allSites.length > 0) return;
-/* Bilal 18 Dec: page khulte hi fresh DB prices (head script) snapshot/cache
-   ki purani price par hamesha jeet-ti hain — purani price flash nahi hogi. */
+ 
 try{
  var _fr=window.__uplFreshRows;
  if(_fr&&_fr.length&&sbSites.length){
@@ -906,8 +902,8 @@ sbSites.forEach(function(s){
 var entry = _siteEntry(s, s.publisher_id);
 if(entry) allEntries.push(entry);
 });
-// Local-only sites merge nahi hoti — snapshot/database hi source hai.
-// Remove exact duplicates (same domain + same publisher)
+
+
 var seen = {};
 var merged = [];
 allEntries.forEach(function(e){
@@ -919,7 +915,7 @@ if(merged.length > 0 || _allSites.length === 0){
 _allSites = merged;
 _localCacheTime = 0;
 _pubPerfCache = {};
-// Sort: verified/team first, then by price lowest
+
 _allSites.sort(function(a,b){
 var aT=a.isTeamSite?1:0, bT=b.isTeamSite?1:0;
 if(aT!==bT) return bT-aT;
@@ -935,41 +931,41 @@ try{if(sbSites.length>25)localStorage.setItem('upl_buyer_first25_v2',JSON.string
 }
 }
 function loadAllSites(){
-// Immediate local load
+
 var localMap = {};
 _loadLocal().forEach(function(e){ if(e) localMap[e.url]=e; });
 _allSites = Object.values(localMap);
 _allSites.sort(function(a,b){ return (a.gP||0)-(b.gP||0); });
-// Then refresh from Supabase in background
+
 fetchSitesFromSupabase();
 return _allSites;
 }
-// Also expose as processSiteToEntry for backward compat
+
 function processSiteToEntry(s, uid){ return _siteEntry(s, uid); }
-// Poll Supabase every 30s
+
 if(!_sbTimer){ _sbTimer = setInterval(function(){fetchSitesFromSupabase(true);}, 300000); }
-// Load IMMEDIATELY on script run — zero delay
+
 fetchSitesFromSupabase();
-// ── LIVE COUNTER: total sites across platform ──
+
 function updateLiveSiteCount(){
 var all = _allSites.length > 0 ? _allSites : _loadLocal();
 var total = all.length;
-// Update all site count elements across the page
+
 var el = document.getElementById('cnt-all');
 if(el) el.textContent = total;
-// Update any "X sites" text on the page
+
 document.querySelectorAll('[data-live-count]').forEach(function(el){
 el.textContent = total.toLocaleString()+'+';
 });
 return total;
 }
-// ── AUTO-REFRESH every 5 minutes (not 30s - too aggressive) ──
+
 setInterval(function(){
 updateLiveSiteCount();
 }, 300000);
-// ═══════════════════════════════════
-// BUILD CATEGORY SIDEBAR
-// ═══════════════════════════════════
+
+
+
 var _catSidebarSig = '';
 var _UPL_ALL_CATEGORIES=['Tech','Business','News','Sports','Education','Finance','Marketing','Real Estate','Travel','Health','SaaS','Lifestyle','Food','Crypto','Law','General'];
 function buildCatSidebar(all){
@@ -996,7 +992,7 @@ return '<div class="sb-cat-item'+(currentCat===c?' active':'')+'" data-cat="'+es
 +'<span>'+esc+'</span><span class="sb-count">'+count+'</span></div>';
 }).join('');
 var listEl=document.getElementById('catList'); if(listEl)listEl.innerHTML = html;
-// Also populate category filter dropdown with every category
+
 var catSel = document.getElementById('fCategory');
 if(catSel){
 var curVal = catSel.value || currentCat;
@@ -1007,25 +1003,25 @@ function filterByCategory(cat){
 currentCat = cat;
 var fcs=document.getElementById('fCategory'); if(fcs) fcs.value=cat;
 if(cat && typeof setSiteFilter==='function' && _siteFilterMode==='verified') setSiteFilter('all');
-// Update sidebar active states
+
 document.getElementById('sb-all').classList.toggle('active', cat==='');
 document.querySelectorAll('.sb-cat-item').forEach(function(el){
 el.classList.toggle('active', cat!=='' && el.getAttribute('data-cat')===cat);
 });
 applyFilters();
 }
-// ═══════════════════════════════════
-// PUBLISHER LIVE PERFORMANCE READER
-// ═══════════════════════════════════
+
+
+
 function getPubPerformance(siteUrl, isTeamSite){
-// Default values
+
 var defaults = { compRate:100, lifeRate:100, avgRating:5.0, reviewCount:0, removedLinks:0, rejectedOrders:0, pubName:'' };
-// For Uplyncio Team sites — fixed stats
+
 if(isTeamSite){
 return { compRate:100, lifeRate:100, avgRating:5.0, reviewCount:103, removedLinks:0, rejectedOrders:0, pubName:'Uplyncio Team' };
 }
 try{
-// Find which publisher owns this site
+
 var ownerUid = null;
 var keys = Object.keys(localStorage).filter(function(k){ return k.startsWith('uplyncio_data_'); });
 for(var i=0;i<keys.length;i++){
@@ -1036,42 +1032,42 @@ break;
 }
 }
 if(!ownerUid) return defaults;
-// Get publisher orders
+
 var allOrders = JSON.parse(localStorage.getItem('uplyncio_orders')||'[]');
-// Also check if orders stored per-user
+
 var userData = JSON.parse(localStorage.getItem('uplyncio_data_'+ownerUid)||'{}');
 if(userData.orders && userData.orders.length > 0) allOrders = userData.orders;
 if(!Array.isArray(allOrders) || allOrders.length===0) return defaults;
-// Filter to orders for this site
+
 var siteOrders = allOrders.filter(function(o){
 return (o.siteUrl||'').toLowerCase().indexOf(siteUrl.toLowerCase())>=0;
 });
-// If no site-specific orders, use all publisher orders for performance calc
+
 var ordersForCalc = siteOrders.length>0 ? siteOrders : allOrders;
 var total = ordersForCalc.length;
 var completed = ordersForCalc.filter(function(o){ return o.status==='completed'; }).length;
 var rejected = ordersForCalc.filter(function(o){ return o.status==='rejected' && !o.isLinkPenalty; }).length;
 var accepted = ordersForCalc.filter(function(o){ return o.status!=='acceptance' && !o.isLinkPenalty; }).length;
-// Completion Rate
+
 var compRate = accepted>0 ? Math.min(100, (completed/accepted)*100) : 100;
-// Link Lifetime — count removed links
+
 var removedLinks = ordersForCalc.filter(function(o){ return o.linkRemoved===true; }).length;
 var lifeRate = completed>0 ? Math.max(0, 100-((removedLinks/completed)*100)) : 100;
-// Avg Rating from reviews
+
 var reviews = JSON.parse(localStorage.getItem('uplyncio_reviews_'+ownerUid)||'[]');
 var avgRating = 5.0;
 if(reviews.length>0){
 var sum = reviews.reduce(function(a,r){ return a+(r.stars||5); },0);
 avgRating = sum/reviews.length;
 }
-// Get publisher name from settings or users list
+
 var pubName = '';
 try{
-// Check uplyncio_users for this uid
+
 var users = JSON.parse(localStorage.getItem('uplyncio_users')||'[]');
 var pubUser = users.find(function(u){ return u.uid===ownerUid; });
 if(pubUser) pubName = pubUser.name||pubUser.email||'';
-// Also check settings saved by this user
+
 if(!pubName){
 var settings = JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
 pubName = settings['settName']||settings['settEmail']||'';
@@ -1090,9 +1086,9 @@ pubName: pubName
 return defaults;
 }
 }
-// ═══════════════════════════════════
-// EXPAND & CART FUNCTIONS
-// ═══════════════════════════════════
+
+
+
 var _expandedIdx = null;
 function toggleExpand(idx){
 var el = document.getElementById('ex_'+idx);
@@ -1100,7 +1096,7 @@ var card = document.getElementById('card_'+idx);
 var toggle = document.getElementById('toggle_'+idx);
 if(!el) return;
 if(_expandedIdx !== null && _expandedIdx !== idx){
-// Close previously opened
+
 var prevEl = document.getElementById('ex_'+_expandedIdx);
 var prevCard = document.getElementById('card_'+_expandedIdx);
 var prevToggle = document.getElementById('toggle_'+_expandedIdx);
@@ -1123,7 +1119,7 @@ toggle.style.transform='translateY(-50%) rotate(0deg)';
 toggle.style.background='#dbeafe';
 toggle.style.color='#4f7cff';
 _expandedIdx = idx;
-// Smooth scroll into view
+
 setTimeout(function(){
 el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }, 50);
@@ -1148,7 +1144,7 @@ updateCartNav();
 } else {
 localStorage.setItem('cart_'+key, '1');
 var cartItems = JSON.parse(localStorage.getItem('uplyncio_cart_items')||'[]');
-// No dedup needed - each site+service combo is unique
+
 cartItems.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:isLI?site.liP:site.gP,service:isLI?'li':'article',linkType:site.linkType,addedAt:new Date().toISOString()});
 localStorage.setItem('uplyncio_cart_items', JSON.stringify(cartItems));
 updateCartNav();
@@ -1157,10 +1153,10 @@ showToast('✅ '+site.url+' added to cart!');
 if(cartItems.length>=5) showCartPopup();
 }
 }
-// ─── Performance: debounced applyFilters ───
+
 var _filterTimer = null;
-var _pubPerfCache = {}; // cache getPubPerformance results
-var _siteFilterMode = 'verified'; // default: show verified first
+var _pubPerfCache = {}; 
+var _siteFilterMode = 'verified'; 
 function setSiteFilter(mode){
 _siteFilterMode = mode;
 var btnV = document.getElementById('btnVerified');
@@ -1178,17 +1174,17 @@ function applyFiltersDebounced(){
 clearTimeout(_filterTimer);
 _filterTimer = setTimeout(applyFilters, 30);
 }
-// ═══════════════════════════════════
-// FILTERS + RENDER
-// ═══════════════════════════════════
+
+
+
 function applyFilters(){
 var search = (document.getElementById('globalSearch').value||'').toLowerCase().trim();
 
-// SERVER-SIDE SEARCH: if user searched, fetch from API directly (instant!)
+
 if(search && search.length >= 2 && _allSites.length < 1000){
 var searchEl = document.getElementById('sitesList');
 if(searchEl) searchEl.innerHTML = '<div style="text-align:center;padding:40px;color:#4f7cff;font-size:14px">🔍 Searching...</div>';
-// Track search activity
+
 var buyerUid = localStorage.getItem('uplyncio_currentUid')||'';
 if(buyerUid) fetch('/api/orders?resource=track&buyer_id='+encodeURIComponent(buyerUid)+'&query='+encodeURIComponent(search)).catch(function(){});
 _sbSitesFetch('url=ilike.*'+encodeURIComponent(search)+'*&limit=100')
@@ -1200,14 +1196,14 @@ var info = document.getElementById('resInfo');
 if(info) info.innerHTML = 'Results: <strong>0 sites</strong>';
 return;
 }
-// Process API results
+
 var searchResults = [];
 res.sites.forEach(function(s){
 var entry = _siteEntry(s, s.publisher_id);
 if(entry) searchResults.push(entry);
 });
 if(_premiumOnly) searchResults=searchResults.filter(function(s){ return _isPremiumSite(s); });
-// Sort: verified first, then premium, then lowest price
+
 searchResults.sort(function(a,b){
 var aT=a.isTeamSite?1:0, bT=b.isTeamSite?1:0;
 if(aT!==bT) return bT-aT;
@@ -1226,7 +1222,7 @@ if(searchEl) searchEl.innerHTML = '<div style="color:red;padding:20px">Search er
 return;
 }
 
-// LOCAL FILTER: no search text, filter loaded sites locally
+
 var all = _allSites.length > 0 ? _allSites : _loadLocal();
 buildCatSidebar(all);
 var search = (document.getElementById('globalSearch').value||'').toLowerCase().trim();
@@ -1245,10 +1241,10 @@ var comp = parseInt(document.getElementById('fCompletion').value)||0;
 var tat = parseInt(document.getElementById('fTAT').value)||999;
 var tab = currentTab;
 var sort = document.getElementById('sortBy').value;
-// Show/hide search clear button
+
 var scBtn = document.getElementById('searchClearBtn');
 if(scBtn) scBtn.style.display = search ? 'block' : 'none';
-// Count tabs (including search filter)
+
 var artCnt=0, liCnt=0;
 all.forEach(function(s){
 var hay = (s.url+' '+(s.cats||[]).join(' ')+' '+(s.publisherName||'')+' '+(s.req||'')).toLowerCase();
@@ -1257,13 +1253,13 @@ if(!search || hay.indexOf(search)>=0){ artCnt++; if(s.liOk && s.liP && s.liP > 0
 document.getElementById('tcnt-article').textContent = artCnt;
 document.getElementById('tcnt-link').textContent = liCnt;
 document.getElementById('tcnt-press').textContent = 0;
-// Build domain→publisher count map for "X publishers listed this site"
+
 var domainPubCount = {};
 all.forEach(function(s){
 domainPubCount[s.url] = (domainPubCount[s.url]||0) + 1;
 });
 window._domainPubCount = domainPubCount;
-// Pre-compute verified status on ALL sites before filtering
+
 var _vfCache = {};
 all.forEach(function(s){
 var key = (s.publisherUid || s._uid || '') + '|' + (s.isTeamSite?1:0);
@@ -1274,15 +1270,15 @@ _vfCache[key] = v; s._vf = v;
 filteredSites = all.filter(function(s){
 if(tab==='link' && (!s.liOk || !s.liP || s.liP <= 0)) return false;
 if(tab==='press') return false;
-// Verified Sites toggle filter
+
 if(_siteFilterMode==='verified' && !s._vf && !s.isTeamSite) return false;
 if(_premiumOnly && !_isPremiumSite(s)) return false;
 var price = tab==='link' ? s.liP : s.gP;
-// Category filter (from sidebar or dropdown)
+
 var fCatVal = (document.getElementById('fCategory')||{}).value||'';
 var activeCat = currentCat || fCatVal;
 if(activeCat && (s.cats||[]).indexOf(activeCat)<0) return false;
-// Search: domain, category, publisher name, requirements
+
 if(search){
 var haystack = (s.url+' '+(s.cats||[]).join(' ')+' '+(s.publisherName||'')+' '+(s.req||'')).toLowerCase();
 if(haystack.indexOf(search)<0) return false;
@@ -1298,7 +1294,7 @@ if(comp && (s.comp||0)<comp) return false;
 if(tat<999 && (s.tat||999)>tat) return false;
 return true;
 });
-// Sort — verified first (by traffic), then unverified (by traffic). Search: lowest price.
+
 var isSearching = search && search.length > 0;
 
 filteredSites.sort(function(a,b){
@@ -1332,7 +1328,7 @@ return b.comp - a.comp;
 if(sort==='traffic-asc'){ if(aV!==bV) return bV-aV; return (a.traffic||0)-(b.traffic||0); }
 if(sort==='keywords-desc'){ if(aV!==bV) return bV-aV; return (b.keywords||0)-(a.keywords||0); }
 if(sort==='newest'){ if(aV!==bV) return bV-aV; return String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')); }
-// Default: verified first, then premium, then highest traffic
+
 if(aV !== bV) return bV - aV;
 var aP=_isPremiumSite(a)?1:0, bP=_isPremiumSite(b)?1:0;
 if(aP !== bP) return bP - aP;
@@ -1354,7 +1350,7 @@ return n.toString();
 function fmtExact(n){var v=parseFloat(n);if(isNaN(v))return '\u2014';return v.toLocaleString('en-US',{maximumFractionDigits:2});}
 function tatText(s){return (s&&s.tatLabel)?s.tatLabel:((s&&s.tat)?(s.tat+' days'):'\u2014');}
 
-/* Real country flags (flagcdn images) — emoji flags render as letter codes on Windows */
+ 
 function uplFlagHtml(country,w){
   var map={'united states':'us','usa':'us','us':'us','united states of america':'us','america':'us','india':'in','in':'in','united kingdom':'gb','uk':'gb','gb':'gb','great britain':'gb','england':'gb','scotland':'gb','wales':'gb','germany':'de','de':'de','brazil':'br','france':'fr','romania':'ro','denmark':'dk','indonesia':'id','canada':'ca','bangladesh':'bd','netherlands':'nl','holland':'nl','spain':'es','italy':'it','pakistan':'pk','australia':'au','czech republic':'cz','czechia':'cz','nigeria':'ng','philippines':'ph','argentina':'ar','burkina faso':'bf','mexico':'mx','chile':'cl','vietnam':'vn','viet nam':'vn','kenya':'ke','turkey':'tr','turkiye':'tr','south africa':'za','sweden':'se','japan':'jp','russian federation':'ru','russia':'ru','thailand':'th','mali':'ml','switzerland':'ch','saudi arabia':'sa','singapore':'sg','poland':'pl','united arab emirates':'ae','uae':'ae','malaysia':'my','egypt':'eg','austria':'at','chad':'td','belgium':'be','bulgaria':'bg','slovakia':'sk','ukraine':'ua','algeria':'dz','cote divoire':'ci','ivory coast':'ci','ethiopia':'et','colombia':'co','finland':'fi','norway':'no','ghana':'gh','venezuela':'ve','south korea':'kr','korea':'kr','tanzania':'tz','zimbabwe':'zw','hong kong':'hk','kazakhstan':'kz','papua new guinea':'pg','peru':'pe','israel':'il','slovenia':'si','hungary':'hu','lithuania':'lt','ecuador':'ec','taiwan':'tw','ireland':'ie','croatia':'hr','uganda':'ug','somalia':'so','jamaica':'jm','libyan arab jamahiriya':'ly','libya':'ly','rwanda':'rw','lao peoples democratic republic':'la','laos':'la','serbia':'rs','moldova':'md','new zealand':'nz','portugal':'pt','greece':'gr','china':'cn','nepal':'np','sri lanka':'lk','morocco':'ma','tunisia':'tn','qatar':'qa','kuwait':'kw','oman':'om','bahrain':'bh','jordan':'jo','lebanon':'lb','iraq':'iq','iran':'ir','afghanistan':'af','myanmar':'mm','cambodia':'kh','nepal':'np','bhutan':'bt','maldives':'mv','iceland':'is','estonia':'ee','latvia':'lv','luxembourg':'lu','malta':'mt','cyprus':'cy','georgia':'ge','armenia':'am','azerbaijan':'az','belarus':'by','bosnia and herzegovina':'ba','north macedonia':'mk','macedonia':'mk','albania':'al','montenegro':'me','kosovo':'xk','slovak republic':'sk','costa rica':'cr','panama':'pa','guatemala':'gt','dominican republic':'do','puerto rico':'pr','uruguay':'uy','paraguay':'py','bolivia':'bo','cuba':'cu','trinidad and tobago':'tt','cameroon':'cm','senegal':'sn','angola':'ao','mozambique':'mz','zambia':'zm','botswana':'bw','namibia':'na','mauritius':'mu','madagascar':'mg','sudan':'sd','yemen':'ye','syria':'sy','palestine':'ps','mongolia':'mn','uzbekistan':'uz','kyrgyzstan':'kg','tajikistan':'tj','turkmenistan':'tm','brunei':'bn','fiji':'fj'};
   var raw=String(country||'').trim();
@@ -1376,21 +1372,21 @@ s.linkType==='Sponsored'?'<span class="badge b-sp">● Sponsored</span>':
 s.linkType==='Nofollow'?'<span class="badge b-nf">● Nofollow</span>':
 '<span class="badge b-nf">● '+escapeHtml(s.linkType)+'</span>');
 var isTeam = _isOfficialSite(s);
-// Check publisher verified status (10+ completed orders)
-var isVerified = _isVerifiedPublisherSite(s); // crown: team, $20 verified, or 10+ completed orders only
-// Top badge — only show Verified crown if actually verified (10+ orders or team)
+
+var isVerified = _isVerifiedPublisherSite(s); 
+
 var pubB = (isTeam || isVerified)
 ? '<span class="badge" style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">👑 Verified</span>'
 : '<span class="badge" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">Unverified</span>';
-var verifiedB = ''; // handled inside pubB now
+var verifiedB = ''; 
 var isPremium = _isPremiumSite(s);
 var premiumB = isPremium ? '<span class="badge" title="Premium site: DA 50+, DR 50+, 20,000+ monthly traffic and 50+ ranked keywords" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:1px solid #d97706;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;box-shadow:0 2px 8px rgba(245,158,11,.35)">⭐ Premium</span>' : '';
 var catB = (s.cats||[]).map(function(c){ return '<span class="badge b-cat">'+escapeHtml(c)+'</span>'; }).join('');
-// Multi-publisher badge
+
 var pubCount = (window._domainPubCount && window._domainPubCount[s.url]) || 1;
 var multiPubB = pubCount > 1 ? '<span style="background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700">👥 '+pubCount+' publishers</span>' : '';
 var cFlag=uplFlagHtml(s.country,38);
-// Live publisher performance
+
 var _p = _pubPerfCache[s.url];
 if(!_p){ _p = getPubPerformance(s.url, isTeam); _pubPerfCache[s.url] = _p; }
 var _lCol=_p.lifeRate>=90?'#16a34a':_p.lifeRate>=70?'#d97706':'#dc2626';
@@ -1533,9 +1529,7 @@ return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+
 +stats+'<div class="card-bottom li-bg" onclick="event.stopPropagation()">'+priceCols2+actions2+'</div>'+expandHtml2+'</div>';
 }
 }
-/* Pagination/filter par nayi list pehli site se dikhe: full top nahi,
-   filters ke neeche pehli site card par ~1 second smooth scroll se rukta hai,
-   taake upar jate hue sites nazar bhi ayen, direct jump nahi. */
+ 
 var _uplScrollSitesAt=0;
 var _uplScrollAnim=0;
 function scrollToFirstSite(){
@@ -1564,7 +1558,7 @@ else{_uplScrollAnim=0;mw.scrollTop=target;mw.style.scrollBehavior=prevBehavior;}
 _uplScrollAnim=requestAnimationFrame(step);
 });
 }
-/* User khud scroll kare to animation wahin ruk jaye, us se lade nahi. */
+ 
 ['wheel','touchstart'].forEach(function(ev){
 document.addEventListener(ev,function(){
 if(_uplScrollAnim){cancelAnimationFrame(_uplScrollAnim);_uplScrollAnim=0;
@@ -1601,12 +1595,8 @@ list.innerHTML='<div class="empty"><div class="empty-icon">📰</div><h3>Press R
 document.getElementById('pagination').innerHTML=''; _uplMaybeScrollToFirstSite(); return;
 }
 if(!filteredSites.length){
-/* Perf fix: asal data load honay tak empty render early inline cards ko
-   overwrite na kare aur "No sites found" na dikhe — loading dikhao. */
-/* Static cards guard: asal data (snapshot/database) aane se pehle
-   empty render static cards ko kabhi overwrite na kare — category/search
-   jo bhi ho, "No sites found"/loading cards ke upar na aye. Sirf jab
-   asal data load ho jaye tab empty result dikh sakta hai. */
+ 
+ 
 if(window.__uplEarlyCards && !window.__uplSitesFullyLoaded && !window.__uplLoadTimedOut){return;}
 if(!window.__uplSitesFullyLoaded && _allSites.length===0 && !window.__uplLoadTimedOut){return;}
 if(!window.__uplSitesFullyLoaded && _allSites.length===0 && !window.__uplLoadTimedOut){list.innerHTML='<div style="text-align:center;padding:40px 20px"><div style="display:inline-block;width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#4f7cff;border-radius:50%;animation:spin .6s linear infinite"></div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:600">Loading sites...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>';document.getElementById('pagination').innerHTML='';return;}
@@ -1652,9 +1642,9 @@ document.getElementById('globalSearch').value='';
 currentCat='';
 applyFilters();
 }
-// ═══════════════════════════════════
-// ORDER MODAL
-// ═══════════════════════════════════
+
+
+
 function _uplPrefetchOrderId(siteKey){
 try{
 if(window._pendingOrder&&window._pendingOrder.key===siteKey&&(window._pendingOrder.id||window._pendingOrder.promise)) return;
@@ -1695,7 +1685,7 @@ if(!requireBuyerLogin()) return;
 try{
 selectedSite=(idx&&typeof idx==='object')?idx:filteredSites[idx];
 if(!selectedSite) return;
-// Safe fallbacks for publisher-added sites
+
 selectedSite.da = selectedSite.da || 0;
 selectedSite.dr = selectedSite.dr || 0;
 selectedSite.traffic = selectedSite.traffic || 0;
@@ -1729,7 +1719,7 @@ document.getElementById('mTags').innerHTML=
 '<div class="m-tag">📁 <strong>'+escapeHtml((selectedSite.cats||[]).join(', '))+'</strong></div>'+
 (type==='li'?'<div class="m-tag">🔢 Links Allowed <strong>1</strong></div>':((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':''))+
 (selectedSite.req?'<div class="m-tag m-tag-req">📌 '+escapeHtml(String(selectedSite.req))+'</div>':'');
-// ── PUBLISHER TRUST STRIP (only real policy facts; no invented performance) ──
+
 var _perf = getPubPerformance(selectedSite.url, _isOfficialSite(selectedSite));
 var _vf = (typeof _isVerifiedPublisherSite==='function') && _isVerifiedPublisherSite(selectedSite);
 var _prem = (typeof _isPremiumSite==='function') && _isPremiumSite(selectedSite);
@@ -1773,7 +1763,7 @@ function closeModal(){
 document.getElementById('orderModal').classList.remove('open');
 document.body.style.overflow='';
 }
-// ── ORDER MODAL ENHANCEMENTS ──
+
 var _placementType = 'publish';
 function selectPlacement(type){
 _placementType = type;
@@ -1798,7 +1788,7 @@ if(publishFields) publishFields.style.display = 'none';
 }
 updateOrderTotal();
 }
-// Word counter for article textarea
+
 document.addEventListener('input', function(e){
 if(e.target && e.target.id === 'oArticleContent'){
 var words = e.target.value.trim().split(/\s+/).filter(function(w){ return w.length > 0; });
@@ -2033,11 +2023,11 @@ counter.textContent=count+' words'; counter.style.color=count<300?'#f59e0b':'#16
 return text;
 }
 
-// ── ARTICLE EDITOR UNDO / REDO ──
-// Native browser undo breaks here because paste cleanup, image wrapping and
-// the red x remove mutate the DOM directly (Ctrl+Z could undo the whole
-// paste). So the editor keeps its own snapshot history: every paste, typing
-// burst, delete, image add/remove, format, link and size change is one step.
+
+
+
+
+
 var _uplHistory=[], _uplHistoryIndex=-1, _uplHistoryTimer=null, _uplHistoryPendingType='';
 var _uplHistoryRestoring=false, _uplHistorySuppressInput=false, _uplHistoryForceNext=false;
 function _uplHistoryNodePath(ed,node){
@@ -2208,10 +2198,10 @@ else if(e.inputType==='historyUndo'){ e.preventDefault(); uplEditorUndo(); }
 else if(e.inputType==='historyRedo'){ e.preventDefault(); uplEditorRedo(); }
 });
 
-// ── MOBILE: EVERY POPUP X PERFECT ROUND ──
-// mobile.css gives every button min-height:44px for tap targets, which
-// stretched round X buttons (30px wide) into tall ovals. Tag every button
-// whose whole label is x / ✕ so the mobile CSS above can keep it a circle.
+
+
+
+
 function _uplTagRoundX(root){
 if(!root||!root.querySelectorAll) return;
 var btns=[];
@@ -3007,15 +2997,15 @@ function initPlacementPrices(keepForm){
 var site = selectedSite;
 if(!site) return;
 var basePrice = selectedPrice || site.gP || 0;
-var writePrice = Math.round(basePrice * 1.35); // 35% more for writing
+var writePrice = Math.round(basePrice * 1.35); 
 var pubPriceEl = document.getElementById('price-publish');
 var writePriceEl = document.getElementById('price-write');
 if(pubPriceEl) pubPriceEl.textContent = '$' + basePrice;
 if(writePriceEl) writePriceEl.textContent = '$' + writePrice + ' (includes writing)';
 if(keepForm){ updateOrderTotal(); return; }
-// Reset to publish-only by default
+
 selectPlacement('publish');
-// Reset anchor+link pairs and article editor
+
 var anchorPairs = document.getElementById('anchorPairs');
 if(anchorPairs) anchorPairs.innerHTML = '<div class="upl-anchor-pair">'+_uplPairRow(1,false)+'</div>';
 _uplRenumberPairs();
@@ -3068,10 +3058,10 @@ t.style.background = color||'#1a202c';
 t.classList.add('show');
 setTimeout(function(){ t.classList.remove('show'); t.style.background=''; },4000);
 }
-// ═══════════════════════════════════
-// AUTH HELPERS
-// ═══════════════════════════════════
-// Signed-in buyer check used by the public-preview gates below.
+
+
+
+
 function isBuyerSignedIn(){
 try{
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
@@ -3081,8 +3071,8 @@ return localStorage.getItem('uplyncio_loggedIn')==='1'
 && !!(user.verified || user.email_verified);
 }catch(e){ return false; }
 }
-// Order / cart / checkout / private pages call this first: signed-out
-// visitors get the login modal on this page (no homepage bounce).
+
+
 function requireBuyerLogin(){
 if(isBuyerSignedIn()) return true;
 openLogin();
@@ -3127,7 +3117,7 @@ var m=document.getElementById('roleModal');
 if(m){ m.style.display='none'; document.body.style.overflow=''; }
 }
 function onBuyerLogin(user){
-// Show verified badge if earned
+
 var verBadge = document.getElementById('navVerifiedBadge');
 if(verBadge) verBadge.style.display = user.buyerVerified ? 'inline' : 'none';
 var menuBadge = document.getElementById('buyerVerifiedBadge');
@@ -3141,8 +3131,8 @@ if(av) av.textContent=(user.name||'B').charAt(0).toUpperCase();
 var em=document.getElementById('buyerMenuEmail');
 if(em) em.textContent=user.email||'—';
 }
-// ── ROLE GUARD: signed-in buyers get their dashboard; everyone else
-// (signed out or unverified) gets the public marketplace preview ──
+
+
 (function(){
 try{
 var loggedIn = localStorage.getItem('uplyncio_loggedIn');
@@ -3155,14 +3145,14 @@ return;
 if(isBuyerSignedIn()){
 onBuyerLogin(user);
 } else {
-// Public preview: guest nav only — balance, profile, notifications
-// and orders stay hidden until the visitor signs in.
+
+
 var gn = document.getElementById('guestNav'); if(gn) gn.style.display='flex';
 var un = document.getElementById('userNav'); if(un) un.style.display='none';
 }
-}catch(e){ /* preview stays visible on storage errors */ }
+}catch(e){   }
 })();
-// ── BALANCE PAGE ──
+
 var _txFilter = 'all';
 function openBalancePage(){
 if(!requireBuyerLogin()) return;
@@ -3202,7 +3192,7 @@ function renderTxHistory(){
 var list = document.getElementById('txList');
 if(!list) return;
 var search = (document.getElementById('txSearch')||{value:''}).value.toLowerCase();
-// Get buyer orders as transactions
+
 var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 var txs = orders.map(function(o){
 return {
@@ -3212,7 +3202,7 @@ amount: -parseFloat(o.price||0),
 balance: 0
 };
 });
-// Filter
+
 txs = txs.filter(function(t){
 if(_txFilter!=='all' && t.type!==_txFilter) return false;
 if(search && JSON.stringify(t).toLowerCase().indexOf(search)<0) return false;
@@ -3243,8 +3233,7 @@ var _afMethod = 'usdt';
 var _afAmt = 100;
 function openAddFunds(){
 if(!requireBuyerLogin()) return;
-/* Top Up is a transient popup, not a page: never save it for refresh-restore.
-   Underlying buyer state (browse/orders/balance) stays as-is. */
+ 
 document.getElementById('addFundsModal').style.display='flex';
 document.body.style.overflow='hidden';
 updateAFSummary();
@@ -3278,12 +3267,12 @@ var customInp = document.getElementById('afCustomAmt');
 if(customInp && document.getElementById('afCustomWrap') && document.getElementById('afCustomWrap').style.display!=='none'){
 _afAmt = parseFloat(customInp.value)||0;
 }
-// 6% buyer payment fee when adding funds
+
 var method = _afMethod || 'usdt';
 var fee = parseFloat((_afAmt * 0.06).toFixed(2));
 var totalCharge = _afAmt + fee;
 _afTotal = totalCharge;
-// Update UI
+
 var bonusRow = document.getElementById('afBonusRow');
 if(bonusRow) bonusRow.style.display = 'none';
 var taxRow = document.getElementById('afTaxRow');
@@ -3371,7 +3360,7 @@ function submitUsdtPayment(amount){
 var txHash = document.getElementById('usdtTxHash').value.trim();
 if(!txHash || txHash.length < 10){ notifyPaymentEvent(false,amount,'USDT TRC20','Invalid or missing transaction hash (TxID). Please paste the correct TxID from your wallet after sending USDT on TRC20.','—','Failed'); showToast('⚠️ Please enter a valid transaction hash'); return; }
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
-// Send notification email to admin
+
 fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
 action:'send_message_notif', to:'info@uplyncio.com', name:'Admin',
 from: user.name||'Buyer', role:'buyer',
@@ -3386,13 +3375,13 @@ var m = document.getElementById('buyerMenu');
 if(!m) return;
 if(m.style.display==='none'){
 m.style.display='block';
-// Set email
+
 try{
 var user=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var el=document.getElementById('buyerMenuEmail');
 if(el && user) el.textContent=user.email||'—';
 }catch(e){}
-// Close on outside click
+
 setTimeout(function(){
 document.addEventListener('click', closeBuyerMenuOutside);
 },10);
@@ -3446,11 +3435,11 @@ showToast('❤️ Saved! <a href="cart.html#saved" style="color:#4f7cff;font-wei
 }
 updateCartNav();
 }
-// ── CONTENT PURCHASE ──
+
 var _cpType = 'Blog Post';
 var _cpDeadline = '5 days';
 var _cpPrices = {'500 words':20,'750 words':28,'1,000 words':35,'1,500 words':48,'2,000 words':60,'2,500 words':72,'3,000+ words':90};
-// ── MY ORDERS ──
+
 var _ordersFilter = 'all';
 function openOrdersPage(){
 if(!requireBuyerLogin()) return;
@@ -3531,7 +3520,7 @@ function getOrderTracker(status){
   };
   var current = statusMap[status];
   if(current === undefined) current = 0;
-  if(current < 0) return ''; // rejected/cancelled — no tracker
+  if(current < 0) return ''; 
   
   var barWidth = Math.min(100, (current / (steps.length - 1)) * 100);
   var h = '<div class="order-tracker">';
@@ -3600,7 +3589,7 @@ function copyOrderLink(btn,url){
  else prompt('Copy live link:',url);
 }
 function _ordRejectReason(o,st){
- // Valid reason: auto-rejected by system ya publisher ne khud reject kiya.
+ 
  var raw=String(o.rejection_reason||o.rejectReason||o.reject_reason||'').trim();
  var created=o.created_at||o.date?new Date(o.created_at||o.date).getTime():0;
  var accepted=o.accepted_at?new Date(o.accepted_at).getTime():0;
@@ -3664,8 +3653,8 @@ var uid = localStorage.getItem('uplyncio_currentUid')||'';
 var user = {}; try{ user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}'); }catch(e){}
 var localOrders=[]; try{ localOrders=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]'); }catch(e){}
 if(!Array.isArray(localOrders)) localOrders=[];
-// Pehle local orders + side menu FORAN paint karo — database slow ho to
-// page "Loading your orders…" aur blank side menu par atka na rahe.
+
+
 _paintOrders(localOrders,true,false);
 var dbOrders=[];
 var _ordFetchFailed=false;
@@ -3673,7 +3662,7 @@ var _ordCache=window._ordDbCache;
 if(!_ordForce&&_ordCache&&(Date.now()-_ordCache.t<15000)&&_ordCache.uid===uid&&_ordCache.email===(user.email||'')){
   dbOrders=_ordCache.orders;
 }else{
-// Direct Supabase read (live /api/orders is not available on static hosting)
+
 try{
   var sbUrl=(typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)||(typeof _SB_URL!=='undefined'&&_SB_URL)||'';
   var sbKey=(typeof SUPABASE_ANON_KEY!=='undefined'&&SUPABASE_ANON_KEY)||(typeof _SB_KEY!=='undefined'&&_SB_KEY)||'';
@@ -3693,7 +3682,7 @@ try{
   }
 }catch(e){ _ordFetchFailed=true; }
 }
-// Merge: database status wins, local copy fills missing details
+
 var byKey={};
 function _key(o){return String(o.tracking_id||o.order_id||o.id||'');}
 localOrders.forEach(function(o){ if(o&&_key(o)) byKey[_key(o)]=Object.assign({},o); });
@@ -3701,23 +3690,23 @@ dbOrders.forEach(function(o){ if(!o)return; var k=_key(o); if(k&&byKey[k]) byKey
 var orders=Object.keys(byKey).map(function(k){return byKey[k];});
 orders.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
 try{ localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(orders.slice(0,200))); }catch(e){}
-if(_ordSeq!==window._ordRenderSeq) return; // purani call nayi paint ko overwrite na kare
+if(_ordSeq!==window._ordRenderSeq) return; 
 _paintOrders(orders,false,_ordFetchFailed&&!dbOrders.length);
 }
 function _paintOrders(orders,_ordLoading,_ordFailed){
 var list = document.getElementById('ordersList');
 if(!list) return;
 orders=Array.isArray(orders)?orders:[];
-// Side menu (buyer sites wali bar jaisa): All Orders / Acceptance (jo abi
-// accept nahi hue) / Pending / Completed / Rejected / Improvement.
+
+
 var total=orders.length;
 function _ordGroup(o){
   var st=_ordStatus(o);
-  if(st==='Pending') return 'acceptance'; // abi accept nahi hua
+  if(st==='Pending') return 'acceptance'; 
   if(st==='Completed') return 'Completed';
   if(st==='Rejected'||st==='Cancelled') return 'Rejected';
   if(st==='Revision Requested') return 'Revision Requested';
-  return 'pending'; // accepted: In Progress + Delivered (Approval) + Disputed
+  return 'pending'; 
 }
 var _ordCounts={all:total,acceptance:0,pending:0,Completed:0,Rejected:0,'Revision Requested':0};
 orders.forEach(function(o){ _ordCounts[_ordGroup(o)]++; });
@@ -3902,7 +3891,7 @@ var el = document.getElementById('cpPriceEst');
 if(el) el.textContent='$'+price.toFixed(2);
 }
 function submitCPOrder(){
-// Validate required fields
+
 var errors = [];
 var kw = document.getElementById('cpKeywords').value.trim();
 var brief = document.getElementById('cpInstructions').value.trim();
@@ -3922,7 +3911,7 @@ var el = document.getElementById(id);
 if(el){ el.style.borderColor='#ef4444'; el.style.outline='none'; }
 });
 showToast('⚠️ Please fill all required fields (marked with *)');
-// Scroll to first error
+
 var first = document.getElementById(errors[0]);
 if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
 return;
@@ -3942,7 +3931,7 @@ anchor:anchor, deadline:_cpDeadline, price:price,
 status:'Pending Review', date:new Date().toISOString()
 });
 localStorage.setItem('uplyncio_content_orders', JSON.stringify(orders));
-// Send notification to Uplyncio team
+
 try{
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
 var buyerEmail = user ? user.email : '';
@@ -3965,14 +3954,14 @@ buyerEmail:buyerEmail
 closeCPForm();
 showToast('✅ Order '+orderId+' submitted! Our team will contact you within 24 hours.');
 }
-// Update price when word count changes
+
 document.addEventListener('change', function(e){
 if(e.target && e.target.id==='cpWordCount') updateCPPrice();
 });
-// ── ACCOUNT SETTINGS ──
+
 var twoFaOn = true;
 var settingsData = {};
-function saveState(page, extra){ /* buyer stub */ }
+function saveState(page, extra){   }
 function loadContactInfo(){
 try{
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
@@ -4011,7 +4000,7 @@ if(saved.billType){
 var r=document.querySelector('input[name="billType"][value="'+saved.billType+'"]');
 if(r) r.checked=true;
 }
-// Auto-fill email from account
+
 var billEmailEl=document.getElementById('billEmail');
 if(billEmailEl && !billEmailEl.value){
 var user=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
@@ -4032,11 +4021,11 @@ showToast('✅ Contact info saved!');
 }
 function hideAllPages(){
 var tk=document.getElementById('verifiedTicker'); 
-if(tk) tk.style.display='none'; /* buyer stub */ }
-// Buyer stubs for publisher functions
+if(tk) tk.style.display='none';   }
+
 var sampleOrders = [];
 var mySites = [];
-function applyFilters_pub(){ /* stub */ }
+function applyFilters_pub(){   }
 function showBuyerSettings(){
 if(!requireBuyerLogin()) return;
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
@@ -4049,10 +4038,10 @@ setTimeout(loadContactInfo, 150);
 var sp=document.getElementById('settingsPage');
 if(sp){ sp.style.display='block'; document.body.style.overflow='hidden'; }
 document.querySelectorAll('.si').forEach(function(s){s.classList.remove('on');});
-// Activate first tab
+
 var firstTab = document.getElementById('stab-'+_settTab);
 if(firstTab) switchSettTab(firstTab, _settTab);
-// Load saved settings
+
 try{
 var saved = localStorage.getItem('uplyncio_settings');
 if(saved){
@@ -4066,7 +4055,7 @@ if(el && settingsData[id]) el.value = settingsData[id];
 }catch(e){}
 checkVerification();
 loadNotifSettings();
-// Load billing details
+
 try{
 var billSaved = localStorage.getItem('uplyncio_billing');
 if(billSaved){
@@ -4076,7 +4065,7 @@ var el=document.getElementById(id); if(el&&bd[id]) el.value=bd[id];
 });
 }
 }catch(e){}
-// Sync profile header
+
 if(settingsData['settName']||settingsData['settEmail']){
 var nameVal = settingsData['settName']||'Publisher';
 var emailVal = settingsData['settEmail']||'Not set';
@@ -4097,22 +4086,22 @@ if(evb) evb.style.display=emailVal&&emailVal!=='Not set'?'inline':'none';
 function switchSettTab(el, tab){
 document.documentElement.removeAttribute('data-upl-sett-tab');document.documentElement.classList.add('upl-sett-ready');
 try{saveBuyerState('settings',{tab:tab});history.replaceState(null,'','#settings-'+tab);}catch(e){}
-// Update tab styles
+
 document.querySelectorAll('#settingsPage .stab').forEach(function(t){
 t.style.color='var(--mu)';
 t.style.borderBottomColor='transparent';
 });
 el.style.color='var(--ac)';
 el.style.borderBottomColor='var(--ac)';
-// Hide all tab contents
+
 ['account','contact','billing','notif','activity'].forEach(function(t){
 var el2=document.getElementById('stab-'+t+'-content');
 if(el2) el2.style.display='none';
 });
-// Show selected
+
 var active = document.getElementById('stab-'+tab+'-content');
 if(active) active.style.display='block';
-// Update activity stats if needed
+
 if(tab==='activity') updateActivityStats();
 if(tab==='billing') loadBillingDetails();
 }
@@ -4174,7 +4163,7 @@ body: JSON.stringify({ action:'update_whatsapp', email: userData.email, whatsapp
 }catch(e){}
 toast('✅ Notification settings saved! You will receive alerts on new orders.','#16a34a');
 }
-// Load notification settings when settings page opens
+
 function loadNotifSettings(){
 try{
 var ns = JSON.parse(localStorage.getItem('uplyncio_notif')||'{}');
@@ -4184,8 +4173,8 @@ if(waEl && ns.whatsapp) waEl.value = ns.whatsapp;
 if(emEl && ns.email) emEl.value = ns.email;
 }catch(e){}
 }
-// Simulate sending notification when order accepted
-// ── NOTIFICATION SYSTEM ──
+
+
 var notifTypes = {
 new_order: {
 wa: function(name, o){ return 'Hi *'+name+'*! 👋\n\nYou have received a *new order* on Uplyncio.\n\n📋 *Order ID:* '+o.taskId+'\n🌐 *Site:* '+o.siteUrl+'\n💰 *Amount:* $'+o.price+'\n📝 *Type:* '+o.type+'\n\nPlease log in to review and accept the order within *3 business days*.\n\n🔗 uplyncio.com/publisher'; },
@@ -4221,11 +4210,11 @@ var conf = notifTypes[type];
 if(!conf || (!ns.whatsapp && !ns.email)) return;
 var waText = conf.wa(name, order, extra);
 var emailBody = conf.email_body(name, order, extra);
-// Show preview popup bottom-left
+
 var popup = document.createElement('div');
 popup.setAttribute('style','position:fixed;bottom:24px;left:24px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;max-width:340px;z-index:99999;box-shadow:0 12px 40px rgba(0,0,0,.18);animation:slideIn .3s ease');
 var closeBtn = '<button onclick="this.parentElement.remove()" style="position:absolute;top:8px;right:10px;background:none;border:none;cursor:pointer;font-size:14px;color:#94a3b8;font-weight:700">✕</button>';
-// WA preview
+
 var waHtml = '';
 if(ns.whatsapp){
 waHtml = '<div style="padding:12px 14px;border-bottom:1px solid #f1f5f9">'+
@@ -4242,7 +4231,7 @@ waHtml = '<div style="padding:12px 14px;border-bottom:1px solid #f1f5f9">'+
 '<div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:4px">info@uplyncio.com</div>'+
 '</div>';
 }
-// Email preview
+
 var emailHtml = '';
 if(ns.email){
 emailHtml = '<div style="padding:12px 14px">'+
@@ -4271,7 +4260,7 @@ document.body.appendChild(popup);
 setTimeout(function(){ if(popup.parentElement) popup.remove(); }, 10000);
 }catch(e){ console.error('Notification error:',e); }
 }
-// Keep old function name for backward compat
+
 function sendOrderNotification(order){
 sendNotification('new_order', order);
 }
@@ -4309,12 +4298,12 @@ var el = document.getElementById(id);
 if(el) settingsData[id] = el.value;
 });
 try{ localStorage.setItem('uplyncio_settings', JSON.stringify(settingsData)); }catch(e){}
-// Update txn billing details with new info
+
 var nameEl = document.getElementById('settName');
 var emailEl = document.getElementById('settEmail');
 var phoneEl = document.getElementById('settPhone');
 var cntryEl = document.getElementById('settCountry');
-// Update billing panel elements if they exist
+
 var names = document.querySelectorAll('#txnDetailModal [data-field]');
 names.forEach(function(el){
 var f = el.getAttribute('data-field');
@@ -4322,7 +4311,7 @@ var val = settingsData['sett'+f.charAt(0).toUpperCase()+f.slice(1)];
 if(val) el.textContent = val;
 });
 checkVerification();
-// Update profile dropdown + avatar
+
 var nameVal = settingsData['settName']||'Publisher';
 var emailVal = settingsData['settEmail']||'Not set';
 var pn = document.getElementById('profileName');
@@ -4335,7 +4324,7 @@ var parts = nameVal.trim().split(' ');
 var initials = parts.length>=2 ? parts[0][0]+parts[parts.length-1][0] : nameVal.slice(0,2);
 av.textContent = initials.toUpperCase();
 }
-// Show verified badge on email if filled
+
 var evb = document.getElementById('emailVerifiedBadge');
 if(evb) evb.style.display = emailVal&&emailVal!=='Not set' ? 'inline' : 'none';
 var status = document.getElementById('settSaveStatus');
@@ -4353,10 +4342,10 @@ el.focus();
 el.select();
 el.style.borderColor = 'var(--ac)';
 }
-// Two-Factor Authentication: ONE system only — /two-factor-v3.js
-// (real Supabase TOTP). The old localStorage system that painted
-// Off from ud.twoFaEnabled was removed 18 Dec 2026: it disagreed
-// with the real factor on mobile. These stubs only delegate.
+
+
+
+
 function toggleTwoFa(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus().then(function(){ if(window.__upl2faToggle) window.__upl2faToggle(); }); }
 function open2FASetup(){ toggleTwoFa(); }
 function load2FAState(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus(); }
@@ -4424,7 +4413,7 @@ var top = (screen.height/2)-(h/2);
 var features = 'width='+w+',height='+h+',top='+top+',left='+left+',toolbar=no,menubar=no,scrollbars=yes,resizable=yes';
 var popup;
 if(provider==='google'){
-// Real Google OAuth URL — replace CLIENT_ID with your Google App Client ID
+
 var CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID';
 var REDIRECT = encodeURIComponent(window.location.href.split('?')[0]);
 var scope = encodeURIComponent('openid email profile');
@@ -4436,7 +4425,7 @@ var googleUrl = 'https://accounts.google.com/o/oauth2/v2/auth'
 +'&prompt=select_account';
 popup = window.open(googleUrl, 'GoogleLogin', features);
 } else {
-// Real Facebook OAuth URL — replace APP_ID with your Facebook App ID
+
 var APP_ID = 'YOUR_FACEBOOK_APP_ID';
 var REDIRECT2 = encodeURIComponent(window.location.href.split('?')[0]);
 var fbUrl = 'https://www.facebook.com/v18.0/dialog/oauth'
@@ -4446,7 +4435,7 @@ var fbUrl = 'https://www.facebook.com/v18.0/dialog/oauth'
 +'&response_type=token';
 popup = window.open(fbUrl, 'FacebookLogin', features);
 }
-// Poll popup for result
+
 var timer = setInterval(function(){
 try{
 if(!popup || popup.closed){
@@ -4460,7 +4449,7 @@ btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 48 48" style="flex-shr
 }
 return;
 }
-// Check URL for token/code
+
 var url = popup.location.href;
 if(url && (url.includes('access_token') || url.includes('code='))){
 clearInterval(timer);
@@ -4468,7 +4457,7 @@ popup.close();
 closeOAuthModal();
 onOAuthSuccess(provider);
 }
-// Check for cancellation/error
+
 if(url && url.includes('error=')){
 clearInterval(timer);
 popup.close();
@@ -4476,7 +4465,7 @@ btn.disabled=false; btn.style.opacity='1';
 toast('Connection cancelled.','#64748b');
 }
 }catch(e){
-// Cross-origin — popup is on OAuth page, keep polling
+
 }
 }, 500);
 }
@@ -4502,9 +4491,9 @@ var fBtn = document.getElementById('fbBtn');
 if(fBtn){ fBtn.textContent='Link Account'; fBtn.style.background='#0f172a'; fBtn.style.color='#fff'; fBtn.style.border='none'; fBtn.onclick=function(){linkFacebook();}; }
 toast('Facebook account unlinked.','#64748b');
 }
-// ── RATING & REVIEWS — LIVE PERFORMANCE ──
+
 var publisherReviews = [];
-var removedLinks = 0; // tracks how many links were removed
+var removedLinks = 0; 
 function showRating(){
 var tk=document.getElementById('verifiedTicker'); if(tk) tk.style.display='none';
 saveState("rating");
@@ -4515,7 +4504,7 @@ document.querySelectorAll('.si').forEach(function(s){s.classList.remove('on');})
 renderRatingPage();
 }
 function renderRatingPage(){
-// Publisher name
+
 try{
 var s=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
 var ne=document.getElementById('ratingName');
@@ -4526,23 +4515,23 @@ var total = sampleOrders.length;
 var completed = sampleOrders.filter(function(o){return o.status==='completed';}).length;
 var rejected = sampleOrders.filter(function(o){return o.status==='rejected';}).length;
 var accepted = sampleOrders.filter(function(o){return o.status!=='acceptance';}).length;
-// COMPLETION RATE: completed / accepted * 100 (min 0)
+
 var compRate = accepted>0 ? Math.min(100, Math.max(0, (completed/accepted)*100)) : 100;
-// LINK LIFETIME: each removed link reduces by (1/completed)*100
+
 var lifeRate = completed>0 ? Math.max(0, 100 - (removedLinks/completed)*100) : 100;
-// AVG CLIENT RATING: from reviews
+
 var avgRating = 5.0;
 if(publisherReviews.length>0){
 var sum=publisherReviews.reduce(function(a,r){return a+(r.stars||5);},0);
 avgRating = sum/publisherReviews.length;
 }
-// OVERALL SCORE: weighted average
+
 var overallScore = Math.max(0, Math.min(5, (
 (compRate/100)*2.0 +
 (lifeRate/100)*1.5 +
 (avgRating/5)*1.5
 )));
-// Stars HTML
+
 var fullStars = Math.floor(overallScore);
 var hasHalf = (overallScore-fullStars)>=0.5;
 var starsHtml = '';
@@ -4551,14 +4540,14 @@ if(i<fullStars) starsHtml+='⭐';
 else if(i===fullStars&&hasHalf) starsHtml+='<span style="opacity:.5">⭐</span>';
 else starsHtml+='<span style="opacity:.2">⭐</span>';
 }
-// Update score card
+
 var scoreEl=document.getElementById('ratingScore');
 if(scoreEl) scoreEl.textContent=overallScore.toFixed(1);
 var starsEl=document.getElementById('ratingStars');
 if(starsEl) starsEl.innerHTML=starsHtml;
 var cntEl=document.getElementById('ratingCount');
 if(cntEl) cntEl.textContent=publisherReviews.length+' review'+(publisherReviews.length!==1?'s':'');
-// Bar graphs
+
 var setBar=function(barId,pctId,pct,color){
 var b=document.getElementById(barId);
 var p=document.getElementById(pctId);
@@ -4569,7 +4558,7 @@ if(p) p.textContent=Math.round(pct)+'%';
 setBar('barCompletion','barCompPct',compRate,'#4ade80');
 setBar('barLifetime','barLifePct',lifeRate,'#60a5fa');
 setBar('barRating','barRatingPct',(avgRating/5)*100,'#f59e0b');
-// 3 stats
+
 var compColor = compRate>=80?'#16a34a':compRate>=60?'#d97706':'#ef4444';
 var lifeColor = lifeRate>=80?'#2563eb':lifeRate>=60?'#d97706':'#ef4444';
 var domColor = avgRating>=4?'#d97706':avgRating>=3?'#64748b':'#ef4444';
@@ -4599,10 +4588,10 @@ var comp = sampleOrders.filter(function(o){return o.status==='completed';});
 if(comp.length===0){ toast('No completed orders to simulate link removal.','#64748b'); return; }
 var order = comp[Math.floor(Math.random()*comp.length)];
 removedLinks++;
-// Deduct order amount from balance
+
 order.linkRemoved = true;
 var deduction = order.price;
-// Add penalty transaction
+
 sampleOrders.push({
 id:'penalty_'+Date.now(), taskId:'PENALTY', type:'Penalty',
 service:'Link Removal Penalty', siteUrl:order.siteUrl,
@@ -4621,12 +4610,12 @@ var listEl = document.getElementById('reviewsList');
 var emptyEl = document.getElementById('reviewsEmpty');
 var header = document.getElementById('reviewsHeader');
 if(!listEl) return;
-// Load reviews from localStorage + order completions
+
 try{
 var saved = localStorage.getItem('uplyncio_reviews');
 if(saved) publisherReviews = JSON.parse(saved);
 }catch(e){}
-// Add auto reviews from completed orders
+
 if(Array.isArray(sampleOrders)){
 sampleOrders.forEach(function(o){
 if(o.status==='completed' && !publisherReviews.find(function(r){return r.orderId===o.id;})){
@@ -4737,7 +4726,7 @@ updateActiveFilterCount();
 applyFilters();
 }
 function updateCartNav(){
-// Also restore login state if needed
+
 try{
 var uid=localStorage.getItem('uplyncio_currentUid');
 var user=JSON.parse(localStorage.getItem('uplyncio_user')||'null');
@@ -4778,7 +4767,7 @@ function closeCartPopup(){
 var p=document.getElementById('cartPopup');
 if(p) p.style.display='none';
 }
-// ── BUYER PAGE STATE PERSISTENCE ──
+
 function saveBuyerState(page, data){
 try{
 var state = {page:page, data:data||{}, ts:Date.now()};
@@ -4786,19 +4775,19 @@ sessionStorage.setItem('buyer_page_state', JSON.stringify(state));
 }catch(e){}
 }
 function restoreBuyerState(){
-if(location.hash) return; // direct relevant page (hash) hamesha jeetega
+if(location.hash) return; 
 if(!isBuyerSignedIn()) return;
 try{
 var raw = sessionStorage.getItem('buyer_page_state');
 if(!raw) return;
 var state = JSON.parse(raw);
-// Only restore if within 30 minutes
+
 if(Date.now() - state.ts > 30*60*1000){ sessionStorage.removeItem('buyer_page_state'); return; }
 var page = state.page;
 if(page === 'balance'){
 openBalancePage();
 } else if(page === 'addFunds'){
-/* Legacy state from before this fix: clear it, do not reopen Top Up on refresh. */
+ 
 sessionStorage.removeItem('buyer_page_state');
 } else if(page === 'settings'){
 showBuyerSettings();
@@ -4814,7 +4803,7 @@ openCampaigns();
 var _de=document.documentElement;_de.classList.remove('upl-restore','upl-restore-settings','upl-restore-orders','upl-restore-content','upl-restore-campaigns','upl-restore-balance');_de.removeAttribute('data-upl-sett-tab');
 }catch(e){}
 }
-// ── PAYMENT MODAL ──
+
 var _selectedPayMethod = 'balance';
 async function openPaymentModal(){
 if(!requireBuyerLogin()) return;
@@ -4834,14 +4823,12 @@ var svcType = selectedSvcType === 'li' ? ('Link Insertion · '+_liLinks+(_liLink
 var balance = parseFloat(localStorage.getItem('uplyncio_balance')||'0');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 var invoiceNo = 'INV-' + Date.now().toString().slice(-8);
-// Reserve the Order ID now so the invoice shows the exact ID this order
-// will carry after Confirm. Back-to-Edit + Proceed again keeps the same ID.
+
+
 var _invKey = (site.url||'');
 var reservedOrderId = (window._pendingOrder && window._pendingOrder.key===_invKey) ? window._pendingOrder.id : null;
 if(!reservedOrderId && window._pendingOrder && window._pendingOrder.key===_invKey && window._pendingOrder.promise){
-/* ID was prefetched when Buy Post opened, so this is normally already
-   resolved and the invoice opens instantly. Short race only as a guard
-   so a slow network can never make Proceed look dead. */
+ 
 reservedOrderId = await Promise.race([window._pendingOrder.promise,new Promise(function(_res){ setTimeout(function(){ _res(null); },1500); })]);
 }
 if(!reservedOrderId){
@@ -4850,7 +4837,7 @@ reservedOrderId = (window.UplOrderId&&UplOrderId.localNext) ? UplOrderId.localNe
 window._pendingOrder = {key:_invKey, id:reservedOrderId};
 var now = new Date();
 var dateStr = now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-// Populate invoice
+
 document.getElementById('invoiceId').textContent = '#' + invoiceNo;
 document.getElementById('invoiceOrderId').textContent = reservedOrderId;
 document.getElementById('invoiceDate').textContent = dateStr;
@@ -4863,19 +4850,19 @@ document.getElementById('invServiceType').textContent = svcType;
 document.getElementById('invAmount').textContent = '$' + price;
 document.getElementById('invSubtotal').textContent = '$' + price;
 document.getElementById('invTotal').textContent = '$' + price;
-// Tags
+
 var tags = '';
 if(site.da) tags += '<span style="background:#eff6ff;color:#4f7cff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px">DA '+site.da+'</span> ';
 if(site.dr) tags += '<span style="background:#f0fdf4;color:#16a34a;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px">DR '+site.dr+'</span> ';
 tags += '<span style="background:#fef9ee;color:#d97706;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px">'+svcLabel+'</span>';
 document.getElementById('invTags').innerHTML = tags;
-// Header
+
 document.getElementById('payModalSite').textContent = siteName;
 var bsa = document.getElementById('balanceShowAmt'); if(bsa) bsa.textContent = '$' + balance.toFixed(2);
 if(document.getElementById('balanceShowAmt')) document.getElementById('balanceShowAmt').textContent = '$' + balance.toFixed(2);
-// Store for download
+
 window._currentInvoice = {id:invoiceNo, orderId:reservedOrderId, date:dateStr, client:user, site:site, price:price, svcType:svcType, svcLabel:svcLabel};
-// Show balance warning if insufficient
+
 var balWarn = document.getElementById('balanceWarning');
 if(balWarn) balWarn.style.display = balance < price ? 'block' : 'none';
 var pe = document.getElementById('payError'); if(pe) pe.style.display = 'none';
@@ -4899,7 +4886,7 @@ var methodLabels = {
 'paypal':'PayPal','payoneer':'Payoneer',
 'usdt':'USDT TRC20','wise':'Wise / Bank Transfer'
 };
-// Update card styles
+
 document.querySelectorAll('.pay-method-card').forEach(function(c){
 c.style.borderColor = '#e2e8f0';
 c.style.background = '#fff';
@@ -4910,22 +4897,22 @@ el.style.borderColor = '#4f7cff';
 el.style.background = '#eff6ff';
 el.style.transform = 'translateY(-1px)';
 }
-// Update invoice payment method
+
 var invPM = document.getElementById('invPayMethod');
 if(invPM) invPM.textContent = methodLabels[method] || method;
 if(window._currentInvoice) window._currentInvoice.payMethod = methodLabels[method]||method;
-// Hide all detail sections
+
 ['balance','card','paypal','payoneer','usdt','wise'].forEach(function(m){
 var sec = document.getElementById('pay-'+m+'-detail');
 if(sec) sec.style.display = 'none';
 });
-// Show selected section with animation
+
 var active = document.getElementById('pay-'+method+'-detail');
 if(active){
 active.style.display = 'block';
 active.style.animation = 'fadeSlide .2s ease';
 }
-// TX hash for crypto
+
 var txSection = document.getElementById('txHashSection');
 if(txSection) txSection.style.display = (method==='usdt') ? 'block' : 'none';
 }
@@ -4980,11 +4967,11 @@ errEl.textContent = '⚠️ Insufficient balance. Please add funds first.';
 errEl.style.display = 'block';
 return;
 }
-// Deduct balance and place order
+
 localStorage.setItem('uplyncio_balance', (balance - price).toFixed(2));
 placeOrderSuccess(price, 'Balance');
 } else {
-// All other payment methods → coming soon popup
+
 showPaymentComingSoon();
 }
 }
@@ -5011,17 +4998,17 @@ var orderId=clean(d.orderId||'');
 var siteUrl=clean(d.siteUrl||d.siteName||'');
 var siteName=clean(d.siteName||siteUrl).replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
 var price=money(d.price);
-// Page + card
+
 rect(0,0,595,842,'#edf3ff');
 rrect(39,33,523,770,18,'#dbe6f8');
 rrect(36,36,523,770,18,'#ffffff');
-// Branded header, clipped to the card's rounded top
+
 op('q');op('36 686 m 559 686 l 559 788 l 559 797.9 550.9 806 541 806 c 54 806 l 44.1 806 36 797.9 36 788 c h W n');rect(36,686,523,120,'#0b1730');
 fill('#173d8f');op('250 686 m 430 806 l 595 806 l 595 686 l h f');
 fill('#00bfa6');op('455 686 m 559 806 l 595 806 l 595 686 l h f');
 fill('#4f7cff');op('350 686 m 500 806 l 535 806 l 405 686 l h f');
 op('Q');
-// Logo mark: two linked ellipses, like the site logo
+
 rrect(62,725,58,58,14,'#101d38','#315a9e');
 ellipse(83,754,12,10,'#5b8cff',4.2);ellipse(100,754,12,10,'#00d4aa',4.2);
 text('Uplyncio',134,751,29,'#ffffff',true);
@@ -5030,19 +5017,19 @@ text('INVOICE',532,782,10,'#9fb6dd',true,'right');
 text(invoiceId,532,756,20,'#ffffff',true,'right',205);
 if(orderId){text('ORDER ID',532,737,8.5,'#5eead4',true,'right');text(orderId,532,719,13,'#5eead4',true,'right',205);}
 text(d.date||'',532,700,10,'#c7d5ef',false,'right',205);
-// Parties
+
 rrect(62,590,222,78,13,'#f7faff','#dbe7fb');rrect(311,590,222,78,13,'#f7faff','#dbe7fb');
 text('BILL TO',80,646,9,'#7c8db0',true);text('FROM',329,646,9,'#7c8db0',true);
 text(d.clientName||'Valued Client',80,624,16,'#102653',true,'left',190);
 text('Uplyncio',329,624,16,'#102653',true);
 text(d.clientEmail||'',80,604,10,'#64748b',false,'left',190);
 text('info@uplyncio.com',329,604,10,'#64748b',false);
-// Status / payment strip when known
+
 var meta=[];
 if(d.status)meta.push('Status: '+clean(d.status));
 if(d.payMethod)meta.push('Payment: '+clean(d.payMethod));
 if(meta.length){rrect(62,552,471,27,13,'#eefbf7','#bbf0dd');ellipse(79,565.5,6,6,'#00b386',1.6);line(76,565.5,78.3,563.2,'#00b386',1.6);line(78.3,563.2,82.5,568.5,'#00b386',1.6);text(meta.join('   |   '),94,561.5,10,'#166653',true,'left',420);}
-// Service table
+
 var ty=meta.length?500:522;
 rrect(62,ty,471,34,10,'#eaf1ff');
 text('SERVICE',80,ty+12,9.5,'#526b9c',true);text('TYPE',352,ty+12,9.5,'#526b9c',true);text('AMOUNT',515,ty+12,9.5,'#526b9c',true,'right');
@@ -5056,7 +5043,7 @@ if(d.dr)px=pill('DR '+clean(d.dr),px,py,'#ecfdf5','#15965c');
 if(d.svcLabel)px=pill(clean(d.svcLabel),px,py,'#fff7e6','#c77400');
 text(d.svcType||'Article Posting',352,ry+48,10.5,'#334155',true,'left',92);
 text(price,515,ry+45,18,'#1450c8',true,'right',105);
-// Totals
+
 var gy=ry-118;
 rrect(311,gy,222,102,14,'#f4f8ff','#cfe0fb');
 text('Subtotal',329,gy+76,11,'#64748b',true);text(price,515,gy+76,11,'#102653',true,'right');
@@ -5068,14 +5055,14 @@ text('Need help with this order?',80,gy+76,11.5,'#102653',true,'left',198);
 text('Share your Order ID with our team',80,gy+54,10,'#64748b',false,'left',198);
 text('and we will help you quickly.',80,gy+38,10,'#64748b',false,'left',198);
 text('info@uplyncio.com',80,gy+15,10.5,'#2563eb',true,'left',198);
-// Trust notes
+
 var by=gy-92;
 rrect(62,by,471,76,14,'#f0fdf9','#c9f2e2');
 text('What happens next',80,by+52,12,'#0f513f',true);
 text('Publisher has 3 days to accept your order.',80,by+34,10.5,'#42665c',false);
 text('6-month link guarantee and up to 3 improvements included.',80,by+17,10.5,'#42665c',false);
 ellipse(506,by+38,17,17,'#00b386',2);line(498,by+38,504,32+by,'#00b386',2.4);line(504,32+by,515,by+47,'#00b386',2.4);
-// Social icons in the empty space below the invoice, each one clickable
+
 var socials=[
  {name:'Facebook',url:'https://www.facebook.com/profile.php?id=61579091653953',bg:'#1877f2',glyph:'f',size:24,dy:-8},
  {name:'Instagram',url:'https://www.instagram.com/uplyncio',bg:'#e4405f',glyph:'',size:0,dy:0},
@@ -5198,7 +5185,7 @@ errEl.style.display = 'block';
 clearTimeout(window._chatErrTimer);
 window._chatErrTimer = setTimeout(function(){ if(errEl) errEl.style.display='none'; }, 5000);
 }
-// Intercept all chat sends in buyer
+
 document.addEventListener('keydown', function(e) {
 if (e.key === 'Enter' && !e.shiftKey) {
 var inp = e.target;
@@ -5211,13 +5198,13 @@ if (result.blocked) {
 showChatError(result.message, result.tip);
 return;
 }
-// Allow send - trigger normal send
+
 inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: false }));
 });
 }
 }
 });
-// ── BUYER NOTIFICATION SYSTEM ──
+
 var _buyerNotifs = [];
 function getBuyerNotifIcon(type) {
 var icons = {'order_placed':'🛒','order_accepted':'✅','order_delivered':'📦','order_cancelled':'❌',
@@ -5296,7 +5283,7 @@ var panel = document.getElementById('buyerNotifPanel');
 var bell = document.getElementById('buyerNotifBell');
 if(panel && panel.style.display==='flex' && !panel.contains(e.target) && bell && !bell.contains(e.target)) closeBuyerNotifPanel();
 });
-// Welcome notification
+
 (function(){
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 if(!uid) return;
@@ -5307,7 +5294,7 @@ setTimeout(function(){ addBuyerNotification('system','Welcome to Uplyncio! 👋'
 }
 loadBuyerNotifs();
 })();
-// ── MOBILE SIDEBAR — BUYER ──
+
 function toggleBuyerMobMenu(){
 var sb = document.querySelector('.sidebar');
 var ov = document.getElementById('mobOverlay');
@@ -5322,7 +5309,7 @@ if(sb) sb.classList.remove('mob-open');
 if(ov) ov.classList.remove('active');
 document.body.style.overflow='';
 }
-// Show hamburger on mobile
+
 (function(){
 function checkMob(){
 var btn = document.getElementById('mobMenuBtn');
@@ -5330,7 +5317,7 @@ if(btn) btn.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
 }
 checkMob();
 window.addEventListener('resize', checkMob);
-// Close sidebar when clicking menu items
+
 document.querySelectorAll('.sb-link').forEach(function(el){
 el.addEventListener('click', function(){ if(window.innerWidth<=768) closeBuyerMobMenu(); });
 });
@@ -5345,9 +5332,7 @@ if(v.length >= 2) v = v.substring(0,2)+' / '+v.substring(2);
 el.value = v;
 }
 
-/* Publisher contact for order notifications. Site listings do not carry the
-   publisher email, so resolve it at order time from the publisher account.
-   Uplyncio Team sites notify info@uplyncio.com. */
+ 
 async function _uplResolvePublisherContact(src){
  src=src||{};
  var pid=src.publisher_id||src.publisherId||src._uid||src.publisherUid||'';
@@ -5366,7 +5351,7 @@ async function _uplResolvePublisherContact(src){
  }
  return {id:pid,email:email,name:name||'Publisher'};
 }
-/* Publisher bell notification (notifications table) — new order / client message */
+ 
 async function _pubNotify(publisherId,publisherEmail,title,message,icon){
  if(!publisherEmail&&publisherId==='uplyncio_team_official') publisherEmail='info@uplyncio.com';
  try{
@@ -5447,7 +5432,7 @@ var orderData = {
   status: 'Pending', created_at: now, updated_at: now
 };
 
-// Save to Supabase via API (real order)
+
 var orderId = (window._pendingOrder && window._pendingOrder.id) ? window._pendingOrder.id : (window.UplOrderId ? await UplOrderId.next() : ('UPL-'+new Date().getFullYear()+'-'+String(10483+Math.floor(Math.random()*80000)).padStart(5,'0')));
 orderData.tracking_id = orderId; orderData.order_id = orderId; orderData.invoice_id = (window._currentInvoice&&window._currentInvoice.id)||'';
 try {
@@ -5462,14 +5447,14 @@ try {
     orderData.tracking_id = orderId;
     orderData.order_id = orderId;
     orderData.id = orderId;
-    // Deduct balance locally
+    
     var curBal = parseFloat(localStorage.getItem('uplyncio_balance')||'0');
     localStorage.setItem('uplyncio_balance', Math.max(0, curBal - price).toFixed(2));
     updateBalanceDisplay();
   }
 } catch(e){ console.warn('Order API:', e.message); }
 
-// Save to Supabase orders table (tracking_id column after ORDER_TRACKING_ID.sql)
+
 try{
   if(typeof SUPABASE_URL!=='undefined'){
     await fetch(SUPABASE_URL+'/rest/v1/orders',{method:'POST',
@@ -5477,7 +5462,7 @@ try{
       body:JSON.stringify({order_id:orderId,tracking_id:orderId,buyer_id:orderData.buyer_id,publisher_id:orderData.publisher_id,site_url:orderData.site_url,price:orderData.price,status:orderData.status,created_at:orderData.created_at})});
   }
 }catch(e){}
-// Save locally as backup
+
 var orders = JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');
 orders.unshift({...orderData, order_id: orderId, tracking_id: orderId, id: orderId, domain: site.url||''});
 localStorage.setItem('uplyncio_buyer_orders', JSON.stringify(orders.slice(0,200)));
@@ -5486,16 +5471,16 @@ var _invoiceMailOk=false;
 try{
 var _inv=window._currentInvoice||{};
 var _ed={name:userData.name||'Buyer',buyer_name:userData.name||'Buyer',invoice_id:_inv.id?('#'+_inv.id):'',date:_inv.date||new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),order_id:orderId,site_url:site.url||'',site_da:(site.da!=null&&site.da!=='')?site.da:'—',site_dr:(site.dr!=null&&site.dr!=='')?site.dr:'—',service_type:(_inv.svcType?_inv.svcType+' · ':'')+orderData.service_type,amount:'$'+price,publisher_amount:'$'+orderData.publisher_price,payment_method:(payMethod==='Balance'?'Account Balance':payMethod),target_url:_pairs.length?_pairs.map(function(pr){return pr.link;}).join(' • '):orderData.target_url,anchor_text:_pairs.length?_pairs.map(function(pr){return pr.anchor;}).join(' • '):orderData.anchor_text,tat:orderData.tat,buyer_email:orderData.buyer_email,publisher_email:orderData.publisher_email};
-// notifications.js lazy-loads on first interaction; make sure it is here
-// before queueing, otherwise the invoice email would be silently skipped.
+
+
 if(!window.UplyncioEmail){await new Promise(function(res){var _sc=document.createElement('script');_sc.src='/emails/notifications.js';_sc.onload=res;_sc.onerror=res;document.body.appendChild(_sc);setTimeout(res,4000);});}
 if(window.UplyncioEmail){
-// Client invoice email — exactly once per order (no duplicate on retry).
+
 var _mailKey='uplyncio_invoice_mailed_'+orderId;
 var _alreadyMailed=false;try{_alreadyMailed=!!localStorage.getItem(_mailKey);}catch(e){}
 if(_alreadyMailed){_invoiceMailOk=true;}
 else{_invoiceMailOk=await UplyncioEmail.queue('buyer_order_placed',orderData.buyer_email,_ed);if(_invoiceMailOk){try{localStorage.setItem(_mailKey,'1');}catch(e){}}}
-// Publisher new-order email — exactly once per order (no duplicate on retry).
+
 var _pubMailKey='uplyncio_publisher_order_mailed_'+orderId;
 var _pubMailed=false;try{_pubMailed=!!localStorage.getItem(_pubMailKey);}catch(e){}
 if(orderData.publisher_email&&!_pubMailed){
@@ -5509,7 +5494,7 @@ var _admMailOk=await UplyncioEmail.queue('admin_new_order',UplyncioEmail.adminEm
 if(_admMailOk){try{localStorage.setItem(_admMailKey,'1');}catch(e){}}
 }
 }}catch(e){}
-// Publisher bell notification — awaited, exactly once per order.
+
 var _pubBellKey='uplyncio_publisher_order_bell_'+orderId;
 var _pubBelled=false;try{_pubBelled=!!localStorage.getItem(_pubBellKey);}catch(e){}
 if(!_pubBelled){
@@ -5524,7 +5509,7 @@ closeModal();
 showToast(_invoiceMailOk ? ('✅ Order ' + orderId + ' done! Your invoice has been sent to ' + (orderData.buyer_email||'your email') + '. The publisher has 3 days to accept.') : ('✅ Order ' + orderId + ' done! The publisher has 3 days to accept.')); 
 updateCartNav();
 }
-// ── BUYER VERIFIED BADGE ──
+
 function checkBuyerBadge(){
 try{
 var uid = localStorage.getItem('uplyncio_currentUid');
@@ -5545,9 +5530,9 @@ showToast('🎉 You earned the ✅ Verified Buyer badge! It now shows on your pr
 }
 }catch(e){}
 }
-// ═══════════════════════════════════
-// CAMPAIGN MODE
-// ═══════════════════════════════════
+
+
+
 var _campReviewMatches = [];
 var _campEditingId = null;
 function campKey(){ return 'uplyncio_campaigns_'+(localStorage.getItem('uplyncio_currentUid')||'guest'); }
@@ -5586,7 +5571,7 @@ modal.innerHTML = '<div class="modal" style="max-width:820px">'
 + '</div>';
 document.body.appendChild(modal);
 }
-// ── HOW TO USE ACCORDION ──
+
 function toggleBuyerHelp(){
 var b=document.getElementById('buyerHelpBody');
 var i=document.getElementById('buyerHelpIcon');
@@ -5625,14 +5610,14 @@ switchCampTab('campaigns');
 renderCampaignsList();
 renderBulkOrdersTab();
 renderOrderHistory();
-// Background sync from Supabase (non-blocking)
+
 try{
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 fetch('/api/orders?resource=campaigns&buyer_id='+encodeURIComponent(uid))
 .then(function(r){return r.json();})
 .then(function(res){
 if(res && res.success && Array.isArray(res.campaigns) && res.campaigns.length){
-// Merge: server is source of truth for fields, keep local-only campaigns too
+
 var local = getCampaigns();
 var serverIds = res.campaigns.map(function(c){return c.campaign_id;});
 var merged = res.campaigns.map(function(sc){
@@ -5923,7 +5908,7 @@ campSyncRemote('PATCH', {status:'Deleted'}, id);
 renderCampaignsList();
 showToast('Campaign deleted');
 }
-// ── VIEW CAMPAIGN DETAILS ──
+
 function viewCampaignDetails(id){
 var campaigns = getCampaigns();
 var c = campaigns.find(function(x){return x.id===id;});
@@ -6016,7 +6001,7 @@ body.innerHTML = '<div style="display:flex;align-items:center;justify-content:sp
 + historyHTML
 + '</div>';
 }
-// ── NEW CAMPAIGN FORM ──
+
 function openNewCampaignForm(editId){
 var body = document.getElementById('campModalBody');
 if(!body) return;
@@ -6278,7 +6263,7 @@ window._campFormEditId = null;
 showToast(existing ? '✅ Campaign "'+name+'" updated!' : '✅ Campaign "'+name+'" created!');
 renderCampaignsList();
 }
-// ── MATCHING ──
+
 function matchCampaignSites(c){
 var all = _allSites.length > 0 ? _allSites : _loadLocal();
 var excl = (c.excludeDomains||[]).concat(c.usedDomains||[]).map(function(d){return d.toLowerCase();});
@@ -6402,7 +6387,7 @@ var c = campaigns.find(function(x){return x.id===id;});
 if(!c) return;
 var picked = _campReviewMatches.length ? _campReviewMatches.filter(function(m,idx){
 var chk = document.getElementById('mchk'+idx);
-return !chk || chk.checked; // if review UI wasn't shown (auto mode), take all
+return !chk || chk.checked; 
 }) : [];
 if(!picked.length) picked = matchCampaignSites(c);
 if(!picked.length){ showToast('No sites to order.'); return; }
@@ -6464,7 +6449,7 @@ c.spentThisMonth = (c.spentThisMonth||0) + placedSpend;
 c.totalLinks = (c.totalLinks||0) + placedCount;
 c.totalSpent = (c.totalSpent||0) + placedSpend;
 if(c.spentThisMonth >= c.monthlyBudget || c.linksPlacedThisMonth >= c.linksPerMonth){
-// keep Active so it can resume next month automatically — counters reset via resetMonthlyIfNeeded
+
 }
 saveCampaignsLocal(campaigns);
 campSyncRemote('PATCH', {
@@ -6478,22 +6463,22 @@ showToast('✅ '+placedCount+' order(s) placed for "'+c.name+'" — $'+placedSpe
 renderCampaignsList();
 updateCartNav();
 }
-// ── REAL-TIME SYNC: Listen for publisher changes ──
+
 window.addEventListener('storage', function(e){
 if(e.key==='uplyncio_cart_items'||e.key==='uplyncio_saved_sites'){updateCartNav();return;}
-// Any publisher data change → re-render buyer sites
+
 if(e.key && (e.key.startsWith('uplyncio_data_') || e.key === 'uplyncio_pub_registry' || e.key === 'uplyncio_sites_lastUpdate' || e.key === 'uplyncio_pub_lastchange')){
 applyFilters();
 }
 });
-// ── INIT ──
+
 applyFilters();
 updateLiveSiteCount();
 updateCartNav();
 restoreBuyerState();
 
 ;
-/* ==== extracted inline script #3 orig-pos 564841 attrs: ==== */
+ 
 
 function toggleDrop(e){
 e.stopPropagation();
@@ -6526,14 +6511,14 @@ if(nav && !nav.contains(e.target))closeAll();
 });
 
 ;
-/* ==== extracted inline script #4 orig-pos 579322 attrs: ==== */
+ 
 
-// ── HOME PAGE STATE PERSISTENCE ──
-// Save scroll position before unload
+
+
 window.addEventListener('beforeunload', function(){
 try{
 sessionStorage.setItem('uplyncio_home_scroll', window.scrollY);
-// Save any open modal
+
 var loginOpen = document.getElementById('loginModal');
 var signupOpen = document.getElementById('signupStep2Modal');
 if(loginOpen && loginOpen.style.display==='flex') sessionStorage.setItem('uplyncio_home_modal','login');
@@ -6541,7 +6526,7 @@ else if(signupOpen && signupOpen.style.display==='flex') sessionStorage.setItem(
 else sessionStorage.removeItem('uplyncio_home_modal');
 }catch(e){}
 });
-// Restore scroll on load
+
 window.addEventListener('load', function(){
 try{
 var scroll = sessionStorage.getItem('uplyncio_home_scroll');
@@ -6550,7 +6535,7 @@ if(scroll) window.scrollTo(0, parseInt(scroll));
 });
 
 ;
-/* ==== extracted inline script #5 orig-pos 651627 attrs: ==== */
+ 
 
 function showBuyerSwitchModal(){
 var m = document.getElementById('buyerSwitchModal');
@@ -6558,10 +6543,10 @@ if(m){ m.style.display='flex'; m.onclick=function(e){if(e.target===m)m.style.dis
 }
 
 ;
-/* ==== extracted inline script #6 orig-pos 651915 attrs: ==== */
+ 
 (function(){var done=false;function load(){if(done)return;done=true;var sc=document.createElement('script');sc.src='/chatbot.js?v=17';sc.defer=true;document.body.appendChild(sc);}['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if(document.readyState==='complete'){setTimeout(load,12000);}else{window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:12000});else setTimeout(load,12000);});}setTimeout(load,15000);})();
 ;
-/* ==== extracted inline script #7 orig-pos 652519 attrs: ==== */
+ 
 
 function openBulkOrder(){
 if(!requireBuyerLogin()) return;
@@ -6582,7 +6567,7 @@ if(!requireBuyerLogin()) return;
   +'<button id="bulkCloseBtn" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center">✕</button>'
   +'</div>'
   +'<div style="padding:28px">'
-  // CSV Format Guide
+  
   +'<div style="background:#f8faff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:20px">'
   +'<div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:8px">📋 CSV Format (4 columns required):</div>'
   +'<div style="font-family:monospace;font-size:12px;background:#0f172a;color:#4ade80;padding:12px 16px;border-radius:8px;line-height:1.8;overflow-x:auto">'
@@ -6593,7 +6578,7 @@ if(!requireBuyerLogin()) return;
   +'</div>'
   +'<div style="font-size:11.5px;color:#64748b;margin-top:8px">target_url = page to rank &nbsp;|&nbsp; anchor_text = keyword &nbsp;|&nbsp; preferred_da = min DA &nbsp;|&nbsp; max_price = budget per link</div>'
   +'</div>'
-  // Upload area
+  
   +'<div style="margin-bottom:20px">'
   +'<label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:8px">📁 Upload CSV File</label>'
   +'<div id="bulkDropZone" style="border:2px dashed #d1d5db;border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:#fafbfc">'
@@ -6603,23 +6588,23 @@ if(!requireBuyerLogin()) return;
   +'<input type="file" id="bulkFileInput" accept=".csv,.txt" style="display:none">'
   +'</div>'
   +'</div>'
-  // Or paste manually
+  
   +'<div style="margin-bottom:20px">'
   +'<label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:8px">✏️ Or Paste CSV Data</label>'
   +'<textarea id="bulkCsvText" placeholder="target_url, anchor_text, preferred_da, max_price&#10;https://mysite.com/page1, best seo, 50, 100" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:12.5px;font-family:monospace;outline:none;min-height:100px;resize:vertical;color:#1a202c;background:#fff;box-sizing:border-box"></textarea>'
   +'</div>'
-  // Preview
+  
   +'<div id="bulkPreview" style="display:none;margin-bottom:20px">'
   +'<div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:8px">📊 Preview (<span id="bulkCount">0</span> orders)</div>'
   +'<div id="bulkTable" style="max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px"></div>'
   +'</div>'
-  // Summary
+  
   +'<div id="bulkSummary" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px 18px;margin-bottom:18px;display:none">'
   +'<div style="display:flex;justify-content:space-between;align-items:center">'
   +'<div><div style="font-size:13px;font-weight:700;color:#15803d">Total Estimate</div><div id="bulkSummaryText" style="font-size:11px;color:#166534;margin-top:2px"></div></div>'
   +'<div id="bulkTotal" style="font-family:Manrope,sans-serif;font-size:24px;font-weight:900;color:#15803d"></div>'
   +'</div></div>'
-  // Buttons
+  
   +'<div style="display:flex;gap:10px">'
   +'<button id="bulkParseBtn" style="flex:1;padding:14px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:100px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;color:#374151">📊 Parse & Preview</button>'
   +'<button id="bulkSubmitBtn" style="flex:1;padding:14px;background:linear-gradient(135deg,#7c3aed,#4f7cff);color:#fff;border:none;border-radius:100px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(124,58,237,.25);display:none">📦 Place All Orders →</button>'
@@ -6630,7 +6615,7 @@ if(!requireBuyerLogin()) return;
   el.appendChild(box);
   document.body.appendChild(el);
   
-  // Event listeners
+  
   document.getElementById('bulkCloseBtn').addEventListener('click', function(){ el.remove(); });
   
   var dropZone = document.getElementById('bulkDropZone');
@@ -6683,7 +6668,7 @@ function parseBulkCSV(){
   
   if(!_bulkOrders.length){ showToast('⚠ No valid rows found'); return; }
   
-  // Show preview
+  
   var preview = document.getElementById('bulkPreview');
   preview.style.display = 'block';
   document.getElementById('bulkCount').textContent = _bulkOrders.length;
@@ -6696,7 +6681,7 @@ function parseBulkCSV(){
   tblH += '</table>';
   document.getElementById('bulkTable').innerHTML = tblH;
   
-  // Summary
+  
   var total = _bulkOrders.reduce(function(s, o){ return s + o.maxPrice; }, 0);
   var summary = document.getElementById('bulkSummary');
   summary.style.display = 'flex';
@@ -6715,7 +6700,7 @@ function submitBulkOrders(){
 }
 
 ;
-/* ==== extracted inline script #8 orig-pos 662289 attrs: ==== */
+ 
 
 function showSwitchRolePopupBuyer(){
 var email='';try{email=JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'';}catch(e){}
@@ -6738,12 +6723,12 @@ box.innerHTML='<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);pa
 +'<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">👑</span><div><div style="font-size:16px;font-weight:800;color:#fff;font-family:Manrope,sans-serif">Get Verified Badge</div><div style="font-size:11px;color:rgba(255,255,255,.5)">One-time · Badge never expires</div></div></div>'
 +'<button id="bvCloseX" style="background:rgba(255,255,255,.1);border:none;color:#fff;font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center">✕</button></div>'
 +'<div style="padding:18px 20px">'
-// Two options
+
 +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">'
 +'<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:14px;text-align:center"><div style="font-size:20px;margin-bottom:6px">🆓</div><div style="font-size:12.5px;font-weight:800;color:#15803d;margin-bottom:4px">Free Way</div><div style="font-size:11.5px;color:#166534;line-height:1.5">Complete <strong>10 orders</strong> successfully and your badge activates automatically — no payment needed</div></div>'
 +'<div style="background:#fffbeb;border:1.5px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;position:relative"><div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">⚡ INSTANT</div><div style="font-size:20px;margin-bottom:6px">💳</div><div style="font-size:12.5px;font-weight:800;color:#92400e;margin-bottom:4px">Pay $20 Once</div><div style="font-size:11.5px;color:#78350f;line-height:1.5">Skip the wait — pay <strong>$20 one-time</strong> and get verified <strong>right now</strong>, even with 0 orders</div></div>'
 +'</div>'
-// Benefits
+
 +'<div style="background:#f8faff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px">'
 +'<div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">What you unlock with 👑 Verified</div>'
 +'<div style="display:flex;flex-direction:column;gap:8px">'
@@ -6752,7 +6737,7 @@ box.innerHTML='<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);pa
 +'<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">🚀</span><div><div style="font-size:12.5px;font-weight:700;color:#1a202c">Priority order processing</div><div style="font-size:11.5px;color:#64748b">Your orders get processed before unverified buyers</div></div></div>'
 +'<div style="display:flex;align-items:flex-start;gap:10px"><span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">💰</span><div><div style="font-size:12.5px;font-weight:700;color:#1a202c">Higher acceptance rate from premium publishers</div><div style="font-size:11.5px;color:#64748b">Verified buyers receive 3x more acceptances on average</div></div></div>'
 +'</div></div>'
-// Price + button
+
 +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:12px 16px;background:#f8faff;border-radius:10px"><div><div style="font-size:12px;color:#64748b;font-weight:600">One-time payment</div><div style="font-size:11px;color:#94a3b8">Badge is permanent</div></div><div style="font-size:24px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif">$20.00</div></div>'
 +'<button id="bvPayNow" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(79,124,255,.3);margin-bottom:10px">💳 Pay $20.00 → Get Verified Now</button>'
 +'<button id="bvClose2" style="width:100%;padding:10px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#475569">Close</button>'
@@ -6764,7 +6749,7 @@ document.getElementById('bvPayNow').addEventListener('click',function(){window._
 }
 
 ;
-/* ==== extracted inline script #9 orig-pos 677364 attrs:id="upl-mobile-js" ==== */
+ 
 
 (function(){try{
  var nav=document.querySelector('nav,.nav');if(!nav)return;
@@ -6778,13 +6763,13 @@ document.getElementById('bvPayNow').addEventListener('click',function(){window._
 }catch(e){}})();
 
 ;
-/* ==== extracted inline script #10 orig-pos 679047 attrs: ==== */
+ 
 (function(){var done=false;function load(){if(done)return;done=true;var sc=document.createElement('script');sc.src='/emails/notifications.js';sc.defer=true;document.body.appendChild(sc);}['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});})();
 ;
-/* ==== extracted inline script #11 orig-pos 680747 attrs:id="upl-mobile-contrast-guard-2026-12-16" ==== */
-/* Mobile smooth: contrast fix pehli dafa chale, har render par poora page dobara scan na kare (scroll jank). Desktop untouched. */(function(){try{if(window.innerWidth>768)return;window.__uplRealMO=window.MutationObserver;window.MutationObserver=function(){return{observe:function(){},disconnect:function(){},takeRecords:function(){return[]}}};}catch(e){}})();
+ 
+ (function(){try{if(window.innerWidth>768)return;window.__uplRealMO=window.MutationObserver;window.MutationObserver=function(){return{observe:function(){},disconnect:function(){},takeRecords:function(){return[]}}};}catch(e){}})();
 ;
-/* ==== extracted inline script #12 orig-pos 681166 attrs:id="upl-contrast-js" ==== */
+ 
 
 (function(){
 function lum(r,g,b){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
@@ -6838,7 +6823,7 @@ function fix(){
       if(!fg||fg[3]<0.4)return;
       var op=parseFloat(cs.opacity);if(op===0)return;
       var bg=bgOf(el);
-      /* Blue buttons: text hamesha white (Bilal 2026-12-16) */
+       
       if(el.closest('button,a,[role="button"]')&&bg[2]>140&&bg[2]>bg[0]+40&&bg[2]>=bg[1]+10){el.style.setProperty('color','#ffffff','important');el.style.setProperty('-webkit-text-fill-color','#ffffff','important');return;}
       var eff=fg[3]<1||op<1?blend([fg[0],fg[1],fg[2],fg[3]*op],bg):fg;
       var size=parseFloat(cs.fontSize),weight=parseInt(cs.fontWeight)||400;
@@ -6867,10 +6852,10 @@ try{
 })();
 
 ;
-/* ==== extracted inline script #13 orig-pos 686000 attrs:id="upl-mobile-contrast-restore-2026-12-16" ==== */
+ 
 (function(){try{if(window.__uplRealMO){window.MutationObserver=window.__uplRealMO;delete window.__uplRealMO;}}catch(e){}})();
 ;
-/* ==== extracted inline script #14 orig-pos 686688 attrs:id="buyer-mobile-menu-js-2026-12-16" ==== */
+ 
 
 function closeBuyerMobileMenu(){var sb=document.querySelector('.sidebar');var ov=document.getElementById('buyerMobileOverlay');var btn=document.querySelector('#buyerMobileBar button');if(sb)sb.classList.remove('mob-open');if(ov)ov.classList.remove('open');if(btn)btn.setAttribute('aria-expanded','false');}
 function toggleBuyerMobileMenu(btn){var sb=document.querySelector('.sidebar');var ov=document.getElementById('buyerMobileOverlay');if(!sb)return;var open=!sb.classList.contains('mob-open');sb.classList.toggle('mob-open',open);if(ov)ov.classList.toggle('open',open);if(btn)btn.setAttribute('aria-expanded',open?'true':'false');}
@@ -6878,7 +6863,7 @@ document.addEventListener('click',function(e){if(window.innerWidth<=768&&e.targe
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMobileMenu();});
 
 ;
-/* ==== extracted inline script #15 orig-pos 687635 attrs:id="upl-mobile-fix-js-2026-12-16b" ==== */
+ 
 
 (function(){
  function moveFooter(){try{
@@ -6901,10 +6886,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMo
 })();
 
 ;
-/* ==== extracted inline script #16 orig-pos 691704 attrs:id="buyer-mobile-smooth-js-2026-12-16" ==== */
+ 
 
-/* Background data refresh/render par mobile scroll position jump/shake na kare.
-   User khud filter/page change kare to normal behaviour rehta hai. Desktop untouched. */
+ 
 (function(){
  try{
   if(window.innerWidth>768)return;
@@ -6927,7 +6911,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBuyerMo
 })();
 
 ;
-/* ==== extracted inline script #17 orig-pos 695260 attrs:id="upl-buyer-signup-js-2026-12-16c" ==== */
+ 
 
 var _buyerTurnstileToken='',_buyerTurnstileWidget=null,_buyerTurnstileResetting=false;
 function _buyerTurnstileReset(){
@@ -6981,15 +6965,15 @@ function buyerSignupNext(){
  var terms=document.getElementById('su2Terms');
  if(!terms||!terms.checked){show('Please tick the Terms & Conditions first.');if(terms)terms.focus();return;}
  var exempt=(typeof _isCodeExempt==='function'&&_isCodeExempt(email));
- // Is mail ka account pehle ban chuka ho to Next dead-end nahi hoga:
- // sahi password par code ke baghair seedha buyer dashboard khulega.
+ 
+ 
  if(exempt&&typeof findUser==='function'){
    var existing=null;
    try{existing=findUser(email);}catch(e){existing=null;}
    if(existing){
-     // Bilal ki apni mail: purana password jo bhi tha, ab jo likha hai wahi
-     // password set karke code ke baghair seedha buyer dashboard khulega.
-     // (Pehle password-match par Next ruk jata tha aur lagta tha click nahi ho raha.)
+     
+     
+     
      existing.password=password.trim();
      existing.verified=true;existing.verifyCode='';existing.emailVerified=true;existing.role='buyer';
      if(name)existing.name=name;
@@ -7000,8 +6984,8 @@ function buyerSignupNext(){
      return;
    }
  }
- // Sirf exempt mail ko Cloudflare token ki rukawat bhi nahi hogi;
- // baqi sab ke liye Cloudflare lazmi hai, token expire ho to fresh challenge ayega.
+ 
+ 
  if(!exempt&&!_buyerTurnstileValue()){
    if(ce)ce.style.display='block';
    show('Please complete the Cloudflare verification again, then tap Next.');
@@ -7018,13 +7002,13 @@ function buyerSignupNext(){
    show('Could not create your account. Please tap Next again.');
    return;
  }
- // completeSignup ke baad agar modal abhi bhi khula hai (duplicate/error),
- // button wapas clickable karo taake user phansa na rahe.
+ 
+ 
  var m=document.getElementById('signupModal');
  var vm=document.getElementById('verifyModal');
  if(vm&&vm.style.display==='flex'){restore();try{closeSignup();}catch(e){}return;}
  if(m&&m.style.display!=='none'){
-   // Exempt mail par account ban gaya ho lekin modal band na hua ho to force close + dashboard
+   
    if(exempt&&typeof findUser==='function'){
      var created=findUser(email);
      if(created&&created.password===password.trim()){
@@ -7039,7 +7023,7 @@ function buyerSignupNext(){
 }
 
 ;
-/* ==== extracted inline script #18 orig-pos 733015 attrs:id="upl-buyer-desktop-same-header-footer-js-2026-12-16" ==== */
+ 
 
 (function(){
  var VIEW_IDS=['ordersModal','campaignsModal','cpWarningModal','cpFormModal','balanceModal','settingsPage'];
@@ -7068,8 +7052,7 @@ function buyerSignupNext(){
   if(om) injectInto(om.querySelector('.ord-sheet'));
   var cm=document.getElementById('campaignsModal');
   if(cm) injectInto(cm.querySelector('.modal'));
-  /* cpFormModal yahan nahi: us ka form Order Content page ke andar mount
-     hota hai aur page ka apna footer hai — warna duplicate footer aata hai. */
+   
   ['balanceModal'].forEach(function(id){
    var m=document.getElementById(id); if(m) injectInto(m.firstElementChild);
   });
@@ -7093,7 +7076,7 @@ function buyerSignupNext(){
 })();
 
 ;
-/* ==== extracted inline script #19 orig-pos 754593 attrs:id="upl-content-campaigns-pages-js-2026-12-16" ==== */
+ 
 
 (function(){
 function esc(v){return (typeof _ordEsc==='function')?_ordEsc(v):String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -7135,9 +7118,9 @@ function sideHTML(title,newBtn,opts,active,counts,clickFn,closeFn){
  + '<button type="button" class="upl-page-side-back" onclick="'+closeFn+'()">&#8592; Back to Menu</button>';
 }
 
-/* ═════════ ORDER CONTENT PAGE ═════════ */
+ 
 var _contentFilter='all';
-var _contentView='list'; // list | new
+var _contentView='list'; 
 function getContentOrders(){
  try{ var a=JSON.parse(localStorage.getItem('uplyncio_content_orders')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
 }
@@ -7404,9 +7387,9 @@ window.submitCPOrder=function(){
  }
 };
 
-/* ═════════ CAMPAIGNS PAGE ═════════ */
+ 
 window._campStatusFilter='all';
-var _campView='campaigns'; // campaigns | bulk | history
+var _campView='campaigns'; 
 function ensureCampaignsPage(){
  var modal=document.getElementById('campaignsModal');
  if(modal&&modal.querySelector('.upl-page-sheet')) return modal;
@@ -7487,12 +7470,10 @@ window.closeCampaigns=function(){
  if(typeof saveBuyerState==='function') saveBuyerState('browse');
  document.body.style.overflow='';
 };
-/* Sidebar click par khula page band ho (desktop), jaisa My Orders par hota hai */
+ 
 document.addEventListener('click',function(e){
  if(window.innerWidth<=768) return;
- /* Sirf All Sites / category click par khulay views band hon.
-    My Orders/Saved/Content/Campaigns click par pehle marketplace
-    dikha kar phir section kholna band hai — direct relevant page. */
+  
  if(e.target.closest&&e.target.closest('.sidebar .sb-cat-item,.sidebar #sb-all')){
   ['contentPageModal','campaignsModal','ordersModal','balanceModal','settingsPage','addFundsModal'].forEach(function(id){
    var el=document.getElementById(id); if(el) el.style.display='none';
@@ -7505,9 +7486,7 @@ document.addEventListener('click',function(e){
 },true);
 ensureContentPage();
 ensureCampaignsPage();
-/* Navigation seedha relevant page par — home/marketplace par nahi girna.
-   buyer.html#orders / #content / #campaigns / #balance / #settings /
-   #add-funds direct wahi page kholta hai (cart/saved se bhi). */
+ 
 function uplSetHash(h){ try{ history.replaceState(null,'',h?('#'+h):location.pathname+location.search); }catch(e){} }
 var _origOpenOrders=window.openOrdersPage, _origCloseOrders=window.closeOrdersPage;
 if(_origOpenOrders) window.openOrdersPage=function(){ closeContentPage(); closeCampaigns(); _origOpenOrders(); uplSetHash('orders'); };
@@ -7536,20 +7515,19 @@ if(location.hash) uplOpenFromHash();
 })();
 
 ;
-/* ==== extracted inline script #20 orig-pos 782839 attrs:id="upl-direct-nav-2026-12-16" ==== */
+ 
 
 (function(){
 function reveal(){var de=document.documentElement;de.classList.remove('upl-direct-view','upl-restore','upl-restore-settings','upl-restore-orders','upl-restore-content','upl-restore-campaigns','upl-restore-balance');de.removeAttribute('data-upl-sett-tab');}
-function overlay(label){ /* Bilal 18 Dec: full-screen Loading overlay nahi ana chahiye */ }
+function overlay(label){   }
 window.uplGoSaved=function(){
  if(typeof requireBuyerLogin==='function'&&!requireBuyerLogin()) return;
- /* Current page/section screen par rehta hai jab tak Saved load na ho —
-    pehle home/marketplace par nahi girta. */
+  
  overlay('Loading Saved Sites\u2026');
  window.location.href='cart.html#saved';
 };
 function hideViews(ids){ids.forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});}
-/* Balance/Settings/Add Funds bhi baqi views band karke seedha khulein */
+ 
 [['openBalancePage','balanceModal','balance'],['showBuyerSettings','settingsPage','settings'],['openAddFunds','addFundsModal',null]].forEach(function(cfg){
  var orig=window[cfg[0]]; if(typeof orig!=='function') return;
  window[cfg[0]]=function(){
@@ -7560,7 +7538,7 @@ function hideViews(ids){ids.forEach(function(id){var el=document.getElementById(
   reveal();
  };
 });
-/* Orders/Content/Campaigns khulte hi direct-view guard hatao (modal paint ke saath) */
+ 
 ['openOrdersPage','openContentPurchase','openCampaigns'].forEach(function(name){
  var orig=window[name]; if(typeof orig!=='function') return;
  window[name]=function(){
@@ -7569,7 +7547,7 @@ function hideViews(ids){ids.forEach(function(id){var el=document.getElementById(
   reveal();
  };
 });
-/* Back button: hash khatam ho to views band, marketplace; hash aye to wahi page */
+ 
 window.addEventListener('hashchange',function(){
  var h=(location.hash||'').replace('#','').toLowerCase();
  if(!h){
@@ -7579,18 +7557,16 @@ window.addEventListener('hashchange',function(){
   reveal();
  }
 });
-/* Back to Menu / footer Menu: purani state clear, marketplace hi khule */
+ 
 document.querySelectorAll('.upl-sidebar-back-menu,.upl-footer-menu').forEach(function(a){
  a.addEventListener('click',function(){try{sessionStorage.removeItem('buyer_page_state');}catch(e){}});
 });
-/* Restore wala rasta (bina hash) khul jaye to guard hatao; na khule to safety.
-   Hash se settings/orders pehle hi khul chuka ho to menu ke liye 1200ms
-   wait nahi — foran reveal karo, sidebar pehle frame se nazar aye. */
+ 
 (function(){var open=['settingsPage','ordersModal','contentPageModal','campaignsModal','balanceModal','addFundsModal'].some(function(id){var el=document.getElementById(id);return el&&el.style.display&&el.style.display!=='none';});if(open)reveal();else setTimeout(reveal,1200);})();
 })();
 
 ;
-/* ==== extracted inline script #21 orig-pos 812801 attrs:id="upl-order-modal-mobile-lock-js-2026-12-17" ==== */
+ 
 
 (function(){
   var startY=null;
@@ -7639,7 +7615,7 @@ document.querySelectorAll('.upl-sidebar-back-menu,.upl-footer-menu').forEach(fun
 })();
 
 ;
-/* ==== extracted inline script #22 orig-pos 816283 attrs:id="upl-popup-back-js-2026-12-17" ==== */
+ 
 
 (function(){
   var CFG={
@@ -7755,13 +7731,13 @@ document.querySelectorAll('.upl-sidebar-back-menu,.upl-footer-menu').forEach(fun
 })();
 
 ;
-/* ==== extracted inline script #23 orig-pos 822046 attrs:id="upl-proceed-chatbot-guard-2026-12-17" ==== */
+ 
 
 (function(){
-  // chatbot.js launcher ko inline display:flex !important deta hai, is liye
-  // sirf CSS se hide nahi hota aur Need Help Proceed button ke oper aa kar
-  // click rok deta hai. Jab tak order/invoice popup khula hai, launcher ko
-  // inline style se hi hide rakho; popup band hote hi wapas show karo.
+  
+  
+  
+  
   var hidden=false;
   function popupOpen(){
     var om=document.getElementById('orderModal');
@@ -7793,7 +7769,7 @@ document.querySelectorAll('.upl-sidebar-back-menu,.upl-footer-menu').forEach(fun
 })();
 
 ;
-/* ==== extracted inline script #24 orig-pos 829376 attrs:id="upl-buyer-settings-next-level-js-2026-12-17" ==== */
+ 
 
 (function(){
 'use strict';
@@ -7827,7 +7803,7 @@ function refreshHero(){
  var av=$('uplSettAvatar'),photo=localStorage.getItem('uplyncio_buyer_photo')||'';
  if(av)av.innerHTML=photo?'<img alt="Profile photo" src="'+photo+'">':esc(initials(name,email));
  var vb=$('uplSettVerified');if(vb)vb.textContent=pct===100?'✓ Profile complete':'Profile '+pct+'% complete';
- /* Login country is tracked privately for admin only; never shown to the client. */
+  
 }
 function enhance(){
  var page=$('settingsPage');if(!page||$('uplSettHero')){refreshHero();return}
@@ -7846,7 +7822,7 @@ function enhance(){
  $('uplSettAddFunds').onclick=function(){if(window.openAddFunds)openAddFunds()};
  $('uplSettMyOrders').onclick=function(){if(window.closeBuyerSettings)closeBuyerSettings();if(window.openOrdersPage)openOrdersPage();else location.hash='orders'};
  $('uplSettBalanceBtn').onclick=function(){if(window.openBalancePage)openBalancePage()};
- /* Facebook login removed platform-wide: do not offer linking it here. */
+  
  var fb=$('fbBtn');if(fb&&fb.parentElement)fb.parentElement.style.display='none'; var gg=$('googleBtn'); if(gg&&gg.parentElement&&gg.parentElement.parentElement)gg.parentElement.parentElement.style.gridTemplateColumns='1fr';
  var pass=$('settPass');if(pass){pass.placeholder='New password (leave blank to keep current)';pass.autocomplete='new-password';var lab=pass.closest('div').parentElement.querySelector('label');if(lab)lab.textContent='Change password (optional)'}
  page.addEventListener('input',function(){var s=$('uplSettSaveState');if(s)s.textContent='● Unsaved changes';refreshHero()});
@@ -7882,7 +7858,7 @@ window.savePaymentMethods=async function(){
 };
 var oldShow=window.showBuyerSettings;
 if(typeof oldShow==='function')window.showBuyerSettings=function(){var r=oldShow.apply(this,arguments);setTimeout(function(){enhance();loadNotifPrefs();updateActivityStats();refreshHero()},80);return r};
-/* Billing: old duplicate function demanded a non-existent guarantee checkbox. */
+ 
 window.saveBillingDetails=function(){
  var req=['billName','billEmail','billAddr','billCity','billCountry'],bad=null;
  req.forEach(function(id){var e=$(id);if(e){e.style.borderColor='';if(!String(e.value||'').trim()&&!bad)bad=e}});
@@ -7907,7 +7883,7 @@ window.saveContactInfo=function(){
  localStorage.setItem('uplyncio_settings',JSON.stringify(saved));
  if(window.toast)toast('✅ Contact info saved!','#16a34a');refreshHero();
 };
-/* Notification preferences persist per event. */
+ 
 function notifToggles(){return Array.prototype.slice.call(document.querySelectorAll('#stab-notif-content div[onclick="toggleNotif(this)"]'))}
 function setToggle(t,on){t.style.background=on?'#22c55e':'#94a3b8';var th=t.querySelector('div');if(th)th.style.left=on?'21px':'3px';t.dataset.on=on?'1':'0'}
 function loadNotifPrefs(){var ns=json('uplyncio_notif',{}),p=ns.prefs||{};notifToggles().forEach(function(t,i){if(typeof p[i]==='boolean')setToggle(t,p[i]);else t.dataset.on=(t.style.background==='rgb(34, 197, 94)'||t.style.background==='#22c55e')?'1':'0'})}
@@ -7921,7 +7897,7 @@ window.saveNotifSettings=function(){
  localStorage.setItem('uplyncio_notif',JSON.stringify({whatsapp:wa,email:em,prefs:prefs}));
  if(window.toast)toast('✅ Notification settings saved!','#16a34a');refreshHero();
 };
-/* Activity uses the buyer's real local orders, not the empty publisher stub. */
+ 
 window.updateActivityStats=function(){
  var os=orders(),done=os.filter(function(o){return /complete|delivered|approved/i.test(String(o.status||''))}).length;
  if($('actTotalOrders'))$('actTotalOrders').textContent=os.length;
@@ -7939,7 +7915,7 @@ window.updateActivityStats=function(){
  if($('uplSettSecurity')&&(_on2||ud.twoFaEnabled))$('uplSettSecurity').textContent='2FA On';
  if($('uplSettSecuritySub')&&(_on2||ud.twoFaEnabled))$('uplSettSecuritySub').textContent='Authenticator protection active';
 };
-/* Password is never stored locally; update through Supabase session if present. */
+ 
 var oldSave=window.saveSettings;
 window.saveSettings=async function(){
  var em=$('settEmail'),nm=$('settName'),pass=$('settPass');
@@ -7967,7 +7943,7 @@ setTimeout(function(){enhance();loadNotifPrefs()},600);
 })();
 
 ;
-/* ==== extracted inline script #25 orig-pos 845911 attrs:id="upl-google-connected-status-2026-12-17" ==== */
+ 
 
 (function(){
 'use strict';
@@ -8016,7 +7992,7 @@ function render(){
   btn.outerHTML='<button id="googleBtn" type="button" onclick="linkGoogle()" style="white-space:nowrap;flex:0 0 auto;background:#0f172a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Connect Google</button>';
   sub=$('uplGoogleStatusText');if(sub)sub.innerHTML='<span style="color:#d97706;font-weight:800;font-size:12.5px">● Not connected</span><span style="color:#64748b;font-size:12px"> · Connect for one-tap Google sign-in</span>';
  }
- /* No Google badge in the settings hero; status stays in Link Accounts only. */
+  
  var badge=$('uplGoogleHeroBadge');if(badge)badge.remove();
 }
 async function check(){
@@ -8072,15 +8048,11 @@ setTimeout(check,700);
 })();
 
 ;
-/* ==== extracted inline script #26 orig-pos 852604 attrs:id="upl-settings-return-back-2026-12-17" ==== */
+ 
 
 (function(){
- /* Settings se Balance / My Orders / Add Funds khule to Back dabane par
-    buyer home/marketplace par nahi, wapas Account Settings par jao.
-    Add Funds / Balance / My Orders ka X bhi Settings se aaye hon to
-    wapas Settings par hi jayega (Bilal 17 Dec); kahin aur se khule
-    hon to X pehle ki tarah mukammal close karega. */
- var returnTo=null; /* {id,time} */
+  
+ var returnTo=null;  
  var keepOriginUntil=0;
  function settingsVisible(){var s=document.getElementById('settingsPage');return !!s&&window.getComputedStyle(s).display!=='none';}
  function mark(id){returnTo={id:id,time:Date.now()};labelOrdersBack();}
@@ -8097,7 +8069,7 @@ setTimeout(check,700);
   if(typeof window.showBuyerSettings==='function')window.showBuyerSettings();
   try{history.replaceState(null,'','#settings');}catch(err){}
  }
- /* Settings hero ke buttons (dynamically bante hain, is liye delegation) */
+  
  document.addEventListener('click',function(e){
   if(!e.target||!e.target.closest)return;
   if(e.target.closest('#uplSettBalanceBtn'))mark('balanceModal');
@@ -8107,13 +8079,11 @@ setTimeout(check,700);
   else if(e.target.closest('#ordersModal .ord-side-back')&&returnTo&&returnTo.id==='ordersModal'){
    e.preventDefault();e.stopPropagation();goSettings('ordersModal');
   }
-  /* My Orders ka X (oper wala + mobile menu wala): Settings se aaye
-     hon to home par nahi, wapas Settings par. */
+   
   else if(returnTo&&returnTo.id==='ordersModal'&&e.target.closest('#ordersModal .ord-close,#ordersModal .ord-menu-close')){
    e.preventDefault();e.stopPropagation();goSettings('ordersModal');
   }
-  /* Add Funds / Balance ka X: Settings se aaye hon to home par nahi,
-     wapas Settings par. Balance se Add Funds gaye hon (chain) tab bhi. */
+   
   else if(returnTo&&e.target.closest('#addFundsModal .af-close')&&(returnTo.id==='addFundsModal'||returnTo.id==='balanceModal')){
    e.preventDefault();e.stopPropagation();goSettings('addFundsModal');
   }
@@ -8121,8 +8091,7 @@ setTimeout(check,700);
    e.preventDefault();e.stopPropagation();goSettings('balanceModal');
   }
  },true);
- /* Kisi aur raste se bhi Settings khuli ho aur ye khulein to origin yaad rakho;
-    marketplace se khulein to purana origin saaf kar do. */
+  
  [['openBalancePage','balanceModal'],['openOrdersPage','ordersModal'],['openAddFunds','addFundsModal']].forEach(function(cfg){
   var orig=window[cfg[0]];if(typeof orig!=='function')return;
   window[cfg[0]]=function(){
@@ -8131,7 +8100,7 @@ setTimeout(check,700);
    var r=orig.apply(this,arguments);labelOrdersBack();return r;
   };
  });
- /* X / backdrop / Browse Sites se band ho to origin bhool jao */
+  
  [['closeBalancePage','balanceModal'],['closeOrdersPage','ordersModal'],['closeAddFunds','addFundsModal']].forEach(function(cfg){
   var orig=window[cfg[0]];if(typeof orig!=='function')return;
   window[cfg[0]]=function(){
@@ -8140,23 +8109,23 @@ setTimeout(check,700);
    labelOrdersBack();return r;
   };
  });
- /* Settings dobara khule to purana origin saaf (goSettings pehle hi null karta hai) */
+  
  var origSettings=window.showBuyerSettings;
  if(typeof origSettings==='function'){
   window.showBuyerSettings=function(){returnTo=null;return origSettings.apply(this,arguments);};
  }
- /* Oper wala Back button (popup-back system) */
+  
  var origBack=window.uplPopupBack;
  window.uplPopupBack=function(id){
   if(returnTo&&returnTo.id===id&&(id==='balanceModal'||id==='ordersModal'||id==='addFundsModal')){goSettings(id);return;}
   if(typeof origBack==='function')return origBack.apply(this,arguments);
  };
- /* Orders list re-render par side button ka label wapas na badle */
+  
  setInterval(labelOrdersBack,2000);
 })();
 
 ;
-/* ==== extracted inline script #27 orig-pos 857386 attrs:id="upl-saved-buy-post-2026-12-17" ==== */
+ 
 
 (function(){
  function pending(){try{var p=JSON.parse(sessionStorage.getItem('uplyncio_pending_buy')||'null');if(!p||!p.url||Date.now()-p.ts>10*60*1000){sessionStorage.removeItem('uplyncio_pending_buy');return null;}return p;}catch(e){return null;}}
@@ -8170,7 +8139,7 @@ setTimeout(check,700);
   var matches=[];pools.forEach(function(pool){(pool||[]).forEach(function(s){if(s&&norm(s.url)===norm(p.url)&&matches.indexOf(s)<0)matches.push(s);});});
   var site=null;
   if(matches.length){var wantPrice=parseFloat((p.site&&(p.site.gP||p.site.price))||0);site=matches.slice().sort(function(a,b){return Math.abs((a.gP||a.price||0)-wantPrice)-Math.abs((b.gP||b.price||0)-wantPrice);})[0];}
-  /* Database slow ho tab bhi exact saved site se popup khul jaye, buyer home par atke nahi. */
+   
   if(!site&&tries<(window.__uplEmbed?1:8))return;
   if(!site)site=p.site||{url:p.url};
   clearInterval(timer);try{sessionStorage.removeItem('uplyncio_pending_buy');}catch(e){}
@@ -8180,7 +8149,7 @@ setTimeout(check,700);
 })();
 
 ;
-/* ==== extracted inline script #28 orig-pos 859247 attrs:id="upl-embed-order-controller-2026-12-17" ==== */
+ 
 
 (function(){
  var cfg=window.__uplEmbed;
@@ -8207,8 +8176,7 @@ setTimeout(check,700);
   post('upl-embed-close',{reason:reason||'closed',toast:text});
  }
  window.uplEmbedClose=close;
- /* Invoice/Add Funds/USDT/Payment-coming-soon ka X complete close hai:
-    peeche order/invoice khula ho tab bhi Cart/Saved par wapas. Back is se alag hai. */
+  
  document.addEventListener('click',function(ev){
   var btn=ev.target&&ev.target.closest?ev.target.closest('button'):null;
   if(!btn)return;
