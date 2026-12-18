@@ -1,0 +1,103 @@
+/* Uplyncio settings tabs rich content 2026-12-18 */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function json(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function money(n){return '$'+(Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toastMsg(m,ok){if(window.toast)toast(m,ok===false?'#dc2626':'#16a34a');else if(window.showToast)showToast(m)}
+var ROLE=/publisher/.test(location.pathname)?'publisher':'buyer';
+var SB='https://ridafwpazwqjhimecyyl.supabase.co',KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function token(){var t=localStorage.getItem('uplyncio_access_token')||'';if(t)return t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/auth-token$/.test(k)){var v=json(k,{});t=v.access_token||(v.currentSession&&v.currentSession.access_token)||'';if(t)return t}}return ''}
+function user(){return json('uplyncio_user',{})||{}}
+function orders(){var a=json(ROLE==='buyer'?'uplyncio_buyer_orders':'uplyncio_orders',[]);if(!Array.isArray(a)||!a.length)a=json('uplyncio_orders',[]);return Array.isArray(a)?a:[]}
+function when(o){var d=o.created_at||o.date||o.createdAt||o.updated_at||'';if(!d)return '';var dt=new Date(d);return isNaN(dt)?String(d):dt.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+var css='.upl-tab-card{background:#fff;border:1px solid #dbe7f2;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(15,35,70,.05)}'
++'.upl-tab-h{font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#0f172a;margin-bottom:6px}'
++'.upl-tab-sub{font-size:12.5px;color:#64748b;line-height:1.6;margin-bottom:16px}'
++'.upl-tab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}'
++'.upl-tab-grid label{font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:6px}'
++'.upl-tab-grid input,.upl-tab-grid select{width:100%;box-sizing:border-box;background:#f8faff;border:1px solid #dbe7f2;border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a}'
++'.upl-tab-btn{margin-top:16px;padding:10px 24px;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:9px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}'
++'.upl-tab-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eef2f7;font-size:13.5px}'
++'.upl-tab-row:last-child{border-bottom:none}.upl-tab-pill{background:#eef4ff;color:#2563eb;border-radius:100px;padding:3px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}'
++'.upl-tab-empty{color:#64748b;font-size:13.5px;padding:10px 0;line-height:1.6}'
++'@media(max-width:640px){.upl-tab-grid{grid-template-columns:1fr}.upl-tab-card{padding:16px}}';
+function card(id,title,sub,body){return '<div class="upl-tab-card" id="'+id+'"><div class="upl-tab-h">'+title+'</div>'+(sub?'<div class="upl-tab-sub">'+sub+'</div>':'')+body+'</div>'}
+function row(a,b,pill){return '<div class="upl-tab-row"><div>'+a+'</div>'+(pill?'<span class="upl-tab-pill">'+esc(pill)+'</span>':'<b>'+esc(b)+'</b>')+'</div>'}
+function build(){
+ var page=$('settingsPage');if(!page||$('uplTabsCss'))return;
+ var st=document.createElement('style');st.id='uplTabsCss';st.textContent=css;document.head.appendChild(st);
+ /* Fix nesting: tab contents were inside Account tab, so switching hid everything. */
+ ['contact','billing','notif','activity'].forEach(function(t){var c=$('stab-'+t+'-content');if(c&&c.parentElement!==page)page.appendChild(c)});
+ var u=user(),saved=json('uplyncio_settings',{}),extra=json('uplyncio_settings_extra',{}),os=orders();
+ /* CONTACT */
+ var contact=$('stab-contact-content');
+ if(contact&&!$('uplContactExtra')){
+  var email=u.email||saved.settEmail||'';
+  var html=card('uplContactExtra','👤 Profile & Preferences','These details help our team contact you about orders. Your account email stays verified from sign-in.',
+   row('<b>Account email</b><div style="color:#64748b;font-size:12px">'+esc(email||'Not set')+'</div>','',email?'✓ Verified':'')
+   +row('<b>Account type</b>','',ROLE==='buyer'?'Buyer':'Publisher')
+   +'<div class="upl-tab-grid" style="margin-top:14px">'
+   +'<div><label>Company / Agency</label><input id="ctCompany" placeholder="Your company or agency" value="'+esc(extra.ctCompany||saved.billCompany||'')+'"></div>'
+   +'<div><label>Job title</label><input id="ctJob" placeholder="e.g. SEO Manager" value="'+esc(extra.ctJob||'')+'"></div>'
+   +'<div><label>Preferred contact</label><select id="ctPref"><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>'
+   +'<div><label>Language</label><select id="ctLang"><option>English</option><option>Urdu</option><option>Other</option></select></div>'
+   +'<div><label>Time zone</label><select id="ctTz"><option>Asia/Karachi</option><option>Europe/London</option><option>America/New_York</option><option>Asia/Dubai</option><option>Asia/Kolkata</option><option>Other</option></select></div>'
+   +'<div><label>Best time to contact</label><select id="ctTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>'
+   +'</div><button type="button" class="upl-tab-btn" id="uplContactSave">Save Contact Preferences</button>');
+  contact.insertAdjacentHTML('beforeend',html);
+  if(extra.ctPref)$('ctPref').value=extra.ctPref;if(extra.ctLang)$('ctLang').value=extra.ctLang;if(extra.ctTz)$('ctTz').value=extra.ctTz;if(extra.ctTime)$('ctTime').value=extra.ctTime;
+  $('uplContactSave').onclick=saveExtra;
+ }
+ /* BILLING */
+ var billing=$('stab-billing-content');
+ if(billing&&!$('uplBillingExtra')){
+  var pp=saved.settPaypal||saved.paypal_email||'',bn=saved.settBinance||saved.binance_id||saved.settUsdt||'';
+  var inv=os.slice().reverse().slice(0,8);
+  var bhtml=card('uplBillingExtra','💳 Payment Methods & Invoices','Your saved payout/refund methods and recent order invoices. Full history is in Balance.',
+   row('<b>PayPal</b><div style="color:#64748b;font-size:12px">'+esc(pp||'Not added yet — add it in Account settings')+'</div>','',pp?'Saved':'')
+   +row('<b>Binance / USDT (TRC20)</b><div style="color:#64748b;font-size:12px;word-break:break-all">'+esc(bn||'Not added yet — add it in Account settings')+'</div>','',bn?'Saved':'')
+   +row('<b>Available balance</b>',money(parseFloat(localStorage.getItem('uplyncio_balance')||'0')))
+   +'<div class="upl-tab-h" style="margin-top:18px">🧾 Recent Invoices</div>'
+   +(inv.length?inv.map(function(o){return row('<b>'+esc(o.invoice_id||o.order_id||o.id||o.tracking_id||'Order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.site||o.siteUrl||o.domain||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No invoices yet. When you place or complete an order, its invoice will appear here and in your email.</div>'));
+  billing.insertAdjacentHTML('beforeend',bhtml);
+ }
+ /* NOTIFICATIONS: real event toggles already exist; add honest summary + extra real events */
+ var notif=$('stab-notif-content');
+ if(notif&&!$('uplNotifExtra')){
+  var prefs=json('uplyncio_notif',{}).prefs||{};
+  var events=ROLE==='buyer'
+   ?[['order_update','Order status updates','Acceptance, in progress, approval and improvement updates'],['balance','Balance & invoice alerts','Funds added, refunds and invoice emails'],['security','Security alerts','Password, email and sign-in changes — always recommended on']]
+   :[['new_order','New order alerts','When a buyer orders on your site'],['site_review','Site approval / rejection','When admin reviews your listed sites'],['withdrawal','Withdrawal & payment alerts','Payout requests and payments'],['security','Security alerts','Password, email and sign-in changes — always recommended on']];
+  var nhtml=card('uplNotifExtra','🔔 More Alerts','Saved with your notification settings above. Email alerts use your notification email; in-app bell alerts always stay on for orders and security.',
+   events.map(function(e){var on=prefs[e[0]]!==false;return '<div class="upl-tab-row"><div><b>'+e[1]+'</b><div style="color:#64748b;font-size:12px">'+e[2]+'</div></div><div class="upl-extra-toggle" data-key="'+e[0]+'" data-on="'+(on?'1':'0')+'" style="width:42px;height:24px;border-radius:100px;background:'+(on?'#22c55e':'#94a3b8')+';cursor:pointer;position:relative;flex-shrink:0"><div style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:'+(on?'21px':'3px')+';transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div></div></div>'}).join('')
+   +'<button type="button" class="upl-tab-btn" id="uplNotifSave">Save Alert Preferences</button>');
+  notif.insertAdjacentHTML('beforeend',nhtml);
+  notif.querySelectorAll('.upl-extra-toggle').forEach(function(t){t.onclick=function(){var on=t.dataset.on!=='1';t.dataset.on=on?'1':'0';t.style.background=on?'#22c55e':'#94a3b8';t.querySelector('div').style.left=on?'21px':'3px'}});
+  $('uplNotifSave').onclick=function(){var ns=json('uplyncio_notif',{});ns.prefs=ns.prefs||{};notif.querySelectorAll('.upl-extra-toggle').forEach(function(t){ns.prefs[t.dataset.key]=t.dataset.on==='1'});localStorage.setItem('uplyncio_notif',JSON.stringify(ns));saveMeta({notification_prefs:ns.prefs});toastMsg('✅ Alert preferences saved!')};
+ }
+ /* ACTIVITY */
+ var act=$('stab-activity-content');
+ if(act&&!$('uplActivityExtra')){
+  var recent=os.slice().reverse().slice(0,8);
+  var sites=0;try{var sc=json('uplyncio_sites_cache_v2',null)||json('uplyncio_sites_cache',null);if(Array.isArray(sc))sites=sc.length}catch(e){}
+  var ahtml=card('uplActivityExtra','🕘 Recent Activity','Your real orders and account activity on Uplyncio.',
+   row('<b>Account type</b>','',ROLE==='buyer'?'Buyer':'Publisher')
+   +(ROLE==='publisher'&&sites?row('<b>Sites in your dashboard</b>',String(sites)):'')
+   +row('<b>Available balance</b>',money(parseFloat(localStorage.getItem('uplyncio_balance')||'0')))
+   +'<div class="upl-tab-h" style="margin-top:18px">📦 Recent Orders</div>'
+   +(recent.length?recent.map(function(o){return row('<b>'+esc(o.site||o.siteUrl||o.domain||'Guest post order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.order_id||o.id||o.tracking_id||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price||o.publisher_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No orders yet. Your order activity will appear here.</div>'));
+  act.insertAdjacentHTML('beforeend',ahtml);
+ }
+}
+function saveMeta(data){var t=token();if(!t)return;fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:data})}).catch(function(){})}
+function saveExtra(){
+ var extra={ctCompany:$('ctCompany').value.trim(),ctJob:$('ctJob').value.trim(),ctPref:$('ctPref').value,ctLang:$('ctLang').value,ctTz:$('ctTz').value,ctTime:$('ctTime').value};
+ localStorage.setItem('uplyncio_settings_extra',JSON.stringify(extra));
+ saveMeta({company:extra.ctCompany,job_title:extra.ctJob,preferred_contact:extra.ctPref,language:extra.ctLang,timezone:extra.ctTz,best_time:extra.ctTime});
+ toastMsg('✅ Contact preferences saved!');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+setTimeout(build,800);setTimeout(build,2500);
+})();
