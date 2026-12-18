@@ -241,7 +241,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
     <!-- SITES -->
     <section class="page" id="page-sites">
       <div class="panel">
-        <h2>🌐 Site moderation</h2><div class="psub">Approve or reject pending publisher sites. Buyers only see Live sites.</div>
+        <h2>🌐 Site moderation</h2><div class="psub">Pending sites pehle Ahrefs par check karo (DR, traffic, keywords), phir approve/reject. Listing rules: keywords 20+, traffic 100+, DA 10+, DR 10+. Approve karte hi site Live ho kar buyer page par khud aa jati hai. Already-platform wali sites Compete tab mein hain.</div>
         <div class="siteTabs" id="siteTabs">
           <button type="button" class="siteTab on" data-site-tab="Pending Review" onclick="setSiteTab('Pending Review')">⏳ Pending Review<span class="bdg" id="siteTabPendingCount">–</span></button>
           <button type="button" class="siteTab" data-site-tab="Rejected" onclick="setSiteTab('Rejected')">🚫 Rejected<span class="bdg" id="siteTabRejectedCount">–</span></button>
@@ -259,7 +259,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
             <option value="">All statuses</option>
           </select>
         </div>
-        <div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic</th><th>Category</th><th>Price</th><th>Publisher</th><th>Status</th><th>Reason / Review Note</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="siteTbody"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
+        <div class="tblWrap"><table><thead><tr><th>Domain</th><th>DA / DR</th><th>Traffic / Keywords</th><th>Ahrefs check</th><th>Category</th><th>Price</th><th>Publisher</th><th>Status</th><th>Reason / Review Note</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="siteTbody"><tr><td colspan="11" class="empty">Loading…</td></tr></tbody></table></div>
         <div class="psub" style="margin-top:12px" id="siteCountNote"></div>
       </div>
     </section>
@@ -529,7 +529,7 @@ async function loadSitesNow(){
  var s=(document.getElementById('siteSearch').value||'').trim();
  loadSiteTabCounts();
  if(st==='Compete'){loadCompeteSites(s);return;}
- var cols='id,domain,url,da,dr,traffic,category,country,language,price,status,publisher_id,publisher_name,publisher_email,created_at';
+ var cols='id,domain,url,da,dr,traffic,organic_keywords,category,country,language,price,status,publisher_id,publisher_name,publisher_email,created_at';
  function sitePath(withReason){
   var p='publisher_sites?select='+cols+(withReason?',review_reason,rejection_reason':'')+'&order=created_at.desc&limit=100';
   if(st)p+='&status=eq.'+encodeURIComponent(st);
@@ -542,11 +542,12 @@ async function loadSitesNow(){
   catch(e1){ rows=await q(sitePath(false)); } // review_reason column abhi nahi bani (INVENTORY_REVIEW.sql pending) — list phir bhi chale
   D.sites=rows;
   document.getElementById('siteCountNote').textContent='Showing latest '+rows.length+' matching sites.';
-  if(!rows.length){tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">🌐</span>'+(st==='Pending Review'?'No sites pending review 🎉':st==='Rejected'?'No rejected sites':'No sites in this list.')+'</td></tr>';return}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="11" class="empty"><span class="big">🌐</span>'+(st==='Pending Review'?'No sites pending review 🎉':st==='Rejected'?'No rejected sites':'No sites in this list.')+'</td></tr>';return}
   tb.innerHTML=rows.map(function(x){var reason=x.review_reason||x.rejection_reason||'';return '<tr>'+
    '<td><b>'+esc(x.domain||x.url)+'</b></td>'+
    '<td>'+esc(x.da==null?'—':x.da)+' / '+esc(x.dr==null?'—':x.dr)+'</td>'+
-   '<td>'+fmt(x.traffic)+'</td><td>'+esc(x.category||'—')+'<div style="font-size:11px;opacity:.65">'+esc(x.country||'—')+' · '+esc(x.language||'—')+'</div></td>'+
+   '<td>'+fmt(x.traffic)+' / '+fmt(x.organic_keywords)+'</td>'+
+   '<td>'+ahrefsCell(x)+'</td><td>'+esc(x.category||'—')+'<div style="font-size:11px;opacity:.65">'+esc(x.country||'—')+' · '+esc(x.language||'—')+'</div></td>'+
    '<td><b>'+money(x.price)+'</b></td>'+
    '<td>'+esc(x.publisher_name||x.publisher_email||'—')+'</td>'+
    '<td>'+pill(x.status)+'</td>'+
@@ -556,7 +557,7 @@ async function loadSitesNow(){
      ?'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Approve</button> <button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Reject</button>'
      :(x.status==='Live'?'<button class="btnSm btnNo" onclick="moderate(\''+x.id+'\',\'Rejected\',this)">✕ Unlist</button>'
      :'<button class="btnSm btnOk" onclick="moderate(\''+x.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>'}).join('');
- }catch(e){tb.innerHTML='<tr><td colspan="10" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
+ }catch(e){tb.innerHTML='<tr><td colspan="11" class="empty">⚠️ Could not load sites ('+e.status+').</td></tr>'}
 }
 
 /* Publisher ko bell + email: site approve/reject (13 Dec 2026) */
@@ -588,9 +589,34 @@ async function notifySiteModeration(row,status,reason){
   }
  }catch(e){}
 }
+
+/* Ahrefs check rasta (Bilal 18 Dec): pending site approve se pehle
+   DR/traffic/keywords listing rules se check — auto approve nahi. */
+function ahrefsVerdict(x){
+ var da=parseFloat(x.da)||0,dr=parseFloat(x.dr)||0,tr=parseFloat(x.traffic)||0,kw=parseFloat(x.organic_keywords)||0;
+ var fails=[];
+ if(kw<20)fails.push('keywords '+kw+' < 20');
+ if(tr<100)fails.push('traffic '+tr+' < 100');
+ if(da<10)fails.push('DA '+da+' < 10');
+ if(dr<10)fails.push('DR '+dr+' < 10');
+ return fails;
+}
+function ahrefsCell(x){
+ var d=esc(x.domain||x.url||'');
+ var fails=ahrefsVerdict(x);
+ var badge=fails.length?'<span class="pill" style="background:#fef3c7;color:#92400e">⚠ Check: '+esc(fails.join(', '))+'</span>'
+   :'<span class="pill p-live">✓ Rules pass</span>';
+ return badge+'<div style="margin-top:5px"><a target="_blank" rel="noopener" href="https://ahrefs.com/site-explorer/overview/v2/subdomains/live?target='+encodeURIComponent(x.domain||x.url||'')+'">Ahrefs ↗</a></div>';
+}
 async function moderate(id,status,btn){
  var _row=(D.sites||[]).filter(function(x){return String(x.id)===String(id)})[0]||null;
  if(!_row&&_uplCompeteCache){_uplCompeteCache.groups.forEach(function(g){g.rows.forEach(function(r){if(String(r.id)===String(id))_row=r})});}
+ if(status==='Live'&&_row){
+  var _fails=ahrefsVerdict(_row);
+  var _msg='Ahrefs check kar liya?\n\n'+(_row.domain||_row.url)+'\nDA '+(_row.da==null?'—':_row.da)+' · DR '+(_row.dr==null?'—':_row.dr)+' · Traffic '+fmt(_row.traffic)+' · Keywords '+fmt(_row.organic_keywords)
+   +(_fails.length?'\n\n⚠ Listing rules fail: '+_fails.join(', ')+'\nPhir bhi approve karna hai?':'\n\n✓ Listing rules pass. Approve karte hi site Live ho kar buyer page par aa jayegi.');
+  if(!confirm(_msg))return;
+ }
  var body={status:status,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
  if(status==='Rejected'){var reason=prompt('Reason for rejection (publisher will see this):','Does not meet quality standards');if(reason===null)return;body.review_reason=reason;body.rejection_reason=reason}
  else{body.review_reason=null;body.rejection_reason=null}
@@ -1155,7 +1181,7 @@ async function loadCompeteSites(search){
   var tb=document.getElementById('siteTbody');
   var note=document.getElementById('siteCountNote');
   if(!_uplCompeteCache||Date.now()-_uplCompeteCache.at>=300000){
-    tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">⚔️</span>Compete sites scan ho rahi hain… (saari publisher sites check hoti hain)</td></tr>';
+    tb.innerHTML='<tr><td colspan="11" class="empty"><span class="big">⚔️</span>Compete sites scan ho rahi hain… (saari publisher sites check hoti hain)</td></tr>';
   }
   try{
     var data=await competeScan(false);
@@ -1163,7 +1189,7 @@ async function loadCompeteSites(search){
     if(search)groups=groups.filter(function(g){return g.domain.indexOf(search.toLowerCase())>=0;});
     var shown=groups.slice(0,200);
     note.textContent='⚔️ '+fmt(groups.length)+' compete domain'+(groups.length===1?'':'s')+' — har domain par ek se zyada publisher, jeetne wala sab se kam price wala (🏆).'+(groups.length>shown.length?' Pehle '+shown.length+' dikha rahe hain — search se domain dhundo.':'');
-    if(!shown.length){tb.innerHTML='<tr><td colspan="10" class="empty"><span class="big">⚔️</span>'+(search?'Is search se koi compete site nahi mili.':'Koi compete site nahi — har domain ek hi publisher ke paas hai 🎉')+'</td></tr>';return;}
+    if(!shown.length){tb.innerHTML='<tr><td colspan="11" class="empty"><span class="big">⚔️</span>'+(search?'Is search se koi compete site nahi mili.':'Koi compete site nahi — har domain ek hi publisher ke paas hai 🎉')+'</td></tr>';return;}
     tb.innerHTML=shown.map(function(g){
       var w=g.winner;
       var reason=w.review_reason||w.rejection_reason||'';
@@ -1187,7 +1213,7 @@ async function loadCompeteSites(search){
          :'<button class="btnSm btnOk" onclick="moderate(\''+w.id+'\',\'Live\',this)">✓ Relist</button>'))+'</td></tr>';
     }).join('');
   }catch(e){
-    tb.innerHTML='<tr><td colspan="10" class="empty">⚠️ Compete sites load nahi huin ('+esc(e&&e.status||e&&e.message||'error')+'). Dobara tab kholo.</td></tr>';
+    tb.innerHTML='<tr><td colspan="11" class="empty">⚠️ Compete sites load nahi huin ('+esc(e&&e.status||e&&e.message||'error')+'). Dobara tab kholo.</td></tr>';
   }
 }
 </script>
