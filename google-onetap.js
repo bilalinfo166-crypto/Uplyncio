@@ -51,6 +51,19 @@
   }
 
   function saveAndGo(session, user) {
+    if (window.Uplyncio2FA && session.access_token) {
+      Uplyncio2FA.gate(session.access_token).then(function (g) {
+        if (!g.ok) return;
+        if (g.access_token) session.access_token = g.access_token;
+        if (g.refresh_token) session.refresh_token = g.refresh_token;
+        try { sessionStorage.setItem('upl_2fa_gate_done', '1'); } catch (e) {}
+        saveAndGoVerified(session, user);
+      });
+      return;
+    }
+    saveAndGoVerified(session, user);
+  }
+  function saveAndGoVerified(session, user) {
     var meta = (user && user.user_metadata) || {};
     var explicitRole = explicitClick ? (pendingRole || pageRole()) : null;
     var ensureRole = window.UplyncioRole
