@@ -1,7 +1,8 @@
 /* Uplyncio site ownership claim system (2026-12-12)
    Real owner can claim a domain listed by another publisher by proving
    ownership: DNS TXT record, meta tag / verification file, or domain email.
-   Claims go to admin for approval; approval transfers the listing. */
+   Bilal 18 Dec 2026: system khud proof check kare ga — verified owner
+   approve + apni price, proof na mile to contributor compete price. */
 (function(){
 'use strict';
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
@@ -102,7 +103,7 @@ window.uplClaimOwnership=function(prefill,opts){
     if(!domain()){msg.innerHTML='<span style="color:#b91c1c;font-weight:700">Enter your domain first.</span>';return;}
     msg.textContent='Checking…';
     var res=await runCheck({domain:domain(),code:code,method:method(),claimant_email:u.email});
-    msg.innerHTML=res.ok?'<span style="color:#047857;font-weight:800">✅ Proof verified: '+esc(res.note)+'</span>':'<span style="color:#b45309;font-weight:700">⏳ Not verified yet: '+esc(res.note)+' You can still submit — admin will verify.</span>';
+    msg.innerHTML=res.ok?'<span style="color:#047857;font-weight:800">✅ Proof verified: '+esc(res.note)+' Submit to get owner approval.</span>':'<span style="color:#b91c1c;font-weight:700">❌ Ownership not verified: '+esc(res.note)+' Add the proof and check again, or continue as a Contributor at a compete price.</span>';
   };
   document.getElementById('uplClaimSubmit').onclick=async function(){
     var msg=document.getElementById('uplClaimMsg'),d=domain();
@@ -111,7 +112,7 @@ window.uplClaimOwnership=function(prefill,opts){
     var check=await runCheck({domain:d,code:code,method:method(),claimant_email:u.email});
     var claim={domain:d,claimant_id:u.id||null,claimant_email:u.email,claimant_name:u.name||null,
       method:method(),code:code,price:parseFloat(document.getElementById('uplClaimPrice').value)||null,
-      status:'pending',proof_status:check.ok?'verified':'unverified',proof_note:check.note};
+      status:check.ok?'approved':'pending',proof_status:check.ok?'verified':'unverified',proof_note:check.note};
     var saved=false,tableMissing=false;
     try{
       var h=headers();h['Prefer']='return=minimal';
@@ -125,9 +126,18 @@ window.uplClaimOwnership=function(prefill,opts){
       UplyncioEmail.queue('ownership_claim_submitted',u.email,
         {name:u.name||'Publisher',site_url:d,method:claim.method,code:code,proof_status:claim.proof_status});
     }
-    msg.innerHTML='<span style="color:#047857;font-weight:800">✅ Claim submitted for '+esc(d)+'.</span><br><span style="color:#475569">Keep your proof ('+esc(claim.method)+') in place until admin approves. '+(check.ok?'Your proof already verified automatically.':'Admin will verify your proof manually.')+' You will get an email with the decision.'+(saved?'':' (Claim recorded by email'+(tableMissing?' — claims table setup is pending on our side':'')+'.)')+'</span>';
-    btn.textContent='Submitted ✓';
-    if(opts.onDone){setTimeout(function(){w.remove();done(true);},900);}
+    if(check.ok){
+      window._uplOwnershipVerified=d;
+      msg.innerHTML='<span style="color:#047857;font-weight:800">✅ Ownership verified — you are approved as the owner of '+esc(d)+'.</span><br><span style="color:#475569">You can list this site at your own price. Keep your proof ('+esc(claim.method)+') in place.</span>';
+      btn.textContent='Owner approved ✓';
+      if(opts.onDone){setTimeout(function(){w.remove();done(true);},900);}
+    }else{
+      /* Proof nahi mila: owner approve nahi — contributor compete price */
+      msg.innerHTML='<span style="color:#b91c1c;font-weight:800">❌ Ownership not verified for '+esc(d)+'.</span><br><span style="color:#475569">'+esc(check.note)+' You are not approved as owner yet, so please add this site <strong>as a Contributor at a compete price</strong> — lower than the existing listing price. If you are the real owner, add the proof above and check again.</span>';
+      btn.disabled=false;btn.textContent='Check proof again';
+      var skip=document.getElementById('uplClaimSkip');
+      if(skip&&opts.onDone)skip.textContent='Continue as Contributor';
+    }
   };
 };
 window.uplVerifyOwnership=function(domain,price,onDone){
@@ -187,6 +197,11 @@ window.uplClaimDecide=async function(i,approve){
     rows=await r.json();if(!Array.isArray(rows))rows=[];
   }catch(e){}
   rows=rows.filter(function(x){return norm(x.domain)===c.domain;});
+  var _team=['uplyncio_team_official','ae12d527-68b2-495a-9d7e-c2b52db58b59'];
+  if(approve&&rows.some(function(x){return _team.indexOf(String(x.publisher_id||''))>-1||String(x.publisher_email||'').toLowerCase()==='info@uplyncio.com';})){
+    alert('This is an official Uplyncio (info@) listing — it stays first and is never transferred. The verified owner listing can be approved separately in review.');
+    return;
+  }
   var oldEmails={};rows.forEach(function(x){if(x.publisher_email&&x.publisher_email.toLowerCase()!==String(c.claimant_email).toLowerCase())oldEmails[x.publisher_email]=x.publisher_name||'Publisher';});
   if(approve){
     if(!rows.length){alert('No listing found for '+c.domain+' — nothing to transfer. Claim marked approved anyway? Cancel and check.');return;}
