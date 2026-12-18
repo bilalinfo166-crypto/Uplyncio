@@ -610,11 +610,13 @@
     setBusy(true, 'uplPwSetupAuth', 'Creating QR code…');
     status('uplPwAuthMsg', 'Creating your authenticator QR code…', '');
     try {
+      var email = (window.Uplyncio2FA && Uplyncio2FA.accountEmail()) || state.email || accountEmail();
+      var label = window.Uplyncio2FA ? Uplyncio2FA.labelFor(email) : ('Uplyncio: ' + email);
       var res = await authFetch('factors', {
         method: 'POST',
         body: {
           factor_type: 'totp',
-          friendly_name: 'Uplyncio Authenticator',
+          friendly_name: label,
           issuer: 'Uplyncio'
         }
       });
@@ -623,13 +625,16 @@
       }
       state.enrollId = res.data.id;
       var totp = res.data.totp || {};
-      var qrBox = qrHtml(totp.qr_code);
+      var qrBox = window.Uplyncio2FA
+        ? await Uplyncio2FA.qrHtmlFor(totp, email, 'upl-pw-qrbox', qrHtml(totp.qr_code))
+        : qrHtml(totp.qr_code);
       $('uplPwBody').innerHTML =
         '<div class="upl-pw-note">Scan this QR code with <b>Google Authenticator</b>, <b>Authy</b>, ' +
-        'or any TOTP app. Then enter the 6-digit code shown in the app.</div>' +
+        'or any TOTP app. It will appear as <b>' + esc(label) + '</b>. Then enter the 6-digit code shown in the app.</div>' +
         (qrBox || '<div class="upl-pw-note">QR code could not be shown. Please add the manual setup key below in your authenticator app instead.</div>') +
         (totp.secret ?
           '<label class="upl-pw-label">Manual setup key</label>' +
+          '<div style="font-size:12.5px;color:#64748b">Account name: <b>' + esc(label) + '</b></div>' +
           '<div class="upl-pw-secret">' + esc(totp.secret) + '</div>' : '') +
         '<label class="upl-pw-label" for="uplPwAuthCode">Authenticator code</label>' +
         '<input class="upl-pw-input upl-pw-code" id="uplPwAuthCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
@@ -672,7 +677,7 @@
         throw new Error(errText(verified.data, 'Wrong authenticator code. Please try again.'));
       }
       storeSession(verified.data.access_token, verified.data.refresh_token || '');
-      state.factor = { id: factorId, factor_type: 'totp', status: 'verified' };
+      state.factor = { id: factorId, factor_type: 'totp', status: 'verified', friendly_name: window.Uplyncio2FA ? Uplyncio2FA.labelFor() : '' };
       state.factorChecked = true;
       state.factorError = '';
       state.enrollId = '';
