@@ -4276,152 +4276,17 @@ el.focus();
 el.select();
 el.style.borderColor = 'var(--ac)';
 }
-// ── REAL 2FA TOTP SYSTEM ──
-var _2faSecret = '';
-function toggleTwoFa(){
-var toggle = document.getElementById('twoFaToggle');
-var isOn = toggle && toggle.style.background === 'rgb(34, 197, 94)' || 
-(toggle && toggle.getAttribute('data-on') === '1');
-if(isOn){
-// Turn OFF - confirm first
-if(!confirm('Disable Two-Factor Authentication? This will make your account less secure.')) return;
-toggle.style.background = '#e2e8f0';
-toggle.style.setProperty('--tw', '3px');
-toggle.setAttribute('data-on','0');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '3px';
-// Save disabled state
-try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-ud.twoFaEnabled = false; ud.twoFaSecret = '';
-localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(ud));
-}catch(e){}
-showToast('🔓 Two-Factor Authentication disabled');
-} else {
-// Start 2FA setup
-open2FASetup();
-}
-}
-function open2FASetup(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
-var email = user.email || 'user@uplyncio.com';
-// Show setup modal
-var modal = document.getElementById('twoFaModal');
-if(!modal) return;
-modal.style.display = 'flex';
-document.body.style.overflow = 'hidden';
-// Reset to step 1
-show2FAStep(1);
-// Generate secret via API
-document.getElementById('twoFaQR').src = '';
-document.getElementById('twoFaQR').style.display = 'none';
-document.getElementById('twoFaLoading').style.display = 'flex';
-document.getElementById('twoFaSecret').textContent = 'Generating...';
-fetch('/api/2fa', {
-method: 'POST',
-headers: {'Content-Type':'application/json'},
-body: JSON.stringify({action:'generate', email:email})
-})
-.then(function(r){ return r.json(); })
-.then(function(d){
-if(d.success){
-_2faSecret = d.secret;
-document.getElementById('twoFaSecret').textContent = d.secret;
-document.getElementById('twoFaQR').src = d.qrUrl;
-document.getElementById('twoFaQR').onload = function(){
-document.getElementById('twoFaLoading').style.display = 'none';
-document.getElementById('twoFaQR').style.display = 'block';
-};
-}
-})
-.catch(function(e){
-document.getElementById('twoFaLoading').style.display = 'none';
-document.getElementById('twoFaSecret').textContent = 'Error generating secret. Retry.';
-});
-}
-function show2FAStep(n){
-[1,2].forEach(function(i){
-var el = document.getElementById('twoFaStep'+i);
-if(el) el.style.display = i===n ? 'block' : 'none';
-});
-}
-function verify2FACode(){
-var code = (document.getElementById('twoFaCode')||{value:''}).value.trim().replace(/\s/g,'');
-var errEl = document.getElementById('twoFaErr');
-if(code.length !== 6 || !/^\d+$/.test(code)){
-if(errEl) errEl.textContent = '⚠️ Please enter the 6-digit code from your authenticator app';
-return;
-}
-var btn = document.getElementById('twoFaVerifyBtn');
-if(btn){ btn.textContent = 'Verifying...'; btn.disabled = true; }
-fetch('/api/2fa', {
-method: 'POST',
-headers: {'Content-Type':'application/json'},
-body: JSON.stringify({action:'verify', secret:_2faSecret, token:code})
-})
-.then(function(r){ return r.json(); })
-.then(function(d){
-if(d.valid){
-// Save 2FA enabled
-try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-ud.twoFaEnabled = true; ud.twoFaSecret = _2faSecret;
-localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(ud));
-}catch(e){}
-// Update toggle
-var toggle = document.getElementById('twoFaToggle');
-if(toggle){
-toggle.style.background = '#22c55e';
-toggle.setAttribute('data-on','1');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '21px';
-}
-close2FAModal();
-showToast('🔐 Two-Factor Authentication enabled successfully!');
-} else {
-if(errEl) errEl.textContent = '❌ Invalid code. Please try again.';
-if(btn){ btn.textContent = 'Verify & Enable'; btn.disabled = false; }
-}
-})
-.catch(function(){
-if(errEl) errEl.textContent = '⚠️ Verification failed. Check your connection.';
-if(btn){ btn.textContent = 'Verify & Enable'; btn.disabled = false; }
-});
-}
-function close2FAModal(){
-var m = document.getElementById('twoFaModal');
-if(m) m.style.display = 'none';
-document.body.style.overflow = '';
-var code = document.getElementById('twoFaCode');
-if(code) code.value = '';
-var err = document.getElementById('twoFaErr');
-if(err) err.textContent = '';
-}
-function copy2FASecret(){
-var s = document.getElementById('twoFaSecret');
-if(s && navigator.clipboard){
-navigator.clipboard.writeText(s.textContent);
-showToast('Secret key copied!');
-}
-}
-// Load 2FA state on settings open
-function load2FAState(){
-try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-var toggle = document.getElementById('twoFaToggle');
-if(toggle && ud.twoFaEnabled){
-toggle.style.background = '#22c55e';
-toggle.setAttribute('data-on','1');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '21px';
-} else if(toggle){
-toggle.style.background = '#e2e8f0';
-toggle.setAttribute('data-on','0');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '3px';
-}
-}catch(e){}
-}
+// Two-Factor Authentication: ONE system only — /two-factor-v3.js
+// (real Supabase TOTP). The old localStorage system that painted
+// Off from ud.twoFaEnabled was removed 18 Dec 2026: it disagreed
+// with the real factor on mobile. These stubs only delegate.
+function toggleTwoFa(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus().then(function(){ if(window.__upl2faToggle) window.__upl2faToggle(); }); }
+function open2FASetup(){ toggleTwoFa(); }
+function load2FAState(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus(); }
+function close2FAModal(){ var m=document.getElementById('twoFaModal'); if(m) m.style.display='none'; document.body.style.overflow=''; }
+function copy2FASecret(){}
+function show2FAStep(){}
+function verify2FACode(){}
 function linkGoogle(){
 openOAuthModal('google');
 }
@@ -7992,8 +7857,9 @@ window.updateActivityStats=function(){
   return '<div class="upl-sett-order"><div><b>'+esc(o.site||o.siteUrl||o.domain||'Guest post order')+'</b><div style="font-size:12px;color:#64748b">'+esc(o.order_id||o.id||o.tracking_id||'')+' · '+money(o.price||o.amount||o.total||o.buyer_price)+'</div></div><span class="upl-sett-pill">'+esc(String(o.status||'Pending').replace(/_/g,' '))+'</span></div>';
  }).join(''):'<div style="color:#64748b;font-size:13.5px;padding:12px 0">No orders yet. Your recent orders will appear here.</div>');
  var uid=localStorage.getItem('uplyncio_currentUid')||'',ud=json('uplyncio_data_'+uid,{});
- if($('uplSettSecurity'))$('uplSettSecurity').textContent=ud.twoFaEnabled?'2FA On':'Standard';
- if($('uplSettSecuritySub'))$('uplSettSecuritySub').textContent=ud.twoFaEnabled?'Authenticator protection active':'Enable 2FA in Activity';
+ var _b2=$('upl2faBadge'),_on2=_b2&&/On/.test(_b2.textContent||'');
+ if($('uplSettSecurity')&&(_on2||ud.twoFaEnabled))$('uplSettSecurity').textContent='2FA On';
+ if($('uplSettSecuritySub')&&(_on2||ud.twoFaEnabled))$('uplSettSecuritySub').textContent='Authenticator protection active';
 };
 /* Password is never stored locally; update through Supabase session if present. */
 var oldSave=window.saveSettings;
