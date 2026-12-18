@@ -23,7 +23,81 @@ html.upl-embed-order #ace-launcher,html.upl-embed-order #ace-btn,html.upl-embed-
  }catch(e){}
 })();
 </script>
-<style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin><!-- snapshot preload hataya: 1.47MB pehle paint se compete karta tha; first25 inline hai, snapshot idle mein aata hai -->
+<style id="upl-logo-stable-2026-12-17">.nav .nav-logo,.nav .nav-logo .logo-txt{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}.nav .nav-logo .logo-txt em{color:#2f5fe8!important;-webkit-text-fill-color:#2f5fe8!important}</style> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin><!-- snapshot preload hataya: 1.47MB pehle paint se compete karta tha; first25 inline hai, snapshot idle mein aata hai --><style id="upl-fresh-price-css">html:not(.upl-fresh-prices) #sitesList .pc-val,html:not(.upl-fresh-prices) #sitesList .btn-li{visibility:hidden!important}</style>
+<script id="upl-fresh-prices-early">
+/* Bilal 18 Dec 2026: publisher price/LI change kare to buyer par foran nayi
+   price — purani price pehle paint mein bilkul nahi. Page khulte hi fresh
+   top prices database se aati hain; tab tak price wala hissa hidden rehta
+   hai (layout waisa hi), fresh aate hi nayi price ke saath dikhta hai.
+   Database slow/down ho to 3s baad static price dikha do (page khaali nahi). */
+(function(){
+'use strict';
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+function mk(p){p=parseFloat(p)||0;return p>0?Math.ceil(p*1.3):0;}
+function dom(u){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'').replace(/^www\./,'');}
+function show(){document.documentElement.classList.add('upl-fresh-prices');}
+setTimeout(show,3000);
+function patch(rows){
+ if(!rows||!rows.length)return;
+ var byDom={};
+ rows.forEach(function(r){var d=dom(r.url);(byDom[d]=byDom[d]||[]).push(r);});
+ document.querySelectorAll('#sitesList .site-card').forEach(function(card){
+  var urlEl=card.querySelector('.site-url'); if(!urlEl)return;
+  var cands=byDom[dom(urlEl.textContent)]; if(!cands||!cands.length)return;
+  var r=cands.slice().sort(function(a,b){return (parseFloat(a.price)||1e12)-(parseFloat(b.price)||1e12);})[0];
+  var vals=card.querySelectorAll('.pc-val');
+  if(vals[0]&&mk(r.price))vals[0].textContent='$'+mk(r.price);
+  if(vals[1]&&mk(r.write_publish_price))vals[1].textContent='$'+mk(r.write_publish_price);
+  var liBtn=card.querySelector('.btn-li');
+  var liOk=parseFloat(r.link_insertion_price)>0&&r.li_accepted!==false;
+  if(liOk){
+   if(liBtn)liBtn.textContent='LI $'+mk(r.link_insertion_price);
+   else{
+    var cart=card.querySelector('.add-cart-btn');
+    if(cart){var b=document.createElement('button');b.className='btn-li';b.textContent='LI $'+mk(r.link_insertion_price);
+     b.onclick=function(ev){ev.stopPropagation();var m=(card.id||'').match(/(\d+)$/);if(m&&typeof openModal==='function')openModal(parseInt(m[1],10),'li');};
+     cart.parentNode.insertBefore(b,cart);}
+   }
+  }else if(liBtn)liBtn.remove();
+  var cat=card.querySelector('.b-cat');
+  if(cat&&r.category)cat.textContent=String(r.category).split(/[,;\/&+]/)[0].trim()||cat.textContent;
+ });
+ /* _allSites entries bhi fresh — dobara render par purani price wapas na aye */
+ try{
+  if(Array.isArray(window._allSites)){
+   window._allSites.forEach(function(e){
+    var cands=byDom[dom(e.url)]; if(!cands||!cands.length)return;
+    var r=cands.filter(function(x){return String(x.publisher_id||'')===String(e.publisherUid||e._uid||'');})[0]||(cands.length===1?cands[0]:null);
+    if(!r)return;
+    if(mk(r.price))e.gP=mk(r.price);
+    e.wP=mk(r.write_publish_price);
+    e.liP=mk(r.link_insertion_price);
+    e.liOk=parseFloat(r.link_insertion_price)>0&&r.li_accepted!==false;
+    if(r.updated_at)e.updatedAt=r.updated_at;
+   });
+  }
+ }catch(e){}
+}
+window.__uplPatchFreshPrices=patch;
+var cols='url,price,write_publish_price,link_insertion_price,li_accepted,category,tat,tat_min,tat_max,status,updated_at,publisher_id';
+window.__uplFreshTop=fetch(SB+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&limit=50',
+ {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY},cache:'no-store'})
+ .then(function(r){return r.ok?r.json():[];})
+ .then(function(rows){
+  if(Array.isArray(rows)&&rows.length){
+   window.__uplFreshRows=rows;
+   patch(rows);
+   /* buyer-app snapshot render ke baad bhi fresh price pakki rakho */
+   var n=0,iv=setInterval(function(){patch(rows);if(++n>=10)clearInterval(iv);},400);
+  }
+  show();
+  return rows;
+ })
+ .catch(function(){show();return[];});
+})();
+</script>
+
 <meta name="description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta name="robots" content="index, follow"> <meta property="og:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <meta property="og:image" content="https://uplyncio.com/logo.png"> <meta property="og:url" content="https://uplyncio.com/buyer.html"> <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio"><meta name="twitter:description" content="Browse guest posting sites by niche, country, DA, DR, organic traffic and price. Compare publisher opportunities and choose placements directly on Uplyncio."> <link rel="canonical" href="https://uplyncio.com/buyer.html"> <title>Guest Posting Sites | Compare &amp; Buy Guest Posts – Uplyncio</title>
 <script src="/supabase-client.js?v=20261218loginhist" defer></script><script src="/role-chooser.js?v=20261218-perf2" defer></script><script src="/google-onetap.js?v=20261218-perf2" defer></script><script src="/order-id.js?v=20261218-perf2" defer></script>
 <script>
@@ -101,7 +175,7 @@ window.__uplyncioSignedOut = true; // never bounce a visitor on a storage error
 
 
 
-<style id="upl-restore-css">html.upl-restore .layout{visibility:hidden!important}html.upl-restore body{background:#f0f2f7}html.upl-restore-settings #settingsPage{display:block!important;visibility:hidden}html.upl-sett-ready #settingsPage{visibility:visible!important}html.upl-restore-balance #balanceModal{display:flex!important}html[data-upl-sett-tab="account"] #stab-contact-content,html[data-upl-sett-tab="account"] #stab-billing-content,html[data-upl-sett-tab="account"] #stab-notif-content,html[data-upl-sett-tab="account"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="account"] #stab-account-content{display:block!important}html[data-upl-sett-tab="contact"] #stab-account-content,html[data-upl-sett-tab="contact"] #stab-billing-content,html[data-upl-sett-tab="contact"] #stab-notif-content,html[data-upl-sett-tab="contact"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="contact"] #stab-contact-content{display:block!important}html[data-upl-sett-tab="billing"] #stab-account-content,html[data-upl-sett-tab="billing"] #stab-contact-content,html[data-upl-sett-tab="billing"] #stab-notif-content,html[data-upl-sett-tab="billing"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="billing"] #stab-billing-content{display:block!important}html[data-upl-sett-tab="notif"] #stab-account-content,html[data-upl-sett-tab="notif"] #stab-contact-content,html[data-upl-sett-tab="notif"] #stab-billing-content,html[data-upl-sett-tab="notif"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="notif"] #stab-notif-content{display:block!important}html[data-upl-sett-tab="activity"] #stab-account-content,html[data-upl-sett-tab="activity"] #stab-contact-content,html[data-upl-sett-tab="activity"] #stab-billing-content,html[data-upl-sett-tab="activity"] #stab-notif-content{display:none!important}html[data-upl-sett-tab="activity"] #stab-activity-content{display:block!important}</style><script id="upl-restore-early">(function(){try{var h=(location.hash||"").replace("#","").toLowerCase(),view=null,tab=null;if(h.indexOf("settings")===0){view="settings";tab=h.split("-")[1]||null;}else if(["orders","content","campaigns","balance"].indexOf(h)>-1)view=h;if(!view&&localStorage.getItem("uplyncio_loggedIn")==="1"){var raw=sessionStorage.getItem("buyer_page_state");if(raw){var st=JSON.parse(raw);if(Date.now()-(st.ts||0)<30*60*1000&&["settings","orders","content","campaigns","balance"].indexOf(st.page)>-1){view=st.page;tab=(st.data&&st.data.tab)||null;}}}if(!view)return;if(["account","contact","billing","notif","activity"].indexOf(tab)<0)tab=null;window.__uplRestore={view:view,tab:tab};var de=document.documentElement;de.classList.add("upl-restore","upl-restore-"+view);if(view==="settings"&&tab)de.setAttribute("data-upl-sett-tab",tab);setTimeout(function(){de.classList.add("upl-sett-ready")},600);setTimeout(function(){de.classList.remove("upl-restore","upl-restore-"+view);de.removeAttribute("data-upl-sett-tab");},6000);}catch(e){}})();</script><link rel="preload" as="script" href="/buyer-app.js?v=20261218-li2">
+<style id="upl-restore-css">html.upl-restore .layout{visibility:hidden!important}html.upl-restore body{background:#f0f2f7}html.upl-restore-settings #settingsPage{display:block!important;visibility:hidden}html.upl-sett-ready #settingsPage{visibility:visible!important}html.upl-restore-balance #balanceModal{display:flex!important}html[data-upl-sett-tab="account"] #stab-contact-content,html[data-upl-sett-tab="account"] #stab-billing-content,html[data-upl-sett-tab="account"] #stab-notif-content,html[data-upl-sett-tab="account"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="account"] #stab-account-content{display:block!important}html[data-upl-sett-tab="contact"] #stab-account-content,html[data-upl-sett-tab="contact"] #stab-billing-content,html[data-upl-sett-tab="contact"] #stab-notif-content,html[data-upl-sett-tab="contact"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="contact"] #stab-contact-content{display:block!important}html[data-upl-sett-tab="billing"] #stab-account-content,html[data-upl-sett-tab="billing"] #stab-contact-content,html[data-upl-sett-tab="billing"] #stab-notif-content,html[data-upl-sett-tab="billing"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="billing"] #stab-billing-content{display:block!important}html[data-upl-sett-tab="notif"] #stab-account-content,html[data-upl-sett-tab="notif"] #stab-contact-content,html[data-upl-sett-tab="notif"] #stab-billing-content,html[data-upl-sett-tab="notif"] #stab-activity-content{display:none!important}html[data-upl-sett-tab="notif"] #stab-notif-content{display:block!important}html[data-upl-sett-tab="activity"] #stab-account-content,html[data-upl-sett-tab="activity"] #stab-contact-content,html[data-upl-sett-tab="activity"] #stab-billing-content,html[data-upl-sett-tab="activity"] #stab-notif-content{display:none!important}html[data-upl-sett-tab="activity"] #stab-activity-content{display:block!important}</style><script id="upl-restore-early">(function(){try{var h=(location.hash||"").replace("#","").toLowerCase(),view=null,tab=null;if(h.indexOf("settings")===0){view="settings";tab=h.split("-")[1]||null;}else if(["orders","content","campaigns","balance"].indexOf(h)>-1)view=h;if(!view&&localStorage.getItem("uplyncio_loggedIn")==="1"){var raw=sessionStorage.getItem("buyer_page_state");if(raw){var st=JSON.parse(raw);if(Date.now()-(st.ts||0)<30*60*1000&&["settings","orders","content","campaigns","balance"].indexOf(st.page)>-1){view=st.page;tab=(st.data&&st.data.tab)||null;}}}if(!view)return;if(["account","contact","billing","notif","activity"].indexOf(tab)<0)tab=null;window.__uplRestore={view:view,tab:tab};var de=document.documentElement;de.classList.add("upl-restore","upl-restore-"+view);if(view==="settings"&&tab)de.setAttribute("data-upl-sett-tab",tab);setTimeout(function(){de.classList.add("upl-sett-ready")},600);setTimeout(function(){de.classList.remove("upl-restore","upl-restore-"+view);de.removeAttribute("data-upl-sett-tab");},6000);}catch(e){}})();</script><link rel="preload" as="script" href="/buyer-app.js?v=20261218-price1">
 <link rel="stylesheet" href="/buyer-app.css?v=497b132c5f60">
 <style id="upl-settings-mobile-fix">/* Bilal 18Dec: mobile account settings screen mein fix — left/right wiggle aur upar/neeche jump khatam, sirf mobile */
 @media(max-width:768px){
@@ -1715,13 +1789,13 @@ document.documentElement.classList.add('upl-sett-ready');
 
 
 
-<script src="/buyer-app.js?v=20261218-li2" defer></script>
+<script src="/buyer-app.js?v=20261218-price1" defer></script>
 <script src="/password-security.js?v=20261218-popupfix" defer></script>
 <script src="/two-factor-v4.js?v=20261218-2fav4" defer></script>
 
 
 <script src="/cart-saved-prune.js?v=20261218perf" defer></script>
-<script src="/live-counts.js?v=20261218perf" defer></script>
+<script src="/live-counts.js?v=20261218-price1" defer></script>
 <script src="/settings-tabs.js?v=20261218-acct1" defer></script><script src="/payment-methods.js?v=20261218-acct1" defer></script>
 </body>
 </html>
