@@ -923,7 +923,7 @@ function card(item,i){
  +'<div class="sv-st"><div class="sv-v">'+num(s.traffic)+'</div><div class="sv-l">Monthly Traffic<span>Ahrefs estimate</span></div></div>'
  +'<div class="sv-st"><div class="sv-v">'+(s.keywords?num(s.keywords):'—')+'</div><div class="sv-l">Ranked Keywords<span>Organic keywords</span></div></div>'
  +'<div class="sv-st"><div class="sv-v amber">'+esc(tat)+'</div><div class="sv-l">Turnaround Time<span>TAT</span></div></div>'
- +'<div class="sv-st"><div class="sv-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div></div>'
+ +'<div class="sv-st"><div class="sv-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div><div class="sv-l">Top Traffic Country</div></div>'
  +'</div><div class="sv-meta">'
  +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
  +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')
@@ -1104,7 +1104,7 @@ function card(item,i){
  +'<div class="ct-st"><div class="ct-v">'+num(s.traffic)+'</div><div class="ct-l">Monthly Traffic<span>Ahrefs estimate</span></div></div>'
  +'<div class="ct-st"><div class="ct-v">'+(s.keywords?num(s.keywords):'—')+'</div><div class="ct-l">Ranked Keywords<span>Organic keywords</span></div></div>'
  +'<div class="ct-st"><div class="ct-v amber">'+esc(tat)+'</div><div class="ct-l">Turnaround Time<span>TAT</span></div></div>'
- +'<div class="ct-st"><div class="ct-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div></div>'
+ +'<div class="ct-st"><div class="ct-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div><div class="ct-l">Top Traffic Country</div></div>'
  +'</div><div class="ct-meta">'
  +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
  +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')
