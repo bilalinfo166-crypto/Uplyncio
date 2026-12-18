@@ -36,6 +36,25 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* Supabase qr_code may be raw SVG or data:image/svg+xml;utf-8,<svg…#…>;
+     an <img src> breaks on the raw '#'/quotes — render the <svg> inline. */
+  function qrHtml(qr) {
+    qr = String(qr || '');
+    var s = qr;
+    var m = /^data:image\/svg\+xml[^,]*,([\s\S]*)$/i.exec(s);
+    if (m) { s = m[1]; try { s = decodeURIComponent(s); } catch (e) {} }
+    var i = s.search(/<svg[\s>]/i);
+    if (i >= 0) {
+      var svg = s.slice(i);
+      var end = svg.search(/<\/svg>/i);
+      if (end >= 0) svg = svg.slice(0, end + 6);
+      svg = svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
+      return '<div class="upl-pw-qrbox" role="img" aria-label="Authenticator QR code">' + svg + '</div>';
+    }
+    if (/^data:image\/(png|jpeg|gif);base64,/i.test(qr) || /^https:\/\//i.test(qr))
+      return '<img class="upl-pw-qr" alt="Authenticator QR code" src="' + esc(qr) + '">';
+    return '';
+  }
   function jsonParse(raw, fallback) {
     try { var v = JSON.parse(raw); return v == null ? fallback : v; }
     catch (e) { return fallback; }
@@ -263,6 +282,8 @@
       '.upl-pw-status{min-height:19px;font-size:13px;line-height:1.45;margin-top:10px;color:#64748b}' +
       '.upl-pw-status.err{color:#dc2626;font-weight:750}.upl-pw-status.ok{color:#15803d;font-weight:750}' +
       '.upl-pw-qr{display:block;width:196px;height:196px;object-fit:contain;margin:8px auto 12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:8px;box-sizing:border-box}' +
+      '.upl-pw-qrbox{width:224px;height:224px;max-width:78vw;max-height:78vw;margin:8px auto 12px;padding:12px;box-sizing:border-box;background:#fff;border:2px solid #e2e8f0;border-radius:16px}' +
+      '.upl-pw-qrbox svg{display:block;width:100%!important;height:100%!important}' +
       '.upl-pw-secret{word-break:break-all;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:11px;padding:10px 12px;' +
       'font:700 12.5px ui-monospace,Menlo,Consolas,monospace;text-align:center;color:#334155}' +
       '.upl-pw-req{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:10px;font-size:12px;color:#94a3b8}' +
@@ -589,16 +610,11 @@
       }
       state.enrollId = res.data.id;
       var totp = res.data.totp || {};
-      var qr = String(totp.qr_code || '');
-      var qrSrc = '';
-      if (/^data:image\//i.test(qr) || /^https:\/\//i.test(qr)) qrSrc = qr;
-      else if (/^\s*<svg[\s>]/i.test(qr)) {
-        qrSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr);
-      }
+      var qrBox = qrHtml(totp.qr_code);
       $('uplPwBody').innerHTML =
         '<div class="upl-pw-note">Scan this QR code with <b>Google Authenticator</b>, <b>Authy</b>, ' +
         'or any TOTP app. Then enter the 6-digit code shown in the app.</div>' +
-        (qrSrc ? '<img class="upl-pw-qr" alt="Authenticator QR code" src="' + esc(qrSrc) + '">' : '') +
+        (qrBox || '<div class="upl-pw-note">QR code could not be shown. Please add the manual setup key below in your authenticator app instead.</div>') +
         (totp.secret ?
           '<label class="upl-pw-label">Manual setup key</label>' +
           '<div class="upl-pw-secret">' + esc(totp.secret) + '</div>' : '') +
