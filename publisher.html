@@ -1648,6 +1648,15 @@ window._balanceCache=c;
 </div>
 </div>
 </div>
+<div id="upl2faCard" style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+<div>
+<div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px">🔐 Two-Factor Authentication</div>
+<div style="font-size:12px;color:var(--t2);line-height:1.6;max-width:320px">Enhanced security — you will need to verify your identity each time you log in. Google Authenticator is supported.</div>
+</div>
+<div id="twoFaToggle" data-on="0" onclick="toggleTwoFa()" style="width:46px;height:26px;border-radius:100px;background:#e2e8f0;cursor:pointer;position:relative;flex-shrink:0;margin-left:16px;transition:background .2s">
+<div id="twoFaThumb" style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:23px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div>
+</div>
+</div>
 <div id="stab-contact-content" style="display:none">
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:24px;margin-bottom:16px">
 <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px">📞 Contact Information</div>
@@ -1905,15 +1914,7 @@ window._balanceCache=c;
 </div>
 <button onclick="openResetPasswordModal()" style="background:#f0f4ff;border:1.5px solid #c7d7ff;color:var(--ac);border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;margin-left:16px">Reset</button>
 </div>
-<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between">
-<div>
-<div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px">🔐 Two-Factor Authentication</div>
-<div style="font-size:12px;color:var(--t2);line-height:1.6;max-width:320px">Enhanced security — you will need to verify your identity each time you log in. Google Authenticator is supported.</div>
-</div>
-<div id="twoFaToggle" data-on="0" onclick="toggleTwoFa()" style="width:46px;height:26px;border-radius:100px;background:#e2e8f0;cursor:pointer;position:relative;flex-shrink:0;margin-left:16px;transition:background .2s">
-<div id="twoFaThumb" style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:23px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div>
-</div>
-</div>
+
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between">
 <div>
 <div style="font-size:14px;font-weight:700;color:#ef4444;margin-bottom:4px">🗑️ Delete Account</div>
@@ -9900,7 +9901,7 @@ setTimeout(check,700);
 </script>
 
 <script src="/password-security.js?v=20261217-code-server504"></script>
-<script src="/two-factor.js?v=20261218-2fa" defer></script>
+<script src="/two-factor.js?v=20261218-2fa-first-tab" defer></script>
 <script src="/live-counts.js?v=20261218-teamids" defer></script>
 <script src="/settings-tabs.js?v=20261218countries2" defer></script><script src="/payment-methods.js?v=20261218pay2" defer></script>
 </body>
