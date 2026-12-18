@@ -131,7 +131,8 @@
       '.upl2fa-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.5);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font-family:\'Plus Jakarta Sans\',Segoe UI,system-ui,sans-serif}' +
       '.upl2fa-card{background:#fff;width:min(440px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;border-radius:22px;box-shadow:0 28px 80px rgba(2,12,35,.35);color:#0f172a}' +
       '.upl2fa-head{background:linear-gradient(120deg,#0b1e4b,#155e9c 58%,#00a889);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px}' +
-      '.upl2fa-head b{flex:1;font-size:17px}.upl2fa-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}' +
+      'body.upl2fa-open #ace-launcher,body.upl2fa-open #ace-box{display:none!important}' +
+      '.upl2fa-head b{flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upl2fa-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}' +
       '.upl2fa-body{padding:20px;text-align:center}.upl2fa-note{background:#eef6ff;border:1px solid #c7ddff;color:#1e40af;border-radius:13px;padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:14px;text-align:left}' +
       '.upl2fa-note.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.upl2fa-note.amber{background:#fffbeb;border-color:#fde68a;color:#92400e}' +
       '.upl2fa-qr{width:210px;height:210px;max-width:80vw;border:3px solid #f1f5f9;border-radius:14px;background:#fff}' +
@@ -144,6 +145,7 @@
       '.upl2fa-code:focus{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}' +
       '.upl2fa-btn{width:100%;border:none;border-radius:13px;padding:14px 16px;margin-top:15px;cursor:pointer;background:linear-gradient(135deg,#4f7cff,#00a889);color:#fff;font:800 14.5px inherit}' +
       '.upl2fa-btn:disabled{opacity:.6;cursor:wait}.upl2fa-btn.sec{background:#f1f5f9;color:#475569}' +
+      '@media(max-width:520px){.upl2fa-ov{padding:8px;align-items:flex-end}.upl2fa-head{padding:13px 12px;gap:8px}.upl2fa-head b{font-size:15px}.upl2fa-body{padding:16px}}' +
       '.upl2fa-msg{font-size:13px;line-height:1.5;margin-top:12px;min-height:18px}.upl2fa-msg.err{color:#dc2626;font-weight:700}.upl2fa-msg.ok{color:#15803d;font-weight:700}';
     document.head.appendChild(s);
     var m = document.createElement('div');
@@ -158,12 +160,14 @@
     var m = ensureModal();
     $('upl2faTitle').textContent = title || '🔐 Two-Factor Authentication';
     m.style.display = 'flex';
+    document.body.classList.add('upl2fa-open');
     document.body.style.overflow = 'hidden';
     return $('upl2faBody');
   }
   function closeModal() {
     var m = $('upl2faModal');
     if (m) m.style.display = 'none';
+    document.body.classList.remove('upl2fa-open');
     document.body.style.overflow = '';
     if (enrollId) { var id = enrollId; enrollId = ''; api('factors/' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {}); }
   }
