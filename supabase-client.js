@@ -173,6 +173,13 @@ const UplyncioAuth = {
       if(/confirm your email/i.test(msg)) return {success:false,needsEmailConfirm:true,error:msg};
       return {success:false,error:msg};
     }
+    if(window.Uplyncio2FA){
+      var g=await Uplyncio2FA.gate(d.access_token);
+      if(!g.ok) return {success:false,error:g.error||'Two-factor verification failed.'};
+      if(g.access_token) d.access_token=g.access_token;
+      if(g.refresh_token) d.refresh_token=g.refresh_token;
+      try{sessionStorage.setItem('upl_2fa_gate_done','1');}catch(e){}
+    }
     localStorage.setItem('uplyncio_access_token',d.access_token);
     if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
     _sbMarkLogin(d.user && d.user.email,_sbUser(d.user).role);
