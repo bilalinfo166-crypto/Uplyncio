@@ -102,12 +102,38 @@ function build(){
  if(act&&!$('uplActivityExtra')){
   var recent=os.slice().reverse().slice(0,8);
   var sites=0;try{var sc=json('uplyncio_sites_cache_v2',null)||json('uplyncio_sites_cache',null);if(Array.isArray(sc))sites=sc.length}catch(e){}
-  var ahtml=card('uplActivityExtra','🕘 Recent Activity','Your real orders and account activity on Uplyncio.',
-   (ROLE==='publisher'&&sites?row('<b>Sites in your dashboard</b>',String(sites)):'')
+  var ahtml=card('uplActivityExtra','🕘 Recent Activity','Your login history and real orders on Uplyncio.',
+   '<div class="upl-tab-h">🔐 Login History</div><div id="uplLoginHist"><div class="upl-tab-empty">Loading your login history…</div></div>'
+   +(ROLE==='publisher'&&sites?row('<b>Sites in your dashboard</b>',String(sites)):'')
    +'<div class="upl-tab-h" style="margin-top:18px">📦 Recent Orders</div>'
    +(recent.length?recent.map(function(o){return row('<b>'+esc(o.site||o.siteUrl||o.domain||'Guest post order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.order_id||o.id||o.tracking_id||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price||o.publisher_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No orders yet. Your order activity will appear here.</div>'));
   act.insertAdjacentHTML('beforeend',ahtml);
+  loadLoginHistory();
  }
+}
+
+function flagImg(code){code=String(code||'').toLowerCase();if(!/^[a-z]{2}$/.test(code))return '';return '<img src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/'+code+'.svg" alt="" width="22" height="16" style="border-radius:3px;vertical-align:-3px;margin-right:7px;box-shadow:0 0 0 1px #e2e8f0" onerror="this.style.display=\'none\'">'}
+function loginRow(h){
+ var code=h.country_code||h.code||'',name=h.country_name||h.name||code,ip=h.ip_address||h.ip||'',dev=h.device||'';
+ var whenTxt=when({created_at:h.created_at||h.at});
+ return row('<b>'+flagImg(code)+esc(name||'Unknown country')+'</b><div style="color:#64748b;font-size:12px">'+(ip?'IP: '+esc(ip):'IP: —')+(dev?' · '+esc(dev):'')+'</div>','',whenTxt);
+}
+function loadLoginHistory(){
+ var box=$('uplLoginHist');if(!box)return;
+ var local=json('uplyncio_login_history',[]);if(!Array.isArray(local))local=[];
+ function render(db){
+  var seen={},all=[];
+  (db||[]).concat(local).forEach(function(h){
+   var k=(h.ip_address||h.ip||'')+'|'+String(h.created_at||h.at||'').slice(0,16);
+   if(seen[k])return;seen[k]=1;all.push(h);
+  });
+  all.sort(function(a,b){return new Date(b.created_at||b.at)-new Date(a.created_at||a.at)});
+  box.innerHTML=all.length?all.slice(0,10).map(loginRow).join(''):'<div class="upl-tab-empty">No login history yet. Your next login — IP address, country and device — will appear here.</div>';
+ }
+ render([]);
+ var t=token();if(!t)return;
+ fetch(SB+'/rest/v1/rpc/my_login_history',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_limit:10})})
+  .then(function(r){return r.ok?r.json():[]}).then(function(d){render(Array.isArray(d)?d:[])}).catch(function(){});
 }
 function saveMeta(data){var t=token();if(!t)return;fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:data})}).catch(function(){})}
 function saveExtra(){
