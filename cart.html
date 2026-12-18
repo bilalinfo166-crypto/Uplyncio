@@ -862,7 +862,7 @@ function mk(p){p=parseFloat(p)||0;return p>0?Math.ceil(p*1.3):0;}
 var _snap=null,_snapP=null;
 function loadSnap(){
  if(_snapP)return _snapP;
- _snapP=fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+ _snapP=fetch('buyer-sites.json?v=20261218li',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
    if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
   return _snap;
@@ -881,7 +881,7 @@ function enrich(item){
   if(!s.domainAge)s.domainAge=r.domain_age; if(!s.minWords)s.minWords=r.min_words;
   if(!s.publisherName)s.publisherName=r.publisher_name; if(!s.role)s.role=r.role;
   if(!s.wP)s.wP=mk(r.write_publish_price); if(!s.liP)s.liP=mk(r.link_insertion_price);
-  if(s.liOk==null)s.liOk=(r.li_accepted===true||s.liP>0);
+  if(r.li_accepted===false){s.liOk=false;s.liP=0;}else if(s.liOk==null)s.liOk=(s.liP>0);
   if(!s.price&&!s.gP)s.price=mk(r.price);
  }
  if(!s.gP)s.gP=s.price; if(!s.price)s.price=s.gP; if(!s.pub)s.pub=s.publisherName||s.role; if(!s.publisherName)s.publisherName=s.pub;
@@ -1050,7 +1050,7 @@ function balance(){return parseFloat(localStorage.getItem('uplyncio_balance')||'
 var _snap=null,_snapP=null,_snapRendered=false;
 function loadSnap(){
  if(_snapP)return _snapP;
- _snapP=fetch('buyer-sites.json?v=20261218d',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+ _snapP=fetch('buyer-sites.json?v=20261218li',{cache:'no-cache'}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
   _snap={};(rows||[]).forEach(function(r){if(!r||!r.url)return;var k=String(r.url).toLowerCase().replace(/^www\./,'');
    if(!_snap[k]||(parseFloat(r.price)>0&&parseFloat(r.price)<parseFloat(_snap[k].price||1e18)))_snap[k]=r;});
   return _snap;
@@ -1070,7 +1070,7 @@ function enrich(item){
   if(!s.publisherName)s.publisherName=r.publisher_name; if(!s.role)s.role=r.role;
   if(!s.publisherEmail)s.publisherEmail=r.publisher_email;
   if(!s.wP)s.wP=mk(r.write_publish_price); if(!s.liP)s.liP=mk(r.link_insertion_price);
-  if(s.liOk==null)s.liOk=(r.li_accepted===true||s.liP>0);
+  if(r.li_accepted===false){s.liOk=false;s.liP=0;}else if(s.liOk==null)s.liOk=(s.liP>0);
   if(!s.gP)s.gP=mk(r.price);
  }
  if(!s.gP&&s.service!=='li')s.gP=s.price;
