@@ -8095,6 +8095,7 @@ async function check(){
  }catch(e){
   state=Object.assign({checked:true},loc);
  }
+ try{localStorage.setItem('uplyncio_google_state',JSON.stringify({checked:true,connected:!!state.connected,email:state.email||'',ts:Date.now()}))}catch(e){}
  render();
 }
 window.linkGoogle=function(){
@@ -8111,7 +8112,7 @@ window.unlinkGoogle=async function(){
   if(!r.ok)throw new Error('failed');
   try{var u=json('uplyncio_user')||{};u.google=false;localStorage.setItem('uplyncio_user',JSON.stringify(u))}catch(e){}
   if(window.toast)toast('Google account disconnected.','#64748b');
-  state={checked:false,connected:false,email:state.email,identityId:'',identities:0,source:''};check();
+  state={checked:true,connected:false,email:state.email,identityId:'',identities:0,source:''};try{localStorage.setItem('uplyncio_google_state',JSON.stringify({checked:true,connected:!!state.connected,email:state.email||'',ts:Date.now()}))}catch(e){}check();
  }catch(e){if(window.toast)toast('Could not disconnect Google. Please try again.','#dc2626')}
 };
 ['showBuyerSettings','showSettings'].forEach(function(name){
