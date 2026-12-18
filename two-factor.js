@@ -9,11 +9,59 @@
   var SB = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) || 'https://ridafwpazwqjhimecyyl.supabase.co';
   var KEY = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) || 'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
   var factor = null, checked = false, busy = false, enrollId = '', authEmail = '', qrLibPromise = null;
-  var refreshing = false, pollStarted = false;
+  var refreshing = false, pollStarted = false, statusError = false, retryTimer = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function token() { try { return localStorage.getItem('uplyncio_access_token') || ''; } catch (e) { return ''; } }
+  function storedValue(field) {
+    try {
+      var direct = localStorage.getItem(field === 'access_token' ? 'uplyncio_access_token' : 'uplyncio_refresh_token') || '';
+      if (direct) return direct;
+      /* Mobile Google/SDK sign-in may keep the session only under
+         sb-<project>-auth-token — same fallback settings-tabs and
+         password-security already use. */
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || !/auth-token$/.test(k)) continue;
+        var v = null;
+        try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+        var t = v && (v[field] || (v.currentSession && v.currentSession[field]) || (v.session && v.session[field]));
+        if (t) return t;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function token() { return storedValue('access_token'); }
+  function refreshToken() { return storedValue('refresh_token'); }
+  function tokenExpired(t) {
+    try {
+      var p = String(t || '').split('.')[1]; if (!p) return true;
+      p = p.replace(/-/g, '+').replace(/_/g, '/');
+      while (p.length % 4) p += '=';
+      var exp = (JSON.parse(atob(p)) || {}).exp || 0;
+      return !exp || exp * 1000 < Date.now() + 30000;
+    } catch (e) { return true; }
+  }
+  var refreshingSession = null;
+  function refreshSession() {
+    if (refreshingSession) return refreshingSession;
+    var rt = refreshToken();
+    if (!rt) return Promise.resolve('');
+    refreshingSession = (async function () {
+      try {
+        var r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST',
+          headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: rt })
+        });
+        var d = {}; try { d = await r.json(); } catch (e) {}
+        if (r.ok && d.access_token) { storeSession(d.access_token, d.refresh_token); return d.access_token; }
+      } catch (e) {}
+      return '';
+    })();
+    refreshingSession.then(function () { setTimeout(function () { refreshingSession = null; }, 1000); });
+    return refreshingSession;
+  }
 
   /* Authenticator label must always be the current account email:
      "Uplyncio: <email>". Supabase builds the QR account name from the
@@ -132,7 +180,19 @@
     /* Always fresh from Supabase (never local cache), so mobile and
        laptop show the same On/Off for the same account. An error is
        NOT "Off" — it throws and the last known status stays. */
-    var res = await api('user', {}, tok);
+    var useTok = tok || token();
+    /* Mobile sessions are often hours old: the access token expires
+       after ~1 hour while the user still looks signed in. Refresh it
+       instead of failing the status check (which looked like Off). */
+    if (!tok && tokenExpired(useTok)) {
+      var fresh = await refreshSession();
+      if (fresh) useTok = fresh;
+    }
+    var res = await api('user', {}, useTok);
+    if (!res.ok && (res.status === 401 || res.status === 403) && !tok) {
+      var fresh2 = await refreshSession();
+      if (fresh2 && fresh2 !== useTok) res = await api('user', {}, fresh2);
+    }
     if (!res.ok) throw new Error('status-check-failed-' + res.status);
     if (res.data && res.data.email) authEmail = String(res.data.email).trim().toLowerCase();
     return verifiedFactor(res.data);
@@ -150,7 +210,7 @@
     if (btn) { btn.textContent = checked ? (on ? 'Disable 2FA' : 'Activate 2FA') : 'Checking…'; btn.disabled = !checked; }
     var rs = $('upl2faResetup');
     if (rs) rs.style.display = (on && labelMismatch()) ? '' : 'none';
-    if (note) note.textContent = !checked ? 'Checking your Two-Factor status…' : on
+    if (note) note.textContent = !checked ? (statusError ? 'Could not check your Two-Factor status. Retrying…' : 'Checking your Two-Factor status…') : on
       ? (labelMismatch()
           ? 'Authenticator is active, but its name in your app is outdated. Tap Re-setup and scan the new QR code so it shows ' + labelFor() + '.'
           : 'Authenticator is active as ' + labelFor() + '. A 6-digit code will be asked at every login.')
@@ -162,8 +222,8 @@
       var th = t.firstElementChild;
       if (th) th.style.left = on ? '21px' : '3px';
     }
-    if ($('uplSettSecurity')) $('uplSettSecurity').textContent = on ? '2FA On' : 'Standard';
-    if ($('uplSettSecuritySub')) $('uplSettSecuritySub').textContent = on ? 'Authenticator protection active' : 'Enable 2FA in Settings';
+    if ($('uplSettSecurity')) $('uplSettSecurity').textContent = !checked ? 'Checking…' : on ? '2FA On' : 'Standard';
+    if ($('uplSettSecuritySub')) $('uplSettSecuritySub').textContent = !checked ? 'Checking Two-Factor status' : on ? 'Authenticator protection active' : 'Enable 2FA in Settings';
     try {
       var uid = checked ? (localStorage.getItem('uplyncio_currentUid') || '') : '';
       if (uid) {
@@ -218,13 +278,24 @@
   }
   async function refreshStatus(enforceGate) {
     enhanceCard();
-    if (!token()) { factor = null; checked = true; paint(); return null; }
+    if (!token() && !refreshToken()) {
+      var signedIn = false;
+      try { signedIn = localStorage.getItem('uplyncio_loggedIn') === '1'; } catch (e) {}
+      if (signedIn) {
+        /* Looks signed in but no usable session token: never paint a
+           false Off — keep Checking and retry shortly. */
+        statusError = true; paint();
+        if (!retryTimer) retryTimer = setTimeout(function () { retryTimer = null; refreshStatus(enforceGate); }, 5000);
+        return factor;
+      }
+      factor = null; checked = true; statusError = false; paint(); return null;
+    }
     if (refreshing) return factor;
     refreshing = true;
     var prevId = factor ? factor.id : '';
     try {
       factor = await fetchFactor();
-      checked = true; paint();
+      checked = true; statusError = false; paint();
       var nowId = factor ? factor.id : '';
       if (nowId !== prevId) broadcastChange();
       /* Turned On from another device while this device is signed in
@@ -244,8 +315,10 @@
         }
       }
     } catch (e) {
-      /* Keep last known status; never paint a false Off on error. */
-      paint();
+      /* Keep last known status; never paint a false Off on error.
+         Show Checking/retrying and try again in 5 seconds. */
+      statusError = true; paint();
+      if (!retryTimer) retryTimer = setTimeout(function () { retryTimer = null; refreshStatus(enforceGate); }, 5000);
     }
     refreshing = false;
     return factor;
