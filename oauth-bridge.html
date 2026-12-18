@@ -22,11 +22,25 @@ p{color:rgba(255,255,255,.5);font-size:14px;margin:0}
 <script src="emails/notifications.js"></script>
 <script src="/supabase-client.js?v=20261217-country"></script>
 <script src="/role-chooser.js"></script>
+<script src="/two-factor.js?v=20261218-2fa"></script>
 <script>
 (function(){
   var SUPABASE_URL='https://ridafwpazwqjhimecyyl.supabase.co';
   var ANON='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
   function saveAndGo(user){
+    if(window.Uplyncio2FA&&user.access_token){
+      Uplyncio2FA.gate(user.access_token).then(function(g){
+        if(!g.ok){fail('Two-factor verification was cancelled.');return;}
+        if(g.access_token){user.access_token=g.access_token;try{localStorage.setItem('uplyncio_access_token',g.access_token);}catch(e){}}
+        if(g.refresh_token){try{localStorage.setItem('uplyncio_refresh_token',g.refresh_token);}catch(e){}}
+        try{sessionStorage.setItem('upl_2fa_gate_done','1');}catch(e){}
+        saveAndGoVerified(user);
+      });
+      return;
+    }
+    saveAndGoVerified(user);
+  }
+  function saveAndGoVerified(user){
     var ensureRole = window.UplyncioRole
       ? UplyncioRole.ensure({user:{id:user.id,email:user.email,name:user.name},
           metadataRole:user.metadata_role, explicitRole:user.explicit_role, token:user.access_token})
