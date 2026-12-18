@@ -312,7 +312,7 @@
     launcher.id = 'ace-launcher';
     var pill = document.createElement('div');
     pill.id = 'ace-help-pill';
-    pill.innerHTML = '<button id="ace-help-main" type="button" aria-label="Open chat">Need Help</button>' +
+    pill.innerHTML = '<button id="ace-help-main" type="button" aria-label="Need Help, open chat">Need Help</button>' +
       '<button id="ace-help-close" type="button" aria-label="Hide Need Help" title="Hide">×</button>';
     var btn = document.createElement('button');
     btn.id = 'ace-btn'; btn.type = 'button'; btn.title = 'Chat with Lio'; btn.setAttribute('aria-label', 'Open chat');
