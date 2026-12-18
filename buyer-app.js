@@ -3344,6 +3344,9 @@ closeBuyerMenu();
 localStorage.removeItem('uplyncio_loggedIn');
 localStorage.removeItem('uplyncio_currentUid');
 localStorage.removeItem('uplyncio_user');
+localStorage.removeItem('uplyncio_access_token');
+localStorage.removeItem('uplyncio_refresh_token');
+if(window.UplAccountGuard)UplAccountGuard.clear();
 window.location.href='/';
 }
 function toggleSave(idx,btn){
