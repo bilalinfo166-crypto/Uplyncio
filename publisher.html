@@ -102,7 +102,7 @@ var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','
 
 /* upl-fake-domain-block 2026-12-16: example/placeholder domains can never be added */
 function _uplFakeDomainReason(v){
- var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
+ var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
  if(!h)return '';
  var labels=h.split('.');
  var fake=false;
@@ -110,12 +110,12 @@ function _uplFakeDomainReason(v){
  else if(['example.com','example.net','example.org','domain.com','yourdomain.com','yoursite.com','yourwebsite.com','mysite.com','mywebsite.com','website.com','site.com','test.com','testsite.com','sample.com','samplesite.com','demo.com','demosite.com','placeholder.com','localhost','127.0.0.1','0.0.0.0'].indexOf(h)>-1)fake=true;
  else if(/(^|\.)example\.(com|net|org)$/.test(h)||/^example\./.test(h))fake=true;
  else if(/^(yoursite|yourwebsite|yourdomain|mysite|mywebsite|testsite|samplesite|demosite|placeholder)\./.test(h))fake=true;
- return fake?('"'+h+'" is a fake/example domain and cannot be added. Please enter your real website domain.'):'';
+ return fake?('"'+h+'" is a sample domain and cannot be added. Please add your real website domain.'):'';
 }
 window._uplFakeDomainReason=_uplFakeDomainReason;
 /* upl-same-account-duplicate-block 2026-12-16: same publisher cannot add same site twice */
 function _uplDomainKey(v){
- return String(v||'').toLowerCase().trim().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
+ return String(v||'').toLowerCase().trim().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
 }
 function _uplAlreadyAddedReason(){return 'This site is already added in your account.';}
 function _uplOwnDuplicate(v,excludeId){
@@ -220,19 +220,109 @@ function _sbSitesReq(path,opts){
   var _fakeRows=rows.filter(function(o){return _uplFakeDomainReason(o.domain||o.url);});
   rows=rows.filter(function(o){return !_uplFakeDomainReason(o.domain||o.url);});
   if(!rows.length&&_fakeRows.length)return Promise.resolve(_sbResp({success:false,error:_uplFakeDomainReason(_fakeRows[0].domain||_fakeRows[0].url)},false));
-  headers['Prefer']='return=representation,resolution=merge-duplicates';
-  var _post=function(rr){return fetch(_SB_URL2+'/rest/v1/publisher_sites?on_conflict=domain,publisher_id',{method:'POST',headers:headers,body:JSON.stringify(rr)})
-   .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
-     if(r.ok)return _sbResp({success:true,sites:Array.isArray(d)?d:[],count:Array.isArray(d)?d.length:0},true);
-     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr)})
-      .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){return _sbResp({success:r2.ok,sites:Array.isArray(d2)?d2:[],count:Array.isArray(d2)?d2.length:0,error:r2.ok?null:d2},r2.ok);});});
-   });});};
-  return _post(rows).then(function(res){
-   if(res.ok)return res;
-   /* DB not migrated yet (tat_min/tat_max or decimal DA/DR): retry compatible shape */
-   var compat=rows.map(function(o){var c=Object.assign({},o);delete c.tat_min;delete c.tat_max;if(c.da!==undefined)c.da=Math.round(parseFloat(c.da)||0);if(c.dr!==undefined)c.dr=Math.round(parseFloat(c.dr)||0);return c;});
-   return _post(compat);
-  }).catch(function(e){return _sbResp({success:false,error:String(e)},false);});
+  /* upl-duplicate-hard-block 2026-12-18 (Bilal): har site sirf 1 bar.
+     Pehle database check, phir write. Blind insert / on_conflict fallback
+     bilkul nahi — wahi duplicate rows banata tha. Own existing site ka
+     EDIT (site_id_local match) update hoga, naya add duplicate mein
+     jayega aur add nahi hoga. Sample domains upar hi reject hain. */
+  headers['Prefer']='return=representation';
+  var _variants=function(d){return [d,'www.'+d,d+'.','www.'+d+'.','https://'+d,'http://'+d,'https://www.'+d,'http://www.'+d,d+'/', 'www.'+d+'/'];};
+  var _isOwn=function(ex,o){
+   if(String(ex.publisher_id||'')&&String(ex.publisher_id)===String(o.publisher_id||''))return true;
+   var teamIds=['uplyncio_team_official',_UPL_TEAM_UUID];
+   if(teamIds.indexOf(String(ex.publisher_id||''))>-1&&teamIds.indexOf(String(o.publisher_id||''))>-1)return true;
+   var ee=String(ex.publisher_email||'').toLowerCase(),oe=String(o.publisher_email||_signedEmail||'').toLowerCase();
+   return !!(ee&&oe&&ee===oe);
+  };
+  var _fetchExisting=function(domains){
+   var uniq=[],seen={};domains.forEach(function(d){if(d&&!seen[d]){seen[d]=1;uniq.push(d);}});
+   var out=[],chain=Promise.resolve();
+   for(var i=0;i<uniq.length;i+=40){(function(chunk){
+    chain=chain.then(function(){
+     var vars=[];chunk.forEach(function(d){vars=vars.concat(_variants(d));});
+     var base=_SB_URL2+'/rest/v1/publisher_sites?select=id,domain,url,publisher_id,publisher_email,site_id_local,status,price&domain=in.('+vars.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')';
+     var page=function(off){
+      return fetch(base+'&limit=1000&offset='+off,{headers:headers}).then(function(r){
+       if(!r.ok)throw new Error('duplicate-check-failed');
+       return r.json();
+      }).then(function(d){
+       if(!Array.isArray(d))throw new Error('duplicate-check-failed');
+       out=out.concat(d);
+       if(d.length===1000)return page(off+1000);
+      });
+     };
+     return page(0);
+    });
+   })(uniq.slice(i,i+40));}
+   return chain.then(function(){return out;});
+  };
+  var _compat=function(o){var c=Object.assign({},o);delete c.tat_min;delete c.tat_max;if(c.da!==undefined)c.da=Math.round(parseFloat(c.da)||0);if(c.dr!==undefined)c.dr=Math.round(parseFloat(c.dr)||0);return c;};
+  var _insert=function(rr){
+   if(!rr.length)return Promise.resolve([]);
+   return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr)})
+    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+     if(r.ok)return Array.isArray(d)?d:[];
+     /* Sirf column-shape masla ho to compat shape se aik retry; duplicate
+        par retry nahi, warna wahi row dobara insert ho jayegi. */
+     var msg=JSON.stringify(d||'');
+     if(/tat_min|tat_max|column|schema cache/i.test(msg)){
+      return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr.map(_compat))})
+       .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){
+        if(r2.ok)return Array.isArray(d2)?d2:[];
+        throw new Error(msg);
+       });});
+     }
+     throw new Error(msg);
+    });});
+  };
+  var _patch=function(id,o){
+   var body=Object.assign({},o);delete body.id;
+   return fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:headers,body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+     if(r.ok&&Array.isArray(d)&&d.length)return d[0];
+     var msg=JSON.stringify(d||'');
+     if(/tat_min|tat_max|column|schema cache/i.test(msg)){
+      return fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:headers,body:JSON.stringify(_compat(body))})
+       .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){
+        if(r2.ok&&Array.isArray(d2)&&d2.length)return d2[0];
+        throw new Error(msg);
+       });});
+     }
+     throw new Error(msg||'update-failed');
+    });});
+  };
+  return _fetchExisting(rows.map(function(o){return o.domain;})).then(function(existing){
+   var toInsert=[],toUpdate=[],duplicates=[],blockedOther=[];
+   rows.forEach(function(o){
+    var same=existing.filter(function(ex){return _uplDomainKey(ex.domain||ex.url)===o.domain;});
+    var own=same.filter(function(ex){return _isOwn(ex,o);});
+    if(own.length){
+     var match=own.find(function(ex){return o.site_id_local&&String(ex.site_id_local||'')===String(o.site_id_local)||o.site_id_local&&String(ex.id||'')===String(o.site_id_local);});
+     if(match)toUpdate.push({id:match.id,row:o});
+     else duplicates.push({domain:o.domain,reason:_uplAlreadyAddedReason()});
+     return;
+    }
+    if(same.length){blockedOther.push({domain:o.domain,reason:'Already added by another publisher'});return;}
+    toInsert.push(o);
+   });
+   var done=[];
+   var chain=Promise.resolve();
+   toUpdate.forEach(function(u){chain=chain.then(function(){return _patch(u.id,u.row).then(function(r){done.push(r);});});});
+   return chain.then(function(){return _insert(toInsert);}).then(function(inserted){
+    done=done.concat(inserted);
+    var ok=done.length>0;
+    var err=null;
+    if(!ok&&duplicates.length)err=_uplAlreadyAddedReason();
+    else if(!ok&&blockedOther.length)err='This site is already added by another publisher. Offer a lower price to compete.';
+    else if(!ok&&_fakeRows.length)err=_uplFakeDomainReason(_fakeRows[0].domain||_fakeRows[0].url);
+    return _sbResp({success:ok,sites:done,count:done.length,duplicates:duplicates,blocked:blockedOther,
+     samples:_fakeRows.map(function(o){return {domain:o.domain,reason:_uplFakeDomainReason(o.domain||o.url)};}),
+     error:err},ok);
+   });
+  }).catch(function(e){
+   /* Check fail ho to add bilkul nahi — duplicate ka risk nahi lena. */
+   return _sbResp({success:false,sites:[],count:0,duplicates:[],error:'Could not check for duplicates. Please try again — your site was not added.'},false);
+  });
  }
  return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
 }
@@ -2584,7 +2674,7 @@ var inp=d.querySelector('input');
 if(inp) inp.focus();
 }
 function _hostOf(v){
-var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
+var h=String(v||'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');
 return h;
 }
 function sampleMatchesDomain(siteUrl, sampleUrl){
@@ -3939,7 +4029,7 @@ parseJSON(json, file.name);
 r.readAsArrayBuffer(file);
 }
 function parseJSON(rows, fname){
-parsedSites=[];
+parsedSites=[];window._uplBulkParseDuplicates=[];window._uplBulkParseSamples=[];
 var errors=0;
 var _seenDomains={};
 var sampleErrors=[];
@@ -3967,9 +4057,9 @@ break;
 }
 }
 if(!url||/sample data|rules:/i.test(url)){errors++;return;}
-var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);return;}
+var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);(window._uplBulkParseSamples=window._uplBulkParseSamples||[]).push(_uplDomainKey(url));return;}
 var _domainKey=_uplDomainKey(url);
-if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());return;}
+if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());(window._uplBulkParseDuplicates=window._uplBulkParseDuplicates||[]).push(_domainKey);return;}
 _seenDomains[_domainKey]=1;
 var da=0,dr=0;
 ['DA','da','DA (Domain Authority)','Domain Authority'].forEach(function(k){ if(row[k]) da=parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0; });
@@ -4103,7 +4193,7 @@ var langIdx=col(['Language','lang']);
 var cntIdx=col(['Country','location']);
 if(urlIdx===-1){showStatus('error','❌ Could not find "Url" column. Check your sheet format.');return;}
 console.log('[CSV] Column mapping:', {url:urlIdx,da:daIdx,dr:drIdx,tr:trIdx,lt:ltIdx,ml:mlIdx,pr:prIdx,wp:wpIdx,li:liPrIdx,sp:spIdx,tat:tatIdx,req:reqIdx});
-parsedSites=[];
+parsedSites=[];window._uplBulkParseDuplicates=[];window._uplBulkParseSamples=[];
 var errors=0;
 var sampleErrors=[];
 var _seenDomains={};
@@ -4112,9 +4202,9 @@ var row=csvSplit(lines[i]);
 if(!row[urlIdx]||!row[urlIdx].trim()){errors++;continue;}
 var url=row[urlIdx].trim().replace(/https?:\/\//,'').replace(/\/.*$/,'').replace(/['"]/g,'');
 if(!url||/sample data|rules:/i.test(url)){errors++;continue;}
-var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);continue;}
+var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);(window._uplBulkParseSamples=window._uplBulkParseSamples||[]).push(_uplDomainKey(url));continue;}
 var _domainKey=_uplDomainKey(url);
-if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());continue;}
+if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());(window._uplBulkParseDuplicates=window._uplBulkParseDuplicates||[]).push(_domainKey);continue;}
 _seenDomains[_domainKey]=1;
 var detected=autoDetectInfo(url);
 var finalCat=(catIdx>-1&&row[catIdx]&&row[catIdx].trim()) ? row[catIdx].trim() : detected.cats.join(', ');
@@ -4216,20 +4306,18 @@ var existingIdx = mySites.concat(newSites).findIndex(function(ex){
 return _uplDomainKey(ex.url||ex.domain) === cleanUrl;
 });
 var _fakeReason=_uplFakeDomainReason(cleanUrl);
-if(_fakeReason){s.status='rejected';s.rejectReason=_fakeReason;rejected++;newSites.push(s);return;}
+if(_fakeReason){s.status='rejected';s.rejectReason=_fakeReason;rejected++;return;}
 // Bad domain format — reject outright
 if(invalidPattern.test(cleanUrl) || !domainPattern.test(cleanUrl)){
 s.status = 'rejected';
 s.rejectReason = 'Invalid domain format';
 rejected++;
-newSites.push(s);
 return;
 }
 if(s.samplePost && !sampleMatchesDomain(cleanUrl,s.samplePost)){
 s.status = 'rejected';
 s.rejectReason = sampleMismatchReason(cleanUrl,s.samplePost);
 rejected++;
-newSites.push(s);
 return;
 }
 if(existingIdx > -1){
@@ -9061,24 +9149,36 @@ showToast('🗑️ All '+count+' sites deleted!');
 'use strict';
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
+function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
 function uid(){return localStorage.getItem('uplyncio_currentUid')||'';}
 function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function money(n){n=parseFloat(n)||0;return '$'+(Math.round(n*100)/100);}
 var _cache={};
+function signedEmail(){try{return (JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){return '';}}
+function isOwnRow(r,myUid){
+  if(myUid&&String(r.publisher_id||'')===String(myUid))return true;
+  var team=['uplyncio_team_official','ae12d527-68b2-495a-9d7e-c2b52db58b59'];
+  if(team.indexOf(String(r.publisher_id||''))>-1&&team.indexOf(String(myUid||''))>-1)return true;
+  var em=signedEmail();
+  return !!(em&&String(r.publisher_email||'').toLowerCase()===em);
+}
 async function fetchExisting(domains){
   var uniq=[...new Set(domains.map(norm).filter(Boolean))], out=[];
-  for(var i=0;i<uniq.length;i+=80){
-    var chunk=uniq.slice(i,i+80), variants=[];
-    chunk.forEach(function(d){variants.push(d);variants.push('www.'+d);});
-    var url=SB+'/rest/v1/publisher_sites?select=id,domain,publisher_id,publisher_email,publisher_name,price,status&domain=in.('+variants.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')&limit=1000';
-    try{var r=await fetch(url,{headers:headers()});var d=await r.json();if(Array.isArray(d))out=out.concat(d);}catch(e){}
+  for(var i=0;i<uniq.length;i+=40){
+    var chunk=uniq.slice(i,i+40), variants=[];
+    chunk.forEach(function(d){variants.push(d,'www.'+d,d+'.','www.'+d+'.','https://'+d,'http://'+d,'https://www.'+d,'http://www.'+d,d+'/','www.'+d+'/');});
+    var base=SB+'/rest/v1/publisher_sites?select=id,domain,publisher_id,publisher_email,publisher_name,price,status,site_id_local&domain=in.('+variants.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')';
+    for(var off=0;;off+=1000){
+      try{var r=await fetch(base+'&limit=1000&offset='+off,{headers:headers()});var d=await r.json();
+        if(!Array.isArray(d)||!d.length)break;out=out.concat(d);if(d.length<1000)break;
+      }catch(e){break;}
+    }
   }
   return out;
 }
 function lowestOther(rows,domain,myUid){
-  var others=rows.filter(function(r){return norm(r.domain)===domain&&String(r.publisher_id)!==String(myUid);});
+  var others=rows.filter(function(r){return norm(r.domain)===domain&&!isOwnRow(r,myUid);});
   if(!others.length)return null;
   others.sort(function(a,b){return (parseFloat(a.price)||0)-(parseFloat(b.price)||0);});
   return {price:parseFloat(others[0].price)||0,rows:others};
@@ -9142,15 +9242,19 @@ window._sbSitesReq=async function(path,opts){
   rows.forEach(function(s){var k=String(s.publisher_id||uid())+'|'+s.domain;if(_seenRow[k])return;_seenRow[k]=1;_dedupRows.push(s);});
   rows=_dedupRows;
   var myUid=uid();
-  var toCheck=rows.filter(function(s){
-    var k=s.domain+'|'+s.publisher_id+'|'+s.price;
-    return !( _cache[k] && Date.now()-_cache[k]<600000 );
-  });
-  var existing=toCheck.length?await fetchExisting(toCheck.map(function(s){return s.domain;})):[];
-  var keep=[],transferred=0,blocked=[];
+  /* Cache bypass band: har write se pehle asal database check hoga,
+     warna 10 minute ke andar wahi site dobara add ho sakti thi. */
+  var existing=rows.length?await fetchExisting(rows.map(function(s){return s.domain;})):[];
+  var keep=[],transferred=0,blocked=[],ownDuplicates=[];
   for(var i=0;i<rows.length;i++){
     var s=rows[i],k=s.domain+'|'+s.publisher_id+'|'+s.price;
-    if(_cache[k]&&Date.now()-_cache[k]<600000){keep.push(s);continue;}
+    var ownRows=existing.filter(function(r){return norm(r.domain)===s.domain&&isOwnRow(r,s.publisher_id||myUid);});
+    if(ownRows.length){
+      var isEdit=ownRows.some(function(r){return s.site_id_local&&(String(r.site_id_local||'')===String(s.site_id_local)||String(r.id||'')===String(s.site_id_local));});
+      if(isEdit){keep.push(s);continue;}
+      ownDuplicates.push({domain:s.domain,reason:'This site is already added in your account.'});
+      continue;
+    }
     var low=lowestOther(existing,s.domain,s.publisher_id||myUid);
     if(!low){_cache[k]=Date.now();keep.push(s);continue;}
     if((parseFloat(s.price)||0)<low.price){
@@ -9162,11 +9266,11 @@ window._sbSitesReq=async function(path,opts){
   }
   window._dupBlocked=blocked;
   if(!keep.length){
-    return {ok:transferred>0,json:function(){return Promise.resolve({success:transferred>0,count:transferred,transferred:transferred,blocked:blocked,error:transferred?null:'Duplicate domain owned by another publisher at a lower or equal price'});}};
+    return {ok:transferred>0,json:function(){return Promise.resolve({success:transferred>0,count:transferred,transferred:transferred,blocked:blocked,duplicates:ownDuplicates,error:transferred?null:(ownDuplicates.length?'This site is already added in your account.':'Duplicate domain owned by another publisher at a lower or equal price')});}};
   }
   var nb=Object.assign({},body);if(Array.isArray(body.sites))nb.sites=keep;else Object.assign(nb,keep[0]);
   var res=await _origReq(path,Object.assign({},opts,{body:JSON.stringify(nb)}));
-  try{var j=await res.json();j.transferred=transferred;j.blocked=blocked;return {ok:res.ok,json:function(){return Promise.resolve(j);}};}catch(e){return res;}
+  try{var j=await res.json();j.transferred=transferred;j.blocked=blocked;j.duplicates=(j.duplicates||[]).concat(ownDuplicates);return {ok:res.ok,json:function(){return Promise.resolve(j);}};}catch(e){return res;}
 };
 }
 /* ── Modal ── */
@@ -9201,7 +9305,7 @@ window.submit=async function(){
     }
     if(domain){
       var _ownRows=await fetchExisting([domain]);
-      var _ownDb=_ownRows.some(function(r){return norm(r.domain)===domain&&String(r.publisher_id)===String(uid());});
+      var _ownDb=_ownRows.some(function(r){return norm(r.domain)===domain&&isOwnRow(r,uid());});
       if(_ownDb&&!(window._editingId&&domain===_editingDomain)){
         modal('<h3 style="margin:0 0 10px;font-size:19px;color:#b91c1c">❌ This site is already added in your account.</h3>'
         +'<p style="font-size:14px;color:#475569;line-height:1.6"><strong>'+esc(domain)+'</strong> is already in your account, so it cannot be added again. Edit the existing listing instead.</p>'
@@ -9255,7 +9359,7 @@ window.importSites=async function(){
   var existing=await fetchExisting(uniq.map(function(s){return s._domain;}));
   var blocked=[],won=[],keep=[],ownDupDomains=[];
   uniq.forEach(function(s){
-    var ownDb=existing.some(function(r){return norm(r.domain)===s._domain&&String(r.publisher_id)===String(myUid);});
+    var ownDb=existing.some(function(r){return norm(r.domain)===s._domain&&isOwnRow(r,myUid);});
     var ownLocal=typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(s._domain);
     if(ownDb||ownLocal){ownDupDomains.push(s._domain);return;}
     var price=parseFloat(s.p1||s.price)||0;
@@ -9263,14 +9367,17 @@ window.importSites=async function(){
     if(low&&price>=low.price){blocked.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price});}
     else{if(low)won.push(s);keep.push(s);}
   });
-  var ownExisting=ownDupDomains.length;
+  var parseDupDomains=(window._uplBulkParseDuplicates||[]).slice();
+  var parseSampleDomains=(window._uplBulkParseSamples||[]).slice();
+  window._uplBulkParseDuplicates=[];window._uplBulkParseSamples=[];
+  var ownExisting=ownDupDomains.length+parseDupDomains.length;
   var newCount=keep.length;
   var approved=keep.filter(function(s){return (parseFloat(s.da)||0)>=5&&!/casino|gambl|porn|xxx|adult/i.test(s._domain);}).length;
   keep.forEach(function(s){if(!s.role)s.role='Contributor';});
   window.parsedSites=keep;
   _origImport();
-  queueEmailSummary('bulk',{added:keep.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0};}),notAdded:blocked.map(function(b){return {domain:b.domain,reason:'Already added by another publisher',existingPrice:b.existingPrice,yourPrice:b.yourPrice};}).concat(ownDupDomains.concat(fileDupDomains).map(function(d){return {domain:d,reason:'This site is already added in your account.'};}))});
-  var already=blocked.length+ownExisting+fileDups;
+  queueEmailSummary('bulk',{added:keep.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0};}),notAdded:blocked.map(function(b){return {domain:b.domain,reason:'Already added by another publisher',existingPrice:b.existingPrice,yourPrice:b.yourPrice};}).concat(ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'This site is already added in your account.'};}).concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample domain — please add your real website domain.'};})))});
+  var already=blocked.length+ownExisting+fileDups+parseSampleDomains.length;
   var rowsHtml=blocked.map(function(b,i){
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding:10px 0">'
     +'<div style="flex:1;min-width:170px"><div style="font-weight:700;font-size:13px">'+esc(b.domain)+'</div>'
@@ -9284,18 +9391,21 @@ window.importSites=async function(){
   +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approved+'</strong> approved / added</div>'
   +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+already+'</strong> already added</div>'
   +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+won.length+'</strong> won by competing (lower price)</div></div>'
-  +((ownDupDomains.length||fileDupDomains.length)?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#991b1b"><strong>❌ This site is already added in your account.</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+ownDupDomains.concat(fileDupDomains).map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
+  +((ownDupDomains.length||fileDupDomains.length||parseDupDomains.length)?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#991b1b"><strong>❌ Duplicates — not added again (This site is already added in your account.)</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
+  +(parseSampleDomains.length?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#92400e"><strong>❌ Sample domains — not added. Please add your real website domain.</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+parseSampleDomains.map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
   +(blocked.length?'<button id="uplDupCheck" style="background:#fff;border:1.5px solid #0f766e;color:#0f766e;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Click to check already-added sites ('+blocked.length+')</button>'
   +'<div id="uplDupList" style="display:none"><p style="font-size:13px;color:#475569">These sites are already added by another publisher. Offer a lower price to compete — if your price is lower, the site moves to your account.</p>'+rowsHtml+'</div>':'')
   +'<div style="margin-top:14px">'+closeBtn()+'</div>');
   var chk=w.querySelector('#uplDupCheck');
   if(chk)chk.onclick=function(){var el=document.getElementById('uplDupList');el.style.display=el.style.display==='none'?'block':'none';};
   w.querySelectorAll('[data-compete]').forEach(function(btn){
-    btn.onclick=function(){
+    btn.onclick=async function(){
       var b=blocked[parseInt(btn.getAttribute('data-compete'))];
       var v=parseFloat(document.getElementById('uplDupBulk'+btn.getAttribute('data-compete')).value)||0;
       if(!(v>0&&v<b.existingPrice)){alert('Your price must be lower than '+money(b.existingPrice)+' to compete for '+b.domain);return;}
       if(typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(b.domain)){alert('This site is already added in your account.');return;}
+      var _exB=await fetchExisting([b.domain]);
+      if(_exB.some(function(r){return norm(r.domain)===b.domain&&isOwnRow(r,uid());})){alert('This site is already added in your account.');return;}
       var s=b.site;s.p1=String(v);s.price=v;s.guestPostPrice=String(v);
       s.status=(parseFloat(s.da)||0)>=5?'Live':'pending';s._local=true;
       if(typeof mySites!=='undefined')mySites.push(s);
@@ -9325,7 +9435,7 @@ function queueEmailSummary(kind,summary){
     var eh=headers();eh['Prefer']='return=minimal';fetch(SB+'/rest/v1/email_queue',{method:'POST',headers:eh,body:JSON.stringify(rec)}).catch(function(){});
   }catch(e){}
 }
-window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther};
+window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther,isOwnRow:isOwnRow};
 })();
 </script>
 <script src="/emails/notifications.js?v=20261216-bulk"></script>
@@ -9341,7 +9451,7 @@ window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther};
 'use strict';
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
+function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
 function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY)};}
 var _sig='',_busy=false,_last=0,_timer=null;
 function sigOf(domains){var h=domains.length;for(var i=0;i<domains.length;i++){var d=domains[i];for(var j=0;j<d.length;j++)h=(h*31+d.charCodeAt(j))>>>0;}return h+'_'+domains.length;}
@@ -9412,7 +9522,7 @@ window.UplCompeteTab={refresh:refresh};
 'use strict';
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
+function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
 function uid(){try{return localStorage.getItem('uplyncio_currentUid')||'';}catch(e){return '';}}
@@ -9560,6 +9670,10 @@ window._oppSubmit=async function(i,btn){
   var write=parseFloat((document.getElementById('oppWrite'+i)||{}).value)||0;
   if(!(price>0&&price<o.price)){alert('Your price must be lower than $'+o.price+' to compete for '+o.domain);return;}
   if(typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(o.domain)){alert('This site is already added in your account.');return;}
+  if(window.UplDup&&window.UplDup.fetchExisting){
+    var _exO=await window.UplDup.fetchExisting([o.domain]);
+    if(_exO.some(function(r){return window.UplDup.norm(r.domain)===o.domain&&window.UplDup.isOwnRow(r,uid());})){alert('This site is already added in your account.');return;}
+  }
   if(btn){btn.disabled=true;btn.textContent='Competing…';}
   var user={};try{user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');}catch(e){}
   var r=o.row;
