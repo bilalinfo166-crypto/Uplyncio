@@ -9156,6 +9156,17 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function money(n){n=parseFloat(n)||0;return '$'+(Math.round(n*100)/100);}
 var _cache={};
 function signedEmail(){try{return (JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){return '';}}
+/* Bilal asool 18 Dec 2026: admin/info@ sites FIRST hain — in mein se
+   duplicate remove nahi hoga, compete mein admin row kabhi transfer/
+   delete nahi hogi. Publisher ki wahi site compete section mein jayegi. */
+function isAdminRow(r){
+  var team=['uplyncio_team_official','ae12d527-68b2-495a-9d7e-c2b52db58b59'];
+  return team.indexOf(String(r.publisher_id||''))>-1||String(r.publisher_email||'').toLowerCase()==='info@uplyncio.com';
+}
+function iAmAdmin(){
+  var team=['uplyncio_team_official','ae12d527-68b2-495a-9d7e-c2b52db58b59'];
+  return team.indexOf(String(uid()||''))>-1||signedEmail()==='info@uplyncio.com';
+}
 function isOwnRow(r,myUid){
   if(myUid&&String(r.publisher_id||'')===String(myUid))return true;
   var team=['uplyncio_team_official','ae12d527-68b2-495a-9d7e-c2b52db58b59'];
@@ -9207,6 +9218,8 @@ function markCompeteWon(row,existing){
   }catch(e){}
 }
 async function transfer(row,existing){
+  /* Admin/info@ row kabhi transfer/delete nahi — admin sites first hain */
+  if((existing.rows||[]).some(isAdminRow))return false;
   /* 1) Preferred: DB RPC (atomic, security definer) once Bilal runs the SQL */
   try{
     var r=await fetch(SB+'/rest/v1/rpc/claim_publisher_site',{method:'POST',headers:headers(),body:JSON.stringify({p_site:row})});
@@ -9257,6 +9270,15 @@ window._sbSitesReq=async function(path,opts){
     }
     var low=lowestOther(existing,s.domain,s.publisher_id||myUid);
     if(!low){_cache[k]=Date.now();keep.push(s);continue;}
+    if(!iAmAdmin()&&low.rows.some(isAdminRow)){
+      /* Admin site pehle se hai: publisher ki site compete section mein
+         jayegi (Pending Review), admin row waisi hi rahegi, buyer par
+         admin wali hi pehle dikhegi. Kam price par compete entry milegi. */
+      if((parseFloat(s.price)||0)<low.price){
+        s.status='Pending Review';s._competeAdmin=true;keep.push(s);continue;
+      }
+      blocked.push({domain:s.domain,existingPrice:low.price,yourPrice:parseFloat(s.price)||0,adminFirst:true});continue;
+    }
     if((parseFloat(s.price)||0)<low.price){
       var ok=await transfer(s,low);
       if(ok){transferred++;_cache[k]=Date.now();continue;}
@@ -9323,7 +9345,9 @@ window.submit=async function(){
       if(low&&price>=low.price){
         var w=modal('<h3 style="margin:0 0 10px;font-size:19px">⚠️ This site is already added</h3>'
         +'<p style="font-size:14px;color:#475569;line-height:1.6"><strong>'+esc(domain)+'</strong> has already been added by another publisher at <strong>'+money(low.price)+'</strong>. One domain can be listed by only one publisher.</p>'
-        +'<p style="font-size:14px;color:#475569;line-height:1.6">To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). If your price is lower, the site will be added under your account; otherwise it cannot be added.</p>'
+        +(low.rows.some(isAdminRow)
+          ?'<p style="font-size:14px;color:#475569;line-height:1.6">This is an official Uplyncio listing. To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). Your listing will go to the <strong>Compete section</strong> for review; the official listing stays first.</p>'
+          :'<p style="font-size:14px;color:#475569;line-height:1.6">To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). If your price is lower, the site will be added under your account; otherwise it cannot be added.</p>')
         +'<label style="font-size:13px;font-weight:700">Your competing price ($)</label>'
         +'<input id="uplDupPrice" type="number" min="1" step="1" value="'+Math.max(1,Math.floor(low.price-1))+'" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 14px;font-size:15px;box-sizing:border-box">'
         +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplDupCompete" style="background:#0f766e;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">Compete &amp; Add Site</button>'+closeBtn()+'</div>');
@@ -9336,7 +9360,7 @@ window.submit=async function(){
         queueEmailSummary('single',{added:[],notAdded:[{domain:domain,reason:'Already added by another publisher',existingPrice:low.price,yourPrice:price}]});
         return;
       }
-      if(low&&price<low.price&&typeof toast==='function')toast('🏆 Competing at '+money(price)+' vs existing '+money(low.price)+' — site will move to your account.','#0f766e');
+      if(low&&price<low.price&&typeof toast==='function')toast(low.rows.some(isAdminRow)?('⚔️ Competing at '+money(price)+' vs official '+money(low.price)+' — your listing goes to the Compete section for review.'):('🏆 Competing at '+money(price)+' vs existing '+money(low.price)+' — site will move to your account.'),'#0f766e');
     }
     if(domain)queueEmailSummary('single',{added:[{domain:domain,price:price}],notAdded:[]});
   }catch(e){}
@@ -9394,7 +9418,7 @@ window.importSites=async function(){
   +((ownDupDomains.length||fileDupDomains.length||parseDupDomains.length)?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#991b1b"><strong>❌ Duplicates — not added again (This site is already added in your account.)</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
   +(parseSampleDomains.length?'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px;font-size:14px;color:#92400e"><strong>❌ Sample domains — not added. Please add your real website domain.</strong><div style="margin-top:6px;font-size:13px;line-height:1.6">'+parseSampleDomains.map(function(d){return esc(d);}).join(', ')+'</div></div>':'')
   +(blocked.length?'<button id="uplDupCheck" style="background:#fff;border:1.5px solid #0f766e;color:#0f766e;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px">Click to check already-added sites ('+blocked.length+')</button>'
-  +'<div id="uplDupList" style="display:none"><p style="font-size:13px;color:#475569">These sites are already added by another publisher. Offer a lower price to compete — if your price is lower, the site moves to your account.</p>'+rowsHtml+'</div>':'')
+  +'<div id="uplDupList" style="display:none"><p style="font-size:13px;color:#475569">These sites are already added by another publisher. Offer a lower price to compete — official Uplyncio listings stay first and your listing goes to the Compete section for review; other listings move to your account at a lower price.</p>'+rowsHtml+'</div>':'')
   +'<div style="margin-top:14px">'+closeBtn()+'</div>');
   var chk=w.querySelector('#uplDupCheck');
   if(chk)chk.onclick=function(){var el=document.getElementById('uplDupList');el.style.display=el.style.display==='none'?'block':'none';};
@@ -9407,7 +9431,7 @@ window.importSites=async function(){
       var _exB=await fetchExisting([b.domain]);
       if(_exB.some(function(r){return norm(r.domain)===b.domain&&isOwnRow(r,uid());})){alert('This site is already added in your account.');return;}
       var s=b.site;s.p1=String(v);s.price=v;s.guestPostPrice=String(v);
-      s.status=(parseFloat(s.da)||0)>=5?'Live':'pending';s._local=true;
+      s.status=_exB.some(function(r){return norm(r.domain)===b.domain&&isAdminRow(r);})?'Pending Review':((parseFloat(s.da)||0)>=5?'Live':'pending');s._local=true;
       if(typeof mySites!=='undefined')mySites.push(s);
       if(typeof saveSites==='function')saveSites([s]);
       if(typeof applyFilters==='function')applyFilters();
@@ -9435,7 +9459,7 @@ function queueEmailSummary(kind,summary){
     var eh=headers();eh['Prefer']='return=minimal';fetch(SB+'/rest/v1/email_queue',{method:'POST',headers:eh,body:JSON.stringify(rec)}).catch(function(){});
   }catch(e){}
 }
-window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther,isOwnRow:isOwnRow};
+window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther,isOwnRow:isOwnRow,isAdminRow:isAdminRow};
 })();
 </script>
 <script src="/emails/notifications.js?v=20261216-bulk"></script>
