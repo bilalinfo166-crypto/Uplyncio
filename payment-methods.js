@@ -6,8 +6,13 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function json(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function token(){var t=localStorage.getItem('uplyncio_access_token')||'';if(t)return t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/auth-token$/.test(k)){var v=json(k,{});t=v.access_token||(v.currentSession&&v.currentSession.access_token)||'';if(t)return t}}return ''}
-function email(){var u=json('uplyncio_user',{}),s=json('uplyncio_settings',{});return (($('settEmail')&&$('settEmail').value)||s.settEmail||u.email||'').trim()}
-function read(){var s=json('uplyncio_settings',{});return{paypal:(s.settPaypal||s.paypal_email||'').trim(),binance:(s.settBinance||s.binance_id||s.settUsdt||'').trim()}}
+function tokenEmail(){try{var p=(token()||'').split('.')[1];if(!p)return '';p=p.replace(/-/g,'+').replace(/_/g,'/');while(p.length%4)p+='=';return String(JSON.parse(decodeURIComponent(escape(atob(p)))).email||'').toLowerCase()}catch(e){return ''}}
+function email(){var te=tokenEmail();if(te)return te;
+ var u=json('uplyncio_user',{}),s=json('uplyncio_settings',{});return (($('settEmail')&&$('settEmail').value)||s.settEmail||u.email||'').trim()}
+function read(){var s=json('uplyncio_settings',{}),te=tokenEmail();
+ /* Doosre account ke saved payment methods kabhi na dikhao. */
+ if(te&&s.settEmail&&String(s.settEmail).toLowerCase()!==te)return{paypal:'',binance:''};
+ return{paypal:(s.settPaypal||s.paypal_email||'').trim(),binance:(s.settBinance||s.binance_id||s.settUsdt||'').trim()}}
 function store(p,b,skipDb){
  var s=json('uplyncio_settings',{});
  s.settPaypal=p;s.paypal_email=p;s.settBinance=b;s.binance_id=b;s.settUsdt=b;
