@@ -635,6 +635,7 @@ gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
 liOk: liPrice>0&&s.li_accepted!==false&&s.liAccepted!=='No', /* Bilal 18 Dec: LI sirf tab jab publisher ne asal LI price add kiya ho; formula/extra-size LI nahi */
 liP: _mkupFromPub(liPrice),
+liMaxL: 1, /* Bilal 18 Dec: LI mein hamesha 1 link; 2 links = LI price +50% */
 country: s.country||'',
 lang: s.language||s.lang||'',
 tat: _tatMax||0,
@@ -1422,7 +1423,7 @@ var stats='<div class="card-stats">'
 +(s.keywords>0?'<span>🔑 Ranked Keywords: <strong style="color:#1a202c">'+fmtExact(s.keywords)+'</strong></span>':'')
 +(s.linkType?'<span>🔗 <strong style="color:#1a202c">'+escapeHtml(s.linkType)+'</strong></span>':'')
 +(s.lang?'<span>🌐 Language: <strong style="color:#1a202c">'+escapeHtml(s.lang)+'</strong></span>':'')
-+((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+escapeHtml(String(s.maxL))+'</strong></span>':'')
++(currentTab==='link'?'<span>🔢 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<span>🔢 Links Allowed: <strong style="color:#1a202c">'+escapeHtml(String(s.maxL))+'</strong></span>':'')+(s.liOk&&s.liP>0?'<span>🔗 LI Links Allowed: <strong style="color:#1a202c">1</strong></span>':''))
 +(function(){ if(!s.updatedAt) return ''; var d=new Date(s.updatedAt); if(isNaN(d)) return ''; var days=Math.floor((Date.now()-d.getTime())/86400000); if(days>60) return ''; var lbl=days<=0?'Today':days===1?'Yesterday':days+' days ago'; return '<span>🕒 Updated: <strong style="color:#1a202c">'+d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' ('+lbl+')</strong></span>'; })()
 +(s.sampleUrl?'<span>📄 <a href="'+escapeHtml(s.sampleUrl.indexOf('http')===0?s.sampleUrl:'https://'+s.sampleUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:#4f7cff;font-weight:700;text-decoration:none">Sample Post ↗</a></span>':'')
 +'</div>'
@@ -1466,7 +1467,7 @@ var expandHtml='<div class="card-expand" id="'+expandId+'" onclick="event.stopPr
 +(s.linkType?'<div class="eg-item"><div class="eg-dot green"></div>Link Type: <strong>'+escapeHtml(s.linkType)+'</strong></div>':'')
 +((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<div class="eg-item"><div class="eg-dot green"></div>Links Allowed: <strong>'+escapeHtml(String(s.maxL))+'</strong></div>':'')
 +(s.lang?'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+escapeHtml(s.lang)+'</strong></div>':'')
-+(s.liOk&&s.liP?'<div class="eg-item"><div class="eg-dot blue" style="background:#4f7cff"></div>Link insertion also accepted ($'+s.liP+')</div>':'')
++(s.liOk&&s.liP?'<div class="eg-item"><div class="eg-dot blue" style="background:#4f7cff"></div>Link insertion also accepted ($'+s.liP+' for 1 link; 2 links +50%)</div>':'')
 +(s.liReq?'<div class="eg-item"><div class="eg-dot amber"></div>LI Note: '+escapeHtml(s.liReq)+'</div>':'')
 +'</div>'
 +'<div class="eg-col">'
@@ -1491,7 +1492,7 @@ return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+
 +'</div>';
 } else {
 var priceCols2 = '<div class="price-cols">'
-+'<div class="pc"><div class="pc-lbl">Link Insertion</div><div class="pc-val">'+(s.liOk && s.liP > 0 ? '$'+s.liP : 'Not available')+'</div><div class="pc-sub">'+(s.liOk && s.liP > 0 ? 'Add link to existing post' : 'This publisher does not offer LI')+'</div></div>'
++'<div class="pc"><div class="pc-lbl">Link Insertion</div><div class="pc-val">'+(s.liOk && s.liP > 0 ? '$'+s.liP : 'Not available')+'</div><div class="pc-sub">'+(s.liOk && s.liP > 0 ? '1 link in existing post · 2 links +50%' : 'This publisher does not offer LI')+'</div></div>'
 +(s.liReq?'<div class="pc-sep"></div><div class="pc"><div class="pc-lbl">Requirements</div><div class="pc-val" style="font-size:12px;font-weight:600;color:#64748b;line-height:1.4">'+escapeHtml(s.liReq)+'</div></div>':'')
 +'</div>';
 var inCartBtn2 = localStorage.getItem('cart_li_'+s.url)==='1';
@@ -1513,7 +1514,7 @@ var expandHtml2='<div class="card-expand" id="'+expandId2+'" onclick="event.stop
 +'<div class="eg-col"><div class="eg-title">📋 LI Requirements</div>'+liReqList+'</div>'
 +'<div class="eg-col"><div class="eg-title">🔗 Link Details</div>'
 +(s.linkType?'<div class="eg-item"><div class="eg-dot green"></div>Type: <strong>'+escapeHtml(s.linkType)+'</strong></div>':'')
-+((s.maxL!==''&&s.maxL!==null&&s.maxL!==undefined)?'<div class="eg-item"><div class="eg-dot green"></div>Links Allowed: <strong>'+escapeHtml(String(s.maxL))+'</strong></div>':'')
++'<div class="eg-item"><div class="eg-dot green"></div>LI Links Allowed: <strong>1</strong> (2 links = price +50%)</div>'
 +(s.lang?'<div class="eg-item"><div class="eg-dot green"></div>Language: <strong>'+escapeHtml(s.lang)+'</strong></div>':'')
 +'<div class="eg-item"><div class="eg-dot amber"></div>TAT: <strong>'+tatText(s)+'</strong></div>'
 +'</div>'
@@ -1664,6 +1665,31 @@ pend.promise=UplOrderId.next().then(function(id){ if(window._pendingOrder===pend
 }
 }catch(e){}
 }
+var _liLinks=1;
+function _liPriceFor(n){ var b=(selectedSite&&selectedSite.liP)||0; return n===2?Math.round(b*1.5):b; }
+function _uplRenderLiLinks(){
+var wrap=document.getElementById('liLinksWrap'); if(!wrap) return;
+var show=(selectedSvcType==='li'&&selectedSite&&selectedSite.liP>0);
+wrap.style.display=show?'block':'none'; if(!show) return;
+var p1=_liPriceFor(1),p2=_liPriceFor(2);
+wrap.innerHTML='<div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px">🔗 How many links in this Link Insertion?</div>'
++'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
++'<button type="button" onclick="selLiLinks(1)" style="border:2px solid '+(_liLinks===1?'#4f7cff':'#e2e8f0')+';background:'+(_liLinks===1?'#eff6ff':'#fff')+';border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;text-align:left"><div style="font-size:13.5px;font-weight:800;color:#0f172a">1 Link</div><div style="font-size:15px;font-weight:900;color:#4f7cff;margin-top:3px">$'+p1+'</div><div style="font-size:11px;color:#64748b;margin-top:2px">Standard LI price</div></button>'
++'<button type="button" onclick="selLiLinks(2)" style="border:2px solid '+(_liLinks===2?'#4f7cff':'#e2e8f0')+';background:'+(_liLinks===2?'#eff6ff':'#fff')+';border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;text-align:left"><div style="font-size:13.5px;font-weight:800;color:#0f172a">2 Links</div><div style="font-size:15px;font-weight:900;color:#4f7cff;margin-top:3px">$'+p2+'</div><div style="font-size:11px;color:#64748b;margin-top:2px">50% more than 1 link</div></button>'
++'</div>';
+}
+function selLiLinks(n){
+_liLinks=(n===2)?2:1;
+if(selectedSvcType==='li'){ selectedPrice=_liPriceFor(_liLinks); var t=document.getElementById('mTotal'); if(t)t.textContent='$'+selectedPrice; }
+_uplRenderLiLinks(); _uplUpdateAnchorLimitNote();
+var list=document.getElementById('anchorPairs');
+if(list&&selectedSvcType==='li'){
+var rows=list.querySelectorAll('.upl-anchor-pair');
+if(_liLinks===2&&rows.length<2){ var div=document.createElement('div'); div.className='upl-anchor-pair'; div.innerHTML=_uplPairRow(2,true); list.appendChild(div); _uplRenumberPairs(); }
+if(_liLinks===1){ rows.forEach(function(r,i){ if(i>0)r.remove(); }); _uplRenumberPairs(); }
+}
+if(typeof initPlacementPrices==='function')initPlacementPrices(true);
+}
 function openModal(idx, type){
 if(!requireBuyerLogin()) return;
 try{
@@ -1683,7 +1709,7 @@ if(selectedSite.maxL===undefined||selectedSite.maxL===null) selectedSite.maxL=''
 selectedSite.req = selectedSite.req || '';
 selectedSite.gP = selectedSite.gP || selectedSite.price || 0;
 selectedSite.liP = selectedSite.liP || 0;
-selectedSvcType=type;
+selectedSvcType=type; _liLinks=1;
 selectedPrice=type==='li'?(selectedSite.liP||0):(selectedSite.gP||selectedSite.price||0);
 document.getElementById('mSiteUrl').textContent=selectedSite.url;
 document.getElementById('mStats').innerHTML=
@@ -1696,12 +1722,12 @@ document.getElementById('mStats').innerHTML=
 var _sub=document.getElementById('mSiteSub'); if(_sub)_sub.textContent=(type==='li'?'Link Insertion':'Guest Post')+' · '+tatText(selectedSite)+' delivery · '+(selectedSite.linkType||'Dofollow')+' link';
 var _gp=selectedSite.gP||selectedSite.price||0,_li=selectedSite.liP||0;
 document.getElementById('mPricing').innerHTML='<div class="m-opt'+(type!=='li'?' sel':'')+'" onclick="selSvc(\'gp\','+_gp+',this)"><div class="m-opt-name">📝 Guest Post</div><div class="m-opt-val">$'+_gp+'</div><div class="m-opt-note">New article published on this site</div></div>'+
-(_li>0?'<div class="m-opt'+(type==='li'?' sel':'')+'" onclick="selSvc(\'li\','+_li+',this)"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">$'+_li+'</div><div class="m-opt-note">Link added to an existing article</div></div>':'<div class="m-opt m-opt-off"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">—</div><div class="m-opt-note">Not offered by this publisher</div></div>');
+(_li>0?'<div class="m-opt'+(type==='li'?' sel':'')+'" onclick="selSvc(\'li\','+_li+',this)"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">$'+_li+'</div><div class="m-opt-note">1 link in an existing article · 2 links +50%</div></div>':'<div class="m-opt m-opt-off"><div class="m-opt-name">🔗 Link Insertion</div><div class="m-opt-val">—</div><div class="m-opt-note">Not offered by this publisher</div></div>');
 document.getElementById('mTags').innerHTML=
 '<div class="m-tag" style="display:inline-flex;align-items:center">'+uplFlagHtml(selectedSite.country||'Global',26)+'</div>'+
 '<div class="m-tag">🔗 <strong>'+escapeHtml(String(selectedSite.linkType||'Dofollow'))+'</strong></div>'+
 '<div class="m-tag">📁 <strong>'+escapeHtml((selectedSite.cats||[]).join(', '))+'</strong></div>'+
-((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':'')+
+(type==='li'?'<div class="m-tag">🔢 LI Links Allowed <strong>1</strong></div>':((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':''))+
 (selectedSite.req?'<div class="m-tag m-tag-req">📌 '+escapeHtml(String(selectedSite.req))+'</div>':'');
 // ── PUBLISHER TRUST STRIP (only real policy facts; no invented performance) ──
 var _perf = getPubPerformance(selectedSite.url, _isOfficialSite(selectedSite));
@@ -1717,6 +1743,7 @@ document.getElementById('mPubPerf').innerHTML=
 '<span class="m-chip">🔁 Up to 3 improvements</span>'+
 '</div>';
 document.getElementById('mTotal').textContent='$'+selectedPrice;
+_uplRenderLiLinks();
 _uplUpdateAnchorLimitNote();
 ['oKeywords','oInstructions','oTitle','oArticleContent','oArticleFileLink','oBrief'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
 var _gp=document.getElementById('uplOrderGuidePanel');if(_gp)_gp.style.display='none';var _gb=document.getElementById('uplOrderGuideBtn');if(_gb){_gb.setAttribute('aria-expanded','false');var _gc=_gb.querySelector('.upl-guide-chev');if(_gc)_gc.textContent='▾';}
@@ -1727,7 +1754,7 @@ setTimeout(initPlacementPrices, 100);
 }catch(err){ alert('Modal error: '+err.message); console.error(err); }
 }
 function selSvc(type,price,el){
-selectedSvcType=type; selectedPrice=price;
+selectedSvcType=type; selectedPrice=(type==='li')?_liPriceFor(_liLinks):price; price=selectedPrice; _uplRenderLiLinks();
 document.querySelectorAll('.m-opt').forEach(function(e){ e.classList.remove('sel'); });
 el.classList.add('sel');
 document.getElementById('mTotal').textContent='$'+price;
@@ -1801,16 +1828,19 @@ if(l){l.setAttribute('aria-label','Link for anchor '+(i+1)); if(i===0)l.id='oUrl
 function addMoreAnchor(){
 var list=document.getElementById('anchorPairs'); if(!list) return;
 var count=list.querySelectorAll('.upl-anchor-pair').length;
+if(selectedSvcType==='li'&&count>=2){ _uplShowError('anchorError','Link Insertion allows maximum 2 links. 1 link is standard, 2 links cost 50% more.'); return; }
 if(count>=10){ _uplShowError('anchorError','You can add up to 10 anchor texts with links.'); return; }
 var div=document.createElement('div'); div.className='upl-anchor-pair';
 div.innerHTML=_uplPairRow(count+1,true);
 list.appendChild(div); _uplRenumberPairs();
+if(selectedSvcType==='li'&&count+1===2&&_liLinks!==2) selLiLinks(2);
 var input=div.querySelector('.upl-anchor-input'); if(input) input.focus();
 }
 function addMoreUrl(){ addMoreAnchor(); }
 function removeAnchorPair(btn){
 var row=btn.closest('.upl-anchor-pair'); if(row) row.remove();
 _uplRenumberPairs();
+if(selectedSvcType==='li'){ var _c=document.querySelectorAll('#anchorPairs .upl-anchor-pair').length; if(_c<=1&&_liLinks!==1) selLiLinks(1); }
 _uplClearLinkLimitErrorIfFixed();
 }
 function _uplNormUrl(v){
@@ -1836,6 +1866,7 @@ pairs.push({anchor:a?a.value.trim():'', link:l?l.value.trim():'', anchorEl:a, li
 return pairs;
 }
 function _uplAllowedLinks(){
+if(selectedSvcType==='li') return _liLinks===2?2:1;
 if(!selectedSite) return null;
 var raw=(selectedSite.maxL!==undefined&&selectedSite.maxL!==null&&selectedSite.maxL!=='')?selectedSite.maxL:
 ((selectedSite.max_links!==undefined&&selectedSite.max_links!==null&&selectedSite.max_links!=='')?selectedSite.max_links:selectedSite.maxLinks);
@@ -1920,6 +1951,7 @@ return {ok:false,missing:missing,extra:extra,message:msg};
 }
 function _uplUpdateAnchorLimitNote(){
 var note=document.getElementById('anchorLimitNote'); if(!note) return;
+if(selectedSvcType==='li'){ note.innerHTML='Link Insertion allows <strong>1 link</strong> at the LI price. Choose <strong>2 Links</strong> above if you want 2 links — total price becomes <strong>50% more</strong> (for example $30 for 1 link, $45 for 2 links).'; return; }
 var allowed=_uplAllowedLinks();
 if(allowed===null){
 note.innerHTML='Add at least <strong>1 anchor text with its link</strong>. The <strong>same anchor text and link must be inside your article/doc exactly</strong>. Press <strong>+</strong> to add a 2nd, 3rd anchor and link.';
@@ -4798,7 +4830,7 @@ var site = selectedSite;
 if(!site) return;
 var price = _placementType === 'write' ? Math.round((selectedPrice||0)*1.35) : (selectedPrice||0);
 var svcLabel = _placementType === 'write' ? 'Write + Publish' : 'Publish Only';
-var svcType = selectedSvcType === 'li' ? 'Link Insertion' : 'Article Posting';
+var svcType = selectedSvcType === 'li' ? ('Link Insertion · '+_liLinks+(_liLinks===2?' links (+50%)':' link')) : 'Article Posting';
 var balance = parseFloat(localStorage.getItem('uplyncio_balance')||'0');
 var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
 var invoiceNo = 'INV-' + Date.now().toString().slice(-8);
@@ -5379,6 +5411,7 @@ var _titleEl = _placementType==='write' ? document.getElementById('oTitle') : nu
 var _reqParts = [];
 if(oNote&&oNote.value.trim()) _reqParts.push(oNote.value.trim());
 if(_titleEl&&_titleEl.value.trim()) _reqParts.push('Suggested article title: '+_titleEl.value.trim());
+if(selectedSvcType==='li') _reqParts.push('Link Insertion: '+_liLinks+(_liLinks===2?' links (price includes +50% for the 2nd link)':' link (standard LI price)'));
 if(_pairs.length) _reqParts.push('Anchor texts & links:\n'+_pairs.map(function(pr,i){return (i+1)+'. '+pr.anchor+' → '+pr.link;}).join('\n'));
 if(_art.fileLink) _reqParts.push('Article file link: '+_art.fileLink);
 if(_art.docChecked) _reqParts.push('Article doc checked by Uplyncio: '+_art.docLinks.length+' link(s)/anchor(s) found'+(_art.docLinks.length?(':\n'+_art.docLinks.map(function(l,i){return (i+1)+'. '+l.anchor+' → '+l.link;}).join('\n')):''));
@@ -5391,7 +5424,7 @@ var orderData = {
   publisher_id: _pubContact.id||site._uid||site.publisherUid||site.publisher_id||'',
   publisher_email: _pubContact.email||'', publisher_name: _pubContact.name||site.publisherName||'Publisher',
   site_url: site.url||'', site_da: site.da||0, site_dr: site.dr||0,
-  service_type: _placementType==='write' ? 'Write + Publish' : 'Publish Only',
+  service_type: selectedSvcType==='li' ? ('Link Insertion · '+_liLinks+(_liLinks===2?' links (+50%)':' link')) : (_placementType==='write' ? 'Write + Publish' : 'Publish Only'),
   price: price, publisher_price: Math.round(price * 0.75),
   pay_method: payMethod,
   target_url: _pairs.length ? _pairs[0].link : '',
