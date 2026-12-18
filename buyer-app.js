@@ -4019,6 +4019,7 @@ if(evb) evb.style.display=emailVal&&emailVal!=='Not set'?'inline':'none';
 }
 }
 function switchSettTab(el, tab){
+document.documentElement.removeAttribute('data-upl-sett-tab');document.documentElement.classList.add('upl-sett-ready');
 try{saveBuyerState('settings',{tab:tab});history.replaceState(null,'','#settings-'+tab);}catch(e){}
 // Update tab styles
 document.querySelectorAll('#settingsPage .stab').forEach(function(t){
