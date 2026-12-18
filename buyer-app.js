@@ -7590,13 +7590,7 @@ if(location.hash) uplOpenFromHash();
 
 (function(){
 function reveal(){document.documentElement.classList.remove('upl-direct-view');}
-function overlay(label){
- var o=document.getElementById('uplNavOverlay');
- if(!o){o=document.createElement('div');o.id='uplNavOverlay';
-  o.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(238,243,249,.96);display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:15px;font-weight:800;color:#334155';
-  document.body.appendChild(o);}
- o.textContent=label; o.style.display='flex';
-}
+function overlay(label){ /* Bilal 18 Dec: full-screen Loading overlay nahi ana chahiye */ }
 window.uplGoSaved=function(){
  if(typeof requireBuyerLogin==='function'&&!requireBuyerLogin()) return;
  /* Current page/section screen par rehta hai jab tak Saved load na ho —
