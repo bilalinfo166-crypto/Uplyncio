@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1e3a"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800"></noscript><link rel="stylesheet" href="/shared.css?v=20261218-rocket2"><link rel="stylesheet" href="/buyer-app.css?v=20261218-rocket3"><script src="/account-guard.js?v=20261218-acct1"></script> <style id="upl-embed-order-css">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1e3a"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800"></noscript><link rel="stylesheet" href="/buyer-app.css?v=20261218-rocket4"><noscript><link rel="stylesheet" href="/buyer-deferred.css?v=20261218-rocket4"></noscript><script>(function(){var done=false;function load(){if(done)return;done=true;var l=document.createElement("link");l.rel="stylesheet";l.href="/buyer-deferred.css?v=20261218-rocket4";document.head.appendChild(l);}var st="";try{st=(location.hash||"")+" "+(sessionStorage.getItem("buyer_page_state")||"");}catch(e){}if(/settings|orders|saved|cart|content|campaigns|balance|modal|login|signup/i.test(st)){load();return;}["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,load,{once:true,passive:true});});function idle(){if(window.requestIdleCallback)requestIdleCallback(load,{timeout:10000});else setTimeout(load,7000);}if(document.readyState==="complete")idle();else window.addEventListener("load",idle);setTimeout(load,14000);})();</script><script>!function(){"use strict";var e=window.localStorage,i="uplyncio_cache_owner",n="uplyncio_team_official",t=["uplyncio_user","uplyncio_settings","uplyncio_settings_extra","uplyncio_billing","uplyncio_notif","uplyncio_google_state","uplyncio_balance","uplyncio_buyer_orders","uplyncio_orders","uplyncio_content_orders","uplyncio_cart_items","uplyncio_saved_sites","uplyncio_buyer_photo","uplyncio_login_history","uplyncio_last_login_at","uplyncio_login_country","uplyncio_hold_queue","uplyncio_email_queue","uplyncio_sites_cache","uplyncio_sites_cache_v1","uplyncio_sites_cache_v2","uplyncio_sites_lastUpdate","uplyncio_pub_lastchange","uplyncio_restricted"],r=["uplyncio_balance_cache_","uplyncio_bulk_orders_","uplyncio_notifs_","uplyncio_buyer_notifs_","uplyncio_upload_history_","uplyncio_login_country_","cart_","cart_li_","saved_"];function u(e){if(t.indexOf(e)>-1)return!0;for(var i=0;i<r.length;i++)if(0===e.indexOf(r[i]))return!0;return!1}function o(i){try{return JSON.parse(e.getItem(i)||"null")}catch(e){return null}}function a(e){try{var i=String(e||"").split(".")[1];if(!i)return null;for(i=i.replace(/-/g,"+").replace(/_/g,"/");i.length%4;)i+="=";return JSON.parse(decodeURIComponent(escape(atob(i))))}catch(e){return null}}function l(){var i=function(){var i=[],n=e.getItem("uplyncio_access_token");n&&i.push(n);for(var t=0;t<e.length;t++){var r=e.key(t);if(/auth-token$/.test(r)){var u=o(r)||{},l=u.access_token||u.currentSession&&u.currentSession.access_token;l&&i.indexOf(l)<0&&i.push(l)}}for(var c=0;c<i.length;c++){var s=a(i[c]);if(s&&(s.sub||s.email)){var _=s.user_metadata||{};return{uid:String(s.sub||""),email:String(s.email||_.email||"").toLowerCase(),name:_.full_name||_.name||""}}}return null}();if(i&&(i.uid||i.email))return i;if("1"===e.getItem("uplyncio_loggedIn")){var n=o("uplyncio_user")||{},t=String(n.id||n.uid||e.getItem("uplyncio_currentUid")||""),r=String(n.email||"").toLowerCase();if(t||r)return{uid:t,email:r,name:n.name||"",local:!0}}return null}function c(e,i){return(e=String(e||""))===n&&"info@uplyncio.com"===i?n:e}function s(e,i){if(!e||!i)return!1;var n=String(e.email||"").toLowerCase(),t=String(i.email||"").toLowerCase();if(n&&t&&n!==t)return!0;var r=c(e.uid,n),u=c(i.uid,t);return!(!r||!u||r===u||n&&t)}function _(){var e=o(i);if(e&&(e.uid||e.email))return{uid:String(e.uid||""),email:String(e.email||"").toLowerCase()};var n=o("uplyncio_user")||{},t=o("uplyncio_settings")||{},r=String(n.email||t.settEmail||"").toLowerCase(),u=String(n.id||n.uid||"");return r||u?{uid:u,email:r,legacy:!0}:null}function y(){for(var i=0;i<e.length;i++)if(u(e.key(i)))return!0;return!1}var d=e.setItem.bind(e),p=e.removeItem.bind(e);function g(){for(var i=[],n=0;n<e.length;n++){var t=e.key(n);u(t)&&i.push(t)}i.forEach(function(e){p(e)});try{sessionStorage.removeItem("buyer_page_state")}catch(e){}}function f(e){e&&(e.uid||e.email)&&d(i,JSON.stringify({uid:e.uid||"",email:e.email||""}))}function m(e){e&&e.email&&(d("uplyncio_user",JSON.stringify({id:e.uid||"",uid:e.uid||"",email:e.email,name:e.name||""})),d("uplyncio_settings",JSON.stringify({settEmail:e.email,settName:e.name||""})))}function v(n){var t=l();if(!t)return"1"!==e.getItem("uplyncio_loggedIn")&&(o(i)||y())&&(g(),p(i),p("uplyncio_currentUid")),!1;var r=_();if(r&&s(r,t)){if(g(),f(t),m(t),n&&!sessionStorage.getItem("upl_acct_guard_reloaded")){try{sessionStorage.setItem("upl_acct_guard_reloaded","1")}catch(e){}location.reload()}return!0}return r||!y()||t.local?(f(t),!1):(g(),f(t),m(t),!0)}v(!1),e.setItem=function(e,i){try{if("uplyncio_access_token"===e){var n=a(i);if(n&&(n.sub||n.email)){var t={uid:String(n.sub||""),email:String(n.email||"").toLowerCase()},r=_();r&&s(r,t)&&(g(),m(t)),f(t)}}else if("uplyncio_user"===e){var u=null;try{u=JSON.parse(i)}catch(e){}if(u&&(u.id||u.uid||u.email)){var o={uid:String(u.id||u.uid||""),email:String(u.email||"").toLowerCase()},l=_();l&&s(l,o)&&g(),f(o)}}}catch(e){}return d(e,i)},window.addEventListener("storage",function(e){e.key&&"uplyncio_access_token"!==e.key&&"uplyncio_user"!==e.key&&"uplyncio_loggedIn"!==e.key&&e.key!==i||v(!0)}),document.addEventListener("visibilitychange",function(){document.hidden||v(!0)}),setInterval(function(){v(!0)},3e3),window.UplAccountGuard={check:function(){return v(!1)},identity:l,clear:function(){g(),p(i),p("uplyncio_currentUid"),p("uplyncio_loggedIn")}}}();</script> <style id="upl-embed-order-css">
 html.upl-embed-order,html.upl-embed-order body{background:transparent!important;overflow:hidden!important}
 html.upl-embed-order body>*{visibility:hidden!important}
 html.upl-embed-order body>#orderModal,html.upl-embed-order body>#paymentModal,html.upl-embed-order body>#addFundsModal,html.upl-embed-order body>#loginModal,html.upl-embed-order body>#signupModal,html.upl-embed-order body>#verifyModal,html.upl-embed-order body>#forgotModal,html.upl-embed-order body>#usdtPayModal,html.upl-embed-order body>#payComingSoonModal,html.upl-embed-order body>#uplLinkPopup,html.upl-embed-order body>#roleModal,html.upl-embed-order body>#oauthModal,html.upl-embed-order body>#signupStep2Modal,html.upl-embed-order body>#buyerSwitchModal,html.upl-embed-order body>#cpWarningModal,html.upl-embed-order body>#toast{visibility:visible!important}
@@ -80,8 +80,8 @@ function patch(rows){
  }catch(e){}
 }
 window.__uplPatchFreshPrices=patch;
-var cols='url,price,write_publish_price,link_insertion_price,li_accepted,category,tat,tat_min,tat_max,status,updated_at,publisher_id';
-window.__uplFreshTop=fetch(SB+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&limit=50',
+var cols='url,price,write_publish_price,link_insertion_price,li_accepted,category,status,updated_at,publisher_id';
+function startFresh(){window.__uplFreshTop=fetch(SB+'/rest/v1/publisher_sites?select='+cols+'&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&limit=25',
  {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY},cache:'no-store'})
  .then(function(r){return r.ok?r.json():[];})
  .then(function(rows){
@@ -89,12 +89,13 @@ window.__uplFreshTop=fetch(SB+'/rest/v1/publisher_sites?select='+cols+'&status=i
    window.__uplFreshRows=rows;
    patch(rows);
    /* buyer-app snapshot render ke baad bhi fresh price pakki rakho */
-   var n=0,iv=setInterval(function(){patch(rows);if(++n>=10)clearInterval(iv);},400);
+   setTimeout(function(){patch(rows);},1200);
   }
   show();
   return rows;
  })
- .catch(function(){show();return[];});
+ .catch(function(){show();return[];});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(startFresh);});else requestAnimationFrame(startFresh);
 })();
 </script>
 
@@ -236,7 +237,7 @@ html,body{overflow-x:clip!important;max-width:100%}
 </div>
 <div style="position:relative">
 <div class="nav-avatar" id="navAvatar" onclick="toggleBuyerMenu()" style="cursor:pointer;user-select:none;position:relative">B
-  <span id="navCrownBadge" class="upl-crown" style="display:none;position:absolute;top:-6px;right:-6px;font-size:11px;line-height:1;animation:crownFloat 2s ease-in-out infinite,crownGlow 2s ease-in-out infinite;transform-origin:center bottom">👑</span>
+  <span id="navCrownBadge" class="upl-crown" style="display:none;position:absolute;top:-6px;right:-6px;font-size:11px;line-height:1;animation:crownFloat 2s ease-in-out infinite;transform-origin:center bottom">👑</span>
 </div>
 <div id="buyerMenu" style="display:none;position:absolute;top:44px;right:0;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:230px;z-index:9999;overflow:hidden;animation:menuFade .18s ease">
 <div style="padding:14px 16px;border-bottom:1px solid #f1f5f9">
@@ -308,7 +309,7 @@ html,body{overflow-x:clip!important;max-width:100%}
 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:6px;overflow:hidden">
 <button type="button" class="upl-dd-btn" id="buyerHelpBtn" aria-expanded="false" aria-controls="buyerHelpBody" onclick="toggleBuyerHelp()" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;background:#f8faff" onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background='#f8faff'">
 <div style="display:flex;align-items:center;gap:10px">
-<span style="width:24px;height:24px;border-radius:50%;background:#4f7cff;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">?</span>
+<span style="width:24px;height:24px;border-radius:50%;background:#2f5fe8;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">?</span>
 <span class="upl-dd-title">How to work with this page</span>
 </div>
 <span id="buyerHelpIcon" style="font-size:18px;color:#4f7cff;font-weight:300;transition:transform .2s">+</span>
@@ -471,14 +472,14 @@ html,body{overflow-x:clip!important;max-width:100%}
 </div>
 
 <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid #f1f5f9">
-<button onclick="var b=document.getElementById('moreFiltersBody');if(b.style.display==='none'){b.style.display='block';this.innerHTML='More filters ▲'}else{b.style.display='none';this.innerHTML='More filters ▼'}" style="padding:7px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">More filters ▼</button>
+<button onclick="var b=document.getElementById('moreFiltersBody');if(b.style.display==='none'){b.style.display='block';this.innerHTML='More filters ▲'}else{b.style.display='none';this.innerHTML='More filters ▼'}" style="padding:7px 18px;background:#2f5fe8;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">More filters ▼</button>
 <button onclick="clearAllFilters()" style="padding:7px 18px;background:#f1f5f9;color:#64748b;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✕ Clear all</button>
 </div>
 
 <div class="filter-search" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 14px">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
 <input type="text" id="globalSearch" placeholder="Search a website — e.g. example.com" autocomplete="off" oninput="document.getElementById('searchClearBtn').style.display=this.value?'block':'none';applyFiltersDebounced();" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;background:transparent;color:#1a202c" aria-label="Search a website">
-<button onclick="applyFilters()" style="padding:6px 18px;background:#4f7cff;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Search</button>
+<button onclick="applyFilters()" style="padding:6px 18px;background:#2f5fe8;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Search</button>
 <button onclick="document.getElementById('globalSearch').value='';this.style.display='none';applyFilters();" style="background:none;border:none;cursor:pointer;color:#64748b;font-size:16px;padding:0;display:none" id="searchClearBtn">✕</button>
 </div>
 </div>
@@ -823,13 +824,13 @@ window.__uplEarlyCards=true;
 <div style="font-size:13px;color:#64748b;margin-bottom:14px;text-align:center">Enter your email — we will send a 6-digit code and a reset link. Use either one.</div>
 <input id="forgotEmail" type="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;color:#0f172a;outline:none;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" aria-label="your@email.com">
 <div id="forgotError" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><button type="button" onclick="closeForgotModal();openLogin()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div>
+<button id="forgotSendBtn" onclick="sendForgotCode()" style="width:100%;background:#2f5fe8;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><button type="button" onclick="closeForgotModal();openLogin()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div>
 </div>
 <div id="forgotStep2" style="display:none">
 <div id="forgotCodeBox"></div>
 <input id="resetCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);this.classList.remove('upl-code-bad');var _e=document.getElementById('forgotError2');if(_e)_e.textContent='';if(this.value.length===6)verifyResetCode()" onpaste="setTimeout(function(){var i=document.getElementById('resetCodeInput');i.value=i.value.replace(/[^0-9]/g,'').slice(0,6);if(i.value.length===6)verifyResetCode();},50)" onkeydown="if(event.key==='Enter')verifyResetCode()" style="width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px;font-size:22px;font-family:monospace;letter-spacing:8px;color:#0f172a;outline:none;text-align:center;box-sizing:border-box;margin-bottom:14px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'" aria-label="000000">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px;text-align:center"></div>
-<button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#4f7cff;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
+<button id="forgotVerifyBtn" onclick="verifyResetCode()" style="width:100%;background:#2f5fe8;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
 <div style="text-align:center;margin-top:12px"><button type="button" onclick="_forgotShowStep(1)" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</button></div><div style="text-align:center;margin-top:8px"><button type="button" onclick="resendForgotCode()" style="background:none;border:none;padding:0;margin:0;font-family:inherit;text-align:left;font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</button></div>
 </div>
 <div id="forgotStep3" style="display:none">
@@ -1561,7 +1562,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Can't scan? Enter this key manually:</div>
 <div style="display:flex;align-items:center;gap:8px">
 <code id="twoFaSecret" style="font-size:13px;font-weight:700;color:#1a202c;letter-spacing:2px;flex:1;word-break:break-all">Generating...</code>
-<button onclick="copy2FASecret()" style="padding:5px 10px;background:#4f7cff;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Copy</button>
+<button onclick="copy2FASecret()" style="padding:5px 10px;background:#2f5fe8;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Copy</button>
 </div>
 </div>
 <button onclick="show2FAStep(2)" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">
@@ -1790,7 +1791,7 @@ document.documentElement.classList.add('upl-sett-ready');
 
 
 
-<script src="/buyer-app.js?v=20261218-rocket3" defer></script>
+<script src="/buyer-app.js?v=20261218-rocket4" defer></script>
 
 
 
@@ -1799,14 +1800,16 @@ document.documentElement.classList.add('upl-sett-ready');
 
 
 <script id="upl-idle-scripts">/* Bilal 18 Dec 2026 PageSpeed final: settings/password/2FA/payment scripts pehle paint ke baad idle mein — buyer rocket, features waisay hi. Interaction par foran load, settings restore ho to foran. */
-(function(){var files=['password-security.js?v=20261218-popupfix','two-factor-v4.js?v=20261218-2fav4','cart-saved-prune.js?v=20261218perf','live-counts.js?v=20261218-price1','settings-tabs.js?v=20261218-acct1','payment-methods.js?v=20261218-acct1'];var done=false;
-function load(){if(done)return;done=true;var i=0;(function next(){if(i>=files.length)return;var s=document.createElement('script');s.src='/'+files[i++];s.onload=next;s.onerror=next;document.body.appendChild(s);})();}
+(function(){var light=['cart-saved-prune.js?v=20261218perf','live-counts.js?v=20261218-price1'];var heavy=['password-security.js?v=20261218-min1','two-factor-v4.js?v=20261218-min1','settings-tabs.js?v=20261218-acct1','payment-methods.js?v=20261218-acct1'];var doneL=false,doneH=false;
+function loadFiles(files){var i=0;(function next(){if(i>=files.length)return;var s=document.createElement('script');s.src='/'+files[i++];s.onload=next;s.onerror=next;document.body.appendChild(s);})();}
+function loadLight(){if(doneL)return;doneL=true;loadFiles(light);}
+function loadHeavy(){if(doneH)return;doneH=true;loadLight();loadFiles(heavy);}
 var st='';try{st=(location.hash||'')+' '+(sessionStorage.getItem('buyer_page_state')||'');}catch(e){}
-if(/settings|orders|saved|cart|content|campaigns|balance/i.test(st)){load();return;}
-['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,load,{once:true,passive:true});});
-function idle(){if(window.requestIdleCallback)requestIdleCallback(load,{timeout:9000});else setTimeout(load,6000);}
+if(/settings|orders|saved|cart|content|campaigns|balance/i.test(st)){loadHeavy();return;}
+['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,loadHeavy,{once:true,passive:true});});
+function idle(){if(window.requestIdleCallback)requestIdleCallback(loadLight,{timeout:9000});else setTimeout(loadLight,6000);}
 if(document.readyState==='complete')idle();else window.addEventListener('load',idle);
-setTimeout(load,12000);})();</script><script id="upl-a11y">/* PageSpeed final a11y: keyboard access, labels, dialog roles — design same */
+setTimeout(loadHeavy,20000);})();</script><script id="upl-a11y">/* PageSpeed final a11y: keyboard access, labels, dialog roles — design same */
 (function(){function run(){
  document.querySelectorAll('div[onclick],span[onclick]').forEach(function(el){if(el.classList.contains('site-card')||el.classList.contains('card-bottom')||el.querySelector('button,a,input,select,textarea,[tabindex]'))return;if(!el.hasAttribute('tabindex')){el.setAttribute('tabindex','0');if(!el.getAttribute('role'))el.setAttribute('role','button');}});
  document.querySelectorAll('.expand-toggle').forEach(function(el){el.setAttribute('aria-label','Show site details');if(!el.hasAttribute('aria-expanded'))el.setAttribute('aria-expanded','false');});
@@ -1817,5 +1820,5 @@ setTimeout(load,12000);})();</script><script id="upl-a11y">/* PageSpeed final a1
 }
 document.addEventListener('keydown',function(e){var el=e.target;if((e.key==='Enter'||e.key===' ')&&el&&el.getAttribute&&el.getAttribute('role')==='button'&&el.tagName!=='BUTTON'){e.preventDefault();el.click();}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-setTimeout(run,1500);setTimeout(run,4000);})();</script></body>
+['pointerdown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){setTimeout(run,300);},{once:true,passive:true});});})();</script></body>
 </html>
