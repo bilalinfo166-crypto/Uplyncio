@@ -101,7 +101,7 @@ window.__uplyncioSignedOut = true; // never bounce a visitor on a storage error
 
 
 
-<link rel="preload" as="script" href="/buyer-app.js?v=20261218googleicon">
+<style id="upl-restore-css">html.upl-restore .layout{visibility:hidden!important}html.upl-restore body{background:#f0f2f7}html.upl-restore-settings #settingsPage{display:block!important}html.upl-restore-balance #balanceModal{display:flex!important}html[data-upl-sett-tab="account"] #stab-contact-content,#stab-billing-content,#stab-notif-content,#stab-activity-content{display:none!important}html[data-upl-sett-tab="account"] #stab-account-content{display:block!important}html[data-upl-sett-tab="contact"] #stab-account-content,#stab-billing-content,#stab-notif-content,#stab-activity-content{display:none!important}html[data-upl-sett-tab="contact"] #stab-contact-content{display:block!important}html[data-upl-sett-tab="billing"] #stab-account-content,#stab-contact-content,#stab-notif-content,#stab-activity-content{display:none!important}html[data-upl-sett-tab="billing"] #stab-billing-content{display:block!important}html[data-upl-sett-tab="notif"] #stab-account-content,#stab-contact-content,#stab-billing-content,#stab-activity-content{display:none!important}html[data-upl-sett-tab="notif"] #stab-notif-content{display:block!important}html[data-upl-sett-tab="activity"] #stab-account-content,#stab-contact-content,#stab-billing-content,#stab-notif-content{display:none!important}html[data-upl-sett-tab="activity"] #stab-activity-content{display:block!important}</style><script id="upl-restore-early">(function(){try{var h=(location.hash||"").replace("#","").toLowerCase(),view=null,tab=null;if(h.indexOf("settings")===0){view="settings";tab=h.split("-")[1]||null;}else if(["orders","content","campaigns","balance"].indexOf(h)>-1)view=h;if(!view&&localStorage.getItem("uplyncio_loggedIn")==="1"){var raw=sessionStorage.getItem("buyer_page_state");if(raw){var st=JSON.parse(raw);if(Date.now()-(st.ts||0)<30*60*1000&&["settings","orders","content","campaigns","balance"].indexOf(st.page)>-1){view=st.page;tab=(st.data&&st.data.tab)||null;}}}if(!view)return;if(["account","contact","billing","notif","activity"].indexOf(tab)<0)tab=null;window.__uplRestore={view:view,tab:tab};var de=document.documentElement;de.classList.add("upl-restore","upl-restore-"+view);if(view==="settings"&&tab)de.setAttribute("data-upl-sett-tab",tab);setTimeout(function(){de.classList.remove("upl-restore","upl-restore-"+view);de.removeAttribute("data-upl-sett-tab");},6000);}catch(e){}})();</script><link rel="preload" as="script" href="/buyer-app.js?v=20261218refresh1">
 <link rel="stylesheet" href="/buyer-app.css?v=497b132c5f60">
 <style id="upl-settings-mobile-fix">/* Bilal 18Dec: mobile account settings screen mein fix — left/right wiggle aur upar/neeche jump khatam, sirf mobile */
 @media(max-width:768px){
@@ -1664,7 +1664,7 @@ window.__uplEarlyCards=true;
 
 
 
-<script src="/buyer-app.js?v=20261218googleicon" defer></script>
+<script src="/buyer-app.js?v=20261218refresh1" defer></script>
 <script src="/password-security.js?v=20261218-popupfix" defer></script>
 <script src="/two-factor.js?v=20261218-popupfix" defer></script>
 
