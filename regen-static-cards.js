@@ -55,7 +55,7 @@ let cards=(function(){
    +'<div class="st"><div class="st-v"><span class="a-dot">a</span>'+num(s.traffic)+'</div><div class="st-l">Monthly Traffic<span class="st-sub">Ahrefs estimate</span></div></div>'
    +'<div class="st"><div class="st-v">'+num(s.organic_keywords)+'</div><div class="st-l">Ranked Keywords<span class="st-sub">Organic keywords</span></div></div>'
    +'<div class="st"><div class="st-v amber">'+tat+'</div><div class="st-l">Turnaround Time<span class="st-sub">TAT</span></div></div>'
-   +'<div class="st"><div class="st-v">'+flag(s.country)+'</div></div></div>'
+   +'<div class="st"><div class="st-v">'+flag(s.country)+'</div><div class="st-l">Top Traffic Country</div></div></div>'
    +details+pubLine
    +'<div class="card-bottom" onclick="event.stopPropagation()"><div class="price-cols">'
    +'<div class="pc"><div class="pc-lbl">Content Placement</div><div class="pc-val">$'+mk(s.price)+'</div><div class="pc-sub">You write the article</div></div><div class="pc-sep"></div>'
