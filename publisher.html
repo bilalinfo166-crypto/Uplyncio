@@ -6108,152 +6108,17 @@ el.focus();
 el.select();
 el.style.borderColor = 'var(--ac)';
 }
-// ── REAL 2FA TOTP SYSTEM ──
-var _2faSecret = '';
-async function toggleTwoFa(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-var toggle = document.getElementById('twoFaToggle');
-var isOn = toggle && toggle.getAttribute('data-on') === '1';
-if(isOn){
-// Disable 2FA - require password
-var pwd = prompt('Enter your password to disable Two-Factor Authentication:');
-if(!pwd) return;
-try {
-var r = await fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'},
-body: JSON.stringify({action:'disable_2fa', userId:uid, password:pwd})});
-var res = await r.json();
-if(res.success) {
-toggle.style.background='#e2e8f0'; toggle.setAttribute('data-on','0');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left='3px';
-ud.twoFaEnabled=false; localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(ud));
-showToast('🔓 Two-Factor Authentication disabled');
-} else { showToast('⚠️ '+( res.error||'Failed')); }
-} catch(e) { showToast('⚠️ Error disabling 2FA'); }
-} else {
-open2FASetup();
-}
-}
-function open2FASetup(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var user = JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
-var email = user.email || 'user@uplyncio.com';
-// Show setup modal
-var modal = document.getElementById('twoFaModal');
-if(!modal) return;
-modal.style.display = 'flex';
-document.body.style.overflow = 'hidden';
-// Reset to step 1
-show2FAStep(1);
-// Generate secret via API
-document.getElementById('twoFaQR').src = '';
-document.getElementById('twoFaQR').style.display = 'none';
-document.getElementById('twoFaLoading').style.display = 'flex';
-document.getElementById('twoFaSecret').textContent = 'Generating...';
-fetch('/api/2fa', {
-method: 'POST',
-headers: {'Content-Type':'application/json'},
-body: JSON.stringify({action:'generate', email:email})
-})
-.then(function(r){ return r.json(); })
-.then(function(d){
-if(d.success){
-_2faSecret = d.secret;
-document.getElementById('twoFaSecret').textContent = d.secret;
-document.getElementById('twoFaQR').src = d.qrUrl;
-document.getElementById('twoFaQR').onload = function(){
-document.getElementById('twoFaLoading').style.display = 'none';
-document.getElementById('twoFaQR').style.display = 'block';
-};
-}
-})
-.catch(function(e){
-document.getElementById('twoFaLoading').style.display = 'none';
-document.getElementById('twoFaSecret').textContent = 'Error generating secret. Retry.';
-});
-}
-function show2FAStep(n){
-[1,2].forEach(function(i){
-var el = document.getElementById('twoFaStep'+i);
-if(el) el.style.display = i===n ? 'block' : 'none';
-});
-}
-function verify2FACode(){
-var code = (document.getElementById('twoFaCode')||{value:''}).value.trim().replace(/\s/g,'');
-var errEl = document.getElementById('twoFaErr');
-if(code.length !== 6 || !/^\d+$/.test(code)){
-if(errEl) errEl.textContent = '⚠️ Please enter the 6-digit code from your authenticator app';
-return;
-}
-var btn = document.getElementById('twoFaVerifyBtn');
-if(btn){ btn.textContent = 'Verifying...'; btn.disabled = true; }
-fetch('/api/2fa', {
-method: 'POST',
-headers: {'Content-Type':'application/json'},
-body: JSON.stringify({action:'verify', secret:_2faSecret, token:code})
-})
-.then(function(r){ return r.json(); })
-.then(function(d){
-if(d.valid){
-// Save 2FA enabled
-try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-ud.twoFaEnabled = true; ud.twoFaSecret = _2faSecret;
-localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(ud));
-}catch(e){}
-// Update toggle
-var toggle = document.getElementById('twoFaToggle');
-if(toggle){
-toggle.style.background = '#22c55e';
-toggle.setAttribute('data-on','1');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '21px';
-}
-close2FAModal();
-showToast('🔐 Two-Factor Authentication enabled successfully!');
-} else {
-if(errEl) errEl.textContent = '❌ Invalid code. Please try again.';
-if(btn){ btn.textContent = 'Verify & Enable'; btn.disabled = false; }
-}
-})
-.catch(function(){
-if(errEl) errEl.textContent = '⚠️ Verification failed. Check your connection.';
-if(btn){ btn.textContent = 'Verify & Enable'; btn.disabled = false; }
-});
-}
-function close2FAModal(){
-var m = document.getElementById('twoFaModal');
-if(m) m.style.display = 'none';
-document.body.style.overflow = '';
-var code = document.getElementById('twoFaCode');
-if(code) code.value = '';
-var err = document.getElementById('twoFaErr');
-if(err) err.textContent = '';
-}
-function copy2FASecret(){
-var s = document.getElementById('twoFaSecret');
-if(s && navigator.clipboard){
-navigator.clipboard.writeText(s.textContent);
-showToast('Secret key copied!');
-}
-}
-// Load 2FA state on settings open
-function load2FAState(){
-try{
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-var toggle = document.getElementById('twoFaToggle');
-if(toggle && ud.twoFaEnabled){
-toggle.style.background = '#22c55e';
-toggle.setAttribute('data-on','1');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '21px';
-} else if(toggle){
-toggle.style.background = '#e2e8f0';
-toggle.setAttribute('data-on','0');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left = '3px';
-}
-}catch(e){}
-}
+// Two-Factor Authentication: ONE system only — /two-factor-v3.js
+// (real Supabase TOTP). The old localStorage system that painted
+// Off from ud.twoFaEnabled was removed 18 Dec 2026: it disagreed
+// with the real factor on mobile. These stubs only delegate.
+function toggleTwoFa(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus().then(function(){ if(window.__upl2faToggle) window.__upl2faToggle(); }); }
+function open2FASetup(){ toggleTwoFa(); }
+function load2FAState(){ if(window.Uplyncio2FA) window.Uplyncio2FA.refreshStatus(); }
+function close2FAModal(){ var m=document.getElementById('twoFaModal'); if(m) m.style.display='none'; document.body.style.overflow=''; }
+function copy2FASecret(){}
+function show2FAStep(){}
+function verify2FACode(){}
 function linkGoogle(){
 openOAuthModal('google');
 }
@@ -8604,75 +8469,8 @@ addNotification('system', 'Welcome to Uplyncio! 👋',
 }, 1000);
 }
 })();
-</script> <div id="twoFaModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center;backdrop-filter:blur(8px)" onclick="if(event.target===this)close2FAModal()"> <div style="background:#fff;border-radius:16px;width:420px;max-width:95vw;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.2)"> <div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:20px 24px;display:flex;align-items:center;justify-content:space-between"> <div> <div style="font-size:16px;font-weight:700;color:#fff">🔐 Two-Factor Authentication</div> <div id="tfaStepLabel" style="font-size:12px;color:rgba(255,255,255,.4);margin-top:2px">Step 1 of 2 — Send verification code</div> </div> <button onclick="close2FAModal()" style="background:rgba(255,255,255,.1);border:none;border-radius:8px;width:30px;height:30px;color:#fff;cursor:pointer;font-size:16px">✕</button> </div> <div id="tfaStep1" style="padding:24px"> <div style="background:#f0f4ff;border:1px solid #c7d7ff;border-radius:10px;padding:14px;margin-bottom:16px"> <p style="font-family:Arial,sans-serif;font-size:13px;color:#1e40af;margin:0;line-height:1.6">🔒 When enabled, you will be asked for a 6-digit code sent to your email every time you log in from a new device.</p> </div> <button onclick="send2FACode()" id="tfaSendBtn" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Verification Code →</button> <div id="tfaStatus" style="font-size:12px;color:#64748b;text-align:center;margin-top:10px;min-height:16px"></div> </div> <div id="tfaStep2" style="display:none;padding:24px"> <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-bottom:16px;text-align:center"> <p style="font-size:13px;color:#15803d;margin:0">✅ Code sent! Check your email inbox.</p> </div> <label style="font-size:12px;font-weight:700;color:#64748b;display:block;margin-bottom:6px">ENTER 6-DIGIT CODE</label> <input id="tfaCodeInput" type="text" maxlength="6" placeholder="000000" style="width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:24px;font-family:monospace;letter-spacing:10px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'"> <div id="tfaCodeErr" style="font-size:12px;color:#ef4444;min-height:16px;margin-bottom:12px"></div> <button onclick="verify2FACode()" style="width:100%;padding:13px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Enable 2FA ✓</button> <div style="text-align:center;margin-top:10px"> <a onclick="send2FACode()" style="font-size:12px;color:#4f7cff;cursor:pointer">Resend code</a> </div> </div> <div id="tfaStep3" style="display:none;padding:24px"> <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:14px;margin-bottom:16px"> <p style="font-size:13px;color:#92400e;margin:0;font-weight:600">⚠️ Save these backup codes! Each can be used once if you lose email access.</p> </div> <div id="tfaBackupCodes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px"></div> <button onclick="close2FAModal()" style="width:100%;padding:13px;background:#1a202c;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Done — I saved my backup codes</button> </div> </div>
-</div> <script>
-function open2FASetup(){
-document.getElementById('twoFaModal').style.display='flex';
-document.getElementById('tfaStep1').style.display='block';
-document.getElementById('tfaStep2').style.display='none';
-document.getElementById('tfaStep3').style.display='none';
-document.getElementById('tfaStepLabel').textContent='Step 1 of 2 — Send verification code';
-document.getElementById('tfaStatus').textContent='';
-}
-function close2FAModal(){
-document.getElementById('twoFaModal').style.display='none';
-}
-async function send2FACode(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var btn = document.getElementById('tfaSendBtn');
-var st = document.getElementById('tfaStatus');
-if(btn){ btn.textContent='Sending...'; btn.disabled=true; }
-try {
-var r = await fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'},
-body: JSON.stringify({action:'enable_2fa', userId:uid})});
-var res = await r.json();
-if(res.success){
-if(btn){ btn.textContent='Resend Code'; btn.disabled=false; }
-document.getElementById('tfaStep1').style.display='none';
-document.getElementById('tfaStep2').style.display='block';
-document.getElementById('tfaStepLabel').textContent='Step 2 of 2 — Enter verification code';
-setTimeout(function(){ document.getElementById('tfaCodeInput').focus(); }, 200);
-} else {
-if(btn){ btn.textContent='Send Verification Code →'; btn.disabled=false; }
-st.textContent='Error: '+(res.error||'Failed to send code');
-}
-} catch(e){
-if(btn){ btn.textContent='Send Verification Code →'; btn.disabled=false; }
-st.textContent='Connection error. Try again.';
-}
-}
-async function verify2FACode(){
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var code = document.getElementById('tfaCodeInput').value.trim();
-var errEl = document.getElementById('tfaCodeErr');
-if(code.length<6){ errEl.textContent='Please enter the 6-digit code'; return; }
-errEl.textContent='Verifying...'; errEl.style.color='#64748b';
-try {
-var r = await fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'},
-body: JSON.stringify({action:'verify_2fa_setup', userId:uid, code:code})});
-var res = await r.json();
-if(res.success){
-// Update local user
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-ud.twoFaEnabled=true; localStorage.setItem('uplyncio_data_'+uid, JSON.stringify(ud));
-// Show toggle as ON
-var toggle = document.getElementById('twoFaToggle');
-if(toggle){ toggle.style.background='#22c55e'; toggle.setAttribute('data-on','1');
-if(toggle.firstElementChild) toggle.firstElementChild.style.left='22px'; }
-// Show backup codes
-document.getElementById('tfaStep2').style.display='none';
-document.getElementById('tfaStep3').style.display='block';
-document.getElementById('tfaStepLabel').textContent='2FA Enabled ✓';
-var codes = res.backupCodes||[];
-document.getElementById('tfaBackupCodes').innerHTML = codes.map(function(c){
-return '<div style="background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;text-align:center;font-family:monospace;font-size:13px;font-weight:600;color:#1a202c">'+c+'</div>';
-}).join('');
-} else {
-errEl.textContent='⚠️ '+(res.error||'Invalid code'); errEl.style.color='#ef4444';
-}
-} catch(e){ errEl.textContent='Connection error'; errEl.style.color='#ef4444'; }
-}
-</script> <script>
+</script>
+<script>
 // ── MOBILE SIDEBAR ──
 function toggleMobMenu(){
 var sb = document.querySelector('.sb');
@@ -9959,7 +9757,7 @@ setTimeout(check,700);
 </script>
 
 <script src="/password-security.js?v=20261218-popupfix"></script>
-<script src="/two-factor.js?v=20261218-2fasync2" defer></script>
+<script src="/two-factor-v3.js?v=20261218-2fav3" defer></script>
 <script src="/live-counts.js?v=20261218-teamids" defer></script>
 <script src="/settings-tabs.js?v=20261218loginhist" defer></script><script src="/payment-methods.js?v=20261218pay2" defer></script>
 </body>
