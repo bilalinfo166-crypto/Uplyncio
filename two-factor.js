@@ -9,6 +9,7 @@
   var SB = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) || 'https://ridafwpazwqjhimecyyl.supabase.co';
   var KEY = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) || 'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
   var factor = null, checked = false, busy = false, enrollId = '', authEmail = '', qrLibPromise = null;
+  var refreshing = false, pollStarted = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -128,8 +129,11 @@
     return f.filter(function (x) { return (x.factor_type === 'totp' || x.type === 'totp') && String(x.status || '').toLowerCase() === 'verified'; })[0] || null;
   }
   async function fetchFactor(tok) {
+    /* Always fresh from Supabase (never local cache), so mobile and
+       laptop show the same On/Off for the same account. An error is
+       NOT "Off" — it throws and the last known status stays. */
     var res = await api('user', {}, tok);
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error('status-check-failed-' + res.status);
     if (res.data && res.data.email) authEmail = String(res.data.email).trim().toLowerCase();
     return verifiedFactor(res.data);
   }
@@ -143,10 +147,10 @@
       badge.style.background = on ? '#dcfce7' : '#f1f5f9';
       badge.style.color = on ? '#15803d' : '#64748b';
     }
-    if (btn) btn.textContent = on ? 'Disable 2FA' : 'Activate 2FA';
+    if (btn) { btn.textContent = checked ? (on ? 'Disable 2FA' : 'Activate 2FA') : 'Checking…'; btn.disabled = !checked; }
     var rs = $('upl2faResetup');
     if (rs) rs.style.display = (on && labelMismatch()) ? '' : 'none';
-    if (note) note.textContent = on
+    if (note) note.textContent = !checked ? 'Checking your Two-Factor status…' : on
       ? (labelMismatch()
           ? 'Authenticator is active, but its name in your app is outdated. Tap Re-setup and scan the new QR code so it shows ' + labelFor() + '.'
           : 'Authenticator is active as ' + labelFor() + '. A 6-digit code will be asked at every login.')
@@ -161,7 +165,7 @@
     if ($('uplSettSecurity')) $('uplSettSecurity').textContent = on ? '2FA On' : 'Standard';
     if ($('uplSettSecuritySub')) $('uplSettSecuritySub').textContent = on ? 'Authenticator protection active' : 'Enable 2FA in Settings';
     try {
-      var uid = localStorage.getItem('uplyncio_currentUid') || '';
+      var uid = checked ? (localStorage.getItem('uplyncio_currentUid') || '') : '';
       if (uid) {
         var ud = JSON.parse(localStorage.getItem('uplyncio_data_' + uid) || '{}');
         ud.twoFaEnabled = on; delete ud.twoFaSecret;
@@ -207,12 +211,65 @@
     if ($('upl2faResetup')) $('upl2faResetup').onclick = function () { resetup(); };
     paint();
   }
-  async function refreshStatus() {
+  function broadcastChange() {
+    /* Same-device other tabs refresh instantly; other devices pick it
+       up on their next poll / focus / refresh from Supabase. */
+    try { localStorage.setItem('upl_2fa_status_changed', String(Date.now())); } catch (e) {}
+  }
+  async function refreshStatus(enforceGate) {
     enhanceCard();
     if (!token()) { factor = null; checked = true; paint(); return null; }
-    try { factor = await fetchFactor(); } catch (e) { factor = null; }
-    checked = true; paint();
+    if (refreshing) return factor;
+    refreshing = true;
+    var prevId = factor ? factor.id : '';
+    try {
+      factor = await fetchFactor();
+      checked = true; paint();
+      var nowId = factor ? factor.id : '';
+      if (nowId !== prevId) broadcastChange();
+      /* Turned On from another device while this device is signed in
+         at AAL1: ask the code here too. Turned Off: status flips to
+         Off and no code is asked. */
+      if (enforceGate && factor && aalOf(token()) !== 'aal2' && !busy &&
+          !($('upl2faModal') && $('upl2faModal').style.display === 'flex')) {
+        var doneFor = '';
+        try { doneFor = sessionStorage.getItem('upl_2fa_gate_done') || ''; } catch (e) {}
+        if (doneFor !== factor.id) {
+          var fid = factor.id;
+          gate(token()).then(function (r) {
+            try { sessionStorage.setItem('upl_2fa_gate_done', fid); } catch (e) {}
+            if (r.ok && r.access_token) storeSession(r.access_token, r.refresh_token);
+            if (!r.ok && window.UplyncioAuth) { UplyncioAuth.logout(); location.reload(); }
+          });
+        }
+      }
+    } catch (e) {
+      /* Keep last known status; never paint a false Off on error. */
+      paint();
+    }
+    refreshing = false;
     return factor;
+  }
+  function startSync() {
+    if (pollStarted) return;
+    pollStarted = true;
+    /* Cross-device sync: poll Supabase every 15s while page is open,
+       plus instant refresh when the tab/app comes back into focus. */
+    setInterval(function () {
+      if (!document.hidden && token()) refreshStatus(true);
+    }, 15000);
+    window.addEventListener('focus', function () { if (token()) refreshStatus(true); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && token()) refreshStatus(true);
+    });
+    window.addEventListener('storage', function (e) {
+      if (e && e.key === 'upl_2fa_status_changed' && token()) refreshStatus(true);
+    });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#stab-account,[onclick*="openSettings"],[onclick*="showSettings"],[onclick*="Settings"]'))
+        setTimeout(function () { refreshStatus(false); }, 60);
+    }, true);
   }
 
   /* ---------- modal ---------- */
@@ -360,7 +417,8 @@
           var v = await challengeVerify(enrollId, code);
           storeSession(v.access_token, v.refresh_token);
           factor = { id: enrollId, factor_type: 'totp', status: 'verified', friendly_name: labelFor(email) };
-          enrollId = ''; checked = true; paint();
+          enrollId = ''; checked = true; paint(); broadcastChange();
+          try { sessionStorage.setItem('upl_2fa_gate_done', factor.id); } catch (e) {}
           success('Two-Factor Authentication is On',
             'Your authenticator app is connected. From now on, a 6-digit code will be asked at every login.<br><br>' +
             'Keep your authenticator app safe. If you lose it, contact <b>info@uplyncio.com</b> from your account email to recover access.');
@@ -396,7 +454,7 @@
         storeSession(v.access_token, v.refresh_token);
         var del = await api('factors/' + encodeURIComponent(oldId), { method: 'DELETE' }, v.access_token);
         if (!del.ok) throw new Error(errText(del.data, 'Could not remove the old authenticator. Please try again.'));
-        factor = null; checked = true; paint();
+        factor = null; checked = true; paint(); broadcastChange();
         busy = false;
         await activate();
         return;
@@ -423,7 +481,7 @@
         storeSession(v.access_token, v.refresh_token);
         var del = await api('factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }, v.access_token);
         if (!del.ok) throw new Error(errText(del.data, 'Could not disable. Please try again.'));
-        factor = null; checked = true; paint();
+        factor = null; checked = true; paint(); broadcastChange();
         success('Two-Factor Authentication is Off', 'The authenticator has been removed from this account. You can activate it again anytime from Account Settings.');
       } catch (e) { msg(e.message, 'err'); }
       busy = false; var g = $('upl2faGo'); if (g) g.disabled = false;
@@ -437,7 +495,15 @@
     return new Promise(async function (resolve) {
       try {
         if (!accessToken || aalOf(accessToken) === 'aal2') return resolve({ ok: true, access_token: accessToken });
-        var f = await fetchFactor(accessToken);
+        /* Fresh factor check at login: On from any device = code asked,
+           Off from any device = no code. One retry on a network error. */
+        var f;
+        try { f = await fetchFactor(accessToken); }
+        catch (e1) {
+          await new Promise(function (r) { setTimeout(r, 800); });
+          f = await fetchFactor(accessToken);
+        }
+        factor = f; checked = true; paint();
         if (!f) return resolve({ ok: true, access_token: accessToken });
         var b = openModal('🔐 Two-Factor Authentication');
         b.innerHTML = '<div class="upl2fa-note">Enter the 6-digit code from your authenticator app to finish signing in.</div>' +
@@ -478,7 +544,8 @@
 
   function init() {
     enhanceCard();
-    refreshStatus();
+    startSync();
+    refreshStatus(false);
     /* Existing signed-in session with 2FA on but AAL1: ask once per tab. */
     try {
       if (localStorage.getItem('uplyncio_loggedIn') === '1' && token() &&
@@ -494,5 +561,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(enhanceCard, 800);
-  setTimeout(refreshStatus, 1600);
+  setTimeout(function () { refreshStatus(false); }, 1600);
 })();
