@@ -1206,6 +1206,15 @@ window.__uplEarlyCards=true;
 </div>
 </div>
 </div>
+<div id="upl2faCard" style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+<div>
+<div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px">🔐 Two-Factor Authentication</div>
+<div style="font-size:12px;color:var(--t2);line-height:1.6;max-width:400px">Enhanced security — you'll need to verify your identity each login. Google Authenticator supported.</div>
+</div>
+<div id="twoFaToggle" data-on="0" onclick="toggleTwoFa()" style="width:46px;height:26px;border-radius:100px;background:#e2e8f0;cursor:pointer;position:relative;flex-shrink:0;margin-left:16px;transition:background .2s">
+<div style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div>
+</div>
+</div>
 <div id="stab-contact-content" style="display:none">
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:24px;margin-bottom:16px">
 <div style="font-size:13px;font-weight:800;color:var(--tx);margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px">📞 Contact Information</div>
@@ -1382,15 +1391,7 @@ window.__uplEarlyCards=true;
 </div>
 <div style="font-size:13px;color:var(--mu);text-align:center;padding:20px">Your order history and platform activity will appear here as you place orders.</div>
 </div>
-<div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-<div>
-<div style="font-size:14px;font-weight:700;color:var(--tx);margin-bottom:4px">🔐 Two-Factor Authentication</div>
-<div style="font-size:12px;color:var(--t2);line-height:1.6;max-width:400px">Enhanced security — you'll need to verify your identity each login. Google Authenticator supported.</div>
-</div>
-<div id="twoFaToggle" data-on="0" onclick="toggleTwoFa()" style="width:46px;height:26px;border-radius:100px;background:#e2e8f0;cursor:pointer;position:relative;flex-shrink:0;margin-left:16px;transition:background .2s">
-<div style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div>
-</div>
-</div>
+
 <div style="border-top:1px solid var(--br);padding-top:20px;margin-top:8px">
 <button onclick="saveSettings()" style="padding:11px 32px;background:var(--ac);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">Save Changes</button>
 </div>
@@ -1656,7 +1657,7 @@ window.__uplEarlyCards=true;
 
 <script src="/buyer-app.js?v=20261218noloading" defer></script>
 <script src="/password-security.js?v=20261218-perf2" defer></script>
-<script src="/two-factor.js?v=20261218-2fa" defer></script>
+<script src="/two-factor.js?v=20261218-2fa-first-tab" defer></script>
 
 
 <script src="/cart-saved-prune.js?v=20261218perf" defer></script>
