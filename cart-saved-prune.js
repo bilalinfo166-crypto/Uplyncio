@@ -39,7 +39,7 @@
   }
 
   function snapshotUrls() {
-    return fetchTimeout('buyer-sites.json?v=20261218d', { cache: 'force-cache' }, 10000)
+    return fetchTimeout('buyer-sites.json?v=20261218li', { cache: 'force-cache' }, 10000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
         if (!Array.isArray(rows)) return null;
