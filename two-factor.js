@@ -1,0 +1,330 @@
+/* Uplyncio Two-Factor Authentication — real Supabase TOTP MFA.
+   Settings card (one place only): status Off/On, Activate with QR scan,
+   Disable with authenticator code. Login gate: if a verified factor
+   exists and the session is AAL1, the 6-digit code is required. */
+(function () {
+  'use strict';
+  if (window.__upl2FA) return;
+  window.__upl2FA = true;
+  var SB = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) || 'https://ridafwpazwqjhimecyyl.supabase.co';
+  var KEY = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) || 'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+  var factor = null, checked = false, busy = false, enrollId = '';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function token() { try { return localStorage.getItem('uplyncio_access_token') || ''; } catch (e) { return ''; } }
+  function storeSession(a, r) { try { if (a) localStorage.setItem('uplyncio_access_token', a); if (r) localStorage.setItem('uplyncio_refresh_token', r); } catch (e) {} }
+  function aalOf(t) {
+    try {
+      var p = String(t || '').split('.')[1]; if (!p) return '';
+      p = p.replace(/-/g, '+').replace(/_/g, '/');
+      while (p.length % 4) p += '=';
+      return (JSON.parse(atob(p)) || {}).aal || '';
+    } catch (e) { return ''; }
+  }
+  function errText(d, fb) {
+    var m = (d && (d.msg || d.message || d.error_description || d.error)) || fb;
+    if (/invalid|expired|otp|code/i.test(m)) return '❌ Wrong or expired code. Please check the 6-digit code in your authenticator app and try again.';
+    if (/rate|too many/i.test(m)) return '❌ Too many attempts. Please wait a little, then try again.';
+    return '❌ ' + m;
+  }
+  async function api(path, opts, tok) {
+    opts = opts || {};
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
+    try {
+      var r = await fetch(SB + '/auth/v1/' + path, {
+        method: opts.method || 'GET',
+        headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tok || token()) },
+        body: opts.body == null ? undefined : JSON.stringify(opts.body),
+        signal: ctl ? ctl.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      var d = {}; try { d = await r.json(); } catch (e) {}
+      return { ok: r.ok, status: r.status, data: d };
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error('❌ Connection error. Please check your internet and try again.');
+    }
+  }
+  function verifiedFactor(user) {
+    var f = user && Array.isArray(user.factors) ? user.factors : [];
+    return f.filter(function (x) { return (x.factor_type === 'totp' || x.type === 'totp') && String(x.status || '').toLowerCase() === 'verified'; })[0] || null;
+  }
+  async function fetchFactor(tok) {
+    var res = await api('user', {}, tok);
+    if (!res.ok) return null;
+    return verifiedFactor(res.data);
+  }
+
+  /* ---------- settings card status (one place) ---------- */
+  function paint() {
+    var badge = $('upl2faBadge'), btn = $('upl2faBtn'), note = $('upl2faNote');
+    var on = !!factor;
+    if (badge) {
+      badge.textContent = checked ? (on ? '● On' : '○ Off') : 'Checking…';
+      badge.style.background = on ? '#dcfce7' : '#f1f5f9';
+      badge.style.color = on ? '#15803d' : '#64748b';
+    }
+    if (btn) btn.textContent = on ? 'Disable 2FA' : 'Activate 2FA';
+    if (note) note.textContent = on
+      ? 'Authenticator is active. A 6-digit code will be asked at every login.'
+      : 'Scan a QR code with Google Authenticator or Authy, then enter its 6-digit code to activate.';
+    var t = $('twoFaToggle');
+    if (t) {
+      t.style.background = on ? '#22c55e' : '#e2e8f0';
+      t.setAttribute('data-on', on ? '1' : '0');
+      var th = t.firstElementChild;
+      if (th) th.style.left = on ? '21px' : '3px';
+    }
+    if ($('uplSettSecurity')) $('uplSettSecurity').textContent = on ? '2FA On' : 'Standard';
+    if ($('uplSettSecuritySub')) $('uplSettSecuritySub').textContent = on ? 'Authenticator protection active' : 'Enable 2FA in Settings';
+    try {
+      var uid = localStorage.getItem('uplyncio_currentUid') || '';
+      if (uid) {
+        var ud = JSON.parse(localStorage.getItem('uplyncio_data_' + uid) || '{}');
+        ud.twoFaEnabled = on; delete ud.twoFaSecret;
+        localStorage.setItem('uplyncio_data_' + uid, JSON.stringify(ud));
+      }
+    } catch (e) {}
+  }
+  function enhanceCard() {
+    var t = $('twoFaToggle');
+    if (!t || $('upl2faBtn')) return;
+    var card = t.parentElement;
+    var textBox = card && card.firstElementChild;
+    if (!textBox) return;
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px';
+    row.innerHTML =
+      '<span id="upl2faBadge" style="font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:#f1f5f9;color:#64748b">Checking…</span>' +
+      '<button type="button" id="upl2faBtn" style="padding:9px 18px;background:linear-gradient(135deg,#4f7cff,#00a889);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Activate 2FA</button>' +
+      '<span id="upl2faNote" style="font-size:12px;color:#64748b;line-height:1.5;flex:1;min-width:180px"></span>';
+    textBox.appendChild(row);
+    $('upl2faBtn').onclick = function () { window.toggleTwoFa(); };
+    paint();
+  }
+  async function refreshStatus() {
+    enhanceCard();
+    if (!token()) { factor = null; checked = true; paint(); return null; }
+    try { factor = await fetchFactor(); } catch (e) { factor = null; }
+    checked = true; paint();
+    return factor;
+  }
+
+  /* ---------- modal ---------- */
+  function ensureModal() {
+    if ($('upl2faModal')) return $('upl2faModal');
+    var s = document.createElement('style');
+    s.textContent =
+      '.upl2fa-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,.5);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font-family:\'Plus Jakarta Sans\',Segoe UI,system-ui,sans-serif}' +
+      '.upl2fa-card{background:#fff;width:min(440px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;border-radius:22px;box-shadow:0 28px 80px rgba(2,12,35,.35);color:#0f172a}' +
+      '.upl2fa-head{background:linear-gradient(120deg,#0b1e4b,#155e9c 58%,#00a889);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px}' +
+      '.upl2fa-head b{flex:1;font-size:17px}.upl2fa-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}' +
+      '.upl2fa-body{padding:20px;text-align:center}.upl2fa-note{background:#eef6ff;border:1px solid #c7ddff;color:#1e40af;border-radius:13px;padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:14px;text-align:left}' +
+      '.upl2fa-note.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.upl2fa-note.amber{background:#fffbeb;border-color:#fde68a;color:#92400e}' +
+      '.upl2fa-qr{width:210px;height:210px;max-width:80vw;border:3px solid #f1f5f9;border-radius:14px;background:#fff}' +
+      '.upl2fa-secret{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;letter-spacing:2px;word-break:break-all;background:#f8faff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0 4px}' +
+      '.upl2fa-label{display:block;text-align:left;font-size:12px;font-weight:900;letter-spacing:.35px;color:#475569;margin:14px 0 7px;text-transform:uppercase}' +
+      '.upl2fa-code{width:100%;box-sizing:border-box;border:1.5px solid #dbe3ef;border-radius:12px;padding:13px;font-size:25px;letter-spacing:9px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#0f172a;background:#fbfdff;outline:none}' +
+      '.upl2fa-code:focus{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}' +
+      '.upl2fa-btn{width:100%;border:none;border-radius:13px;padding:14px 16px;margin-top:15px;cursor:pointer;background:linear-gradient(135deg,#4f7cff,#00a889);color:#fff;font:800 14.5px inherit}' +
+      '.upl2fa-btn:disabled{opacity:.6;cursor:wait}.upl2fa-btn.sec{background:#f1f5f9;color:#475569}' +
+      '.upl2fa-msg{font-size:13px;line-height:1.5;margin-top:12px;min-height:18px}.upl2fa-msg.err{color:#dc2626;font-weight:700}.upl2fa-msg.ok{color:#15803d;font-weight:700}';
+    document.head.appendChild(s);
+    var m = document.createElement('div');
+    m.id = 'upl2faModal'; m.className = 'upl2fa-ov';
+    m.innerHTML = '<div class="upl2fa-card"><div class="upl2fa-head"><b id="upl2faTitle">🔐 Two-Factor Authentication</b>' +
+      '<button type="button" class="upl2fa-x" id="upl2faClose" aria-label="Close">✕</button></div>' +
+      '<div class="upl2fa-body" id="upl2faBody"></div></div>';
+    document.body.appendChild(m);
+    return m;
+  }
+  function openModal(title) {
+    var m = ensureModal();
+    $('upl2faTitle').textContent = title || '🔐 Two-Factor Authentication';
+    m.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    return $('upl2faBody');
+  }
+  function closeModal() {
+    var m = $('upl2faModal');
+    if (m) m.style.display = 'none';
+    document.body.style.overflow = '';
+    if (enrollId) { var id = enrollId; enrollId = ''; api('factors/' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {}); }
+  }
+  function msg(t, kind) { var e = $('upl2faMsg'); if (e) { e.textContent = t || ''; e.className = 'upl2fa-msg ' + (kind || ''); } }
+  function codeInputHtml(btnText) {
+    return '<label class="upl2fa-label" for="upl2faCode">6-digit code</label>' +
+      '<input class="upl2fa-code" id="upl2faCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
+      '<button type="button" class="upl2fa-btn" id="upl2faGo">' + btnText + '</button>' +
+      '<div class="upl2fa-msg" id="upl2faMsg"></div>';
+  }
+  function bindCode(fn) {
+    var inp = $('upl2faCode');
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      msg('');
+      if (this.value.length === 6) setTimeout(fn, 250);
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') fn(); });
+    setTimeout(function () { inp.focus(); }, 80);
+  }
+  function getCode() { return (($('upl2faCode') || {}).value || '').replace(/\D/g, ''); }
+  async function challengeVerify(factorId, code, tok) {
+    var ch = await api('factors/' + encodeURIComponent(factorId) + '/challenge', { method: 'POST', body: {} }, tok);
+    if (!ch.ok || !ch.data.id) throw new Error(errText(ch.data, 'Could not start verification. Please try again.'));
+    var v = await api('factors/' + encodeURIComponent(factorId) + '/verify',
+      { method: 'POST', body: { challenge_id: ch.data.id, code: code } }, tok);
+    if (!v.ok || !v.data.access_token) throw new Error(errText(v.data, 'Wrong code. Please try again.'));
+    return v.data;
+  }
+  function success(title, text) {
+    var b = openModal('🔐 Two-Factor Authentication');
+    b.innerHTML = '<div style="font-size:44px;margin:6px 0">✅</div><div style="font-size:17px;font-weight:800;margin-bottom:8px">' + esc(title) + '</div>' +
+      '<div class="upl2fa-note green" style="text-align:left">' + text + '</div>' +
+      '<button type="button" class="upl2fa-btn" id="upl2faDone">Done</button>';
+    $('upl2faClose').onclick = closeModal;
+    $('upl2faDone').onclick = closeModal;
+  }
+
+  /* ---------- activate (QR scan) ---------- */
+  async function activate() {
+    if (!token()) { alert('Please sign in again to activate Two-Factor Authentication.'); return; }
+    var b = openModal('🔐 Activate Two-Factor Authentication');
+    $('upl2faClose').onclick = closeModal;
+    b.innerHTML = '<div class="upl2fa-note">Creating your QR code…</div><div class="upl2fa-msg" id="upl2faMsg"></div>';
+    try {
+      var res = await api('factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'Uplyncio Authenticator', issuer: 'Uplyncio' } });
+      if (!res.ok || !res.data.id) throw new Error(errText(res.data, 'Could not start setup. Please try again.'));
+      enrollId = res.data.id;
+      var totp = res.data.totp || {};
+      var qr = String(totp.qr_code || ''), src = '';
+      if (/^data:image\//i.test(qr) || /^https:\/\//i.test(qr)) src = qr;
+      else if (/^\s*<svg[\s>]/i.test(qr)) src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr);
+      b.innerHTML =
+        '<div class="upl2fa-note"><b>Step 1:</b> Scan this QR code with <b>Google Authenticator</b>, <b>Authy</b> or any authenticator app.<br>' +
+        '<b>Step 2:</b> Enter the 6-digit code shown in the app to activate.</div>' +
+        (src ? '<img class="upl2fa-qr" alt="Two-factor QR code" src="' + esc(src) + '">' : '') +
+        (totp.secret ? '<label class="upl2fa-label">Can\'t scan? Manual setup key</label><div class="upl2fa-secret">' + esc(totp.secret) + '</div>' +
+          '<button type="button" class="upl2fa-btn sec" id="upl2faCopy" style="margin-top:6px;padding:9px">Copy key</button>' : '') +
+        codeInputHtml('✓ Verify & Activate');
+      if ($('upl2faCopy')) $('upl2faCopy').onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(totp.secret);
+        this.textContent = 'Copied ✓';
+      };
+      var go = async function () {
+        if (busy) return;
+        var code = getCode();
+        if (code.length !== 6) { msg('❌ Please enter the full 6-digit code from your authenticator app.', 'err'); return; }
+        busy = true; $('upl2faGo').disabled = true; msg('Verifying code…');
+        try {
+          var v = await challengeVerify(enrollId, code);
+          storeSession(v.access_token, v.refresh_token);
+          factor = { id: enrollId, factor_type: 'totp', status: 'verified' };
+          enrollId = ''; checked = true; paint();
+          success('Two-Factor Authentication is On',
+            'Your authenticator app is connected. From now on, a 6-digit code will be asked at every login.<br><br>' +
+            'Keep your authenticator app safe. If you lose it, contact <b>info@uplyncio.com</b> from your account email to recover access.');
+        } catch (e) { msg(e.message, 'err'); }
+        busy = false; var g = $('upl2faGo'); if (g) g.disabled = false;
+      };
+      $('upl2faGo').onclick = go;
+      bindCode(go);
+    } catch (e) {
+      b.innerHTML = '<div class="upl2fa-note amber">' + esc(e.message) + '</div>' +
+        '<button type="button" class="upl2fa-btn" id="upl2faRetry">Try again</button>';
+      $('upl2faRetry').onclick = activate;
+    }
+  }
+
+  /* ---------- disable (code required) ---------- */
+  function disable() {
+    var b = openModal('🔐 Disable Two-Factor Authentication');
+    $('upl2faClose').onclick = closeModal;
+    b.innerHTML = '<div class="upl2fa-note amber">Enter the current 6-digit code from your authenticator app to disable Two-Factor Authentication. ' +
+      'Your account will then be protected by password / Google sign-in only.</div>' + codeInputHtml('Verify & Disable 2FA');
+    var go = async function () {
+      if (busy) return;
+      var code = getCode();
+      if (code.length !== 6) { msg('❌ Please enter the full 6-digit code from your authenticator app.', 'err'); return; }
+      busy = true; $('upl2faGo').disabled = true; msg('Verifying code…');
+      try {
+        var v = await challengeVerify(factor.id, code);
+        storeSession(v.access_token, v.refresh_token);
+        var del = await api('factors/' + encodeURIComponent(factor.id), { method: 'DELETE' }, v.access_token);
+        if (!del.ok) throw new Error(errText(del.data, 'Could not disable. Please try again.'));
+        factor = null; checked = true; paint();
+        success('Two-Factor Authentication is Off', 'The authenticator has been removed from this account. You can activate it again anytime from Account Settings.');
+      } catch (e) { msg(e.message, 'err'); }
+      busy = false; var g = $('upl2faGo'); if (g) g.disabled = false;
+    };
+    $('upl2faGo').onclick = go;
+    bindCode(go);
+  }
+
+  /* ---------- login gate (AAL2) ---------- */
+  function gate(accessToken) {
+    return new Promise(async function (resolve) {
+      try {
+        if (!accessToken || aalOf(accessToken) === 'aal2') return resolve({ ok: true, access_token: accessToken });
+        var f = await fetchFactor(accessToken);
+        if (!f) return resolve({ ok: true, access_token: accessToken });
+        var b = openModal('🔐 Two-Factor Authentication');
+        b.innerHTML = '<div class="upl2fa-note">Enter the 6-digit code from your authenticator app to finish signing in.</div>' +
+          codeInputHtml('Verify & Sign In') +
+          '<div style="font-size:12px;color:#64748b;line-height:1.6;margin-top:6px">Lost your authenticator? Contact <b>info@uplyncio.com</b> from your account email to recover access.</div>';
+        var settled = false;
+        var cancel = function () { if (!settled) { settled = true; closeModal(); resolve({ ok: false, error: 'Two-factor verification was cancelled.' }); } };
+        $('upl2faClose').onclick = cancel;
+        var go = async function () {
+          if (busy || settled) return;
+          var code = getCode();
+          if (code.length !== 6) { msg('❌ Please enter the full 6-digit code from your authenticator app.', 'err'); return; }
+          busy = true; $('upl2faGo').disabled = true; msg('Verifying code…');
+          try {
+            var v = await challengeVerify(f.id, code, accessToken);
+            settled = true; closeModal();
+            resolve({ ok: true, access_token: v.access_token, refresh_token: v.refresh_token || '' });
+          } catch (e) { msg(e.message, 'err'); }
+          busy = false; var g = $('upl2faGo'); if (g) g.disabled = false;
+        };
+        $('upl2faGo').onclick = go;
+        bindCode(go);
+      } catch (e) {
+        /* Factor check itself failed (network) — do not lock the user out. */
+        resolve({ ok: true, access_token: accessToken });
+      }
+    });
+  }
+
+  window.Uplyncio2FA = { gate: gate, refreshStatus: refreshStatus };
+  window.toggleTwoFa = async function () {
+    await refreshStatus();
+    if (factor) disable(); else activate();
+  };
+  window.open2FASetup = function () { window.toggleTwoFa(); };
+  window.load2FAState = function () { refreshStatus(); };
+  window.close2FAModal = closeModal;
+
+  function init() {
+    enhanceCard();
+    refreshStatus();
+    /* Existing signed-in session with 2FA on but AAL1: ask once per tab. */
+    try {
+      if (localStorage.getItem('uplyncio_loggedIn') === '1' && token() &&
+          aalOf(token()) !== 'aal2' && !sessionStorage.getItem('upl_2fa_gate_done')) {
+        gate(token()).then(function (r) {
+          sessionStorage.setItem('upl_2fa_gate_done', '1');
+          if (r.ok && r.access_token) storeSession(r.access_token, r.refresh_token);
+          if (!r.ok && window.UplyncioAuth) { UplyncioAuth.logout(); location.reload(); }
+        });
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(enhanceCard, 800);
+  setTimeout(refreshStatus, 1600);
+})();
