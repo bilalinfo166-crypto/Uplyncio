@@ -135,6 +135,9 @@
       '.upl2fa-body{padding:20px;text-align:center}.upl2fa-note{background:#eef6ff;border:1px solid #c7ddff;color:#1e40af;border-radius:13px;padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:14px;text-align:left}' +
       '.upl2fa-note.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.upl2fa-note.amber{background:#fffbeb;border-color:#fde68a;color:#92400e}' +
       '.upl2fa-qr{width:210px;height:210px;max-width:80vw;border:3px solid #f1f5f9;border-radius:14px;background:#fff}' +
+      '.upl2fa-qrbox{width:232px;height:232px;max-width:78vw;max-height:78vw;margin:4px auto 6px;padding:12px;box-sizing:border-box;border:3px solid #e2e8f0;border-radius:16px;background:#fff}' +
+      '.upl2fa-qrbox svg{display:block;width:100%!important;height:100%!important}' +
+      '.upl2fa-code.err{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.15)!important}' +
       '.upl2fa-secret{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;letter-spacing:2px;word-break:break-all;background:#f8faff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0 4px}' +
       '.upl2fa-label{display:block;text-align:left;font-size:12px;font-weight:900;letter-spacing:.35px;color:#475569;margin:14px 0 7px;text-transform:uppercase}' +
       '.upl2fa-code{width:100%;box-sizing:border-box;border:1.5px solid #dbe3ef;border-radius:12px;padding:13px;font-size:25px;letter-spacing:9px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#0f172a;background:#fbfdff;outline:none}' +
@@ -164,7 +167,31 @@
     document.body.style.overflow = '';
     if (enrollId) { var id = enrollId; enrollId = ''; api('factors/' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {}); }
   }
-  function msg(t, kind) { var e = $('upl2faMsg'); if (e) { e.textContent = t || ''; e.className = 'upl2fa-msg ' + (kind || ''); } }
+  function msg(t, kind) {
+    var e = $('upl2faMsg'); if (e) { e.textContent = t || ''; e.className = 'upl2fa-msg ' + (kind || ''); }
+    var inp = $('upl2faCode'); if (inp) inp.classList.toggle('err', kind === 'err');
+  }
+  /* Supabase qr_code formats vary: raw SVG, <?xml?><svg>, or
+     data:image/svg+xml;utf-8,<svg ...fill="#000"...>. Putting that in an
+     <img src> breaks on the raw '#' / quotes, so extract the <svg> and
+     render it inline — always visible and scannable. */
+  function qrHtml(qr) {
+    qr = String(qr || '');
+    var s = qr;
+    var m = /^data:image\/svg\+xml[^,]*,([\s\S]*)$/i.exec(s);
+    if (m) { s = m[1]; try { s = decodeURIComponent(s); } catch (e) {} }
+    var i = s.search(/<svg[\s>]/i);
+    if (i >= 0) {
+      var svg = s.slice(i);
+      var end = svg.search(/<\/svg>/i);
+      if (end >= 0) svg = svg.slice(0, end + 6);
+      svg = svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
+      return '<div class="upl2fa-qrbox" role="img" aria-label="Two-factor QR code">' + svg + '</div>';
+    }
+    if (/^data:image\/(png|jpeg|gif);base64,/i.test(qr) || /^https:\/\//i.test(qr))
+      return '<img class="upl2fa-qr" alt="Two-factor QR code" src="' + esc(qr) + '">';
+    return '';
+  }
   function codeInputHtml(btnText) {
     return '<label class="upl2fa-label" for="upl2faCode">6-digit code</label>' +
       '<input class="upl2fa-code" id="upl2faCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">' +
@@ -211,13 +238,11 @@
       if (!res.ok || !res.data.id) throw new Error(errText(res.data, 'Could not start setup. Please try again.'));
       enrollId = res.data.id;
       var totp = res.data.totp || {};
-      var qr = String(totp.qr_code || ''), src = '';
-      if (/^data:image\//i.test(qr) || /^https:\/\//i.test(qr)) src = qr;
-      else if (/^\s*<svg[\s>]/i.test(qr)) src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr);
+      var qrBox = qrHtml(totp.qr_code);
       b.innerHTML =
-        '<div class="upl2fa-note"><b>Step 1:</b> Scan this QR code with <b>Google Authenticator</b>, <b>Authy</b> or any authenticator app.<br>' +
+        '<div class="upl2fa-note"><b>Step 1:</b> Download <b>Google Authenticator</b> or <b>Authy</b> on your mobile, then scan this QR code with the app.<br>' +
         '<b>Step 2:</b> Enter the 6-digit code shown in the app to activate.</div>' +
-        (src ? '<img class="upl2fa-qr" alt="Two-factor QR code" src="' + esc(src) + '">' : '') +
+        (qrBox || '<div class="upl2fa-note amber">QR code could not be shown. Please add the manual setup key below in your authenticator app instead.</div>') +
         (totp.secret ? '<label class="upl2fa-label">Can\'t scan? Manual setup key</label><div class="upl2fa-secret">' + esc(totp.secret) + '</div>' +
           '<button type="button" class="upl2fa-btn sec" id="upl2faCopy" style="margin-top:6px;padding:9px">Copy key</button>' : '') +
         codeInputHtml('✓ Verify & Activate');
