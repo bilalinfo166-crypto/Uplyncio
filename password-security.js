@@ -256,8 +256,9 @@
       'padding:16px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}' +
       '.upl-pw-back{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;' +
       'border-radius:999px;padding:7px 12px;font:800 12.5px inherit;cursor:pointer;white-space:nowrap}' +
-      '.upl-pw-title{flex:1;min-width:0}.upl-pw-title b{display:block;font-size:18px;line-height:1.2}' +
-      '.upl-pw-title span{display:block;font-size:12px;opacity:.82;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.upl-pw-title{flex:1;min-width:0}.upl-pw-title b{display:block;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      'body.upl-pw-open #ace-launcher,body.upl-pw-open #ace-box{display:none!important}' +
+      '.upl-pw-title span{display:block;font-size:12px;opacity:.82;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}' +
       '.upl-pw-x{width:36px;height:36px;min-width:36px;border-radius:50%;border:1px solid rgba(255,255,255,.45);' +
       'background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}' +
       '.upl-pw-body{padding:20px}.upl-pw-note{background:#eef6ff;border:1px solid #c7ddff;color:#1e40af;' +
@@ -269,10 +270,11 @@
       '.upl-pw-method:hover{border-color:#4f7cff;background:#f2f7ff}.upl-pw-method:disabled{opacity:.62;cursor:wait}' +
       '.upl-pw-ico{width:44px;height:44px;min-width:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;' +
       'background:linear-gradient(135deg,#e0ebff,#ccfbf1)}.upl-pw-method b{display:block;font-size:14.5px}' +
-      '.upl-pw-method span{display:block;font-size:12.5px;color:#64748b;line-height:1.45;margin-top:2px}' +
+      '.upl-pw-method span{display:block;font-size:12.5px;color:#64748b;line-height:1.45;margin-top:2px;overflow-wrap:anywhere;text-decoration:none}' +
       '.upl-pw-label{display:block;font-size:12px;font-weight:900;letter-spacing:.35px;color:#475569;margin:13px 0 7px;text-transform:uppercase}' +
       '.upl-pw-input{width:100%;box-sizing:border-box;border:1.5px solid #dbe3ef;border-radius:12px;padding:13px 44px 13px 14px;' +
       'font:600 16px inherit;color:#0f172a;background:#fbfdff;outline:none}.upl-pw-input:focus{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}' +
+      '.upl-pw-input.err{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.15)!important}' +
       '.upl-pw-code{text-align:center;font-size:25px!important;letter-spacing:9px;font-family:ui-monospace,Menlo,Consolas,monospace!important;padding-right:14px!important}' +
       '.upl-pw-wrap{position:relative}.upl-pw-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;' +
       'border:none;background:transparent;cursor:pointer;font-size:17px;border-radius:50%}' +
@@ -290,7 +292,11 @@
       '.upl-pw-req .ok{color:#15803d;font-weight:800}.upl-pw-center{text-align:center}' +
       '.upl-pw-bigcheck{width:68px;height:68px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center;font-size:34px;margin:8px auto 14px}' +
       '@media(max-width:520px){.upl-pw-overlay{padding:8px;align-items:flex-end}.upl-pw-card{border-radius:22px 22px 16px 16px;max-height:calc(100dvh - 16px)}' +
-      '.upl-pw-body{padding:17px}.upl-pw-title b{font-size:16.5px}.upl-pw-req{grid-template-columns:1fr}}';
+      '.upl-pw-head{padding:13px 12px;gap:8px}.upl-pw-back{padding:6px 9px;font-size:12px}' +
+      '.upl-pw-x{width:32px;height:32px;min-width:32px}.upl-pw-body{padding:16px}' +
+      '.upl-pw-title b{font-size:15.5px}.upl-pw-title span{font-size:11.5px}' +
+      '.upl-pw-method{padding:13px;gap:11px}.upl-pw-ico{width:40px;height:40px;min-width:40px}' +
+      '.upl-pw-req{grid-template-columns:1fr}}';
     document.head.appendChild(s);
   }
   function modalHtml() {
@@ -341,7 +347,8 @@
   }
   function cleanupSecrets() {
     state.verified = null;
-    state.emailSent = false;
+    /* emailSent + lastEmailSentAt rehne do: popup band karke dobara kholne
+       par naya code bhej kar mail quota zaya na ho (1-minute cooldown). */
     ['uplPwEmailCode', 'uplPwAuthCode', 'uplPwNew', 'uplPwConfirm'].forEach(function (id) {
       if ($(id)) $(id).value = '';
     });
@@ -356,6 +363,7 @@
   function closeModal() {
     var m = $('uplPwModal');
     if (m) m.style.display = 'none';
+    document.body.classList.remove('upl-pw-open');
     document.body.style.overflow = '';
     cleanupSecrets();
     discardUnverifiedFactor();
@@ -392,7 +400,7 @@
         '<span class="upl-pw-ico">✉️</span><span><b>Email verification code</b>' +
         '<span>Tap and a 6-digit code will be sent instantly to ' + esc(state.email || 'your account email') + '.</span></span></button>' +
       '<button type="button" class="upl-pw-method" id="uplPwChooseAuth">' +
-        '<span class="upl-pw-ico">📱</span><span><b>Authenticator app</b>' +
+        '<span class="upl-pw-ico">📱</span><span><b>Authenticator app (Two-Factor)</b>' +
         '<span id="uplPwAuthStatus">' + esc(authStatusText()) + '</span></span></button>' +
       '<div class="upl-pw-status" id="uplPwChooseStatus"></div>';
     $('uplPwChooseEmail').onclick = renderEmail;
@@ -417,6 +425,7 @@
     $('uplPwVerifyEmail').onclick = verifyEmailCode;
     $('uplPwEmailCode').addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      this.classList.remove('err');
       status('uplPwEmailStatus', '', '');
       if (this.value.length === 6) setTimeout(verifyEmailCode, 250);
     });
@@ -486,6 +495,7 @@
     var code = (($('uplPwEmailCode') || {}).value || '').replace(/\D/g, '');
     if (code.length !== 6) {
       status('uplPwEmailStatus', '❌ Please enter the full 6-digit code from your email.', 'err');
+      if ($('uplPwEmailCode')) $('uplPwEmailCode').classList.add('err');
       if ($('uplPwEmailCode')) $('uplPwEmailCode').focus();
       return;
     }
@@ -517,6 +527,7 @@
         expires: Date.now() + 10 * 60 * 1000
       };
       storeSession(token, refresh);
+      state.emailSent = false; /* code use ho gaya, agli dafa naya code */
       state.factorChecked = false;
       if (state.nextAfterVerify === 'authenticator') {
         state.nextAfterVerify = '';
@@ -529,6 +540,7 @@
       }
     } catch (e) {
       status('uplPwEmailStatus', e.message || '❌ Wrong or expired code. Please try again.', 'err');
+      if ($('uplPwEmailCode')) $('uplPwEmailCode').classList.add('err');
     } finally {
       setBusy(false, 'uplPwVerifyEmail', '', 'Verify code →');
     }
@@ -586,6 +598,7 @@
     if (!input) return;
     input.addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      this.classList.remove('err');
       status('uplPwAuthMsg', '', '');
       if (this.value.length === 6) setTimeout(fn, 250);
     });
@@ -639,6 +652,7 @@
     }
     if (code.length !== 6) {
       status('uplPwAuthMsg', '❌ Please enter the full 6-digit authenticator code.', 'err');
+      if ($('uplPwAuthCode')) $('uplPwAuthCode').classList.add('err');
       if ($('uplPwAuthCode')) $('uplPwAuthCode').focus();
       return;
     }
@@ -691,6 +705,7 @@
       else renderNewPassword();
     } catch (e) {
       status('uplPwAuthMsg', e.message || '❌ Wrong authenticator code. Please try again.', 'err');
+      if ($('uplPwAuthCode')) $('uplPwAuthCode').classList.add('err');
     } finally {
       setBusy(false, 'uplPwVerifyAuth', '',
         isSetup ? 'Verify & enable authenticator' :
@@ -867,6 +882,7 @@
     state.nextAfterVerify = '';
     var m = ensureModal();
     m.style.display = 'flex';
+    document.body.classList.add('upl-pw-open');
     document.body.style.overflow = 'hidden';
     if (state.purpose === 'password' || state.purpose === 'email') renderChoose();
     else renderAuthenticator();
