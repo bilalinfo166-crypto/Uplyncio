@@ -44,12 +44,12 @@ function build(){
    +'<div><label>Company / Agency</label><input id="ctCompany" placeholder="Your company or agency" value="'+esc(extra.ctCompany||saved.billCompany||'')+'"></div>'
    +'<div><label>Job title</label><input id="ctJob" placeholder="e.g. SEO Manager" value="'+esc(extra.ctJob||'')+'"></div>'
    +'<div><label>Preferred contact</label><select id="ctPref"><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>'
-   +'<div><label>Language</label><select id="ctLang"><option>English</option><option>Urdu</option><option>Other</option></select></div>'
+   +'<div><label>Language</label><select id="ctLang"><option selected>English</option></select></div>'
    +'<div><label>Time zone (USA)</label><select id="ctTz"><option value="America/New_York" selected>America/New_York (Eastern)</option><option value="America/Chicago">America/Chicago (Central)</option><option value="America/Denver">America/Denver (Mountain)</option><option value="America/Phoenix">America/Phoenix (Arizona)</option><option value="America/Los_Angeles">America/Los_Angeles (Pacific)</option><option value="America/Anchorage">America/Anchorage (Alaska)</option><option value="Pacific/Honolulu">Pacific/Honolulu (Hawaii)</option><option>Europe/London</option><option>Asia/Dubai</option><option>Other</option></select></div>'
    +'<div><label>Best time to contact</label><select id="ctTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>'
    +'</div><button type="button" class="upl-tab-btn" id="uplContactSave">Save Contact Preferences</button>');
   contact.insertAdjacentHTML('beforeend',html);
-  if(extra.ctPref)$('ctPref').value=extra.ctPref;if(extra.ctLang)$('ctLang').value=extra.ctLang;if(extra.ctTz&&/^(America\/|Pacific\/Honolulu)/.test(extra.ctTz))$('ctTz').value=extra.ctTz;else $('ctTz').value='America/New_York';if(extra.ctTime)$('ctTime').value=extra.ctTime;
+  if(extra.ctPref)$('ctPref').value=extra.ctPref;$('ctLang').value='English';if(extra.ctTz&&/^(America\/|Pacific\/Honolulu)/.test(extra.ctTz))$('ctTz').value=extra.ctTz;else $('ctTz').value='America/New_York';if(extra.ctTime)$('ctTime').value=extra.ctTime;
   $('uplContactSave').onclick=saveExtra;
  }
  /* BILLING */
