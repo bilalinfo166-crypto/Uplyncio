@@ -50,27 +50,44 @@ function _sbCountryName(code){
   try{return new Intl.DisplayNames(['en'],{type:'region'}).of(code)||code}catch(e){return code}
 }
 async function _sbDetectLoginCountry(){
-  // Country only — IP address is never stored by Uplyncio.
+  // IP + country for the user's own Profile activity login history (Bilal, 18 Dec 2026).
   try{
     var ctl=window.AbortController?new AbortController():null;
     var timer=ctl?setTimeout(function(){ctl.abort()},3500):null;
     var r=await fetch('https://ipapi.co/json/',ctl?{signal:ctl.signal}:{});
     if(timer)clearTimeout(timer);
     var d=await r.json();
-    if(d&&d.country_code)return {code:String(d.country_code).toUpperCase(),name:d.country_name||_sbCountryName(d.country_code),source:'ipapi'};
+    if(d&&d.country_code)return {code:String(d.country_code).toUpperCase(),name:d.country_name||_sbCountryName(d.country_code),ip:d.ip||'',source:'ipapi'};
   }catch(e){}
   try{
     var t=await (await fetch('https://www.cloudflare.com/cdn-cgi/trace')).text();
     var m=t.match(/^loc=([A-Z]{2})$/m);
-    if(m)return {code:m[1],name:_sbCountryName(m[1]),source:'cloudflare'};
+    var ipm=t.match(/^ip=(.+)$/m);
+    if(m)return {code:m[1],name:_sbCountryName(m[1]),ip:ipm?ipm[1].trim():'',source:'cloudflare'};
   }catch(e){}
   return null;
+}
+function _sbDeviceLabel(){
+  try{
+    var ua=navigator.userAgent||'';
+    var os=/Windows/i.test(ua)?'Windows':/Android/i.test(ua)?'Android':/(iPhone|iPad|iOS)/i.test(ua)?'iPhone/iPad':/Mac OS/i.test(ua)?'Mac':/Linux/i.test(ua)?'Linux':'Device';
+    var br=/Edg\//i.test(ua)?'Edge':/OPR\//i.test(ua)?'Opera':/Chrome\//i.test(ua)?'Chrome':/Firefox\//i.test(ua)?'Firefox':/Safari\//i.test(ua)?'Safari':'Browser';
+    return br+' on '+os;
+  }catch(e){return ''}
 }
 async function _sbTrackLoginCountry(email,role){
   try{
     role=(role==='publisher')?'publisher':'buyer';
     var c=await _sbDetectLoginCountry(); if(!c)return null;
-    var rec={code:c.code,name:c.name,role:role,email:String(email||'').toLowerCase(),at:new Date().toISOString(),source:c.source};
+    var rec={code:c.code,name:c.name,ip:c.ip||'',device:_sbDeviceLabel(),role:role,email:String(email||'').toLowerCase(),at:new Date().toISOString(),source:c.source};
+    try{
+      var hist=JSON.parse(localStorage.getItem('uplyncio_login_history')||'[]');
+      if(!Array.isArray(hist))hist=[];
+      var lastH=hist[0];
+      if(!(lastH&&lastH.ip===rec.ip&&lastH.code===rec.code&&(Date.now()-new Date(lastH.at).getTime())<10*60*1000)){
+        hist.unshift(rec);localStorage.setItem('uplyncio_login_history',JSON.stringify(hist.slice(0,20)));
+      }
+    }catch(e){}
     localStorage.setItem('uplyncio_login_country',JSON.stringify(rec));
     localStorage.setItem('uplyncio_login_country_'+role,JSON.stringify(rec));
     try{
@@ -85,10 +102,13 @@ async function _sbTrackLoginCountry(email,role){
       fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',
         headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({data:{login_country:c.name,login_country_code:c.code,login_role:role,last_login_country_at:rec.at}})}).catch(function(){});
-      // History table/RPC activates after LOGIN_COUNTRY_TRACKING.sql is run.
-      fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_country',{method:'POST',
-        headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({p_country_code:c.code,p_country_name:c.name,p_role:role})}).catch(function(){});
+      // History table/RPC: IP+device after LOGIN_IP_ACTIVITY.sql; falls back to country-only RPC until then.
+      var rpcH={'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+      fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_country',{method:'POST',headers:rpcH,
+        body:JSON.stringify({p_country_code:c.code,p_country_name:c.name,p_role:role,p_ip:rec.ip,p_device:rec.device})})
+        .then(function(r){if(!r.ok)return fetch(SUPABASE_URL+'/rest/v1/rpc/record_login_country',{method:'POST',headers:rpcH,
+          body:JSON.stringify({p_country_code:c.code,p_country_name:c.name,p_role:role})});})
+        .catch(function(){});
     }
     return rec;
   }catch(e){return null}
