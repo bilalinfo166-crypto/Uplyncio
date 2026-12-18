@@ -127,6 +127,29 @@ window._uplDomainKey=_uplDomainKey;
 window._uplAlreadyAddedReason=_uplAlreadyAddedReason;
 window._uplOwnDuplicate=_uplOwnDuplicate;
 function _sbResp(obj,ok){return {ok:!!ok,json:function(){return Promise.resolve(obj);}};}
+/* Team data lock (Bilal, 18 Dec 2026): platform/team sites sirf
+   info@uplyncio.com publisher (ae12d527-68b2-495a-9d7e-c2b52db58b59)
+   se lagti hain, kisi aur mail se nahi. */
+var _UPL_TEAM_EMAIL='info@uplyncio.com';
+var _UPL_TEAM_UUID='ae12d527-68b2-495a-9d7e-c2b52db58b59';
+function _uplSignedEmail(){
+ try{
+  var t=localStorage.getItem('uplyncio_access_token')||'';
+  var parts=t.split('.');
+  if(parts.length===3){
+   var b=parts[1].replace(/-/g,'+').replace(/_/g,'/');
+   while(b.length%4)b+='=';
+   var payload=JSON.parse(atob(b));
+   if(payload&&payload.email)return String(payload.email).toLowerCase();
+  }
+ }catch(e){}
+ try{return String((JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email)||'').toLowerCase();}catch(e){return '';}
+}
+function _uplIsTeamRow(o){
+ return o&&(o.publisher_id==='uplyncio_team_official'||o.publisher_id===_UPL_TEAM_UUID||
+  String(o.publisher_email||'').toLowerCase()===_UPL_TEAM_EMAIL||
+  String(o.publisher_name||'')==='Uplyncio Team'||String(o.role||'')==='Uplyncio Team');
+}
 function _sbSitesReq(path,opts){
  opts=opts||{}; var method=(opts.method||'GET').toUpperCase();
  var u=new URL(path,'https://uplyncio.com'); var q=u.searchParams;
@@ -156,6 +179,8 @@ function _sbSitesReq(path,opts){
   }).catch(function(e){return _sbResp({success:false,sites:[],error:String(e)},false);});
  }
  if(method==='DELETE'){
+  if((q.get('publisher_id')==='uplyncio_team_official'||q.get('publisher_id')===_UPL_TEAM_UUID)&&_uplSignedEmail()!==_UPL_TEAM_EMAIL)
+   return Promise.resolve(_sbResp({success:false,error:'Team sites can only be managed from info@uplyncio.com.'},false));
   var dq=[];
   if(q.get('domain'))dq.push('domain=eq.'+encodeURIComponent(q.get('domain')));
   if(q.get('publisher_id')){
@@ -178,7 +203,19 @@ function _sbSitesReq(path,opts){
    rows=body.sites;
   } else if(body.domain||body.url){ rows=[body]; }
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
-  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});if(o.publisher_id==='uplyncio_team_official')o.publisher_id='ae12d527-68b2-495a-9d7e-c2b52db58b59';o.domain=_uplDomainKey(o.domain||o.url);return o;}).filter(function(o){return o.domain;});
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o.domain=_uplDomainKey(o.domain||o.url);return o;}).filter(function(o){return o.domain;});
+  var _signedEmail=_uplSignedEmail();
+  if(rows.some(_uplIsTeamRow)&&_signedEmail!==_UPL_TEAM_EMAIL)
+   return Promise.resolve(_sbResp({success:false,error:'Team sites can only be added from info@uplyncio.com.'},false));
+  rows.forEach(function(o){
+   if(_signedEmail===_UPL_TEAM_EMAIL&&_uplIsTeamRow(o)){
+    /* Naya team data hamesha sirf info@ publisher UUID par jaye */
+    o.publisher_id=_UPL_TEAM_UUID;o.publisher_email=_UPL_TEAM_EMAIL;o.publisher_name='Uplyncio Team';
+   } else if(_signedEmail!==_UPL_TEAM_EMAIL){
+    if(String(o.role||'')==='Uplyncio Team')o.role='Contributor';
+    if(String(o.publisher_name||'')==='Uplyncio Team')delete o.publisher_name;
+   }
+  });
   var _rowSeen={};rows=rows.filter(function(o){var k=String(o.publisher_id||'')+'|'+o.domain;if(_rowSeen[k])return false;_rowSeen[k]=1;return true;});
   var _fakeRows=rows.filter(function(o){return _uplFakeDomainReason(o.domain||o.url);});
   rows=rows.filter(function(o){return !_uplFakeDomainReason(o.domain||o.url);});
@@ -249,7 +286,8 @@ if(bot) bot.innerHTML = '<a href="admin.html" style="display:flex;align-items:ce
 try{
 // Admin bypass
 if(localStorage.getItem('uplyncio_admin_sess')==='1' &&
-localStorage.getItem('uplyncio_currentUid')==='uplyncio_team_official'){
+localStorage.getItem('uplyncio_currentUid')==='uplyncio_team_official' &&
+((JSON.parse(localStorage.getItem('uplyncio_user')||'null')||{}).email||'').toLowerCase()==='info@uplyncio.com'){
 return;
 }
 var loggedIn = localStorage.getItem('uplyncio_loggedIn');
