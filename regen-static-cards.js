@@ -27,7 +27,9 @@ let cards=(function(){
    return '<div class="site-card'+(prem?' premium-card':'')+'" id="card_'+i+'" onclick="toggleExpand('+i+')" style="cursor:pointer">'
    +'<div class="card-top-wrap"><div class="card-top"><a class="site-url" href="https://'+esc(s.url)+'" target="_blank" onclick="event.stopPropagation()">'+esc(s.url)+'</a>'
    +(prem?'<span class="badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:1px solid #d97706;font-size:10px;font-weight:800;padding:2px 9px;border-radius:20px;box-shadow:0 2px 8px rgba(245,158,11,.35)">⭐ Premium</span>':'')
-   +'<span class="badge" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">Unverified</span>'
+   +((s.publisher_id==='ae12d527-68b2-495a-9d7e-c2b52db58b59'||s.publisher_id==='uplyncio_team_official'||String(s.publisher_email||'').toLowerCase()==='info@uplyncio.com')
+     ?'<span class="badge" style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">👑 Verified</span>'
+     :'<span class="badge" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px">Unverified</span>')
    +(s.link_type?'<span class="badge b-df">● '+esc(s.link_type)+'</span>':'')
    +'<span class="badge b-cat">'+esc(cat)+'</span></div>'
    +'<button class="expand-toggle" onclick="event.stopPropagation();toggleExpand('+i+')" id="toggle_'+i+'">▼</button></div>'
@@ -38,6 +40,8 @@ let cards=(function(){
    +'<div class="st"><div class="st-v">'+num(s.organic_keywords)+'</div><div class="st-l">Ranked Keywords<span class="st-sub">Organic keywords</span></div></div>'
    +'<div class="st"><div class="st-v amber">'+tat+'</div><div class="st-l">Turnaround Time<span class="st-sub">TAT</span></div></div>'
    +'<div class="st"><div class="st-v">'+flag(s.country)+'</div></div></div>'
+   +((s.publisher_id==='ae12d527-68b2-495a-9d7e-c2b52db58b59'||s.publisher_id==='uplyncio_team_official'||String(s.publisher_email||'').toLowerCase()==='info@uplyncio.com')
+     ?'<div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#fafbff;border-top:1px solid #f1f5f9;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:5px"><span style="position:relative;width:20px;height:20px;display:inline-flex;align-items:flex-end;justify-content:center"><span style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#fff">U</span><span style="position:absolute;top:-9px;font-size:11px;line-height:1">👑</span></span><span style="font-size:11px;font-weight:700;color:#374151">Uplyncio Team</span></span><span style="width:1px;height:13px;background:#e2e8f0;display:inline-block"></span><span style="display:inline-flex;align-items:center;gap:2px"><span style="color:#f59e0b;font-size:10px">★★★★★</span><span style="font-size:11px;font-weight:700;color:#374151;margin-left:2px">5.0</span><span style="font-size:10px;color:#94a3b8;margin-left:1px">(103)</span></span></div>':'')
    +'<div class="card-bottom" onclick="event.stopPropagation()"><div class="price-cols">'
    +'<div class="pc"><div class="pc-lbl">Content Placement</div><div class="pc-val">$'+mk(s.price)+'</div><div class="pc-sub">You write the article</div></div><div class="pc-sep"></div>'
    +'<div class="pc"><div class="pc-lbl">Write &amp; Publish</div><div class="pc-val">$'+mk(s.write_publish_price)+'</div><div class="pc-sub">Publisher writes</div></div></div>'
