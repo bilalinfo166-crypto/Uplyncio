@@ -633,7 +633,7 @@ return out.length?out:['General'];
 linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
-liOk: s.li_accepted===true||s.li_accepted==='Yes'||s.liAccepted==='Yes'||liPrice>0,
+liOk: liPrice>0, /* Bilal 18 Dec: LI sirf tab jab publisher ne LI price add kiya ho; extra-size price LI nahi */
 liP: _mkupFromPub(liPrice),
 country: s.country||'',
 lang: s.language||s.lang||'',
@@ -648,8 +648,8 @@ req: s.requirements||s.req||'',
 keywords: parseFloat(s.organic_keywords||s.keywords||s.ranked_keywords)||0,
 sampleUrl: (function(sp){ sp=sp||''; if(!sp) return ''; var sh=String(sp).toLowerCase().replace(/^https?:\/\//,'').split('/')[0].split(':')[0].replace(/^www\./,''); var dh=String(domain).toLowerCase().replace(/^www\./,'').split('/')[0]; return (sh===dh||sh.endsWith('.'+dh)||dh.endsWith('.'+sh)) ? sp : ''; })(s.sample_url||s.sampleUrl||s.sample_post||s.samplePost||''),
 domainAge: s.domain_age||s.domainAge||'',
-extraWordPrice: parseFloat(s.extra_word_price||s.extraWordPrice)||0,
-specialTopicPrice: parseFloat(s.special_topic_price||s.specialTopicPrice)||0,
+extraWordPrice: parseFloat(s.extra_word_price||s.extraWordPrice||s.p3)||0,
+specialTopicPrice: parseFloat(s.special_topic_price||s.specialTopicPrice||s.p4)||0,
 updatedAt: s.updated_at||s.updatedAt||'',
 spam: (s.spam_score!==null&&s.spam_score!==undefined&&s.spam_score!=='')?parseFloat(s.spam_score):null,
 minWords: parseInt(s.min_words||s.minWords||s.wordCount)||0,
@@ -1407,7 +1407,7 @@ var priceCols = '<div class="price-cols">'
 var inCartBtn = localStorage.getItem('cart_'+s.url)==='1';
 var actions = '<div class="card-actions">'
 +'<button class="btn-wish" onclick="event.stopPropagation();toggleSave('+idx+',this)" title="Save" id="wish_'+idx+'">'+( localStorage.getItem('saved_'+s.url)==='1'?'❤️':'♡' )+'</button>'
-+(s.liOk?'<button class="btn-li" onclick="event.stopPropagation();openModal('+idx+',\'li\')">LI $'+s.liP+'</button>':'')
++(s.liOk&&s.liP>0?'<button class="btn-li" onclick="event.stopPropagation();openModal('+idx+',\'li\')">LI $'+s.liP+'</button>':'')
 +'<button class="add-cart-btn'+(inCartBtn?' added':'')+'" id="cart_btn_'+idx+'" onclick="event.stopPropagation();toggleCart('+idx+')">'
 +'<span class="cart-icon">'+(inCartBtn?'<svg class="cart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>':'<svg class="cart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.6" fill="currentColor" stroke="none"/><path d="M3 3h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 7H6"/></svg>')+'</span>'+(inCartBtn?' Added':' Add to Cart')
 +'</button>'
