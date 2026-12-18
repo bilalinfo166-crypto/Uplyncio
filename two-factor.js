@@ -8,11 +8,87 @@
   window.__upl2FA = true;
   var SB = (typeof SUPABASE_URL !== 'undefined' && SUPABASE_URL) || 'https://ridafwpazwqjhimecyyl.supabase.co';
   var KEY = (typeof SUPABASE_ANON_KEY !== 'undefined' && SUPABASE_ANON_KEY) || 'sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-  var factor = null, checked = false, busy = false, enrollId = '';
+  var factor = null, checked = false, busy = false, enrollId = '', authEmail = '', qrLibPromise = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function token() { try { return localStorage.getItem('uplyncio_access_token') || ''; } catch (e) { return ''; } }
+
+  /* Authenticator label must always be the current account email:
+     "Uplyncio: <email>". Supabase builds the QR account name from the
+     auth record, which can be an old email, so we set the factor
+     friendly_name to the label and rebuild the QR from a corrected
+     otpauth URI (same secret, same codes) before showing it. */
+  function uiEmail() {
+    try {
+      var el = $('settEmail');
+      var v = el ? String(el.value || '').trim().toLowerCase() : '';
+      if (v && v.indexOf('@') > 0) return v;
+      var u = JSON.parse(localStorage.getItem('uplyncio_user') || '{}') || {};
+      if (u.email) return String(u.email).trim().toLowerCase();
+      var uid = localStorage.getItem('uplyncio_currentUid') || u.uid || u.id;
+      if (uid) {
+        var d = JSON.parse(localStorage.getItem('uplyncio_data_' + uid) || '{}') || {};
+        if (d.email) return String(d.email).trim().toLowerCase();
+      }
+    } catch (e) {}
+    return '';
+  }
+  function accountEmail() { return uiEmail() || authEmail || ''; }
+  function labelFor(email) { var e = email || accountEmail(); return e ? 'Uplyncio: ' + e : 'Uplyncio'; }
+  function labelMismatch() {
+    if (!factor) return false;
+    var email = accountEmail();
+    if (!email) return false;
+    return String(factor.friendly_name || '') !== labelFor(email);
+  }
+  function correctedUri(totp, email) {
+    var secret = (totp && totp.secret) || '';
+    var uri = String((totp && totp.uri) || '');
+    var params = '';
+    var qi = uri.indexOf('?');
+    if (qi >= 0) params = uri.slice(qi + 1);
+    var pairs = params ? params.split('&').filter(function (kv) {
+      return kv && !/^issuer=/i.test(kv);
+    }) : [];
+    if (secret && !pairs.some(function (kv) { return /^secret=/i.test(kv); }))
+      pairs.unshift('secret=' + encodeURIComponent(secret));
+    pairs.push('issuer=Uplyncio');
+    return 'otpauth://totp/' + encodeURIComponent(labelFor(email)) + '?' + pairs.join('&');
+  }
+  function loadQrLib() {
+    if (window.qrcode) return Promise.resolve(true);
+    if (qrLibPromise) return qrLibPromise;
+    qrLibPromise = new Promise(function (resolve) {
+      var done = false;
+      var finish = function (ok) { if (!done) { done = true; resolve(ok); } };
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+      sc.integrity = 'sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==';
+      sc.crossOrigin = 'anonymous';
+      sc.onload = function () { finish(!!window.qrcode); };
+      sc.onerror = function () { finish(false); };
+      setTimeout(function () { finish(!!window.qrcode); }, 8000);
+      document.head.appendChild(sc);
+    });
+    return qrLibPromise;
+  }
+  /* Rebuild QR with corrected label; fall back to Supabase QR if the
+     QR library cannot load. cls = wrapper class for the caller. */
+  async function qrHtmlFor(totp, email, cls, fallbackHtml) {
+    try {
+      var ok = await loadQrLib();
+      if (ok && window.qrcode) {
+        var q = window.qrcode(0, 'M');
+        q.addData(correctedUri(totp, email));
+        q.make();
+        var svg = q.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+        return '<div class="' + cls + '" role="img" aria-label="Two-factor QR code">' + svg + '</div>';
+      }
+    } catch (e) {}
+    return fallbackHtml || '';
+  }
+
   function storeSession(a, r) { try { if (a) localStorage.setItem('uplyncio_access_token', a); if (r) localStorage.setItem('uplyncio_refresh_token', r); } catch (e) {} }
   function aalOf(t) {
     try {
@@ -54,6 +130,7 @@
   async function fetchFactor(tok) {
     var res = await api('user', {}, tok);
     if (!res.ok) return null;
+    if (res.data && res.data.email) authEmail = String(res.data.email).trim().toLowerCase();
     return verifiedFactor(res.data);
   }
 
@@ -67,8 +144,12 @@
       badge.style.color = on ? '#15803d' : '#64748b';
     }
     if (btn) btn.textContent = on ? 'Disable 2FA' : 'Activate 2FA';
+    var rs = $('upl2faResetup');
+    if (rs) rs.style.display = (on && labelMismatch()) ? '' : 'none';
     if (note) note.textContent = on
-      ? 'Authenticator is active. A 6-digit code will be asked at every login.'
+      ? (labelMismatch()
+          ? 'Authenticator is active, but its name in your app is outdated. Tap Re-setup and scan the new QR code so it shows ' + labelFor() + '.'
+          : 'Authenticator is active as ' + labelFor() + '. A 6-digit code will be asked at every login.')
       : 'Scan a QR code with Google Authenticator or Authy, then enter its 6-digit code to activate.';
     var t = $('twoFaToggle');
     if (t) {
@@ -102,7 +183,16 @@
       if (contact && contact.parentElement === account) account.insertBefore(card, contact);
       else account.appendChild(card);
     }
-    if ($('upl2faBtn')) { paint(); return; }
+    if ($('upl2faBtn')) {
+      if (!$('upl2faResetup')) {
+        var rb = document.createElement('button');
+        rb.type = 'button'; rb.id = 'upl2faResetup'; rb.textContent = 'Re-setup';
+        rb.style.cssText = 'display:none;padding:9px 18px;background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit';
+        rb.onclick = function () { resetup(); };
+        $('upl2faBtn').parentElement.insertBefore(rb, $('upl2faBtn').nextSibling);
+      }
+      paint(); return;
+    }
     var textBox = card.firstElementChild;
     if (!textBox) return;
     var row = document.createElement('div');
@@ -110,9 +200,11 @@
     row.innerHTML =
       '<span id="upl2faBadge" style="font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:#f1f5f9;color:#64748b">Checking…</span>' +
       '<button type="button" id="upl2faBtn" style="padding:9px 18px;background:linear-gradient(135deg,#4f7cff,#00a889);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Activate 2FA</button>' +
+      '<button type="button" id="upl2faResetup" style="display:none;padding:9px 18px;background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">Re-setup</button>' +
       '<span id="upl2faNote" style="font-size:12px;color:#64748b;line-height:1.5;flex:1;min-width:180px"></span>';
     textBox.appendChild(row);
     $('upl2faBtn').onclick = function () { window.toggleTwoFa(); };
+    if ($('upl2faResetup')) $('upl2faResetup').onclick = function () { resetup(); };
     paint();
   }
   async function refreshStatus() {
@@ -238,16 +330,21 @@
     $('upl2faClose').onclick = closeModal;
     b.innerHTML = '<div class="upl2fa-note">Creating your QR code…</div><div class="upl2fa-msg" id="upl2faMsg"></div>';
     try {
-      var res = await api('factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'Uplyncio Authenticator', issuer: 'Uplyncio' } });
+      await fetchFactor().catch(function () { return null; });
+      var email = accountEmail();
+      var res = await api('factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: labelFor(email), issuer: 'Uplyncio' } });
       if (!res.ok || !res.data.id) throw new Error(errText(res.data, 'Could not start setup. Please try again.'));
       enrollId = res.data.id;
       var totp = res.data.totp || {};
-      var qrBox = qrHtml(totp.qr_code);
+      var qrBox = await qrHtmlFor(totp, email, 'upl2fa-qrbox', qrHtml(totp.qr_code));
       b.innerHTML =
         '<div class="upl2fa-note"><b>Step 1:</b> Download <b>Google Authenticator</b> or <b>Authy</b> on your mobile, then scan this QR code with the app.<br>' +
-        '<b>Step 2:</b> Enter the 6-digit code shown in the app to activate.</div>' +
+        '<b>Step 2:</b> Enter the 6-digit code shown in the app to activate.<br>' +
+        'It will appear in your app as <b>' + esc(labelFor(email)) + '</b>.</div>' +
         (qrBox || '<div class="upl2fa-note amber">QR code could not be shown. Please add the manual setup key below in your authenticator app instead.</div>') +
-        (totp.secret ? '<label class="upl2fa-label">Can\'t scan? Manual setup key</label><div class="upl2fa-secret">' + esc(totp.secret) + '</div>' +
+        (totp.secret ? '<label class="upl2fa-label">Can\'t scan? Manual setup key</label>' +
+          '<div style="font-size:12.5px;color:#64748b;text-align:left">Account name: <b>' + esc(labelFor(email)) + '</b></div>' +
+          '<div class="upl2fa-secret">' + esc(totp.secret) + '</div>' +
           '<button type="button" class="upl2fa-btn sec" id="upl2faCopy" style="margin-top:6px;padding:9px">Copy key</button>' : '') +
         codeInputHtml('✓ Verify & Activate');
       if ($('upl2faCopy')) $('upl2faCopy').onclick = function () {
@@ -262,7 +359,7 @@
         try {
           var v = await challengeVerify(enrollId, code);
           storeSession(v.access_token, v.refresh_token);
-          factor = { id: enrollId, factor_type: 'totp', status: 'verified' };
+          factor = { id: enrollId, factor_type: 'totp', status: 'verified', friendly_name: labelFor(email) };
           enrollId = ''; checked = true; paint();
           success('Two-Factor Authentication is On',
             'Your authenticator app is connected. From now on, a 6-digit code will be asked at every login.<br><br>' +
@@ -277,6 +374,37 @@
         '<button type="button" class="upl2fa-btn" id="upl2faRetry">Try again</button>';
       $('upl2faRetry').onclick = activate;
     }
+  }
+
+
+  /* ---------- re-setup (old/outdated authenticator name) ---------- */
+  function resetup() {
+    if (!factor) { activate(); return; }
+    var b = openModal('🔐 Re-setup Two-Factor Authentication');
+    $('upl2faClose').onclick = closeModal;
+    b.innerHTML = '<div class="upl2fa-note amber">Your authenticator name will be updated to <b>' + esc(labelFor()) + '</b>. ' +
+      'First enter the current 6-digit code from your authenticator app. Then scan the new QR code and delete the old entry from your app.</div>' +
+      codeInputHtml('Verify & Continue');
+    var go = async function () {
+      if (busy) return;
+      var code = getCode();
+      if (code.length !== 6) { msg('❌ Please enter the full 6-digit code from your authenticator app.', 'err'); return; }
+      busy = true; $('upl2faGo').disabled = true; msg('Verifying code…');
+      try {
+        var oldId = factor.id;
+        var v = await challengeVerify(oldId, code);
+        storeSession(v.access_token, v.refresh_token);
+        var del = await api('factors/' + encodeURIComponent(oldId), { method: 'DELETE' }, v.access_token);
+        if (!del.ok) throw new Error(errText(del.data, 'Could not remove the old authenticator. Please try again.'));
+        factor = null; checked = true; paint();
+        busy = false;
+        await activate();
+        return;
+      } catch (e) { msg(e.message, 'err'); }
+      busy = false; var g = $('upl2faGo'); if (g) g.disabled = false;
+    };
+    $('upl2faGo').onclick = go;
+    bindCode(go);
   }
 
   /* ---------- disable (code required) ---------- */
@@ -339,7 +467,7 @@
     });
   }
 
-  window.Uplyncio2FA = { gate: gate, refreshStatus: refreshStatus };
+  window.Uplyncio2FA = { gate: gate, refreshStatus: refreshStatus, accountEmail: accountEmail, labelFor: labelFor, qrHtmlFor: qrHtmlFor, resetup: resetup };
   window.toggleTwoFa = async function () {
     await refreshStatus();
     if (factor) disable(); else activate();
