@@ -2917,11 +2917,7 @@ if(_cachedSites.length > 0) mySites = _cachedSites;
 try{ if(mySites.length&&document.getElementById('sitesTbody')){ applyFilters(); } }catch(e){}
 // Immediately load ALL sites from Supabase (replaces cache)
 loadSitesFromSupabase();
-// Show loading indicator if localStorage is empty
-if(mySites.length === 0){
-  var mainEl = document.querySelector('.mp-table-wrap');
-  if(mainEl) mainEl.insertAdjacentHTML('beforebegin', '<div id="loadingIndicator" style="text-align:center;padding:40px"><div style="font-size:24px;margin-bottom:8px">⏳</div><div style="font-size:14px;color:#64748b;font-weight:600">Loading your sites from database...</div></div>');
-}
+// Bilal 18 Dec: refresh par Loading indicator nahi — cached sites foran, fresh background mein
 // Auto-sync on load band hai (18 Dec 2026): page load/login par sites
 // database mein khud se add/upsert nahi hoti.
 
