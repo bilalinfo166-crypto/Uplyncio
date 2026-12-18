@@ -38,10 +38,7 @@ function build(){
  if(contact&&!$('uplContactExtra')){
   var email=u.email||saved.settEmail||'';
   var html=card('uplContactExtra','👤 Profile & Preferences','These details help our team contact you about orders. Your account email stays verified from sign-in.',
-   row('<b>Account email</b><div style="color:#64748b;font-size:12px">'+esc(email||'Not set')+'</div>','',email?'✓ Verified':'')
-   +row('<b>Account type</b>','',ROLE==='buyer'?'Buyer':'Publisher')
-   +'<div class="upl-tab-grid" style="margin-top:14px">'
-   +'<div><label>Company / Agency</label><input id="ctCompany" placeholder="Your company or agency" value="'+esc(extra.ctCompany||saved.billCompany||'')+'"></div>'
+   '<div class="upl-tab-grid">'
    +'<div><label>Job title</label><input id="ctJob" placeholder="e.g. SEO Manager" value="'+esc(extra.ctJob||'')+'"></div>'
    +'<div><label>Preferred contact</label><select id="ctPref"><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>'
    +'<div><label>Language</label><select id="ctLang"><option selected>English</option></select></div>'
@@ -60,7 +57,6 @@ function build(){
   var bhtml=card('uplBillingExtra','💳 Payment Methods & Invoices','Your saved payout/refund methods and recent order invoices. Full history is in Balance.',
    row('<b>PayPal</b><div style="color:#64748b;font-size:12px">'+esc(pp||'Not added yet — add it in Account settings')+'</div>','',pp?'● Connected':'')
    +row('<b>Binance / USDT (TRC20)</b><div style="color:#64748b;font-size:12px;word-break:break-all">'+esc(bn||'Not added yet — add it in Account settings')+'</div>','',bn?'● Connected':'')
-   +row('<b>Available balance</b>',money(parseFloat(localStorage.getItem('uplyncio_balance')||'0')))
    +'<div class="upl-tab-h" style="margin-top:18px">🧾 Recent Invoices</div>'
    +(inv.length?inv.map(function(o){return row('<b>'+esc(o.invoice_id||o.order_id||o.id||o.tracking_id||'Order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.site||o.siteUrl||o.domain||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No invoices yet. When you place or complete an order, its invoice will appear here and in your email.</div>'));
   billing.insertAdjacentHTML('beforeend',bhtml);
@@ -70,8 +66,8 @@ function build(){
  if(notif&&!$('uplNotifExtra')){
   var prefs=json('uplyncio_notif',{}).prefs||{};
   var events=ROLE==='buyer'
-   ?[['order_update','Order status updates','Acceptance, in progress, approval and improvement updates'],['balance','Balance & invoice alerts','Funds added, refunds and invoice emails'],['security','Security alerts','Password, email and sign-in changes — always recommended on']]
-   :[['new_order','New order alerts','When a buyer orders on your site'],['site_review','Site approval / rejection','When admin reviews your listed sites'],['withdrawal','Withdrawal & payment alerts','Payout requests and payments'],['security','Security alerts','Password, email and sign-in changes — always recommended on']];
+   ?[['balance','Balance & invoice alerts','Funds added, refunds and invoice emails'],['security','Security alerts','Password, email and sign-in changes — always recommended on']]
+   :[['site_review','Site approval / rejection','When admin reviews your listed sites'],['security','Security alerts','Password, email and sign-in changes — always recommended on']];
   var nhtml=card('uplNotifExtra','🔔 More Alerts','Saved with your notification settings above. Email alerts use your notification email; in-app bell alerts always stay on for orders and security.',
    events.map(function(e){var on=prefs[e[0]]!==false;return '<div class="upl-tab-row"><div><b>'+e[1]+'</b><div style="color:#64748b;font-size:12px">'+e[2]+'</div></div><div class="upl-extra-toggle" data-key="'+e[0]+'" data-on="'+(on?'1':'0')+'" style="width:42px;height:24px;border-radius:100px;background:'+(on?'#22c55e':'#94a3b8')+';cursor:pointer;position:relative;flex-shrink:0"><div style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:'+(on?'21px':'3px')+';transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)"></div></div></div>'}).join('')
    +'<button type="button" class="upl-tab-btn" id="uplNotifSave">Save Alert Preferences</button>');
@@ -85,9 +81,7 @@ function build(){
   var recent=os.slice().reverse().slice(0,8);
   var sites=0;try{var sc=json('uplyncio_sites_cache_v2',null)||json('uplyncio_sites_cache',null);if(Array.isArray(sc))sites=sc.length}catch(e){}
   var ahtml=card('uplActivityExtra','🕘 Recent Activity','Your real orders and account activity on Uplyncio.',
-   row('<b>Account type</b>','',ROLE==='buyer'?'Buyer':'Publisher')
-   +(ROLE==='publisher'&&sites?row('<b>Sites in your dashboard</b>',String(sites)):'')
-   +row('<b>Available balance</b>',money(parseFloat(localStorage.getItem('uplyncio_balance')||'0')))
+   (ROLE==='publisher'&&sites?row('<b>Sites in your dashboard</b>',String(sites)):'')
    +'<div class="upl-tab-h" style="margin-top:18px">📦 Recent Orders</div>'
    +(recent.length?recent.map(function(o){return row('<b>'+esc(o.site||o.siteUrl||o.domain||'Guest post order')+'</b><div style="color:#64748b;font-size:12px">'+esc(o.order_id||o.id||o.tracking_id||'')+(when(o)?' · '+esc(when(o)):'')+'</div> · '+money(o.price||o.amount||o.total||o.buyer_price||o.publisher_price),'',String(o.status||'Pending').replace(/_/g,' '))}).join(''):'<div class="upl-tab-empty">No orders yet. Your order activity will appear here.</div>'));
   act.insertAdjacentHTML('beforeend',ahtml);
@@ -95,9 +89,9 @@ function build(){
 }
 function saveMeta(data){var t=token();if(!t)return;fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:data})}).catch(function(){})}
 function saveExtra(){
- var extra={ctCompany:$('ctCompany').value.trim(),ctJob:$('ctJob').value.trim(),ctPref:$('ctPref').value,ctLang:$('ctLang').value,ctTz:$('ctTz').value,ctTime:$('ctTime').value};
+ var extra={ctJob:$('ctJob').value.trim(),ctPref:$('ctPref').value,ctLang:$('ctLang').value,ctTz:$('ctTz').value,ctTime:$('ctTime').value};
  localStorage.setItem('uplyncio_settings_extra',JSON.stringify(extra));
- saveMeta({company:extra.ctCompany,job_title:extra.ctJob,preferred_contact:extra.ctPref,language:extra.ctLang,timezone:extra.ctTz,best_time:extra.ctTime});
+ saveMeta({job_title:extra.ctJob,preferred_contact:extra.ctPref,language:extra.ctLang,timezone:extra.ctTz,best_time:extra.ctTime});
  toastMsg('✅ Contact preferences saved!');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
