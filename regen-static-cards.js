@@ -62,7 +62,7 @@ let cards=(function(){
    +'<div class="pc"><div class="pc-lbl">Write &amp; Publish</div><div class="pc-val">$'+mk(s.write_publish_price)+'</div><div class="pc-sub">Publisher writes</div></div></div>'
    +'<div style="font-size:10.5px;color:#94a3b8;padding:2px 16px 0">Price per post · 6% buyer fee applies when adding funds</div>'
    +'<div class="card-actions"><button class="btn-wish" onclick="event.stopPropagation();toggleSave('+i+',this)" title="Save" id="wish_'+i+'">♡</button>'
-   +(mk(s.link_insertion_price)?'<button class="btn-li" onclick="event.stopPropagation();openModal('+i+',\'li\')">LI $'+mk(s.link_insertion_price)+'</button>':'')
+   +((s.li_accepted!==false&&mk(s.link_insertion_price))?'<button class="btn-li" onclick="event.stopPropagation();openModal('+i+',\'li\')">LI $'+mk(s.link_insertion_price)+'</button>':'')
    +'<button class="add-cart-btn" id="cart_btn_'+i+'" onclick="event.stopPropagation();toggleCart('+i+')">Add to Cart</button>'
    +'<button class="btn-buy" onclick="event.stopPropagation();openModal('+i+',\'article\')">Buy Post</button></div></div></div>';
   }).join('');
