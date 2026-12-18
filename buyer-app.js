@@ -7108,7 +7108,9 @@ function buyerSignupNext(){
   return f;
  }
  function injectInto(el){
-  if(!el||el.querySelector(':scope > .upl-view-footer')) return;
+  if(!el) return;
+  var existing=el.querySelector(':scope > .upl-view-footer');
+  if(existing){ if(el.lastElementChild!==existing) el.appendChild(existing); return; }
   var f=makeFooter(); if(f) el.appendChild(f);
  }
  function injectFooters(){
