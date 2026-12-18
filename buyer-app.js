@@ -200,7 +200,7 @@ body: JSON.stringify({ email: email, code: code, name: userName })
 .then(function(res){ return res.json(); })
 .then(function(data){
 if(data.success){
-console.log('[Uplyncio] Email sent OK to:', email);
+
 if(onDone) onDone(true);
 } else {
 console.warn('[Uplyncio] Resend error:', data.error);
@@ -1479,7 +1479,7 @@ var expandHtml='<div class="card-expand" id="'+expandId+'" onclick="event.stopPr
 +'</div>';
 return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
 +'<div class="card-top-wrap">'
-+'<div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
++'<div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
 +'<button class="expand-toggle" onclick="event.stopPropagation();toggleExpand('+idx+')" id="toggle_'+idx+'">▼</button>'
 +'</div>'
 +stats
@@ -1524,7 +1524,7 @@ var expandHtml2='<div class="card-expand" id="'+expandId2+'" onclick="event.stop
 +'</div>'
 +'</div>';
 return '<div class="site-card'+(isPremium?' premium-card':'')+'" id="card_'+idx+'" onclick="toggleExpand('+idx+')" style="cursor:pointer">'
-+'<div class="card-top-wrap"><div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
++'<div class="card-top-wrap"><div class="card-top"><a class="site-url" href="https://'+s.url+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">'+s.url+'</a>'+premiumB+pubB+ltB+catB+multiPubB+'</div>'
 +'<button class="expand-toggle" onclick="event.stopPropagation();toggleExpand('+idx+')" id="toggle_'+idx+'">▼</button></div>'
 +stats+'<div class="card-bottom li-bg" onclick="event.stopPropagation()">'+priceCols2+actions2+'</div>'+expandHtml2+'</div>';
 }
@@ -5922,7 +5922,7 @@ return '<div style="display:flex;justify-content:space-between;gap:14px;padding:
 var contentBlock = '';
 if(c.contentSource==='buyer'){
 if(c.articleInputType==='link'){
-contentBlock = '<div style="margin-top:8px"><div style="font-size:11px;color:#94a3b8;font-weight:600;margin-bottom:4px">Article link</div><a href="'+c.articleLink+'" target="_blank" style="font-size:12.5px;color:#4f7cff;word-break:break-all">'+c.articleLink+'</a></div>';
+contentBlock = '<div style="margin-top:8px"><div style="font-size:11px;color:#94a3b8;font-weight:600;margin-bottom:4px">Article link</div><a href="'+c.articleLink+'" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;color:#4f7cff;word-break:break-all">'+c.articleLink+'</a></div>';
 } else {
 var preview = (c.articleContent||'').slice(0,300);
 contentBlock = '<div style="margin-top:8px"><div style="font-size:11px;color:#94a3b8;font-weight:600;margin-bottom:4px">Article (preview)</div><div style="font-size:12px;color:#475569;line-height:1.6;background:#f8faff;border-radius:8px;padding:10px">'+preview+((c.articleContent||'').length>300?'…':'')+'</div></div>';
@@ -5984,7 +5984,7 @@ body.innerHTML = '<div style="display:flex;align-items:center;justify-content:sp
 + row('Links per month', c.linksPerMonth||0)
 + row('Mode', c.mode==='auto'?'⚡ Auto':'👆 Manual')
 + row('Content source', c.contentSource==='publisher'?'Publisher writes':'Buyer provides article')
-+ row('Target URL(s)', ((c.targetUrls&&c.targetUrls.length)?c.targetUrls:[c.targetUrl]).map(function(u){return '<a href="'+u+'" target="_blank" style="color:#4f7cff;display:block">'+u+'</a>';}).join(''))
++ row('Target URL(s)', ((c.targetUrls&&c.targetUrls.length)?c.targetUrls:[c.targetUrl]).map(function(u){return '<a href="'+u+'" target="_blank" rel="noopener noreferrer" style="color:#4f7cff;display:block">'+u+'</a>';}).join(''))
 + row('Exclude domains', (c.excludeDomains||[]).join(', ')||'None')
 + '</div>'
 + '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px">'
@@ -6709,7 +6709,7 @@ var el=document.createElement('div');el.id='switchRolePopup';
 el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:16px';
 el.addEventListener('click',function(e){if(e.target===el)el.remove();});
 var box=document.createElement('div');box.style.cssText='background:#fff;border-radius:20px;width:440px;max-width:93vw;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)';
-box.innerHTML='<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:22px 26px"><div style="font-family:Manrope,sans-serif;font-size:17px;font-weight:800;color:#fff">🔄 Switch to Publisher</div><div style="font-size:12px;color:rgba(255,255,255,.5)">Separate accounts required</div></div><div style="padding:26px 28px"><div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:16px 18px;margin-bottom:20px"><div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:6px">⚠ Same email cannot be used</div><div style="font-size:13px;color:#78350f;line-height:1.7">'+(email?'<strong>'+email+'</strong> is registered as a <strong>Buyer</strong>.<br>':'')+'For security, use a <strong>separate email</strong> for Publisher account.</div></div><div style="display:flex;gap:10px"><button id="swClose" style="flex:1;padding:12px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#475569">Close</button><a href="/" target="_blank" style="flex:1;padding:12px;background:linear-gradient(135deg,#7c3aed,#4f7cff);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center">🌐 Homepage</a></div></div>';
+box.innerHTML='<div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:22px 26px"><div style="font-family:Manrope,sans-serif;font-size:17px;font-weight:800;color:#fff">🔄 Switch to Publisher</div><div style="font-size:12px;color:rgba(255,255,255,.5)">Separate accounts required</div></div><div style="padding:26px 28px"><div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:16px 18px;margin-bottom:20px"><div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:6px">⚠ Same email cannot be used</div><div style="font-size:13px;color:#78350f;line-height:1.7">'+(email?'<strong>'+email+'</strong> is registered as a <strong>Buyer</strong>.<br>':'')+'For security, use a <strong>separate email</strong> for Publisher account.</div></div><div style="display:flex;gap:10px"><button id="swClose" style="flex:1;padding:12px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#475569">Close</button><a href="/" target="_blank" rel="noopener noreferrer" style="flex:1;padding:12px;background:linear-gradient(135deg,#7c3aed,#4f7cff);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center">🌐 Homepage</a></div></div>';
 el.appendChild(box);document.body.appendChild(el);
 document.getElementById('swClose').addEventListener('click',function(){el.remove();});
 }
