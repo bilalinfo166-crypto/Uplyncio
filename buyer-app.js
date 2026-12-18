@@ -633,7 +633,7 @@ return out.length?out:['General'];
 linkType: s.link_type||s.linkType||s.lt||'',
 gP: _mkupFromPub(pubPrice),
 wP: _mkupFromPub(wPrice),
-liOk: liPrice>0, /* Bilal 18 Dec: LI sirf tab jab publisher ne LI price add kiya ho; extra-size price LI nahi */
+liOk: liPrice>0&&s.li_accepted!==false&&s.liAccepted!=='No', /* Bilal 18 Dec: LI sirf tab jab publisher ne asal LI price add kiya ho; formula/extra-size LI nahi */
 liP: _mkupFromPub(liPrice),
 country: s.country||'',
 lang: s.language||s.lang||'',
@@ -734,7 +734,7 @@ function _sitesCacheGet(cb){
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
   req.onerror=function(){cb(null);};
   req.onsuccess=function(){
-   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v4-20261218d');
+   try{var tx=req.result.transaction('kv','readonly');var g=tx.objectStore('kv').get('all-v5-20261218li');
    g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}
    catch(e){cb(null);}
   };
@@ -744,7 +744,7 @@ function _sitesCacheSet(rows){
  try{
   var req=indexedDB.open('uplyncio-sites-cache',1);
   req.onupgradeneeded=function(){req.result.createObjectStore('kv');};
-  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v4-20261218d');}catch(e){}};
+  req.onsuccess=function(){try{req.result.transaction('kv','readwrite').objectStore('kv').put({ts:Date.now(),rows:rows},'all-v5-20261218li');}catch(e){}};
  }catch(e){}
 }
 function fetchSitesFromSupabase(immediate){
@@ -788,8 +788,8 @@ function _finish(allRows,failedPages){
 try{localStorage.removeItem('uplyncio_sites_cache_v1');}catch(e){}
 if(_allSites.length===0){
  try{if(window.__UPL_FIRST25&&window.__UPL_FIRST25.length){_processSBSites(window.__UPL_FIRST25);}}catch(e){}
- try{var _f25=JSON.parse(localStorage.getItem('upl_buyer_first25_v1')||'null');if(_allSites.length===0&&_f25&&_f25.rows&&_f25.rows.length&&Date.now()-_f25.ts<12*3600*1000){_processSBSites(_f25.rows);}}catch(e){}
- (window.requestIdleCallback?new Promise(function(r){requestIdleCallback(r,{timeout:2500})}):new Promise(function(r){setTimeout(r,800)})).then(function(){return fetch('buyer-sites.json?v=20261218d',{cache:'force-cache'})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+ try{var _f25=JSON.parse(localStorage.getItem('upl_buyer_first25_v2')||'null');if(_allSites.length===0&&_f25&&_f25.rows&&_f25.rows.length&&Date.now()-_f25.ts<12*3600*1000){_processSBSites(_f25.rows);}}catch(e){}
+ (window.requestIdleCallback?new Promise(function(r){requestIdleCallback(r,{timeout:2500})}):new Promise(function(r){setTimeout(r,800)})).then(function(){return fetch('buyer-sites.json?v=20261218li',{cache:'force-cache'})}).then(function(r){return r.ok?r.json():null;}).then(function(rows){
   if(rows&&rows.length){try{_processSBSites(rows);_rendered=true;window.__uplSitesFullyLoaded=true;}catch(e){}}
  }).catch(function(){});
  _sitesCacheGet(function(cached){
@@ -894,7 +894,7 @@ return ((b.traffic||0)-(a.traffic||0))||((a.gP||0)-(b.gP||0));
 });
 applyFilters();
 updateLiveSiteCount();
-try{if(sbSites.length>25)localStorage.setItem('upl_buyer_first25_v1',JSON.stringify({ts:Date.now(),rows:sbSites.slice().sort(function(a,b){return (b.traffic||0)-(a.traffic||0);}).slice(0,25)}));}catch(e){}
+try{if(sbSites.length>25)localStorage.setItem('upl_buyer_first25_v2',JSON.stringify({ts:Date.now(),rows:sbSites.slice().sort(function(a,b){return (b.traffic||0)-(a.traffic||0);}).slice(0,25)}));}catch(e){}
 }
 }
 function loadAllSites(){
