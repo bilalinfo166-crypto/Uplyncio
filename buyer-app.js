@@ -593,6 +593,11 @@ var p = parseFloat(publisherPrice)||0;
 if(p <= 0) return 0;
 return Math.ceil(p * 1.3);
 }
+// Official account (Bilal, 18 Dec 2026): sirf info@uplyncio.com Verified hai,
+// 5.0 stars / 103 reviews. Baqi publishers: 10+ completed orders ya $20 verified payment.
+var _OFFICIAL_PUB_ID='ae12d527-68b2-495a-9d7e-c2b52db58b59';
+function _isOfficialPublisher(pid,email){ return pid===_OFFICIAL_PUB_ID||pid==='uplyncio_team_official'||String(email||'').trim().toLowerCase()==='info@uplyncio.com'; }
+function _isOfficialSite(s){ if(!s) return false; return !!(s.isTeamSite||_isOfficialPublisher(s.publisherUid||s._uid||s.publisher_id||s.publisherId, s.publisherEmail||s.publisher_email)); }
 function _siteEntry(s, uid){
 if(!s || !s.url) return null;
 var st = (s.status||'').toLowerCase();
@@ -655,7 +660,7 @@ publisherUid: uid||s.publisher_id||'',
 publisherName: s.publisher_name||s.publisherName||'',
 publisherEmail: s.publisher_email||s.publisherEmail||'',
 role: s.role||'Owner',
-isTeamSite: (s.role==='Uplyncio Team'||(uid||s.publisher_id)==='uplyncio_team_official')
+isTeamSite: _isOfficialPublisher(uid||s.publisher_id, s.publisher_email||s.publisherEmail)
 };
 }
 function _mergeSite(entry, urlMap){
@@ -692,7 +697,7 @@ var _verifiedPubIds={};
 // judged on DA + DR + traffic so the highlight is not empty until the keyword backfill lands.
 var _premiumOnly=false;
 function _isPremiumSite(s){ if(!s) return false; if(!((s.da||0)>=50)) return false; if(!((s.dr||0)>=50)) return false; if(!((s.traffic||0)>=20000)) return false; if((s.keywords||0)>0 && s.keywords<50) return false; return true; }
-function _isVerifiedPublisherSite(s){ if(!s) return false; if(s.isTeamSite||s.role==='Uplyncio Team'||s.pub==='Uplyncio Team') return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
+function _isVerifiedPublisherSite(s){ if(!s) return false; if(_isOfficialSite(s)) return true; var key=s.publisherUid||s._uid||''; if(key&&_verifiedPubIds[key]) return true; if(key){ try{ var pd=JSON.parse(localStorage.getItem('uplyncio_data_'+key)||'{}'); if(pd.publisherVerified||(pd.ordersCompleted||pd.orders_completed||0)>=10) return true; }catch(e){} } return false; }
 function _loadVerifiedPublishers(){ _sbFetchTimeout(_SB_URL+'/rest/v1/users?select=id,publisher_verified,completed_orders,orders_completed&or=(publisher_verified.eq.true,completed_orders.gte.10,orders_completed.gte.10)&limit=1000',{headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY}},10000).then(function(r){return r.json();}).then(function(d){ if(!Array.isArray(d)) return; _verifiedPubIds={}; d.forEach(function(u){ if(u&&u.id&&(u.publisher_verified||(u.completed_orders||0)>=10||(u.orders_completed||0)>=10)) _verifiedPubIds[u.id]=true; }); if(typeof _allSites!=='undefined'&&_allSites.length){ _allSites.forEach(function(s){ s._vf=_isVerifiedPublisherSite(s); }); try{ applyFilters(); }catch(e){} } }).catch(function(){}); }
 
 function _sbFetchTimeout(url,opts,ms){opts=opts||{};if(typeof AbortController!=='undefined'){var c=new AbortController();opts.signal=c.signal;var t=setTimeout(function(){try{c.abort();}catch(e){}},ms||30000);return fetch(url,opts).then(function(r){clearTimeout(t);return r;}).catch(function(e){clearTimeout(t);throw e;});}return fetch(url,opts);}
@@ -980,7 +985,7 @@ function getPubPerformance(siteUrl, isTeamSite){
 var defaults = { compRate:100, lifeRate:100, avgRating:5.0, reviewCount:0, removedLinks:0, rejectedOrders:0, pubName:'' };
 // For Uplyncio Team sites — fixed stats
 if(isTeamSite){
-return { compRate:100, lifeRate:100, avgRating:5.0, reviewCount:79, removedLinks:0, rejectedOrders:0, pubName:'Uplyncio Team' };
+return { compRate:100, lifeRate:100, avgRating:5.0, reviewCount:103, removedLinks:0, rejectedOrders:0, pubName:'Uplyncio Team' };
 }
 try{
 // Find which publisher owns this site
@@ -1333,7 +1338,7 @@ var ltB = !s.linkType?'':(s.linkType==='Dofollow'?'<span class="badge b-df">● 
 s.linkType==='Sponsored'?'<span class="badge b-sp">● Sponsored</span>':
 s.linkType==='Nofollow'?'<span class="badge b-nf">● Nofollow</span>':
 '<span class="badge b-nf">● '+escapeHtml(s.linkType)+'</span>');
-var isTeam = s.isTeamSite || s.role==='Uplyncio Team' || s.pub==='Uplyncio Team';
+var isTeam = _isOfficialSite(s);
 // Check publisher verified status (10+ completed orders)
 var isVerified = _isVerifiedPublisherSite(s); // crown: team, $20 verified, or 10+ completed orders only
 // Top badge — only show Verified crown if actually verified (10+ orders or team)
@@ -1663,7 +1668,7 @@ document.getElementById('mTags').innerHTML=
 ((selectedSite.maxL!==''&&selectedSite.maxL!==null&&selectedSite.maxL!==undefined)?'<div class="m-tag">🔢 Links Allowed <strong>'+escapeHtml(String(selectedSite.maxL))+'</strong></div>':'')+
 (selectedSite.req?'<div class="m-tag m-tag-req">📌 '+escapeHtml(String(selectedSite.req))+'</div>':'');
 // ── PUBLISHER TRUST STRIP (only real policy facts; no invented performance) ──
-var _perf = getPubPerformance(selectedSite.url);
+var _perf = getPubPerformance(selectedSite.url, _isOfficialSite(selectedSite));
 var _vf = (typeof _isVerifiedPublisherSite==='function') && _isVerifiedPublisherSite(selectedSite);
 var _prem = (typeof _isPremiumSite==='function') && _isPremiumSite(selectedSite);
 document.getElementById('mPubPerf').innerHTML=
@@ -3365,7 +3370,7 @@ showToast('Removed from saved');
 localStorage.setItem(key,'1');
 var sv=JSON.parse(localStorage.getItem('uplyncio_saved_sites')||'[]');
 sv=sv.filter(function(s){return s.url!==site.url;});
-sv.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:site.gP,gP:site.gP,wP:site.wP,liP:site.liP,liOk:site.liOk,linkType:site.linkType,country:site.country,lang:site.lang,tat:site.tat,tatLabel:site.tatLabel,maxL:site.maxL,req:site.req,keywords:site.keywords,sampleUrl:site.sampleUrl,domainAge:site.domainAge,minWords:site.minWords,pub:site.pub,role:site.role,publisherName:site.publisherName,isTeamSite:site.isTeamSite,savedAt:new Date().toISOString()});
+sv.push({url:site.url,da:site.da,dr:site.dr,traffic:site.traffic,cats:site.cats,price:site.gP,gP:site.gP,wP:site.wP,liP:site.liP,liOk:site.liOk,linkType:site.linkType,country:site.country,lang:site.lang,tat:site.tat,tatLabel:site.tatLabel,maxL:site.maxL,req:site.req,keywords:site.keywords,sampleUrl:site.sampleUrl,domainAge:site.domainAge,minWords:site.minWords,pub:site.pub,role:site.role,publisherName:site.publisherName,publisherUid:site.publisherUid||site._uid||'',publisherEmail:site.publisherEmail||'',isTeamSite:site.isTeamSite,savedAt:new Date().toISOString()});
 localStorage.setItem('uplyncio_saved_sites',JSON.stringify(sv));
 updateCartNav();
 if(btn) btn.innerHTML='❤️';
@@ -5280,7 +5285,7 @@ async function _uplResolvePublisherContact(src){
  var pid=src.publisher_id||src.publisherId||src._uid||src.publisherUid||'';
  var email=String(src.publisher_email||src.publisherEmail||'').trim().toLowerCase();
  var name=src.publisher_name||src.publisherName||'';
- var isTeam=!!(src.isTeamSite||src.role==='Uplyncio Team'||pid==='uplyncio_team_official'||name==='Uplyncio Team');
+ var isTeam=!!(src.isTeamSite||_isOfficialPublisher(pid,email));
  if(isTeam) return {id:pid||'uplyncio_team_official',email:email||'info@uplyncio.com',name:name||'Uplyncio Team'};
  if(!email&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(pid))){
   try{
