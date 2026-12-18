@@ -11,7 +11,7 @@ var SB='https://ridafwpazwqjhimecyyl.supabase.co',KEY='sb_publishable_WU1giuRq6n
 function token(){var t=localStorage.getItem('uplyncio_access_token')||'';if(t)return t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/auth-token$/.test(k)){var v=json(k,{});t=v.access_token||(v.currentSession&&v.currentSession.access_token)||'';if(t)return t}}return ''}
 function user(){return json('uplyncio_user',{})||{}}
 function orders(){var a=json(ROLE==='buyer'?'uplyncio_buyer_orders':'uplyncio_orders',[]);if(!Array.isArray(a)||!a.length)a=json('uplyncio_orders',[]);return Array.isArray(a)?a:[]}
-function when(o){var d=o.created_at||o.date||o.createdAt||o.updated_at||'';if(!d)return '';var dt=new Date(d);return isNaN(dt)?String(d):dt.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function when(o){var d=o.created_at||o.date||o.createdAt||o.updated_at||'';if(!d)return '';var dt=new Date(d);return isNaN(dt)?String(d):dt.toLocaleString('en-US',{timeZone:'America/New_York',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
 var css='.upl-tab-card{background:#fff;border:1px solid #dbe7f2;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(15,35,70,.05)}'
 +'.upl-tab-h{font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#0f172a;margin-bottom:6px}'
 +'.upl-tab-sub{font-size:12.5px;color:#64748b;line-height:1.6;margin-bottom:16px}'
@@ -45,11 +45,11 @@ function build(){
    +'<div><label>Job title</label><input id="ctJob" placeholder="e.g. SEO Manager" value="'+esc(extra.ctJob||'')+'"></div>'
    +'<div><label>Preferred contact</label><select id="ctPref"><option>Email</option><option>WhatsApp</option><option>Phone call</option></select></div>'
    +'<div><label>Language</label><select id="ctLang"><option>English</option><option>Urdu</option><option>Other</option></select></div>'
-   +'<div><label>Time zone</label><select id="ctTz"><option>Asia/Karachi</option><option>Europe/London</option><option>America/New_York</option><option>Asia/Dubai</option><option>Asia/Kolkata</option><option>Other</option></select></div>'
+   +'<div><label>Time zone (USA)</label><select id="ctTz"><option value="America/New_York" selected>America/New_York (Eastern)</option><option value="America/Chicago">America/Chicago (Central)</option><option value="America/Denver">America/Denver (Mountain)</option><option value="America/Phoenix">America/Phoenix (Arizona)</option><option value="America/Los_Angeles">America/Los_Angeles (Pacific)</option><option value="America/Anchorage">America/Anchorage (Alaska)</option><option value="Pacific/Honolulu">Pacific/Honolulu (Hawaii)</option><option>Europe/London</option><option>Asia/Dubai</option><option>Other</option></select></div>'
    +'<div><label>Best time to contact</label><select id="ctTime"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>'
    +'</div><button type="button" class="upl-tab-btn" id="uplContactSave">Save Contact Preferences</button>');
   contact.insertAdjacentHTML('beforeend',html);
-  if(extra.ctPref)$('ctPref').value=extra.ctPref;if(extra.ctLang)$('ctLang').value=extra.ctLang;if(extra.ctTz)$('ctTz').value=extra.ctTz;if(extra.ctTime)$('ctTime').value=extra.ctTime;
+  if(extra.ctPref)$('ctPref').value=extra.ctPref;if(extra.ctLang)$('ctLang').value=extra.ctLang;if(extra.ctTz&&/^(America\/|Pacific\/Honolulu)/.test(extra.ctTz))$('ctTz').value=extra.ctTz;else $('ctTz').value='America/New_York';if(extra.ctTime)$('ctTime').value=extra.ctTime;
   $('uplContactSave').onclick=saveExtra;
  }
  /* BILLING */
