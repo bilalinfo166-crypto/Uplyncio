@@ -926,7 +926,7 @@ function card(item,i){
  +'<div class="sv-st"><div class="sv-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div><div class="sv-l">Top Traffic Country</div></div>'
  +'</div><div class="sv-meta">'
  +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
- +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')+(s.liOk&&s.liP?'<span>🔗 LI Links Allowed: <strong>1</strong></span>':'')
+ +(s.service==='li'?'<span>🔢 Links Allowed: <strong>1</strong></span>':((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')+(s.liOk&&s.liP?'<span>🔗 LI Links Allowed: <strong>1</strong></span>':''))
  +(s.minWords?'<span>✍️ Minimum: <strong>'+num(s.minWords)+' words</strong></span>':'')
  +(s.domainAge?'<span>🕒 Domain Age: <strong>'+esc(s.domainAge)+'</strong></span>':'')
  +(s.publisherName?'<span>👤 Publisher: <strong>'+esc(s.publisherName)+'</strong></span>':'')
@@ -1107,7 +1107,7 @@ function card(item,i){
  +'<div class="ct-st"><div class="ct-v" style="font-size:13px">'+(s.country?uplFlagHtml(s.country,34):'—')+'</div><div class="ct-l">Top Traffic Country</div></div>'
  +'</div><div class="ct-meta">'
  +(s.lang?'<span>🌐 Language: <strong>'+esc(s.lang)+'</strong></span>':'')
- +((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')+(s.liOk&&s.liP?'<span>🔗 LI Links Allowed: <strong>1</strong></span>':'')
+ +(s.service==='li'?'<span>🔢 Links Allowed: <strong>1</strong></span>':((s.maxL!==''&&s.maxL!=null)?'<span>🔢 Links Allowed: <strong>'+esc(s.maxL)+'</strong></span>':'')+(s.liOk&&s.liP?'<span>🔗 LI Links Allowed: <strong>1</strong></span>':''))
  +(s.minWords?'<span>✍️ Minimum: <strong>'+num(s.minWords)+' words</strong></span>':'')
  +(s.domainAge?'<span>🕒 Domain Age: <strong>'+esc(s.domainAge)+'</strong></span>':'')
  +(s.publisherName?'<span>👤 Publisher: <strong>'+esc(s.publisherName)+'</strong></span>':'')
