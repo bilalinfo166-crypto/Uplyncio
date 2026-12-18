@@ -9,8 +9,14 @@ function toastMsg(m,ok){if(window.toast)toast(m,ok===false?'#dc2626':'#16a34a');
 var ROLE=/publisher/.test(location.pathname)?'publisher':'buyer';
 var SB='https://ridafwpazwqjhimecyyl.supabase.co',KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 function token(){var t=localStorage.getItem('uplyncio_access_token')||'';if(t)return t;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/auth-token$/.test(k)){var v=json(k,{});t=v.access_token||(v.currentSession&&v.currentSession.access_token)||'';if(t)return t}}return ''}
-function user(){return json('uplyncio_user',{})||{}}
-function orders(){var a=json(ROLE==='buyer'?'uplyncio_buyer_orders':'uplyncio_orders',[]);if(!Array.isArray(a)||!a.length)a=json('uplyncio_orders',[]);return Array.isArray(a)?a:[]}
+function tokenEmail(){try{var p=(localStorage.getItem('uplyncio_access_token')||'').split('.')[1];if(!p)return '';p=p.replace(/-/g,'+').replace(/_/g,'/');while(p.length%4)p+='=';return String(JSON.parse(decodeURIComponent(escape(atob(p)))).email||'').toLowerCase()}catch(e){return ''}}
+function user(){var u=json('uplyncio_user',{})||{};var te=tokenEmail();
+ /* Cache doosre account ka ho to us ka data kabhi na dikhao. */
+ if(te&&u.email&&String(u.email).toLowerCase()!==te)return{email:te};
+ if(te&&!u.email)u.email=te;return u}
+function orders(){var te=tokenEmail(),u=json('uplyncio_user',{})||{};
+ if(te&&u.email&&String(u.email).toLowerCase()!==te)return[];
+ var a=json(ROLE==='buyer'?'uplyncio_buyer_orders':'uplyncio_orders',[]);if(!Array.isArray(a)||!a.length)a=json('uplyncio_orders',[]);return Array.isArray(a)?a:[]}
 function when(o){var d=o.created_at||o.date||o.createdAt||o.updated_at||'';if(!d)return '';var dt=new Date(d);return isNaN(dt)?String(d):dt.toLocaleString('en-US',{timeZone:'America/New_York',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
 var css='.upl-tab-card{background:#fff;border:1px solid #dbe7f2;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(15,35,70,.05)}'
 +'.upl-tab-h{font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:#0f172a;margin-bottom:6px}'
@@ -55,6 +61,8 @@ function build(){
  /* Footer hamesha settings content ke bilkul end par: tab contents move honay se footer beech mein reh jata tha. */
  var _vf=page.querySelector(':scope > .upl-view-footer');if(_vf)page.appendChild(_vf);
  var u=user(),saved=json('uplyncio_settings',{}),extra=json('uplyncio_settings_extra',{}),os=orders();
+ var _te=tokenEmail();
+ if(_te&&saved.settEmail&&String(saved.settEmail).toLowerCase()!==_te){saved={settEmail:_te};extra={}}
  /* CONTACT */
  var contact=$('stab-contact-content');
  if(contact&&!$('uplContactExtra')){
