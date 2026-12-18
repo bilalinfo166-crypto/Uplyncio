@@ -25,7 +25,29 @@ var css='.upl-tab-card{background:#fff;border:1px solid #dbe7f2;border-radius:16
 +'@media(max-width:640px){.upl-tab-grid{grid-template-columns:1fr}.upl-tab-card{padding:16px}}';
 function card(id,title,sub,body){return '<div class="upl-tab-card" id="'+id+'"><div class="upl-tab-h">'+title+'</div>'+(sub?'<div class="upl-tab-sub">'+sub+'</div>':'')+body+'</div>'}
 function row(a,b,pill){return '<div class="upl-tab-row"><div>'+a+'</div>'+(pill?(/Connected/.test(pill)?'<span class="upl-tab-pill" style="background:#dcfce7;color:#15803d">'+esc(pill)+'</span>':'<span class="upl-tab-pill">'+esc(pill)+'</span>'):'<b>'+esc(b)+'</b>')+'</div>'}
+
+/* Saaray countries: United States pehle, baqi alphabetical. Legacy saved values (USA/UK/UAE) map ho jati hain. */
+var UPL_COUNTRIES='Afghanistan|Albania|Algeria|Andorra|Angola|Anguilla|Antarctica|Antigua & Barbuda|Argentina|Armenia|Aruba|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bermuda|Bhutan|Bolivia|Bosnia & Herzegovina|Botswana|Bouvet Island|Brazil|Britain (UK)|British Indian Ocean Territory|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Caribbean NL|Cayman Islands|Central African Rep.|Chad|Chile|China|Christmas Island|Cocos Islands|Colombia|Comoros|Congo (Dem. Rep.)|Congo (Rep.)|Cook Islands|Costa Rica|Croatia|Cuba|Curaçao|Cyprus|Czech Republic|Côte d’Ivoire|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini (Swaziland)|Ethiopia|Falkland Islands|Faroe Islands|Fiji|Finland|France|French Guiana|French Polynesia|French S. Terr.|Gabon|Gambia|Georgia|Germany|Ghana|Gibraltar|Greece|Greenland|Grenada|Guadeloupe|Guam|Guatemala|Guernsey|Guinea|Guinea-Bissau|Guyana|Haiti|Heard Island & McDonald Islands|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Isle of Man|Israel|Italy|Jamaica|Japan|Jersey|Jordan|Kazakhstan|Kenya|Kiribati|Korea (North)|Korea (South)|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macau|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Martinique|Mauritania|Mauritius|Mayotte|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Montserrat|Morocco|Mozambique|Myanmar (Burma)|Namibia|Nauru|Nepal|Netherlands|New Caledonia|New Zealand|Nicaragua|Niger|Nigeria|Niue|Norfolk Island|North Macedonia|Northern Mariana Islands|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Pitcairn|Poland|Portugal|Puerto Rico|Qatar|Romania|Russia|Rwanda|Réunion|Samoa (American)|Samoa (western)|San Marino|Sao Tome & Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Georgia & the South Sandwich Islands|South Sudan|Spain|Sri Lanka|St Barthelemy|St Helena|St Kitts & Nevis|St Lucia|St Maarten (Dutch)|St Martin (French)|St Pierre & Miquelon|St Vincent|Sudan|Suriname|Svalbard & Jan Mayen|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tokelau|Tonga|Trinidad & Tobago|Tunisia|Turkey|Turkmenistan|Turks & Caicos Is|Tuvalu|US minor outlying islands|Uganda|Ukraine|United Arab Emirates|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Virgin Islands (UK)|Virgin Islands (US)|Wallis & Futuna|Western Sahara|Yemen|Zambia|Zimbabwe|Åland Islands'.split('|');
+var UPL_COUNTRY_ALIAS={'USA':'United States','US':'United States','United States of America':'United States','UK':'United Kingdom','Great Britain':'United Kingdom','UAE':'United Arab Emirates','South Korea':'South Korea','Korea':'South Korea'};
+function uplFillCountries(){
+ ['settCountry','billCountry'].forEach(function(id){
+  var el=$(id);if(!el)return;
+  var saved=json('uplyncio_settings',{})[id]||'';
+  var cur=el.value||saved||'';
+  cur=UPL_COUNTRY_ALIAS[cur]||cur;
+  if(el.dataset.uplCountries!=='1'){
+   var ph=(el.options[0]&&el.options[0].text)||'Select country...';
+   var html='<option value="">'+esc(ph)+'</option><option>United States</option>';
+   UPL_COUNTRIES.forEach(function(c){if(c!=='United States')html+='<option>'+esc(c)+'</option>'});
+   html+='<option>Other</option>';
+   el.innerHTML=html;el.dataset.uplCountries='1';
+  }
+  if(cur)el.value=cur;
+ });
+}
+
 function build(){
+ uplFillCountries();
  var page=$('settingsPage');if(!page||$('uplTabsCss'))return;
  var st=document.createElement('style');st.id='uplTabsCss';st.textContent=css;document.head.appendChild(st);
  /* Fix nesting: tab contents were inside Account tab, so switching hid everything. */
@@ -94,6 +116,8 @@ function saveExtra(){
  saveMeta({job_title:extra.ctJob,preferred_contact:extra.ctPref,language:extra.ctLang,timezone:extra.ctTz,best_time:extra.ctTime});
  toastMsg('✅ Contact preferences saved!');
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+uplFillCountries();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){uplFillCountries();build()});else build();
+setTimeout(uplFillCountries,800);setTimeout(uplFillCountries,2500);
 setTimeout(build,800);setTimeout(build,2500);
 })();
