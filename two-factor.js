@@ -90,9 +90,20 @@
   }
   function enhanceCard() {
     var t = $('twoFaToggle');
-    if (!t || $('upl2faBtn')) return;
+    if (!t) return;
     var card = t.parentElement;
-    var textBox = card && card.firstElementChild;
+    if (!card) return;
+    card.id = 'upl2faCard';
+    /* No-repeat rule: 2FA sirf Account settings (first tab) mein, Profile activity mein nahi. */
+    var account = $('stab-account-content'), contact = $('stab-contact-content');
+    if (account && (card.parentElement !== account ||
+        (contact && contact.parentElement === account &&
+         (card.compareDocumentPosition(contact) & Node.DOCUMENT_POSITION_PRECEDING)))) {
+      if (contact && contact.parentElement === account) account.insertBefore(card, contact);
+      else account.appendChild(card);
+    }
+    if ($('upl2faBtn')) { paint(); return; }
+    var textBox = card.firstElementChild;
     if (!textBox) return;
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px';
