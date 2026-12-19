@@ -2164,5 +2164,50 @@ setInterval(function(){
 },2000);
 })();
 </script>
+
+<style id="upl-buyer-chat-badge-css-20261219c">
+/* Bilal 19Dec: buyer header chat icon par red badge, exact live unread count */
+#uplBuyerChatBadge{display:none;position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:100px;background:#ef4444;border:2px solid #fff;color:#fff;font-size:10.5px;font-weight:800;line-height:15px;text-align:center;padding:0 5px;box-sizing:border-box;z-index:5;box-shadow:0 2px 6px rgba(239,68,68,.45);font-family:Arial,sans-serif}
+</style>
+<script id="upl-buyer-chat-badge-js-20261219c">(function(){
+/* Exact unread MESSAGES count: 10 unread = 10, read honay par utnay hi kam. Live poll + storage. */
+function orders(){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){return[];}}
+function oid(o){return o.tracking_id||o.order_id||o.id||'';}
+function msgs(id){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_chat_'+id)||'[]');}catch(e){return[];}}
+function readMap(){try{return JSON.parse(localStorage.getItem('upl_buyer_chat_read')||'{}');}catch(e){return{};}}
+function totalUnread(){
+ var rm=readMap(),total=0;
+ orders().forEach(function(o){
+  var id=oid(o),seen=rm[id]||0;
+  msgs(id).forEach(function(m){
+   if(m&&m.sender!=='buyer'&&new Date(m.timestamp).getTime()>seen)total++;
+  });
+ });
+ return total;
+}
+function ensureBadge(){
+ var btn=document.getElementById('uplBuyerChatBtn');if(!btn)return null;
+ var b=document.getElementById('uplBuyerChatBadge');
+ if(!b){b=document.createElement('span');b.id='uplBuyerChatBadge';btn.appendChild(b);}
+ return b;
+}
+function render(){
+ var b=ensureBadge();if(!b)return 0;
+ var n=totalUnread();
+ b.textContent=n>0?String(n):'';
+ b.style.display=n>0?'block':'none';
+ b.setAttribute('aria-label',n+' unread messages');
+ return n;
+}
+window.uplBuyerChatUnreadCount=totalUnread;
+window.uplUpdateBuyerChatBadge=render;
+var _open=window.openBuyerOrderChat;
+if(typeof _open==='function'){window.openBuyerOrderChat=function(id){_open(id);render();setTimeout(render,60);};}
+window.addEventListener('storage',render);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+setInterval(render,1500);
+})();
+</script>
 </body>
 </html>
