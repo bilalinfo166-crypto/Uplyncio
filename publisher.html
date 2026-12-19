@@ -4388,7 +4388,7 @@ newSites.push(s);
 var daNum = parseFloat(s.da)||0;
 var rejectReason = '';
 /* DA missing/0 = review mein Ahrefs check hoga, bulk se auto-reject/approve nahi (Bilal 18 Dec) */
-else if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
+if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(cleanUrl)) rejectReason = 'Prohibited domain';
 if(rejectReason){ s.status='rejected'; s.rejectReason=rejectReason; rejected++; }
 else if(isTeam){ s.status='Live'; approved++; }
