@@ -2106,5 +2106,63 @@ if(typeof orig==='function'){
 })();
 </script>
 <script src="/referral.js?v=20261219-ref1" defer></script>
+
+<style id="upl-buyer-chat-unread-closed-20261219b">
+/* Bilal 19Dec: naya msg = yellow/unread, read = normal white.
+   Order complete/reject = purani chat dikhe, neeche red "This chat is closed". */
+.upl-bc-row.upl-bc-unread{background:#fffbeb!important}
+.upl-bc-row.upl-bc-unread:hover{background:#fef3c7!important}
+.upl-bc-row.upl-bc-read{background:#fff!important}
+.upl-bc-row.upl-bc-read:hover{background:#f8faff!important}
+#uplBuyerChatLocked.upl-chat-closed{display:block!important;background:#fef2f2!important;border-top:2px solid #ef4444!important;color:#b91c1c!important;font-weight:800!important}
+@media(max-width:820px){#uplBuyerChatLocked.upl-chat-closed{padding:12px 14px!important;font-size:12.5px!important}}
+</style>
+<script id="upl-buyer-chat-unread-closed-js-20261219b">(function(){
+var CLOSED=['completed','rejected','cancelled','canceled','archived'];
+function orders(){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){return[];}}
+function oid(o){return o.tracking_id||o.order_id||o.id||'';}
+function msgs(id){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_chat_'+id)||'[]');}catch(e){return[];}}
+function readMap(){try{return JSON.parse(localStorage.getItem('upl_buyer_chat_read')||'{}');}catch(e){return{};}}
+function isUnread(o){
+ var m=msgs(oid(o));if(!m.length)return false;
+ var last=m[m.length-1];if(last.sender==='buyer')return false;
+ return new Date(last.timestamp).getTime()>(readMap()[oid(o)]||0);
+}
+function markRead(id){var r=readMap();r[id]=Date.now();try{localStorage.setItem('upl_buyer_chat_read',JSON.stringify(r));}catch(e){}}
+function applyColors(){
+ var rows=document.querySelectorAll('#uplBuyerChatRows .upl-bc-row'),list=orders();
+ rows.forEach(function(row,i){
+  var o=list[i];if(!o)return;
+  var u=isUnread(o);
+  row.classList.toggle('upl-bc-unread',u);
+  row.classList.toggle('upl-bc-read',!u);
+  row.style.background=u?'#fffbeb':'#fff';
+ });
+}
+window.uplBuyerApplyChatColors=applyColors;
+var _open=window.openBuyerOrderChat;
+if(typeof _open==='function'){window.openBuyerOrderChat=function(id){
+ if(id)markRead(id);
+ _open(id);
+ applyColors();
+ if(id){
+  var o=orders().find(function(x){return oid(x)===id;});
+  var locked=document.getElementById('uplBuyerChatLocked');
+  if(o&&locked){
+   if(CLOSED.indexOf(String(o.status||'').toLowerCase())>=0){
+    var area=document.getElementById('uplBuyerChatInputArea');if(area)area.style.display='none';
+    locked.classList.add('upl-chat-closed');locked.style.display='block';
+    locked.textContent='🔒 This chat is closed — this order is '+o.status+'. You can read the messages, but you cannot send new ones.';
+   }else locked.classList.remove('upl-chat-closed');
+  }
+ }
+};}
+/* Inbox khula ho aur naya msg aye to row foran yellow ho jaye */
+setInterval(function(){
+ var m=document.getElementById('uplBuyerChatModal');
+ if(m&&m.style.display==='flex')applyColors();
+},2000);
+})();
+</script>
 </body>
 </html>
