@@ -11068,5 +11068,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setInterval(render,1500);
 })();
 </script>
+<style id="upl-pub-orders-footer-20261219">/* Bilal 19Dec: Orders footer page ke bilkul end par — content chhota ho to footer beech mein na ruke, neeche khaali gap na ho. Social icons footer ke upar hi rahenge. Sirf Orders section, baqi pages untouched. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{display:flex!important;flex-direction:column!important;min-height:calc(100dvh - 66px)!important;box-sizing:border-box!important;padding-bottom:18px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{content:"";order:1;flex:0 0 36px}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{order:2;margin-top:auto!important}
+@media(max-width:768px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:calc(100dvh - var(--upl-tb-h,112px))!important;padding-bottom:16px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:28px}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style><script id="upl-pub-orders-footer-js-20261219">(function(){function setH(){var tb=document.querySelector('.tb');if(tb)document.documentElement.style.setProperty('--upl-tb-h',tb.offsetHeight+'px');}window.addEventListener('resize',setH);window.addEventListener('orientationchange',setH);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setH);else setH();setTimeout(setH,300);})();</script>
 </body>
 </html>
