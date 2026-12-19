@@ -1957,7 +1957,7 @@ function build(){
  +'<div style="padding:14px 24px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0">'
  +'<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">'
  +'<button id="uplBuyerChatBack" onclick="document.getElementById(\'uplBuyerChatModal\').classList.remove(\'chat-open\')" aria-label="Back to inbox">←</button>'
- +'<div style="width:38px;height:38px;min-width:38px;flex:0 0 38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">P</div>'
+ +'<div style="width:38px;height:38px;min-width:38px;flex:0 0 38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">💬</div>'
  +'<div style="min-width:0"><div id="uplBuyerChatTitle" style="font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>'
  +'<div id="uplBuyerChatSub" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div></div>'
  +'<div id="uplBuyerChatStatus" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;white-space:nowrap;flex:0 0 auto"></div></div>'
@@ -1992,14 +1992,14 @@ function renderList(){
  rows.innerHTML=list.map(function(o){
   var id=oid(o),m=msgs(id),last=m[m.length-1],closed=isClosed(o);
   return '<div class="upl-bc-row" onclick="openBuyerOrderChat(\''+esc(id)+'\')">'
-  +'<div class="upl-bc-avatar">P</div>'
+  +'<div class="upl-bc-avatar">💬</div>'
   +'<div style="flex:1;min-width:0">'
   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">'
   +'<div style="font-size:13.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Order '+esc(id)+'</div>'
   +(closed?'<span style="font-size:10px;font-weight:700;background:#f1f5f9;color:#94a3b8;padding:2px 8px;border-radius:100px;flex:0 0 auto">Closed</span>'
           :'<span style="font-size:10px;font-weight:700;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:100px;flex:0 0 auto">'+esc(o.status||'Open')+'</span>')
   +'</div>'
-  +'<div style="font-size:12px;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.site_url||o.domain||o.site||'')+' · '+esc(o.service_type||'Guest Post')+'</div>'
+  +'<div style="font-size:12px;color:#64748b;margin-bottom:3px">Publisher</div>'
   +'<div style="font-size:12.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(last?last.text:'Chat with the publisher about this order')+'</div>'
   +'</div></div>';
  }).join('');
@@ -2014,7 +2014,7 @@ function renderMsgs(o){
  box.innerHTML=m.map(function(x){
   var me=x.sender==='buyer';
   return '<div style="display:flex;flex-direction:'+(me?'row-reverse':'row')+';gap:8px;align-items:flex-end">'
-  +'<div style="width:30px;height:30px;min-width:30px;flex:0 0 30px;border-radius:50%;background:'+(me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">'+(me?'B':'P')+'</div>'
+  +'<div style="width:30px;height:30px;min-width:30px;flex:0 0 30px;border-radius:50%;background:'+(me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">'+'💬'+'</div>'
   +'<div style="max-width:72%"><div style="background:'+(me?'#4f7cff':'#fff')+';color:'+(me?'#fff':'#0f172a')+';border-radius:'+(me?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(me?'transparent':'#e2e8f0')+';word-break:break-word">'+esc(x.text)+'</div>'
   +'<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(me?'right':'left')+'">'+esc(new Date(x.timestamp).toLocaleString())+'</div></div></div>';
  }).join('');
@@ -2034,8 +2034,8 @@ window.openBuyerOrderChat=function(id){
  var o=orders().find(function(x){return oid(x)===id;});
  if(!o){modal.classList.remove('chat-open');return;}
  currentId=id;
- document.getElementById('uplBuyerChatTitle').textContent=(o.site_url||o.domain||'Publisher')+' — '+(o.service_type||'Guest Post');
- document.getElementById('uplBuyerChatSub').innerHTML='<span class="upl-bc-chip">Order '+esc(id)+'</span> '+(o.publisher_name?esc(o.publisher_name):'Publisher');
+ document.getElementById('uplBuyerChatTitle').textContent='Publisher';
+ document.getElementById('uplBuyerChatSub').innerHTML='<span class="upl-bc-chip">Order '+esc(id)+'</span> Publisher';
  var st=document.getElementById('uplBuyerChatStatus'),closed=isClosed(o);
  st.textContent=closed?('Closed · '+(o.status||'')):(o.status||'Open');
  st.style.background=closed?'#f1f5f9':'#dcfce7';st.style.color=closed?'#64748b':'#15803d';
@@ -2089,6 +2089,20 @@ function hook(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 setInterval(hook,1500);
+})();
+</script>
+<script id="upl-buyer-chat-anon-20261219">(function(){
+/* Bilal 19Dec: chat mein real name/email/initials nahi — sirf Order ID + role. */
+var orig=window.openBuyerOrderChat;
+if(typeof orig==='function'){
+ window.openBuyerOrderChat=function(id){
+  orig(id);
+  if(!id)return;
+  var t=document.getElementById('uplBuyerChatTitle');if(t)t.textContent='Publisher';
+  var s=document.getElementById('uplBuyerChatSub');
+  if(s)s.innerHTML='<span class="upl-bc-chip">Order '+String(id).replace(/</g,'&lt;')+'</span> Publisher';
+ };
+}
 })();
 </script>
 </body>
