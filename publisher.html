@@ -1524,6 +1524,9 @@ window._balanceCache=c;
 <button onclick="shareRef('linkedin')" style="display:flex;align-items:center;gap:7px;background:rgba(10,102,194,.2);border:1px solid rgba(10,102,194,.3);color:#93c5fd;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">
           💼 Share on LinkedIn
         </button>
+<button onclick="shareRef('native')" style="display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">
+          Share…
+        </button>
 </div>
 </div>
 </div>
@@ -6825,48 +6828,18 @@ if(el)el.innerHTML='<div style="padding:44px 20px;text-align:center"><div style=
 }
 setTimeout(function(){ renderTrending('all'); }, 100);
 function loadReferralPage(){
-// Generate unique ref link from task ID or random
-try{
-var ns = JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
-var name = (ns['settName']||'').replace(/\s+/g,'-').toLowerCase()||'publisher';
-}catch(e){ var name='publisher'; }
-var refCode = 'REF'+Math.abs(name.charCodeAt(0)||65)*137%9000+1000;
-var refUrl = 'https://uplyncio.com/ref/'+refCode;
-var el = document.getElementById('refLink');
-if(el) el.textContent = refUrl;
-// Store code
-window._refCode = refCode;
-window._refUrl = refUrl;
+/* Unique code account ID se (UplReferral) — pehle naam ke pehle letter se
+   banta tha, do accounts ka code aik jaisa ho sakta tha aur /ref/ link 404 tha. */
+if(!window.UplReferral){setTimeout(loadReferralPage,600);return;}
+var url=UplReferral.myLink();
+var el=document.getElementById('refLink');
+if(el)el.textContent=url;
+window._refUrl=url;
+window._refCode=UplReferral.myCode();
+UplReferral.paintStats({total:'refTotal',active:'refActive',pending:'refPending',earned:'refEarned'});
 }
-function copyRefLink(){
-var url = window._refUrl||'https://uplyncio.com/ref/';
-navigator.clipboard.writeText(url).then(function(){
-var btn = document.getElementById('copyRefBtn');
-if(btn){ btn.textContent='✅ Copied!'; btn.style.background='#16a34a'; }
-setTimeout(function(){
-if(btn){ btn.textContent='📋 Copy Link'; btn.style.background='#4f7cff'; }
-}, 2500);
-}).catch(function(){
-// Fallback
-var ta = document.createElement('textarea');
-ta.value = url; document.body.appendChild(ta); ta.select();
-document.execCommand('copy'); document.body.removeChild(ta);
-toast('✅ Referral link copied!','#16a34a');
-});
-}
-function shareRef(platform){
-var url = window._refUrl||'https://uplyncio.com/ref/';
-var msg = 'Join Uplyncio — the professional guest posting platform! List your sites and earn money from advertisers worldwide. Sign up using my referral link: '+url;
-var shareUrl = '';
-if(platform==='whatsapp'){
-shareUrl = 'https://wa.me/?text='+encodeURIComponent(msg);
-} else if(platform==='email'){
-shareUrl = 'mailto:?subject=Join Uplyncio Publisher Network&body='+encodeURIComponent(msg);
-} else if(platform==='linkedin'){
-shareUrl = 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url);
-}
-if(shareUrl) window.open(shareUrl,'_blank');
-}
+function copyRefLink(){if(window.UplReferral){UplReferral.copy(document.getElementById('copyRefBtn'));return;}}
+function shareRef(platform){if(window.UplReferral)UplReferral.share(platform,'publisher');}
 // Initialization handled by DOMContentLoaded above
 
 /* Download all my sites with full data (Bilal, 19 Dec 2026) */
@@ -10800,5 +10773,20 @@ function anon(){
 });
 })();
 </script>
+<style id="upl-pub-referral-20261219">
+/* Referral page mobile: grids collapse, kam jagah mein saaf (Bilal 19Dec) */
+@media(max-width:820px){
+#referralPage>div:nth-child(2){padding:22px 18px!important;margin-bottom:16px!important}
+#referralPage h2{font-size:23px!important}
+#referralPage>div:nth-child(3){grid-template-columns:1fr!important;gap:12px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(4){padding:18px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(4)>div:nth-child(2){grid-template-columns:1fr 1fr!important;gap:18px 10px!important}
+#referralPage>div:nth-child(4)>div:nth-child(2)>div:first-child{display:none!important}
+#referralPage>div:nth-child(5){padding:18px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(6){grid-template-columns:1fr 1fr!important;gap:10px!important}
+#referralPage button{min-height:40px}
+}
+</style>
+<script src="/referral.js?v=20261219-ref1" defer></script>
 </body>
 </html>
