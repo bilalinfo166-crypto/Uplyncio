@@ -288,7 +288,7 @@ function _sbSitesReq(path,opts){
  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
  var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
  if(method==='GET'){
-  var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
+  var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,li_links_allowed,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
   var qs=['select='+_cols];
   if(q.get('publisher_id')){
    var _pid=q.get('publisher_id');
@@ -1330,8 +1330,8 @@ window._balanceCache=c;
 <div style="text-align:center;padding:48px 24px;background:#f8faff;border-radius:14px;border:1px solid var(--br)">
 <div style="font-size:40px;margin-bottom:14px">📥</div>
 <div style="font-size:16px;font-weight:700;color:#0f172a;margin-bottom:6px">Download Your Sites as File</div>
-<div style="font-size:13px;color:#64748b;margin-bottom:20px">Export all your listed sites as a CSV or Excel file</div>
-<button class="btn ba" onclick="downloadMySites()">⬇️ Download My Sites (CSV)</button>
+<div style="font-size:13px;color:#64748b;margin-bottom:20px">Export all your listed sites with full data — DA, DR, traffic, keywords, country, prices, status and more (CSV, opens in Excel)</div>
+<button class="btn ba" id="downloadMySitesBtn" onclick="downloadMySites(this)">⬇️ Download My Sites (CSV)</button><div id="downloadMySitesMsg" style="font-size:12.5px;color:#64748b;margin-top:12px"></div>
 </div>
 </div>
 
@@ -6868,6 +6868,69 @@ shareUrl = 'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURICompo
 if(shareUrl) window.open(shareUrl,'_blank');
 }
 // Initialization handled by DOMContentLoaded above
+
+/* Download all my sites with full data (Bilal, 19 Dec 2026) */
+function downloadMySites(btn){
+  var msg=document.getElementById('downloadMySitesMsg');
+  var uid=''; try{uid=localStorage.getItem('uplyncio_currentUid')||'';}catch(e){}
+  if(btn){btn.disabled=true;btn.textContent='⏳ Preparing your file…';}
+  if(msg)msg.textContent='Fetching all your sites with full data…';
+  var all=[],off=0;
+  function page(){
+    if(!uid)return Promise.resolve(false);
+    return _sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+off)
+      .then(function(r){return r.json();})
+      .then(function(res){
+        if(!res.success||!Array.isArray(res.sites))return false;
+        all=all.concat(res.sites);
+        if(res.sites.length>=1000){off+=1000;return page();}
+        return true;
+      }).catch(function(){return false;});
+  }
+  page().then(function(ok){
+    var rows;
+    if(ok&&all.length){
+      rows=all.map(function(sb){return {
+        domain:_uplDomainKey(sb.url||sb.domain),da:sb.da,dr:sb.dr,traffic:sb.traffic,keywords:sb.organic_keywords,
+        country:sb.country,category:sb.category,language:sb.language,gp:sb.price,wp:sb.write_publish_price,
+        li:(parseFloat(sb.link_insertion_price)>0?sb.link_insertion_price:''),links:sb.max_links,
+        liLinks:(parseFloat(sb.link_insertion_price)>0?(sb.li_links_allowed||1):''),
+        linkType:sb.link_type,tat:(sb.tat_min&&sb.tat_max&&sb.tat_min!==sb.tat_max)?(sb.tat_min+'-'+sb.tat_max):(sb.tat_max||sb.tat||''),
+        status:sb.status,role:sb.role,req:sb.requirements,sample:sb.sample_url,minWords:sb.min_words,domainAge:sb.domain_age,
+        updated:sb.updated_at,created:sb.created_at
+      };});
+    }else{
+      rows=(typeof mySites!=='undefined'&&Array.isArray(mySites)?mySites:[]).map(function(s){return {
+        domain:_uplDomainKey(s.url||s.domain),da:s.da,dr:s.dr,traffic:s.traffic,keywords:(s.organicKeywords||s.keywords),
+        country:s.country,category:(s.cat||s.category),language:s.lang,gp:(s.guestPostPrice||s.p1),wp:(s.writePublishPrice||s.p2),
+        li:(parseFloat(s.liPrice)>0?s.liPrice:''),links:s.maxLinks,liLinks:(parseFloat(s.liPrice)>0?1:''),
+        linkType:s.lt,tat:(s.tatLabel||s.tat),status:s.status,role:s.role,req:(s.req||s.requirements),sample:s.samplePost,
+        minWords:s.wordCount,domainAge:s.domainAge,updated:s.updatedAt,created:s.createdAt
+      };});
+    }
+    // dedupe by domain, keep first
+    var seen={},uniq=[];
+    rows.forEach(function(r){if(r.domain&&!seen[r.domain]){seen[r.domain]=1;uniq.push(r);}});
+    rows=uniq;
+    if(btn){btn.disabled=false;btn.textContent='⬇️ Download My Sites (CSV)';}
+    if(!rows.length){if(msg)msg.textContent='No sites found in your account yet.';return;}
+    var head=['Website URL','DA (Domain Authority)','DR (Domain Rating)','Monthly Traffic','Ranked Keywords','Top Traffic Country','Category','Language','Guest Post Price ($)','Write & Publish Price ($)','Link Insertion Price ($)','Max Links Per Article','LI Links Allowed','Link Type (DF/NF)','TAT (days)','Status','Owner / Contributor','Guest Post Requirements','Sample Post URL','Min Words','Domain Age','Last Updated','Added On'];
+    var esc=function(c){c=(c===null||c===undefined)?'':String(c);return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;};
+    var lines=[head.map(esc).join(',')];
+    rows.forEach(function(r){
+      lines.push([r.domain,r.da,r.dr,r.traffic,r.keywords,r.country,r.category,r.language,r.gp,r.wp,r.li,r.links,r.liLinks,r.linkType,r.tat,r.status,r.role,r.req,r.sample,r.minWords,r.domainAge,r.updated,r.created].map(esc).join(','));
+    });
+    var csv='\ufeff'+lines.join('\r\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='uplyncio-my-sites-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    if(msg)msg.textContent='✅ Downloaded '+rows.length+' sites with full data.';
+  });
+}
+
 function downloadTemplate(){
   // Simplified template: no Category / Language / Country columns.
   // Those are auto-detected from the domain on upload (autoDetectInfo),
@@ -9780,7 +9843,7 @@ async function loadOpp(){
   if(_oppBusy||(_opp&&Date.now()-_oppAt<300000))return _opp;
   _oppBusy=true;
   try{
-    var url=SB+'/rest/v1/publisher_sites?select=domain,url,publisher_id,publisher_email,da,dr,traffic,category,country,language,price,write_publish_price,link_type,tat,organic_keywords,domain_age,sample_url,status&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&limit=400';
+    var url=SB+'/rest/v1/publisher_sites?select=domain,url,publisher_id,publisher_email,da,dr,traffic,category,country,language,price,write_publish_price,link_type,tat,organic_keywords,domain_age,sample_url,li_links_allowed,status&status=in.(Live,live,Approved,approved,Active,active)&order=traffic.desc&limit=400';
     var r=await fetch(url,{headers:headers()});
     var rows=await r.json().catch(function(){return[];});
     if(!Array.isArray(rows))rows=[];
