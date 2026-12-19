@@ -148,6 +148,37 @@ button,a,input,select,textarea{touch-action:manipulation}
  #sitesTbody>tr>td:nth-child(5){grid-column:3/-1!important} #sitesTbody>tr>td:nth-child(4){grid-column:1/3!important} #sitesTbody>tr>td:nth-child(6){grid-column:3/-1!important} input,select,textarea{font-size:16px!important}
 }
 @media(max-width:400px){.tb-b:nth-child(3){display:none!important}}
+</style><style id="upl-pub-cards-compact-20261219">
+.upl-mob-meta{display:none}
+@media(max-width:768px){
+ #sitesTbody{gap:10px!important;padding:2px!important;background:transparent!important}
+ #sitesTbody>tr:not([id^="det-"]){grid-template-columns:repeat(4,1fr)!important;gap:7px 6px!important;padding:12px 12px 10px!important;border-radius:16px!important;border:1px solid #e3eaf6!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;align-items:stretch!important}
+ #sitesTbody>tr>td{padding:0!important;background:transparent!important}
+ /* domain */
+ #sitesTbody>tr>td:nth-child(1){grid-column:1/-1!important;grid-row:1!important;padding:0 2px 1px!important}
+ #sitesTbody>tr>td:nth-child(1)>div:first-child{font-size:15px!important;font-weight:800!important;color:#0a1f44!important;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-mob-meta{display:block;font-size:11px;color:#7c8aa5;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-mob-meta span{color:#a3b0c4;font-weight:500}
+ /* stats row: DA DR Traffic Dofollow */
+ #sitesTbody>tr>td:nth-child(2),#sitesTbody>tr>td:nth-child(3),#sitesTbody>tr>td:nth-child(4),#sitesTbody>tr>td:nth-child(5){grid-row:2!important;background:#f4f7ff!important;border-radius:9px!important;padding:6px 2px!important;text-align:center!important;font-size:12px!important;font-weight:800!important;color:#0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:30px;box-sizing:border-box}
+ #sitesTbody>tr>td:nth-child(2){grid-column:1!important}
+ #sitesTbody>tr>td:nth-child(3){grid-column:2!important;background:#e9fbf5!important}
+ #sitesTbody>tr>td:nth-child(4){grid-column:3!important;flex-direction:column!important;gap:0!important;line-height:1.15!important}
+ #sitesTbody>tr>td:nth-child(4)::before{content:"TRAFFIC"!important;display:block;font-size:8.5px!important;color:#94a3b8!important;font-weight:800;letter-spacing:.6px}
+ #sitesTbody>tr>td:nth-child(5){grid-column:4!important;background:#e8f9ee!important}
+ #sitesTbody>tr>td:nth-child(2) span,#sitesTbody>tr>td:nth-child(3) span,#sitesTbody>tr>td:nth-child(5) span{background:transparent!important;padding:0!important;font-size:12px!important;font-weight:800!important}
+ #sitesTbody>tr>td:nth-child(2) span{color:#315fdc!important}
+ #sitesTbody>tr>td:nth-child(3) span{color:#0d9488!important}
+ #sitesTbody>tr>td:nth-child(5) span{color:#15803d!important;font-size:11px!important}
+ /* price + status */
+ #sitesTbody>tr>td:nth-child(6){grid-column:1/3!important;grid-row:3!important;text-align:left!important;font-size:19px!important;font-weight:900!important;color:#0a1f44!important;padding:2px 2px 0!important;align-self:center}
+ #sitesTbody>tr>td:nth-child(7){grid-column:3/-1!important;grid-row:3!important;text-align:right!important;align-self:center;padding:2px 2px 0!important}
+ /* actions */
+ #sitesTbody>tr>td:nth-child(8){grid-column:1/-1!important;grid-row:4!important;text-align:left!important;padding-top:2px!important}
+ #sitesTbody>tr>td:nth-child(8)>div{display:flex!important;gap:7px!important}
+ #sitesTbody>tr>td:nth-child(8) button[data-action="edit"]{flex:1!important;justify-content:center!important;min-height:36px!important;border-radius:10px!important;font-size:13px!important;font-weight:700!important;background:linear-gradient(135deg,#4f7cff,#2f5fe8)!important}
+ #sitesTbody>tr>td:nth-child(8) button[data-action="toggle"]{width:44px!important;min-height:36px!important;border-radius:10px!important;justify-content:center}
+}
 </style></head>
 <body>
 <script>
@@ -3592,12 +3623,12 @@ statusColor='#94a3b8'; statusBg='#94a3b8'; statusText='Inactive';
 statusColor='#16a34a'; statusBg='#16a34a'; statusText='Active';
 }
 return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.background='#f8faff'\" onmouseout=\"this.style.background='#fff'\">" +
-"<td style='padding:12px 16px;white-space:nowrap'><div style='font-weight:700;font-size:13px'>" + s.url + "</div>" +
+"<td style='padding:12px 16px;white-space:nowrap'><div style='font-weight:700;font-size:13px'>" + s.url + "</div><div class='upl-mob-meta'>Keywords " + ((s.keywords===''||s.keywords==null)?'—':Number(String(s.keywords).replace(/,/g,'')).toLocaleString('en-US')) + (s.country?(" · " + String(s.country).replace(/&/g,'&amp;').replace(/</g,'&lt;') + " <span>Top Traffic Country</span>"):"") + "</div>" +
 (s.status==='rejected'&&(s.rejectReason||s.reviewReason)?"<div style='font-size:11px;color:#ef4444;font-weight:600;white-space:normal;max-width:300px;margin-top:3px;line-height:1.45'>🚫 Reason: "+String(s.rejectReason||s.reviewReason).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+"</div>":"") +
 (s._compete?"<div style='font-size:11px;color:#ea580c;font-weight:700;white-space:normal;max-width:300px;margin-top:3px;line-height:1.45'>⚔️ "+(s._competeOthers&&s._competeOthers.length?("Competing with "+s._competeOthers.length+" other publisher"+(s._competeOthers.length>1?"s":"")+" · lowest $"+s._competeLowest+" · "+(s._competeWinning?"🏆 you are winning":"lower your price to win")):("Won by compete"+(s.competePrevPublisher?" from "+String(s.competePrevPublisher).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):"")+(s.competePrevPrice?" ($"+s.competePrevPrice+")":"")))+"</div>":"") +
 "</td>" +
-"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#e0e7ff;color:#4f7cff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DA " + s.da + "</span></td>" +
-"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DR " + s.dr + "</span></td>" +
+"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#e0e7ff;color:#4f7cff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DA " + (s.da===''||s.da==null?'—':s.da) + "</span></td>" +
+"<td style='padding:12px 16px;white-space:nowrap'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DR " + (s.dr===''||s.dr==null?'—':s.dr) + "</span></td>" +
 "<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'>" + (s.traffic===''||s.traffic==null?'—':Number(String(s.traffic).replace(/,/g,'')).toLocaleString('en-US')) + "</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>" + (s.lt||'—') + "</span></td>" +
 "<td style='padding:12px 16px;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;white-space:nowrap'>$" + (s.gP||String(s.price||'0').replace('$','')) + "</td>" +
