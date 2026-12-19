@@ -140,4 +140,25 @@ try{
    }).catch(function(){});
  }
 }catch(e){}
+
+/* Bilal 19 Dec buyer direct fix: session re-assert — koi script login
+   popup khole ya session saaf kare to direct buyer session wapas set ho,
+   login modal band rahe. Sirf direct flag honay par. */
+try{
+ if(IS_BUYER&&LS.getItem('uplyncio_direct_buyer_access')){
+  var reassert=function(){
+   try{
+    var u=JSON.parse(LS.getItem('uplyncio_user')||'null');
+    if(LS.getItem('uplyncio_loggedIn')!=='1'||!u||u.email!=='sample-buyer@uplyncio.com')startBuyerDirectSession();
+    var lm=document.getElementById('loginModal');
+    if(lm&&lm.style.display&&lm.style.display!=='none'){lm.style.display='none';document.body.style.overflow='';}
+    var gn=document.getElementById('guestNav'),un=document.getElementById('userNav');
+    if(gn&&un&&un.style.display==='none'){gn.style.display='none';un.style.display='flex';}
+   }catch(e){}
+  };
+  document.addEventListener('DOMContentLoaded',reassert);
+  window.addEventListener('load',reassert);
+  var n=0,t=setInterval(function(){reassert();if(++n>20)clearInterval(t);},500);
+ }
+}catch(e){}
 })();
