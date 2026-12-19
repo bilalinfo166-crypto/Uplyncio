@@ -4936,8 +4936,8 @@ o.unreadChat = false;
 OrderManager.save(sampleOrders);
 var title = document.getElementById('chatOrderTitle');
 var idEl = document.getElementById('chatOrderId');
-if(title) title.textContent = o.siteUrl + ' — ' + o.type;
-if(idEl) idEl.textContent = o.taskId;
+if(title) title.textContent = 'Buyer';
+if(idEl) idEl.textContent = 'Order '+o.taskId;
 renderChatMessages(o);
 document.getElementById('chatModal').style.display='flex';
 document.body.style.overflow='hidden';
@@ -4969,7 +4969,7 @@ var msgContent = isFile
 ? '📎 <a href="'+(m.fileUrl||'#')+'" style="color:'+(isMe?'#fff':'#4f7cff')+';text-decoration:underline" target="_blank">'+m.text+'</a>'
 : m.text;
 return '<div style="display:flex;flex-direction:'+(isMe?'row-reverse':'row')+';gap:8px;align-items:flex-end">'+
-'<div style="width:30px;height:30px;border-radius:50%;background:'+(isMe?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+(isMe?'P':'C')+'</div>'+
+'<div style="width:30px;height:30px;border-radius:50%;background:'+(isMe?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+'💬'+'</div>'+
 '<div style="max-width:72%">'+
 '<div style="background:'+(isMe?'#4f7cff':'#fff')+';color:'+(isMe?'#fff':'#0f172a')+';border-radius:'+(isMe?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(isMe?'transparent':'#e2e8f0')+'">'+msgContent+'</div>'+
 '<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(isMe?'right':'left')+'">'+fmtDate(m.timestamp)+'</div>'+
@@ -5486,7 +5486,7 @@ updateInboxDot();
 renderInboxList();
 var isCompleted = o.status==='completed';
 var sc = statusConfig[o.status]||{label:o.status,bg:'#f1f5f9',color:'#64748b'};
-document.getElementById('inboxChatTitle').textContent = o.siteUrl+' — '+o.type;
+document.getElementById('inboxChatTitle').textContent = 'Buyer';
 document.getElementById('inboxChatSubtitle').textContent = o.taskId+' · '+fmtDateShort(o.createdAt);
 // Show TAT deadline
 try{
@@ -5552,7 +5552,7 @@ container.innerHTML = msgs.map(function(m){
 var isMe = m.sender==='publisher';
 var isFile = m.isFile;
 return '<div style="display:flex;flex-direction:'+(isMe?'row-reverse':'row')+';gap:8px;align-items:flex-end">'+
-'<div style="width:30px;height:30px;border-radius:50%;background:'+(isMe?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+(isMe?'P':'C')+'</div>'+
+'<div style="width:30px;height:30px;border-radius:50%;background:'+(isMe?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+'💬'+'</div>'+
 '<div style="max-width:72%">'+
 '<div style="background:'+(isMe?'#4f7cff':'#fff')+';color:'+(isMe?'#fff':'#0f172a')+';border-radius:'+(isMe?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(isMe?'transparent':'#e2e8f0')+'">'+(isFile?'📎 <a href="'+m.fileUrl+'" style="color:'+(isMe?'#fff':'#4f7cff')+';text-decoration:underline" target="_blank">'+m.text+'</a>':m.text)+'</div>'+
 '<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(isMe?'right':'left')+'">'+fmtDate(m.timestamp)+'</div>'+
@@ -5660,9 +5660,9 @@ row.innerHTML =
 '<div style="font-size:13.5px;font-weight:'+(unread?'800':'600')+';color:#0f172a">'+o.taskId+'</div>'+
 '<div style="font-size:11px;color:#94a3b8;margin-left:8px">'+fmtDateShort(lastMsg.timestamp)+'</div>'+
 '</div>'+
-'<div style="font-size:12px;color:#64748b;margin-bottom:3px">'+o.siteUrl+' &middot; '+o.type+'</div>'+
+'<div style="font-size:12px;color:#64748b;margin-bottom:3px">Buyer</div>'+
 '<div style="font-size:12.5px;color:'+(unread?'#0f172a':'#94a3b8')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:'+(unread?'600':'400')+'">'+
-(lastMsg.sender==='client'?'Client: ':'')+lastMsg.text+
+(lastMsg.sender==='client'?'Buyer: ':'')+lastMsg.text+
 '</div>'+
 '</div>'+
 (unread?'<span style="width:9px;height:9px;border-radius:50%;background:#4f7cff;display:inline-block;flex-shrink:0"></span>':'')+
@@ -5690,8 +5690,8 @@ var idEl = document.getElementById('chatOrderId');
 var inp = document.getElementById('chatInput');
 var sendBtn = document.querySelector('#chatModal button[onclick="sendChatMsg()"]');
 var isCompleted = o.status==='completed';
-if(title) title.textContent = o.siteUrl+' — '+o.type;
-if(idEl) idEl.textContent = o.taskId;
+if(title) title.textContent = 'Buyer';
+if(idEl) idEl.textContent = 'Order '+o.taskId;
 // Sidebar info
 var sidebar = document.getElementById('chatSidebarContent');
 if(sidebar){
@@ -5767,7 +5767,7 @@ fetch('/api/auth', {
 method:'POST', headers:{'Content-Type':'application/json'},
 body: JSON.stringify({
 action:'send_message_notif', to:o.buyerEmail, name:o.buyerName||'Buyer',
-from:publisherName, role:'buyer', orderId:o.id, siteUrl:o.site||o.siteUrl||''
+from:'Publisher', role:'buyer', orderId:o.id, siteUrl:o.site||o.siteUrl||''
 })
 }).catch(function(){});
 }
@@ -7748,7 +7748,7 @@ setTimeout(function(){el.remove();},3000);
 <div id="inboxChatPanel" style="display:none;flex-direction:column;height:100vh">
 <div style="padding:14px 24px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
 <div style="display:flex;align-items:center;gap:12px">
-<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">C</div>
+<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">💬</div>
 <div>
 <div style="font-size:14px;font-weight:800;color:#0f172a" id="inboxChatTitle"></div>
 <div style="font-size:11px;color:#94a3b8" id="inboxChatSubtitle"></div>
@@ -7786,7 +7786,7 @@ setTimeout(function(){el.remove();},3000);
 </div>
 <div style="flex:1;display:flex;flex-direction:column;height:100vh">
 <div style="padding:14px 24px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;flex-shrink:0">
-<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">C</div>
+<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">💬</div>
 <div>
 <div style="font-size:14px;font-weight:800;color:#0f172a" id="chatOrderTitle"></div>
 <div style="font-size:11px;color:#94a3b8" id="chatOrderId"></div>
@@ -8580,7 +8580,7 @@ addNotification('order_cancelled', 'Order Cancelled',
 'Order ' + orderId + ' has been cancelled by the buyer.', 'orders');
 }
 function notifyNewMessage(buyerName, orderId) {
-addNotification('new_message', 'New Message from ' + buyerName,
+addNotification('new_message', 'New Message from Buyer',
 'You have an unread message on order ' + orderId + '. Tap to reply.', 'inbox:' + orderId);
 }
 function notifyPayment(amount) {
@@ -10550,14 +10550,14 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 window.openSampleInboxChat=function(id){
  var s=SAMPLES.filter(function(x){return x.id===id;})[0]||SAMPLES[0];
  try{window.currentInboxOrderId=null;}catch(e){}
- document.getElementById('inboxChatTitle').innerHTML=esc(s.title)+' <span class="upl-sample-badge">SAMPLE</span>';
+ document.getElementById('inboxChatTitle').innerHTML='Buyer <span class="upl-sample-badge">SAMPLE</span>';
  document.getElementById('inboxChatSubtitle').textContent='Sample conversation · Demo only — no real buyer is connected';
  var st=document.getElementById('inboxChatStatus');st.textContent='SAMPLE';st.style.background='#fef3c7';st.style.color='#92400e';
  var tat=document.getElementById('orderTatDeadline');if(tat)tat.innerHTML='';
  var html='<div style="text-align:center"><span class="upl-sample-badge">SAMPLE CONVERSATION</span><div style="font-size:12px;color:#92400e;margin-top:8px;line-height:1.5">This is a demo to show how order chat works.<br>No real buyer is connected and no message can be sent here.</div></div>';
  html+=s.msgs.map(function(m){
   return '<div style="display:flex;flex-direction:'+(m.me?'row-reverse':'row')+';gap:8px;align-items:flex-end">'
-  +'<div style="width:30px;height:30px;border-radius:50%;background:'+(m.me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+(m.me?'P':'B')+'</div>'
+  +'<div style="width:30px;height:30px;border-radius:50%;background:'+(m.me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+'💬'+'</div>'
   +'<div style="max-width:72%"><div style="background:'+(m.me?'#4f7cff':'#fff')+';color:'+(m.me?'#fff':'#0f172a')+';border-radius:'+(m.me?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(m.me?'transparent':'#e2e8f0')+'">'+esc(m.text)+'</div>'
   +'<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(m.me?'right':'left')+'">Sample message</div></div></div>';
  }).join('');
@@ -10581,7 +10581,7 @@ if(typeof _render==='function'){
   var count=document.getElementById('inboxCount');if(count)count.textContent='(Sample)';
   el.innerHTML=SAMPLES.map(function(s){
    return '<div class="upl-sample-row" onclick="openSampleInboxChat(\''+s.id+'\')">'
-   +'<div style="position:relative;flex-shrink:0"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#92400e">S</div></div>'
+   +'<div style="position:relative;flex-shrink:0"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#92400e">💬</div></div>'
    +'<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">'
    +'<div style="font-size:13.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.title)+'</div>'
    +'<span class="upl-sample-badge">SAMPLE</span></div>'
@@ -10758,8 +10758,7 @@ if(typeof _openChat==='function'){
   var o=null;try{o=sampleOrders.find(function(x){return x.id===id;});}catch(e){}
   if(!o)return;
   var sub=document.getElementById('inboxChatSubtitle');
-  if(sub)sub.innerHTML='<span class="upl-order-id-chip">Order '+orderLabel(o)+'</span> '+
-    ((o.siteUrl||'')+' · '+(o.type||''));
+  if(sub)sub.innerHTML='<span class="upl-order-id-chip">Order '+orderLabel(o)+'</span> Buyer';
   if(isClosed(o)){
    var area=document.getElementById('inboxChatInputArea');if(area)area.style.display='none';
    var locked=document.getElementById('inboxChatLocked');
@@ -10785,6 +10784,20 @@ if(typeof _openSample==='function'){
   _openReal(id);
  };
 }
+})();
+</script>
+<script id="upl-chat-anon-20261219">(function(){
+/* Bilal 19Dec: chat mein real name/email/initials nahi — sirf Order ID + role. */
+function anon(){
+ var t=document.getElementById('inboxChatTitle');
+ if(t&&t.textContent&&t.textContent.indexOf('SAMPLE')<0)t.textContent='Buyer';
+ var ct=document.getElementById('chatOrderTitle');if(ct)ct.textContent='Buyer';
+ document.querySelectorAll('#inboxChatPanel>div:first-child>div:first-child>div:nth-child(2),#chatModal>div:nth-child(2)>div:first-child>div:first-child').forEach(function(a){a.textContent='💬';});
+}
+['openInboxChat','openChat','openSampleInboxChat'].forEach(function(fn){
+ var orig=window[fn];if(typeof orig!=='function')return;
+ window[fn]=function(id){orig(id);anon();};
+});
 })();
 </script>
 </body>
