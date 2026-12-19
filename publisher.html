@@ -2426,43 +2426,68 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 </div>
 </div>
-<div id="withdrawModal" onclick="if(event.target===this)closeWithdrawModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9999;justify-content:center;align-items:center;backdrop-filter:blur(4px)">
-<div style="background:#fff;border-radius:20px;width:100%;max-width:480px;box-shadow:0 32px 80px rgba(0,0,0,.25);overflow:hidden">
-<div style="padding:20px 24px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between">
-<div style="font-family:Manrope,sans-serif;font-size:18px;font-weight:800;color:#0f172a">Request Earnings</div>
-<button onclick="closeWithdrawModal()" style="width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:16px;color:#64748b;display:flex;align-items:center;justify-content:center">✕</button>
+<div id="withdrawModal" onclick="if(event.target===this)closeWithdrawModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;justify-content:center;align-items:center;backdrop-filter:blur(4px);padding:12px;box-sizing:border-box">
+<style>
+#withdrawModal .wd-card{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:94vh;overflow-y:auto;box-shadow:0 24px 64px rgba(15,23,42,.28);font-family:'Plus Jakarta Sans',sans-serif}
+#withdrawModal .wd-head{display:flex;align-items:center;gap:11px;padding:15px 18px 12px;border-bottom:1px solid #eef2f7}
+#withdrawModal .wd-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+#withdrawModal .wd-title{font-family:Manrope,sans-serif;font-size:16.5px;font-weight:800;color:#0f172a;line-height:1.2}
+#withdrawModal .wd-sub{font-size:11.5px;color:#94a3b8;margin-top:1px}
+#withdrawModal .wd-x{margin-left:auto;width:29px;height:29px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:14px;color:#64748b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#withdrawModal .wd-body{padding:14px 18px 18px}
+#withdrawModal .wd-win{display:flex;gap:7px;align-items:flex-start;background:#f0f4ff;border:1px solid #dbe6ff;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#1e40af;line-height:1.5;margin-bottom:12px}
+#withdrawModal .wd-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0f2a5c,#1d4ed8 60%,#0ea5a4);border-radius:13px;padding:13px 15px;margin-bottom:14px;color:#fff}
+#withdrawModal .wd-bal small{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#bfdbfe;font-weight:700}
+#withdrawModal .wd-bal b{font-family:Manrope,sans-serif;font-size:24px;font-weight:800;line-height:1.15}
+#withdrawModal .wd-chips{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+#withdrawModal .wd-chip{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:3px 9px;white-space:nowrap}
+#withdrawModal .wd-lab{font-size:12px;font-weight:600;color:#0f172a;display:block;margin:0 0 6px}
+#withdrawModal .wd-amt{display:flex;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8faff}
+#withdrawModal .wd-amt:focus-within{border-color:#4f7cff;background:#fff}
+#withdrawModal .wd-amt span{display:flex;align-items:center;padding:0 4px 0 13px;font-size:15px;font-weight:700;color:#94a3b8}
+#withdrawModal .wd-amt input{flex:1;border:none;outline:none;background:transparent;padding:11px 6px;font-size:15px;font-weight:600;font-family:inherit;color:#0f172a;min-width:0}
+#withdrawModal .wd-max{border:none;background:#eef4ff;color:#2563eb;font-size:11.5px;font-weight:800;padding:0 14px;cursor:pointer;font-family:inherit}
+#withdrawModal .wd-calc{margin-top:8px;background:#f8faff;border:1px solid #e8edf8;border-radius:10px;padding:9px 12px;font-size:12px;color:#475569;line-height:1.55}
+#withdrawModal .wd-calc .r{display:flex;justify-content:space-between;gap:10px}
+#withdrawModal .wd-calc .net{border-top:1px dashed #dbe3f0;margin-top:5px;padding-top:5px;color:#0f172a;font-weight:700}
+#withdrawModal .wd-calc .net b{color:#059669}
+#withdrawModal .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#withdrawModal .wd-m{border:1.5px solid #e2e8f0;background:#f8faff;border-radius:12px;padding:11px 12px;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+#withdrawModal .wd-m b{display:block;font-size:13.5px;color:#0f172a}
+#withdrawModal .wd-m small{font-size:11px;color:#94a3b8}
+#withdrawModal .wd-m.on{border-color:#4f7cff;background:#eef4ff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}
+#withdrawModal .wd-m .dot{float:right;width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;box-sizing:border-box}
+#withdrawModal .wd-m.on .dot{border-color:#4f7cff;background:#4f7cff;box-shadow:inset 0 0 0 3px #fff}
+#withdrawModal .wd-info{font-size:11.5px;color:#64748b;margin-top:7px;line-height:1.5}
+#withdrawModal .wd-info:empty{display:none}
+#withdrawModal .wd-addr{width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box}
+#withdrawModal .wd-addr:focus{border-color:#4f7cff;background:#fff}
+#withdrawModal .wd-note{font-size:11px;color:#94a3b8;line-height:1.55;margin:11px 2px 13px}
+#withdrawModal .wd-btns{display:flex;gap:9px}
+#withdrawModal .wd-cancel{flex:0 0 104px;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:12px;font-size:13.5px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit}
+#withdrawModal .wd-submit{flex:1;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:11px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(79,124,255,.28)}
+@media(max-width:480px){#withdrawModal .wd-body{padding:12px 14px 15px}#withdrawModal .wd-head{padding:13px 14px 10px}#withdrawModal .wd-bal b{font-size:21px}}
+</style>
+<div class="wd-card">
+<div class="wd-head"><div class="wd-ic">💸</div><div><div class="wd-title">Withdraw Earnings</div><div class="wd-sub">PayPal or Binance USDT</div></div><button class="wd-x" onclick="closeWithdrawModal()" aria-label="Close">✕</button></div>
+<div class="wd-body">
+<div class="wd-win"><span>📅</span><span id="wdWindowText"></span></div>
+<div class="wd-bal"><div><small>Available Balance</small><b id="wdAvailable">$0.00</b></div><div class="wd-chips"><span class="wd-chip">Min $60</span><span class="wd-chip">Fee 10%</span></div></div>
+<label class="wd-lab" for="wdAmount">How much do you want to withdraw?</label>
+<div class="wd-amt"><span>$</span><input id="wdAmount" type="number" min="60" step="0.01" inputmode="decimal" placeholder="100" oninput="wdCalc()"><button type="button" class="wd-max" onclick="wdMax()">MAX</button></div>
+<div id="wdCalcBox" class="wd-calc"></div>
+<label class="wd-lab" style="margin-top:14px">Select your account</label>
+<div class="wd-methods">
+<button type="button" class="wd-m" id="wdMPaypal" onclick="wdPickMethod('paypal')"><span class="dot"></span><b>💳 PayPal</b><small>Email account</small></button>
+<button type="button" class="wd-m" id="wdMBinance" onclick="wdPickMethod('binance')"><span class="dot"></span><b>🪙 Binance</b><small>USDT · TRC20</small></button>
 </div>
-<div style="padding:24px">
-<div style="background:#f0f4ff;border:1px solid #c7d7ff;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:12.5px;color:#1e40af;line-height:1.65">
-        📅 <strong>Current Window:</strong> <span id="wdWindowText"></span>
-</div>
-<div style="margin-bottom:16px">
-<label style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Available Balance</label>
-<div style="font-family:Manrope,sans-serif;font-size:28px;font-weight:900;color:#0f172a" id="wdAvailable">$0.00</div>
-</div>
-<div style="margin-bottom:16px">
-<label style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">How much do you want to withdraw? (USD) *</label>
-<input id="wdAmount" type="number" min="60" step="0.01" inputmode="decimal" placeholder="e.g. 100" oninput="wdCalc()" style="width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 13px;font-size:15px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box">
-<div id="wdCalcBox" style="font-size:12.5px;color:#475569;margin-top:8px;line-height:1.7"></div>
-</div>
-<div style="margin-bottom:16px">
-<label style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Select your account *</label>
-<select id="wdMethod" class="fi fis" onchange="wdAccountChanged()" style="width:100%;background:#f8faff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:13.5px;font-family:inherit;outline:none;-webkit-appearance:none">
-<option value="">Select PayPal or Binance account</option>
-<option value="paypal">💳 PayPal (10% withdrawal fee)</option>
-<option value="binance">🪙 Binance USDT TRC20 (10% withdrawal fee)</option>
-</select>
-<div id="wdAccountInfo" style="font-size:12.5px;color:#475569;margin-top:8px;line-height:1.6"></div>
-</div>
-<div style="margin-bottom:16px">
-<label style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Payment Address / Account *</label>
-<input id="wdAddress" type="text" placeholder="e.g. your@paypal.com or wallet address" style="width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-</div>
-<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:11px 14px;font-size:12px;color:#92400e;margin-bottom:20px;line-height:1.6">
-        ⚠️ Minimum withdrawal is <strong>$60 USD</strong>. Publisher withdrawal fee: <strong>10%</strong> for every method. The net amount after the fee will be sent within scheduled dates. Any PayPal or bank charges are extra and borne by you.
-      </div>
-<div id="wdError" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:11px 14px;font-size:12.5px;color:#b91c1c;margin-bottom:14px;line-height:1.6"></div>
-<button id="wdSubmitBtn" onclick="submitWithdraw()" style="width:100%;background:linear-gradient(135deg,#4f7cff,#6b8fff);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Submit Withdrawal Request</button>
+<select id="wdMethod" style="display:none" onchange="wdAccountChanged()"><option value="">Select</option><option value="paypal">PayPal</option><option value="binance">Binance USDT TRC20</option></select>
+<div id="wdAccountInfo" class="wd-info"></div>
+<label class="wd-lab" for="wdAddress" style="margin-top:12px">Payment address / account</label>
+<input id="wdAddress" class="wd-addr" type="text" placeholder="your@paypal.com or wallet address">
+<div class="wd-note">Net amount after the 10% fee is sent on the scheduled payment dates. PayPal/bank charges are extra and borne by you.</div>
+<div id="wdError" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#b91c1c;margin-bottom:11px;line-height:1.55"></div>
+<div class="wd-btns"><button type="button" class="wd-cancel" onclick="closeWithdrawModal()">Cancel</button><button id="wdSubmitBtn" class="wd-submit" onclick="submitWithdraw()">Submit Withdrawal</button></div>
 </div>
 </div>
 </div>
@@ -5993,19 +6018,23 @@ function _wdSavedAccounts(){
 try{var st=JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
 return{paypal:(st.settPaypal||st.paypal_email||'').trim(),binance:(st.settBinance||st.binance_id||st.settUsdt||'').trim()};}catch(e){return{paypal:'',binance:''}}
 }
+function wdPickMethod(m){var sel=document.getElementById('wdMethod');if(sel){sel.value=m;wdAccountChanged();}}
+function wdMax(){var bal=_wdAvailable();var amt=document.getElementById('wdAmount');if(amt){amt.value=bal>0?bal.toFixed(2):'';wdCalc();}}
 function wdAccountChanged(){
-var m=document.getElementById('wdMethod').value;var acc=_wdSavedAccounts();
+var m=document.getElementById('wdMethod').value;
+var _p=document.getElementById('wdMPaypal'),_b=document.getElementById('wdMBinance');if(_p)_p.classList.toggle('on',m==='paypal');if(_b)_b.classList.toggle('on',m==='binance');var acc=_wdSavedAccounts();
 var info=document.getElementById('wdAccountInfo');var addr=document.getElementById('wdAddress');
 if(!m){if(info)info.textContent='';return;}
 var saved=m==='paypal'?acc.paypal:acc.binance;
 if(saved){if(addr)addr.value=saved;if(info)info.innerHTML='● Connected account: <b>'+saved.replace(/</g,'&lt;')+'</b> — payment will be sent here. You can change it below if needed.';}
-else{if(addr)addr.value='';if(info)info.textContent='No '+(m==='paypal'?'PayPal':'Binance')+' account saved yet — enter it below and it will be used for this withdrawal.';}
+if(addr)addr.placeholder=m==='paypal'?'your@paypal.com':'Binance USDT (TRC20) wallet address';
+else{if(addr)addr.value='';if(info)info.textContent='No '+(m==='paypal'?'PayPal':'Binance')+' account saved yet — enter it below.';}
 }
 function wdCalc(){
 var amt=parseFloat(document.getElementById('wdAmount').value)||0;
 var box=document.getElementById('wdCalcBox');if(!box)return;
-if(amt<=0){box.textContent='Minimum withdrawal $60. 10% publisher withdrawal fee applies.';return;}
-box.innerHTML='Withdrawal amount: <b>$'+amt.toFixed(2)+'</b> · Fee (10%): <b>$'+(amt*0.1).toFixed(2)+'</b> · <b>You will receive: $'+(amt*0.9).toFixed(2)+'</b> (PayPal/bank charges extra).';
+if(amt<=0){box.innerHTML='<div class="r"><span>Minimum withdrawal</span><b>$60.00</b></div><div class="r"><span>Publisher fee</span><b>10%</b></div>';return;}
+box.innerHTML='<div class="r"><span>Withdrawal amount</span><b>$'+amt.toFixed(2)+'</b></div><div class="r"><span>Fee (10%)</span><b>-$'+(amt*0.1).toFixed(2)+'</b></div><div class="r net"><span>You will receive</span><b>$'+(amt*0.9).toFixed(2)+'</b></div>';
 }
 async function loadWithdrawalsDb(){
 try{
@@ -6127,7 +6156,7 @@ var r2=await fetch('https://ridafwpazwqjhimecyyl.supabase.co/rest/v1/withdrawals
 if(r2.ok){var rows2=await r2.json();saved=rows2&&rows2[0];saveErr='';}else saveErr='HTTP '+r2.status;
 }
 }catch(e){saveErr=e.message||'network';}
-if(btn){btn.disabled=false;btn.textContent='Submit Withdrawal Request';}
+if(btn){btn.disabled=false;btn.textContent='Submit Withdrawal';}
 if(!saved){fail('Your withdrawal could not be saved ('+saveErr+'). Please try again — if it continues, contact info@uplyncio.com.');return;}
 window._withdrawals=[saved].concat(window._withdrawals||[]);
 window._wdHeldTotal=(window._wdHeldTotal||0)+amt;
