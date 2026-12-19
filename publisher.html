@@ -11097,5 +11097,33 @@ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,htm
 #ordersPage .upl-ord-card>div:first-child span{white-space:nowrap}
 }
 </style>
+<style id="upl-orders-space-20261219e">/* Bilal 19Dec: Orders page upar/neeche space manage — header/search/tabs compact, footer gap kam, order section ko zyada jagah. Sirf Orders. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{padding-top:6px!important;padding-left:24px!important;padding-right:24px!important;padding-bottom:12px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:14px!important}
+#ordersPage .bc{margin-bottom:2px!important;font-size:12px!important}
+#ordersPage>div:nth-child(2){margin-bottom:8px!important;gap:8px!important}
+#ordersPage h1{font-size:22px!important;line-height:1.15!important}
+#ordersPage .upl-ord-search{gap:6px!important}
+#ordersPage .upl-ord-search input{padding:6px 10px!important;font-size:12.5px!important}
+#ordersPage .upl-ord-tabs{margin-bottom:8px!important;gap:5px!important}
+#ordersPage .upl-ord-tabs .opill{padding:5px 11px!important}
+#ordersPage #oResultLine{margin:0 0 6px!important}
+#ordersPage .upl-ord-card{margin-bottom:8px!important}
+#ordersPage .upl-ord-card>div:first-child{padding:8px 16px!important}
+#ordersPage .upl-ord-grid{padding:12px 16px!important;gap:14px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{padding:12px 24px!important;row-gap:8px!important}
+@media(max-width:820px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{padding-top:10px!important;padding-left:12px!important;padding-right:12px!important;padding-bottom:12px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:12px!important}
+ #ordersPage h1{font-size:20px!important}
+ #ordersPage .upl-ord-search{gap:6px!important}
+ #ordersPage .upl-ord-search input{padding:8px 10px!important;font-size:16px!important}
+ #ordersPage .upl-ord-tabs{margin-bottom:6px!important;padding-bottom:4px!important}
+ #ordersPage .upl-ord-tabs .opill{padding:5px 10px!important;flex:0 0 auto!important}
+ #ordersPage .upl-ord-card>div:first-child{padding:8px 12px!important}
+ #ordersPage .upl-ord-grid{padding:12px!important;gap:12px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{padding:12px!important;row-gap:8px!important;margin-top:auto!important}
+}
+</style>
 </body>
 </html>
