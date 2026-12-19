@@ -2567,5 +2567,22 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)poll
  #ordersModal .upl-view-footer{position:static!important}
 }
 </style>
+<style id="upl-orders-head-fix-20261219j">/* Bilal 19Dec: My Orders header upar hi rahe, scroll par beech mein overlap na kare; menu/side menu waisa hi; footer scroll end par. */
+@media(min-width:769px){
+ #ordersModal{overflow-y:auto!important;align-items:flex-start!important;padding:0!important}
+ #ordersModal .ord-sheet{height:auto!important;max-height:none!important;min-height:100%!important;grid-template-rows:auto auto auto auto auto!important;overflow:visible!important;margin:0 auto!important}
+ #ordersModal .ord-head{position:sticky!important;top:0!important;z-index:20!important;grid-column:1/-1!important;grid-row:1/6!important;align-self:start!important;border-radius:0!important}
+ #ordersModal #ordersList{overflow:visible!important;min-height:0!important}
+ #ordersModal .ord-side{grid-row:2/6!important;align-self:start!important;position:sticky!important;top:50px!important;max-height:calc(100dvh - 104px)!important;overflow-y:auto!important}
+ #ordersModal .upl-ord-pagination{grid-column:2!important;grid-row:4!important}
+ #ordersModal .upl-view-footer{grid-column:2!important;grid-row:5!important;position:static!important;margin-top:0!important}
+}
+@media(max-width:768px){
+ #ordersModal{overflow-y:auto!important;align-items:flex-start!important;padding:0!important}
+ #ordersModal .ord-sheet{height:auto!important;max-height:none!important;overflow:visible!important}
+ #ordersModal .ord-menubar{position:sticky!important;top:0!important;z-index:20!important}
+ #ordersModal .upl-view-footer{position:static!important}
+}
+</style>
 </body>
 </html>
