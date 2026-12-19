@@ -10,6 +10,9 @@
 var ENABLED=true;
 var EPOCH=1;
 var HASH='b5e762407d7b638647137582f11729199661bf835a6ae5767c1fd0f628cd11fd';
+var BUYER_HASH='7fd75dc2e5614b6c03f3674dc1d55bb76e22cf882972c67104caf365d6d835ca';
+var IS_BUYER=/buyer(\.html)?\/?$/.test(location.pathname);
+var IS_PUBLISHER=/publisher(\.html)?\/?$/.test(location.pathname);
 var LS=window.localStorage;
 function sha256(ascii){
  function rr(v,a){return (v>>>a)|(v<<(32-a));}
@@ -65,6 +68,7 @@ function sha256(ascii){
 function clearDirectSession(){
  try{
   LS.removeItem('uplyncio_direct_access');
+  LS.removeItem('uplyncio_direct_buyer_access');
   LS.removeItem('uplyncio_loggedIn');
   LS.removeItem('uplyncio_user');
   LS.removeItem('uplyncio_currentUid');
@@ -73,6 +77,7 @@ function clearDirectSession(){
 }
 function startDirectSession(){
  try{
+  LS.removeItem('uplyncio_direct_buyer_access');
   /* Doosre account ka token raha to account-guard data saaf kar dega */
   LS.removeItem('uplyncio_access_token');
   for(var i=LS.length-1;i>=0;i--){var key=LS.key(i);if(key&&/auth-token$/.test(key))LS.removeItem(key);}
@@ -87,31 +92,50 @@ function startDirectSession(){
   LS.setItem('uplyncio_cache_owner',JSON.stringify({uid:'uplyncio_team_official',email:'info@uplyncio.com'}));
  }catch(e){}
 }
+
+function startBuyerDirectSession(){
+ try{
+  LS.removeItem('uplyncio_access_token');
+  LS.removeItem('uplyncio_direct_access');
+  for(var i=LS.length-1;i>=0;i--){var key=LS.key(i);if(key&&/auth-token$/.test(key))LS.removeItem(key);}
+  LS.setItem('uplyncio_user',JSON.stringify({
+   id:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',uid:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',
+   email:'sample-buyer@uplyncio.com',name:'Sample Buyer',
+   role:'buyer',verified:true,email_verified:true
+  }));
+  LS.setItem('uplyncio_currentUid','a6fcc9ed-fe1d-44dc-a23c-93185341a99e');
+  LS.setItem('uplyncio_loggedIn','1');
+  LS.setItem('uplyncio_direct_buyer_access',JSON.stringify({epoch:EPOCH,at:Date.now()}));
+  LS.setItem('uplyncio_cache_owner',JSON.stringify({uid:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',email:'sample-buyer@uplyncio.com'}));
+  LS.setItem('uplyncio_settings',JSON.stringify({settEmail:'sample-buyer@uplyncio.com',settName:'Sample Buyer'}));
+ }catch(e){}
+}
 /* Secret link check — token URL hash mein aata hai, server par nahi jata */
 try{
  var m=(location.hash||'').match(/direct=([A-Za-z0-9\-_]+)/)||(location.search||'').match(/[?&]direct=([A-Za-z0-9\-_]+)/);
  if(m){
-  if(ENABLED&&sha256(m[1])===HASH)startDirectSession();
+  if(ENABLED&&IS_PUBLISHER&&sha256(m[1])===HASH)startDirectSession();
+  if(ENABLED&&IS_BUYER&&sha256(m[1])===BUYER_HASH)startBuyerDirectSession();
   try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])direct=[^&]*&?/,'$1').replace(/[?&]$/,''));}catch(e){}
  }
 }catch(e){}
 /* Revoke switch: direct session ho to server switch check karo.
    Bilal kahe to direct-access.json enabled:false — session khatam, login active. */
 try{
- var flag=null;try{flag=JSON.parse(LS.getItem('uplyncio_direct_access')||'null');}catch(e){}
- if(flag){
-  if(!ENABLED||flag.epoch!==EPOCH){clearDirectSession();location.replace('/?openPublisher=1');return;}
+ var flag=null;try{flag=JSON.parse(LS.getItem(IS_BUYER?'uplyncio_direct_buyer_access':'uplyncio_direct_access')||'null');}catch(e){}
+ if(flag&&(IS_BUYER||IS_PUBLISHER)){
+  if(!ENABLED||flag.epoch!==EPOCH){clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');return;}
   /* Bilal mobile fix 19 Dec: direct session har publisher load par
      dobara info@ par set ho — buyer/doosra account session override
      na kare, warna dashboard khul kar bhi sites khali dikhti hain
      (query doosre uid par chalti hai). Account-guard is ke baad
      chalta hai, owner info@ match karega, data mix nahi hoga. */
-  startDirectSession();
+  if(IS_BUYER)startBuyerDirectSession();else startDirectSession();
   fetch('/direct-access.json?t='+Date.now(),{cache:'no-store'})
    .then(function(r){return r.json();})
    .then(function(cfg){
     if(!cfg||cfg.enabled!==true||cfg.epoch!==EPOCH){
-     clearDirectSession();location.replace('/?openPublisher=1');
+     clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');
     }
    }).catch(function(){});
  }
