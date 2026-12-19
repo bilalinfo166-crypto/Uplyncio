@@ -3159,10 +3159,15 @@ _loadPage(uid);
 function _loadPage(uid){
 var _page=function(off){return _sbSitesReq('/api/sites?publisher_id='+encodeURIComponent(uid)+'&limit=1000&offset='+off)
 .then(function(r){return r.json();})
-.then(function(res){return (res.success&&Array.isArray(res.sites))?res.sites:[];})
-.catch(function(){return[];});};
+.then(function(res){return (res.success&&Array.isArray(res.sites))?res.sites:null;})
+.catch(function(){return null;});};
 // Pehla page aate hi prices ke saath render — baqi pages ka wait nahi
 _page(0).then(function(first){
+if(first===null){setTimeout(function(){_page(0).then(function(retry){
+if(retry===null){if(mySites.length){applyFilters();updateTabCounts();}else{var ee=document.getElementById('emptyState');if(ee)ee.style.display='none';if(!window._uplSitesRetry){window._uplSitesRetry=1;setTimeout(loadSitesFromSupabase,4000);}}return;}
+_allSupabaseSites=retry.slice();_mergeSBSites(_allSupabaseSites,retry.length>=1000);
+if(retry.length>=1000)loadSitesFromSupabase();
+});},1200);return;}
 _allSupabaseSites=first.slice();
 if(first.length)_mergeSBSites(_allSupabaseSites,true);
 if(first.length<1000){_mergeSBSites(_allSupabaseSites);return;}
@@ -3170,7 +3175,7 @@ var wave=function(start){
 var offs=[];for(var i=0;i<9;i++)offs.push(start+i*1000);
 return Promise.all(offs.map(_page)).then(function(pages){
 var full=false;
-pages.forEach(function(pg){_allSupabaseSites=_allSupabaseSites.concat(pg);if(pg.length>=1000)full=true;});
+pages.forEach(function(pg){if(pg){_allSupabaseSites=_allSupabaseSites.concat(pg);if(pg.length>=1000)full=true;}});
 if(full&&pages[pages.length-1].length>=1000)return wave(start+9000);
 _mergeSBSites(_allSupabaseSites);
 });
@@ -10335,5 +10340,14 @@ window.goSitePage=function(p){
 };
 })();
 </script>
-</body>
+<style id="upl-pub-footer-laptop-20261219">/* Bilal 19Dec: laptop footer full content width, buyer jaisa saaf — mobile untouched */
+@media(min-width:769px){
+.main>.pf{position:static!important;margin:18px 0 0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;column-gap:24px!important;row-gap:14px!important;padding:18px 28px!important;background:var(--wh)!important;border:1px solid var(--br)!important;border-radius:var(--r)!important}
+.main>.pf .upl-pub-social{grid-column:1/-1!important;justify-content:center!important;padding:0!important}
+.main>.pf>div:nth-child(2){justify-self:start!important;flex-wrap:nowrap!important}
+.main>.pf>span{justify-self:center!important;white-space:nowrap!important}
+.main>.pf .fla{justify-self:end!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+}
+#emptyState{display:none}
+</style></body>
 </html>
