@@ -5053,23 +5053,6 @@ siteUrl: o.site || o.siteUrl || ''
 }).catch(function(){});
 }
 } catch(e) {}
-// Simulate client reply after 2 seconds
-setTimeout(function(){
-var replies = [
-'Thanks for the update! I will review it.',
-'Looks good, checking the article now.',
-'Please make sure the anchor text is exactly as specified.',
-'Great work! Will confirm shortly.',
-'Can you share the published URL as well?'
-];
-var reply = replies[Math.floor(Math.random()*replies.length)];
-o.chat.push({sender:'client', text:reply, timestamp:new Date().toISOString(), read:false});
-o.unreadChat = true;
-OrderManager.save(sampleOrders);
-renderChatMessages(o);
-var msgs2 = document.getElementById('chatMessages');
-if(msgs2) msgs2.scrollTop = msgs2.scrollHeight;
-}, 2000);
 });
 }
 // ── IMPROVEMENT ──
@@ -5601,26 +5584,11 @@ if(!o.chat) o.chat=[];
 o.chat.push({sender:'publisher',text:text,timestamp:new Date().toISOString()});
 inp.value='';
 OrderManager.save(sampleOrders);
+try{if(window._uplNotifyBuyerChat)window._uplNotifyBuyerChat(o,text);}catch(e){}
 renderInboxMessages(o);
 renderInboxList();
 var msgs=document.getElementById('inboxChatMessages');
 if(msgs) msgs.scrollTop=msgs.scrollHeight;
-// Simulate reply
-setTimeout(function(){
-var o2=sampleOrders.find(function(x){return x.id===currentInboxOrderId;});
-if(!o2||o2.status==='completed') return;
-var replies=['Thanks!','Got it, reviewing now.','Please check the published URL.','Will confirm shortly.','Looks good!'];
-var clientReply = replies[Math.floor(Math.random()*replies.length)];
-o2.chat.push({sender:'client',text:clientReply,timestamp:new Date().toISOString()});
-o2.unreadChat=false;
-OrderManager.save(sampleOrders);
-if(currentInboxOrderId===o2.id) renderInboxMessages(o2);
-renderInboxList();
-var m=document.getElementById('inboxChatMessages');
-if(m) m.scrollTop=m.scrollHeight;
-sendNotification('new_message', o2, clientReply);
-addNotification('new_message','New Message from Client','Order '+(o2.taskId||o2.id)+': '+clientReply,'inbox:'+(o2.taskId||o2.id));
-},1800);
 }
 function chatAttachFile(inp){
 if(!currentChatOrderId||!inp.files[0]) return;
@@ -5784,6 +5752,7 @@ inp.value='';
 OrderManager.save(sampleOrders);
 renderChatMessages(o);
 updateInboxDot();
+try{if(window._uplNotifyBuyerChat)window._uplNotifyBuyerChat(o,text);}catch(e){}
 var msgs=document.getElementById('chatMessages');
 if(msgs) msgs.scrollTop=msgs.scrollHeight;
 // Notify buyer (email + WhatsApp)
@@ -5802,27 +5771,6 @@ from:'Publisher', role:'buyer', orderId:o.id, siteUrl:o.site||o.siteUrl||''
 }).catch(function(){});
 }
 } catch(e) {}
-// Simulate client reply
-setTimeout(function(){
-var o2=sampleOrders.find(function(x){return x.id===currentChatOrderId;});
-if(!o2||o2.status==='completed') return;
-var replies=[
-'Thanks for the update!',
-'Looks good, reviewing now.',
-'Please make sure anchor text is exactly as specified.',
-'Great work! Will confirm shortly.',
-'Can you share the published URL?'
-];
-var reply=replies[Math.floor(Math.random()*replies.length)];
-o2.chat.push({sender:'client',text:reply,timestamp:new Date().toISOString(),read:false});
-o2.unreadChat=true;
-OrderManager.save(sampleOrders);
-addNotification('new_message','New Message from Client','Order '+(o2.taskId||o2.id)+': '+reply,'inbox:'+(o2.taskId||o2.id));
-renderChatMessages(o2);
-updateInboxDot();
-var msgs2=document.getElementById('chatMessages');
-if(msgs2) msgs2.scrollTop=msgs2.scrollHeight;
-},2000);
 });
 }
 // ── PROFILE MENU ──
@@ -11655,6 +11603,117 @@ document.addEventListener('click',function(e){
 },true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){apply(false);});else apply(false);
 setInterval(function(){apply(false);},900);
+})();
+</script>
+
+<script id="upl-chat-real-sync-20261219g">
+(function(){
+/* Bilal 19Dec: chat mein SIRF asal client/publisher message.
+   Auto/simulate reply band. Purane auto messages saaf.
+   Dono sides database notifications se live sync (5 second). */
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var AUTO=['Thanks for the update! I will review it.','Looks good, checking the article now.',
+'Please make sure the anchor text is exactly as specified.','Great work! Will confirm shortly.',
+'Can you share the published URL as well?','Thanks!','Got it, reviewing now.',
+'Please check the published URL.','Will confirm shortly.','Looks good!',
+'Thanks for the update!','Looks good, reviewing now.',
+'Please make sure anchor text is exactly as specified.','Can you share the published URL?'];
+function purgeAuto(){
+ try{
+  if(!Array.isArray(window.sampleOrders))return;
+  var changed=false;
+  sampleOrders.forEach(function(o){
+   if(!o||!Array.isArray(o.chat))return;
+   var before=o.chat.length;
+   o.chat=o.chat.filter(function(m){return !(m&&m.sender==='client'&&AUTO.indexOf(String(m.text||'').trim())>-1);});
+   if(o.chat.length!==before)changed=true;
+  });
+  if(changed&&window.OrderManager)OrderManager.save(sampleOrders);
+ }catch(e){}
+}
+function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
+ return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));}
+var KNOWN={'sample-buyer@uplyncio.com':'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',
+'info@uplyncio.com':'ae12d527-68b2-495a-9d7e-c2b52db58b59'};
+function resolveUuid(email){
+ email=String(email||'').toLowerCase();
+ if(KNOWN[email])return Promise.resolve(KNOWN[email]);
+ if(!email)return Promise.resolve(null);
+ return fetch(SB+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1',{headers:headers()})
+  .then(function(r){return r.json();})
+  .then(function(d){return (Array.isArray(d)&&d[0]&&isUuid(d[0].id))?d[0].id:null;})
+  .catch(function(){return null;});
+}
+window._uplNotifyBuyerChat=function(o,text){
+ try{
+  var oid=o.taskId||o.tracking_id||o.order_id||o.id;
+  var direct=isUuid(o.buyer_id)?o.buyer_id:(isUuid(o.buyerId)?o.buyerId:null);
+  var get=direct?Promise.resolve(direct):resolveUuid(o.buyerEmail||o.buyer_email);
+  return get.then(function(uuid){
+   if(!uuid)return false;
+   var h=headers();h['Prefer']='return=minimal';
+   return fetch(SB+'/rest/v1/notifications',{method:'POST',headers:h,
+    body:JSON.stringify({user_id:uuid,title:'💬 New message from publisher',
+     message:'Order '+oid+'\n\n'+text,icon:'💬'})}).then(function(r){return r.ok;});
+  }).catch(function(){return false;});
+ }catch(e){return Promise.resolve(false);}
+};
+function myUuid(){
+ var email='';try{email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+ if(KNOWN[email])return Promise.resolve(KNOWN[email]);
+ var uid='';try{uid=localStorage.getItem('uplyncio_currentUid')||'';}catch(e){}
+ if(isUuid(uid))return Promise.resolve(uid);
+ return resolveUuid(email);
+}
+var seenKey='upl_pub_chat_notif_seen';
+function seen(){try{return JSON.parse(localStorage.getItem(seenKey)||'[]');}catch(e){return[];}}
+var busy=false;
+function poll(){
+ if(busy||document.hidden)return;busy=true;
+ myUuid().then(function(uuid){
+  if(!uuid){busy=false;return;}
+  return fetch(SB+'/rest/v1/notifications?select=id,title,message,created_at&user_id=eq.'+encodeURIComponent(uuid)+'&order=created_at.desc&limit=50',{headers:headers()})
+   .then(function(r){return r.json();})
+   .then(function(rows){
+    if(!Array.isArray(rows))return;
+    var s=seen(),changed=false;
+    rows.slice().reverse().forEach(function(n){
+     if(s.indexOf(n.id)>-1)return;
+     s.push(n.id);
+     if(!/message from client|client message/i.test(String(n.title||'')))return;
+     var msg=String(n.message||'');
+     var m=msg.match(/UPL-\d{4}-\d+/);if(!m)return;
+     var parts=msg.split(/\n\s*\n/);
+     var text=(parts.length>1?parts.slice(1):parts).join('\n\n').trim();
+     if(!text||AUTO.indexOf(text)>-1)return;
+     if(!Array.isArray(window.sampleOrders))return;
+     var o=sampleOrders.find(function(x){return x.id===m[0]||x.taskId===m[0]||x.tracking_id===m[0];});
+     if(!o)return;
+     if(!o.chat)o.chat=[];
+     if(o.chat.some(function(x){return x.sender==='client'&&String(x.text||'').trim()===text;}))return;
+     o.chat.push({sender:'client',text:text,timestamp:n.created_at||new Date().toISOString(),read:false,nid:n.id});
+     o.unreadChat=true;changed=true;
+    });
+    try{localStorage.setItem(seenKey,JSON.stringify(s.slice(-300)));}catch(e){}
+    if(changed){
+     if(window.OrderManager)OrderManager.save(sampleOrders);
+     if(typeof updateInboxDot==='function')updateInboxDot();
+     if(typeof renderInboxList==='function')renderInboxList();
+     if(window.currentChatOrderId&&typeof renderChatMessages==='function'){
+      var cur=sampleOrders.find(function(x){return x.id===currentChatOrderId;});
+      if(cur)renderChatMessages(cur);
+     }
+    }
+   });
+ }).catch(function(){}).then(function(){busy=false;});
+}
+purgeAuto();
+setTimeout(purgeAuto,1500);setTimeout(purgeAuto,4000);
+setTimeout(poll,1200);
+setInterval(poll,5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
 })();
 </script>
 </body>
