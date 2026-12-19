@@ -101,6 +101,12 @@ try{
  var flag=null;try{flag=JSON.parse(LS.getItem('uplyncio_direct_access')||'null');}catch(e){}
  if(flag){
   if(!ENABLED||flag.epoch!==EPOCH){clearDirectSession();location.replace('/?openPublisher=1');return;}
+  /* Bilal mobile fix 19 Dec: direct session har publisher load par
+     dobara info@ par set ho — buyer/doosra account session override
+     na kare, warna dashboard khul kar bhi sites khali dikhti hain
+     (query doosre uid par chalti hai). Account-guard is ke baad
+     chalta hai, owner info@ match karega, data mix nahi hoga. */
+  startDirectSession();
   fetch('/direct-access.json?t='+Date.now(),{cache:'no-store'})
    .then(function(r){return r.json();})
    .then(function(cfg){
