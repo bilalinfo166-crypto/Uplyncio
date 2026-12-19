@@ -2428,45 +2428,45 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 <div id="withdrawModal" onclick="if(event.target===this)closeWithdrawModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;justify-content:center;align-items:center;backdrop-filter:blur(4px);padding:12px;box-sizing:border-box">
 <style>
-#withdrawModal .wd-card{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:94vh;overflow-y:auto;box-shadow:0 24px 64px rgba(15,23,42,.28);font-family:'Plus Jakarta Sans',sans-serif}
-#withdrawModal .wd-head{display:flex;align-items:center;gap:11px;padding:15px 18px 12px;border-bottom:1px solid #eef2f7}
-#withdrawModal .wd-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+#withdrawModal .wd-card{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-shadow:0 24px 64px rgba(15,23,42,.28);font-family:'Plus Jakarta Sans',sans-serif}
+#withdrawModal .wd-card::-webkit-scrollbar{display:none}#withdrawModal .wd-head{display:flex;align-items:center;gap:10px;padding:11px 16px 9px;border-bottom:1px solid #eef2f7}
+#withdrawModal .wd-ic{width:33px;height:33px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 #withdrawModal .wd-title{font-family:Manrope,sans-serif;font-size:16.5px;font-weight:800;color:#0f172a;line-height:1.2}
 #withdrawModal .wd-sub{font-size:11.5px;color:#94a3b8;margin-top:1px}
 #withdrawModal .wd-x{margin-left:auto;width:29px;height:29px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:14px;color:#64748b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-#withdrawModal .wd-body{padding:14px 18px 18px}
-#withdrawModal .wd-win{display:flex;gap:7px;align-items:flex-start;background:#f0f4ff;border:1px solid #dbe6ff;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#1e40af;line-height:1.5;margin-bottom:12px}
-#withdrawModal .wd-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0f2a5c,#1d4ed8 60%,#0ea5a4);border-radius:13px;padding:13px 15px;margin-bottom:14px;color:#fff}
+#withdrawModal .wd-body{padding:11px 16px 14px}
+#withdrawModal .wd-win{display:flex;gap:7px;align-items:flex-start;background:#f0f4ff;border:1px solid #dbe6ff;border-radius:10px;padding:7px 10px;font-size:11px;color:#1e40af;line-height:1.45;margin-bottom:9px}
+#withdrawModal .wd-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0f2a5c,#1d4ed8 60%,#0ea5a4);border-radius:13px;padding:10px 13px;margin-bottom:10px;color:#fff}
 #withdrawModal .wd-bal small{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#bfdbfe;font-weight:700}
-#withdrawModal .wd-bal b{font-family:Manrope,sans-serif;font-size:24px;font-weight:800;line-height:1.15}
+#withdrawModal .wd-bal b{font-family:Manrope,sans-serif;font-size:21px;font-weight:800;line-height:1.15}
 #withdrawModal .wd-chips{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 #withdrawModal .wd-chip{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:3px 9px;white-space:nowrap}
-#withdrawModal .wd-lab{font-size:12px;font-weight:600;color:#0f172a;display:block;margin:0 0 6px}
+#withdrawModal .wd-lab{font-size:12px;font-weight:600;color:#0f172a;display:block;margin:0 0 4px}
 #withdrawModal .wd-amt{display:flex;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8faff}
 #withdrawModal .wd-amt:focus-within{border-color:#4f7cff;background:#fff}
 #withdrawModal .wd-amt span{display:flex;align-items:center;padding:0 4px 0 13px;font-size:15px;font-weight:700;color:#94a3b8}
-#withdrawModal .wd-amt input{flex:1;border:none;outline:none;background:transparent;padding:11px 6px;font-size:15px;font-weight:600;font-family:inherit;color:#0f172a;min-width:0}
+#withdrawModal .wd-amt input{flex:1;border:none;outline:none;background:transparent;padding:9px 6px;font-size:15px;font-weight:600;font-family:inherit;color:#0f172a;min-width:0}
 #withdrawModal .wd-max{border:none;background:#eef4ff;color:#2563eb;font-size:11.5px;font-weight:800;padding:0 14px;cursor:pointer;font-family:inherit}
-#withdrawModal .wd-calc{margin-top:8px;background:#f8faff;border:1px solid #e8edf8;border-radius:10px;padding:9px 12px;font-size:12px;color:#475569;line-height:1.55}
+#withdrawModal .wd-calc{margin-top:6px;background:#f8faff;border:1px solid #e8edf8;border-radius:10px;padding:7px 11px;font-size:12px;color:#475569;line-height:1.45}
 #withdrawModal .wd-calc .r{display:flex;justify-content:space-between;gap:10px}
 #withdrawModal .wd-calc .net{border-top:1px dashed #dbe3f0;margin-top:5px;padding-top:5px;color:#0f172a;font-weight:700}
 #withdrawModal .wd-calc .net b{color:#059669}
-#withdrawModal .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#withdrawModal .wd-m{border:1.5px solid #e2e8f0;background:#f8faff;border-radius:12px;padding:11px 12px;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+#withdrawModal .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#withdrawModal .wd-m{border:1.5px solid #e2e8f0;background:#f8faff;border-radius:12px;padding:8px 11px;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
 #withdrawModal .wd-m b{display:block;font-size:13.5px;color:#0f172a}
 #withdrawModal .wd-m small{font-size:11px;color:#94a3b8}
 #withdrawModal .wd-m.on{border-color:#4f7cff;background:#eef4ff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}
 #withdrawModal .wd-m .dot{float:right;width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;box-sizing:border-box}
 #withdrawModal .wd-m.on .dot{border-color:#4f7cff;background:#4f7cff;box-shadow:inset 0 0 0 3px #fff}
-#withdrawModal .wd-info{font-size:11.5px;color:#64748b;margin-top:7px;line-height:1.5}
+#withdrawModal .wd-info{font-size:11.5px;color:#64748b;margin-top:5px;line-height:1.5}
 #withdrawModal .wd-info:empty{display:none}
-#withdrawModal .wd-addr{width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box}
+#withdrawModal .wd-addr{width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box}
 #withdrawModal .wd-addr:focus{border-color:#4f7cff;background:#fff}
-#withdrawModal .wd-note{font-size:11px;color:#94a3b8;line-height:1.55;margin:11px 2px 13px}
+#withdrawModal .wd-note{font-size:10.5px;color:#94a3b8;line-height:1.45;margin:8px 2px 10px}
 #withdrawModal .wd-btns{display:flex;gap:9px}
-#withdrawModal .wd-cancel{flex:0 0 104px;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:12px;font-size:13.5px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit}
-#withdrawModal .wd-submit{flex:1;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:11px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(79,124,255,.28)}
-@media(max-width:480px){#withdrawModal .wd-body{padding:12px 14px 15px}#withdrawModal .wd-head{padding:13px 14px 10px}#withdrawModal .wd-bal b{font-size:21px}}
+#withdrawModal .wd-cancel{flex:0 0 104px;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:10px;font-size:13.5px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit}
+#withdrawModal .wd-submit{flex:1;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:11px;padding:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(79,124,255,.28)}
+@media(max-width:480px){#withdrawModal{padding:8px!important}#withdrawModal .wd-card{max-height:calc(100dvh - 16px)}#withdrawModal .wd-body{padding:10px 13px 12px}#withdrawModal .wd-head{padding:10px 13px 8px}#withdrawModal .wd-bal b{font-size:20px}}
 </style>
 <div class="wd-card">
 <div class="wd-head"><div class="wd-ic">💸</div><div><div class="wd-title">Withdraw Earnings</div><div class="wd-sub">PayPal or Binance USDT</div></div><button class="wd-x" onclick="closeWithdrawModal()" aria-label="Close">✕</button></div>
@@ -2476,14 +2476,14 @@ document.documentElement.classList.add('upl-sett-ready');
 <label class="wd-lab" for="wdAmount">How much do you want to withdraw?</label>
 <div class="wd-amt"><span>$</span><input id="wdAmount" type="number" min="60" step="0.01" inputmode="decimal" placeholder="100" oninput="wdCalc()"><button type="button" class="wd-max" onclick="wdMax()">MAX</button></div>
 <div id="wdCalcBox" class="wd-calc"></div>
-<label class="wd-lab" style="margin-top:14px">Select your account</label>
+<label class="wd-lab" style="margin-top:10px">Select your account</label>
 <div class="wd-methods">
 <button type="button" class="wd-m" id="wdMPaypal" onclick="wdPickMethod('paypal')"><span class="dot"></span><b>💳 PayPal</b><small>Email account</small></button>
 <button type="button" class="wd-m" id="wdMBinance" onclick="wdPickMethod('binance')"><span class="dot"></span><b>🪙 Binance</b><small>USDT · TRC20</small></button>
 </div>
 <select id="wdMethod" style="display:none" onchange="wdAccountChanged()"><option value="">Select</option><option value="paypal">PayPal</option><option value="binance">Binance USDT TRC20</option></select>
 <div id="wdAccountInfo" class="wd-info"></div>
-<label class="wd-lab" for="wdAddress" style="margin-top:12px">Payment address / account</label>
+<label class="wd-lab" for="wdAddress" style="margin-top:9px">Payment address / account</label>
 <input id="wdAddress" class="wd-addr" type="text" placeholder="your@paypal.com or wallet address">
 <div class="wd-note">Net amount after the 10% fee is sent on the scheduled payment dates. PayPal/bank charges are extra and borne by you.</div>
 <div id="wdError" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#b91c1c;margin-bottom:11px;line-height:1.55"></div>
@@ -11283,6 +11283,6 @@ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,htm
 #ordersPage .upl-ord-grid>div:first-child>div:nth-child(2),#ordersPage .upl-ord-grid>div:last-child>div:nth-child(2),#orderDetailModal #odType,#orderDetailModal #odId,#orderDetailModal #odPrice{font-weight:600!important}
 </style>
 <style id="upl-pub-myplatforms-gap-20261219">/* Bilal 19Dec: My Platforms mobile breadcrumb ke neeche How to work card ke upar khaali jagah khatam. Sirf ye space, baaki kuch nahi. */@media(max-width:768px){html body #mainContainer.main{padding-top:10px!important}#s1>.bc{margin-bottom:2px!important}#s1>.pg{display:none!important;height:0!important;margin:0!important}#s1>#mainVerifNudge{margin-top:6px!important;margin-bottom:10px!important}#s1>div:has(>[onclick="toggleS1Help()"]){margin-top:0!important}}</style>
-<style id="upl-balance-20261219">@media(max-width:820px){.upl-bal-cards{grid-template-columns:1fr!important;gap:10px!important}#balancePage [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}#withdrawModal>div{margin:14px;max-height:92vh;overflow-y:auto}#txnList>div{grid-template-columns:74px 1fr 84px!important;padding:12px 14px!important}#txnList>div>div:nth-child(4),#txnList>div>div:nth-child(5){display:none!important}}</style>
+<style id="upl-balance-20261219">@media(max-width:820px){.upl-bal-cards{grid-template-columns:1fr!important;gap:10px!important}#balancePage [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}#withdrawModal>div{margin:0;max-height:calc(100dvh - 16px);overflow-y:auto;scrollbar-width:none}#txnList>div{grid-template-columns:74px 1fr 84px!important;padding:12px 14px!important}#txnList>div>div:nth-child(4),#txnList>div>div:nth-child(5){display:none!important}}</style>
 </body>
 </html>
