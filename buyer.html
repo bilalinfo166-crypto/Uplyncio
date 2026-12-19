@@ -258,7 +258,7 @@ html,body{overflow-x:clip!important;max-width:100%}
 <div onclick="closeBuyerMenu();showBuyerSettings()" class="bmenu-item">
 <span>⚙️</span> Account Settings
             </div>
-<div onclick="closeBuyerMenu();showToast('Referral program coming soon')" class="bmenu-item">
+<div onclick="closeBuyerMenu();if(window.UplReferral)UplReferral.openBuyer()" class="bmenu-item">
 <span>🔗</span> Referral Program
             </div>
 <div onclick="closeBuyerMenu();showBuyerVerifyPopup()" style="display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;font-weight:500;color:#d97706;cursor:pointer;transition:background .15s" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background=''">
@@ -2105,5 +2105,6 @@ if(typeof orig==='function'){
 }
 })();
 </script>
+<script src="/referral.js?v=20261219-ref1" defer></script>
 </body>
 </html>
