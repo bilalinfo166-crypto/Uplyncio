@@ -2461,7 +2461,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div class="bc"><a onclick="showMain()">Home</a><span>›</span><span class="cu">Trending Insights</span></div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
 <h1 style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--tx)">🔥 Trending Market Insights</h1>
-<div style="font-size:13px;color:var(--mu)">Understand what buyers are looking for this week</div>
+<div style="font-size:13px;color:var(--mu)">Live marketplace data — updated from listed sites</div>
 </div>
 
 <!-- Stats Row -->
@@ -2482,7 +2482,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-size:12px;color:var(--mu);margin-top:4px">DA of live sites</div>
 </div>
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:14px;padding:18px 20px">
-<div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fastest Selling TAT</div>
+<div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fastest TAT</div>
 <div id="trendStatTat" style="font-size:20px;font-weight:900;color:#16a34a;font-family:Manrope,sans-serif">—</div>
 <div style="font-size:12px;color:var(--mu);margin-top:4px">Fastest live delivery time</div>
 </div>
@@ -2491,7 +2491,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <!-- Trending Niches Table -->
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);overflow:hidden;margin-bottom:20px">
 <div style="padding:16px 20px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between">
-<span style="font-size:14px;font-weight:800;color:var(--tx)">🔥 Trending Niches This Week</span>
+<span style="font-size:14px;font-weight:800;color:var(--tx)">🔥 Live Niches</span>
 <span style="font-size:12px;color:var(--mu)">Based on live sites on Uplyncio</span>
 </div>
 <div style="padding:0">
@@ -2516,9 +2516,9 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Keep your TAT under <strong>5 days</strong> — buyers prefer faster delivery</span></div>
 <div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Enable <strong>Link Insertion</strong> on your sites — separate revenue stream with less work</span></div>
 <div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Get <strong>Verified Badge</strong> — verified publishers build more buyer trust</span></div>
-<div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Set <strong>realistic prices</strong> — sites priced within 20% of market median sell fastest</span></div>
+<div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Set <strong>realistic prices</strong> — compare the live price benchmarks above before pricing</span></div>
 <div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Fill in <strong>requirements</strong> clearly — buyers trust publishers with clear guidelines</span></div>
-<div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Accept orders fast — respond within <strong>24 hours</strong> for better ranking</span></div>
+<div style="display:flex;gap:10px"><span style="color:#4f7cff;font-weight:700;flex-shrink:0">✓</span><span>Accept orders fast — accept or reject within <strong>3 days</strong> or the order auto-rejects</span></div>
 </div>
 </div>
 </div>
@@ -6795,7 +6795,8 @@ if(pb)pb.innerHTML='<div style="padding:20px;font-size:13px;color:var(--mu);text
 return;
 }
 var cats={};
-sites.forEach(function(x){var c=(x.category||'General').trim()||'General';if(!cats[c])cats[c]={name:c,count:0,price:0,daMin:999,daMax:0};var g=cats[c];g.count++;g.price+=Number(x.price||0);var da=Number(x.da||0);if(da>0){g.daMin=Math.min(g.daMin,da);g.daMax=Math.max(g.daMax,da);}});
+function normCat(v){var c=String(v||'General').split(',')[0].trim().toLowerCase();var map={'technology':'Tech','tech':'Tech','business':'Business','news':'News','sports':'Sports','sport':'Sports','education':'Education','finance':'Finance','marketing':'Marketing','real estate':'Real Estate','travel':'Travel','health':'Health','saas':'SaaS','lifestyle':'Lifestyle','food':'Food','crypto':'Crypto','law':'Law','general':'General'};if(map[c])return map[c];for(var k in map){if(c.indexOf(k)>-1)return map[k];}return 'General';}
+  sites.forEach(function(x){var c=normCat(x.category);if(!cats[c])cats[c]={name:c,count:0,price:0,daMin:999,daMax:0};var g=cats[c];g.count++;g.price+=Number(x.price||0);var da=Number(x.da||0);if(da>0){g.daMin=Math.min(g.daMin,da);g.daMax=Math.max(g.daMax,da);}});
 var niches=Object.keys(cats).map(function(k){return cats[k];}).sort(function(a,b){return b.count-a.count;});
 var avg=sites.reduce(function(t,x){return t+Number(x.price||0);},0)/sites.length;
 var das=sites.map(function(x){return Number(x.da||0);}).filter(function(v){return v>0;});
@@ -6806,7 +6807,7 @@ setT('trendStatPrice','$'+Math.round(avg));
 setT('trendStatDa',das.length?('DA '+Math.min.apply(null,das)+'–'+Math.max.apply(null,das)):'—');
 setT('trendStatTat',tats.length?(Math.min.apply(null,tats)+' Days'):'—');
 if(el){
-el.innerHTML='<div style="padding:10px 20px;background:#f8faff;border-bottom:1px solid var(--br);display:grid;grid-template-columns:2fr 80px 100px 100px 80px;gap:12px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px"><div>Niche</div><div>Live Sites</div><div>Avg Price</div><div>DA Range</div><div>Share</div></div>'
+el.innerHTML='<div style="padding:10px 20px;background:#f8faff;border-bottom:1px solid var(--br);display:grid;grid-template-columns:2fr 80px 100px 100px 80px;gap:12px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px"><div>Niche</div><div>Live Sites</div><div>Avg Price · DA Range</div><div>Share</div></div>'
 +niches.map(function(n){
 return '<div style="padding:13px 20px;border-bottom:1px solid #f8faff;display:grid;grid-template-columns:2fr 80px 100px 100px 80px;gap:12px;align-items:center">'
 +'<div style="font-size:13.5px;font-weight:700;color:var(--tx)">'+n.name+'</div>'
@@ -10869,6 +10870,95 @@ setInterval(function(){
  var m=document.getElementById('inboxModal');
  if(m&&m.style.display==='flex')applyColors();
 },2000);
+})();
+</script>
+
+<style id="upl-trending-compact-20261219">
+#trendingPage .upl-trend-row{display:grid;grid-template-columns:2fr 70px 1fr 70px;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #f8faff}
+#trendingPage .upl-trend-head{padding:8px 16px;background:#f8faff;border-bottom:1px solid var(--br);display:grid;grid-template-columns:2fr 70px 1fr 70px;gap:10px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+#trendingPage .upl-trend-more{width:100%;padding:10px;border:none;background:#f8faff;color:#4f7cff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+@media(max-width:820px){
+#trendingPage>div:nth-of-type(2){flex-wrap:wrap;gap:4px;margin-bottom:12px!important}
+#trendingPage h1{font-size:20px!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:12px!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div{padding:12px!important;border-radius:12px!important}
+#trendingPage [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;gap:10px!important}
+#trendingPage .upl-trend-head{display:none}
+#trendingPage .upl-trend-row{grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px}
+#trendingPage .upl-trend-row .upl-tr-meta{grid-column:1/-1;font-size:12px;color:var(--t2)}
+#trendingPage .upl-trend-row .upl-tr-share{display:none}
+}
+</style>
+<script id="upl-trending-live-20261219">
+(function(){
+var showAll=false,lastNiches=[],lastTotal=0;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function paintNiches(){
+ var el=document.getElementById('trendingNichesList');if(!el)return;
+ var list=showAll?lastNiches:lastNiches.slice(0,8);
+ var html='<div class="upl-trend-head"><div>Niche</div><div>Live Sites</div><div>Avg Price · DA Range</div><div>Share</div></div>';
+ html+=list.map(function(n){
+  var meta='Avg $'+Math.round(n.price/n.count)+(n.daMax?' · DA '+n.daMin+'–'+n.daMax:'');
+  return '<div class="upl-trend-row"><div style="font-size:13.5px;font-weight:700;color:var(--tx)">'+esc(n.name)+'</div>'
+  +'<div style="font-size:13px;font-weight:800;color:#4f7cff;text-align:right">'+n.count+'</div>'
+  +'<div class="upl-tr-meta" style="font-size:12.5px;color:var(--t2)">'+meta+'</div>'
+  +'<div class="upl-tr-share"><div style="height:6px;background:#f1f5f9;border-radius:3px;width:60px"><div style="height:100%;background:#4f7cff;border-radius:3px;width:'+Math.max(2,Math.round(n.count/lastTotal*100))+'%"></div></div></div>'
+  +'</div>';}).join('');
+ if(lastNiches.length>8)html+='<button class="upl-trend-more" onclick="window.uplTrendToggle()">'+(showAll?'Show less ↑':'Show all '+lastNiches.length+' niches ↓')+'</button>';
+ el.innerHTML=html;
+}
+window.uplTrendToggle=function(){showAll=!showAll;paintNiches();};
+function fetchAll(){
+ var rows=[],offset=0;
+ function page(){
+  return fetch(_SB_URL2+'/rest/v1/publisher_sites?select=domain,category,da,price,tat,tat_min,tat_max&status=eq.Live&order=domain.asc&limit=1000&offset='+offset,{headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+_SB_KEY2}})
+  .then(function(r){return r.json();}).then(function(batch){
+   if(!Array.isArray(batch))batch=[];
+   rows=rows.concat(batch);
+   if(batch.length===1000){offset+=1000;return page();}
+   return rows;
+  });
+ }
+ return page();
+}
+window.renderTrending=function(){
+ var el=document.getElementById('trendingNichesList');
+ var pb=document.getElementById('priceBenchmarks');
+ if(el)el.innerHTML='<div style="padding:22px 16px;text-align:center;color:var(--mu);font-size:13px">Checking live sites…</div>';
+ fetchAll().then(function(rows){
+  var byDomain={};
+  rows.forEach(function(x){var d=String(x.domain||'').toLowerCase().replace(/^www\./,'');if(!d)return;if(!byDomain[d]||Number(x.price||0)<Number(byDomain[d].price||0))byDomain[d]=x;});
+  var sites=Object.keys(byDomain).map(function(k){return byDomain[k];});
+  var setT=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+  if(!sites.length){
+   setT('trendStatNiche','—');setT('trendStatPrice','—');setT('trendStatDa','—');setT('trendStatTat','—');
+   if(el)el.innerHTML='<div style="padding:32px 16px;text-align:center"><div style="font-size:15px;font-weight:700;color:var(--tx)">No live sites yet</div><div style="font-size:13px;color:var(--t2)">Live sites will appear here as publishers list them</div></div>';
+   if(pb)pb.innerHTML='<div style="padding:16px;font-size:13px;color:var(--mu);text-align:center">No live sites yet</div>';
+   return;
+  }
+  var cats={};
+  function normCat(v){var c=String(v||'General').split(',')[0].trim().toLowerCase();var map={'technology':'Tech','tech':'Tech','business':'Business','news':'News','sports':'Sports','sport':'Sports','education':'Education','finance':'Finance','marketing':'Marketing','real estate':'Real Estate','travel':'Travel','health':'Health','saas':'SaaS','lifestyle':'Lifestyle','food':'Food','crypto':'Crypto','law':'Law','general':'General'};if(map[c])return map[c];for(var k in map){if(c.indexOf(k)>-1)return map[k];}return 'General';}
+  sites.forEach(function(x){var c=normCat(x.category);if(!cats[c])cats[c]={name:c,count:0,price:0,daMin:999,daMax:0};var g=cats[c];g.count++;g.price+=Number(x.price||0);var da=Number(x.da||0);if(da>0){g.daMin=Math.min(g.daMin,da);g.daMax=Math.max(g.daMax,da);}});
+  lastNiches=Object.keys(cats).map(function(k){return cats[k];}).sort(function(a,b){return b.count-a.count;});
+  lastTotal=sites.length;showAll=false;
+  var avg=sites.reduce(function(t,x){return t+Number(x.price||0);},0)/sites.length;
+  var das=sites.map(function(x){return Number(x.da||0);}).filter(function(v){return v>0;});
+  var tats=sites.map(function(x){return Number(x.tat_min||x.tat||x.tat_max||0);}).filter(function(v){return v>0;});
+  setT('trendStatNiche',lastNiches[0].name);
+  setT('trendStatNicheSub',lastNiches[0].count+' live sites in this niche');
+  setT('trendStatPrice','$'+Math.round(avg));
+  setT('trendStatDa',das.length?('DA '+Math.min.apply(null,das)+'–'+Math.max.apply(null,das)):'—');
+  setT('trendStatTat',tats.length?(Math.min.apply(null,tats)+' Days'):'—');
+  paintNiches();
+  if(pb){
+   var bands=[[10,20],[20,30],[30,50],[50,70],[70,90],[90,101]];
+   var brows=bands.map(function(b){var inBand=sites.filter(function(x){var da=Number(x.da||0);return da>=b[0]&&da<b[1];});if(!inBand.length)return '';var ps=inBand.map(function(x){return Number(x.price||0);});var avgB=Math.round(ps.reduce(function(t,v){return t+v;},0)/ps.length);return '<div style="padding:9px 16px;border-bottom:1px solid #f8faff;display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;font-size:12.5px"><div style="font-weight:700;color:var(--tx)">DA '+(b[1]>100?'90+':b[0]+'–'+b[1])+'</div><div style="color:var(--t2)">Avg $'+avgB+' · $'+Math.min.apply(null,ps)+'–$'+Math.max.apply(null,ps)+'</div><div style="font-size:11px;color:var(--mu)">'+inBand.length+' sites</div></div>';}).join('');
+   pb.innerHTML=brows||'<div style="padding:16px;font-size:13px;color:var(--mu);text-align:center">No live sites yet</div>';
+  }
+ }).catch(function(){
+  if(el)el.innerHTML='<div style="padding:32px 16px;text-align:center"><div style="font-size:15px;font-weight:700;color:var(--tx)">Could not load live sites</div><div style="font-size:13px;color:var(--t2)">Please refresh to try again</div></div>';
+ });
+};
 })();
 </script>
 </body>
