@@ -2411,5 +2411,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setInterval(function(){apply(false);},900);
 })();
 </script>
+
+<script id="upl-buyer-chat-real-sync-20261219g">
+(function(){
+/* Bilal 19Dec: publisher ka asal reply buyer chat mein live aye.
+   Database notifications poll (5 second), koi auto message nahi. */
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var KNOWN={'sample-buyer@uplyncio.com':'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',
+'info@uplyncio.com':'ae12d527-68b2-495a-9d7e-c2b52db58b59'};
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));}
+function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
+ return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
+function resolveUuid(email){
+ email=String(email||'').toLowerCase();
+ if(KNOWN[email])return Promise.resolve(KNOWN[email]);
+ if(!email)return Promise.resolve(null);
+ return fetch(SB+'/rest/v1/users?select=id&email=eq.'+encodeURIComponent(email)+'&limit=1',{headers:headers()})
+  .then(function(r){return r.json();})
+  .then(function(d){return (Array.isArray(d)&&d[0]&&isUuid(d[0].id))?d[0].id:null;})
+  .catch(function(){return null;});
+}
+function myUuid(){
+ var email='';try{email=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+ if(KNOWN[email])return Promise.resolve(KNOWN[email]);
+ var uid='';try{uid=localStorage.getItem('uplyncio_currentUid')||'';}catch(e){}
+ if(isUuid(uid))return Promise.resolve(uid);
+ return resolveUuid(email);
+}
+/* Khuli chat yaad rakho taake naya reply wahi foran dikhe */
+var _open=window.openBuyerOrderChat;
+if(typeof _open==='function'){window.openBuyerOrderChat=function(id){
+ window._uplBuyerChatCurrent=id||null;_open(id);poll();
+};}
+var seenKey='upl_buyer_chat_notif_seen';
+function seen(){try{return JSON.parse(localStorage.getItem(seenKey)||'[]');}catch(e){return[];}}
+var busy=false;
+function poll(){
+ if(busy||document.hidden)return;busy=true;
+ myUuid().then(function(uuid){
+  if(!uuid){busy=false;return;}
+  return fetch(SB+'/rest/v1/notifications?select=id,title,message,created_at&user_id=eq.'+encodeURIComponent(uuid)+'&order=created_at.desc&limit=50',{headers:headers()})
+   .then(function(r){return r.json();})
+   .then(function(rows){
+    if(!Array.isArray(rows))return;
+    var s=seen(),changed=false;
+    rows.slice().reverse().forEach(function(n){
+     if(s.indexOf(n.id)>-1)return;
+     s.push(n.id);
+     if(!/message from publisher/i.test(String(n.title||'')))return;
+     var msg=String(n.message||'');
+     var m=msg.match(/UPL-\d{4}-\d+/);if(!m)return;
+     var parts=msg.split(/\n\s*\n/);
+     var text=(parts.length>1?parts.slice(1):parts).join('\n\n').trim();
+     if(!text)return;
+     var key='uplyncio_buyer_chat_'+m[0],list=[];
+     try{list=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+     if(list.some(function(x){return x.nid===n.id||(x.sender==='publisher'&&String(x.text||'').trim()===text);}))return;
+     list.push({sender:'publisher',text:text,timestamp:n.created_at||new Date().toISOString(),nid:n.id});
+     try{localStorage.setItem(key,JSON.stringify(list.slice(-200)));}catch(e){}
+     changed=true;
+    });
+    try{localStorage.setItem(seenKey,JSON.stringify(s.slice(-300)));}catch(e){}
+    if(changed){
+     try{if(window.uplBuyerOrderChatUnreadCounts)window.uplBuyerOrderChatUnreadCounts();}catch(e){}
+     try{if(window.uplUpdateBuyerChatBadge)window.uplUpdateBuyerChatBadge();}catch(e){}
+     var modal=document.getElementById('uplBuyerChatModal');
+     if(modal&&modal.style.display==='flex'&&window._uplBuyerChatCurrent&&typeof _open==='function')
+      _open(window._uplBuyerChatCurrent);
+    }
+   });
+ }).catch(function(){}).then(function(){busy=false;});
+}
+window.uplBuyerChatSyncPoll=poll;
+setTimeout(poll,1200);
+setInterval(poll,5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+})();
+</script>
 </body>
 </html>
