@@ -11734,5 +11734,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)poll
 #notifList>div:active{background:#fef3c7!important}
 @media(max-width:640px){#notifPanel{left:8px!important;right:8px!important;width:auto!important;top:104px!important;max-height:calc(100dvh - 118px)!important}}
 </style>
+<style id="upl-orders-footer-scroll-20261219i">/* Bilal 19Dec: Orders footer fixed/viewport-bottom pinned nahi — scroll karke sab se neeche jao tab footer show hoga, pagination ke baad. Sirf Orders section. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:0!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;margin-top:14px!important;bottom:auto!important;left:auto!important;right:auto!important}
+@media(max-width:768px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:0!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;margin-top:14px!important}
+}
+</style>
 </body>
 </html>
