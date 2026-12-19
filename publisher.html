@@ -10252,5 +10252,25 @@ div:has(>#siteCount)::before{content:"🌐 Sites";font-size:12px;font-weight:800
 }
 </style>
 <style id="upl-pub-heading-final-20261219">/* Bilal 19Dec: heading header ke neeche hide ho raha tha. Asal wajah file ke aakhir wala upl-mobile style .main padding:16px karke 142px wale fix ko override kar raha tha. Header ko mobile par sticky (flow mein) kar diya, taake heading hamesha header ke neeche poora dikhe, header jitna bhi lamba ho. */@media(max-width:768px){html body .tb{position:sticky!important;top:0!important;z-index:200!important}html body #mainContainer.main{padding-top:16px!important}}</style>
+<style id="upl-pub-settings-final-20261219">
+/* Bilal 19Dec: publisher settings mobile + laptop best quality */
+#settingsPage .stab{border-radius:10px 10px 0 0}
+#settingsPage>div:has(>.stab){scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
+#settingsPage>div:has(>.stab)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#settingsPage input,#settingsPage select,#settingsPage textarea{border-radius:10px!important;transition:border-color .15s,box-shadow .15s}
+#settingsPage input:focus,#settingsPage select:focus,#settingsPage textarea:focus{border-color:#4f7cff!important;box-shadow:0 0 0 3px rgba(79,124,255,.15)!important;outline:none!important}
+#settingsPage [id^="stab-"][id$="-content"]>div{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,70,.05)}
+@media(min-width:769px){
+ html body .pf{position:static!important;margin-left:210px!important;bottom:auto!important;left:auto!important;right:auto!important}
+ html body #mainContainer.main{padding-bottom:28px!important}
+}
+@media(max-width:768px){
+ #settingsPage .stab{padding:10px 12px!important;font-size:13px!important}
+ #settingsPage input{padding-right:38px!important}
+ #stab-activity-content [style*="grid-template-columns"]>div{padding:12px 6px!important;min-width:0!important}
+ #stab-activity-content [style*="grid-template-columns"]>div div{word-break:normal!important;overflow-wrap:normal!important}
+ html body .pf{margin-left:0!important}
+}
+</style>
 </body>
 </html>
