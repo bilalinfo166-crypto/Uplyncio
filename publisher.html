@@ -255,7 +255,7 @@ function _sbSitesReq(path,opts){
   if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
   var st=q.get('status');
   if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
-  qs.push('order=da.desc');
+  qs.push('order=da.desc.nullslast,traffic.desc.nullslast');
   qs.push('limit='+(q.get('limit')||1000));
   if(q.get('offset'))qs.push('offset='+q.get('offset'));
   var _get=function(q){return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+q.join('&'),{headers:headers})
@@ -3629,7 +3629,7 @@ return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.bac
 "</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#e0e7ff;color:#4f7cff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DA " + (s.da===''||s.da==null?'—':s.da) + "</span></td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>DR " + (s.dr===''||s.dr==null?'—':s.dr) + "</span></td>" +
-"<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'>" + (s.traffic===''||s.traffic==null?'—':Number(String(s.traffic).replace(/,/g,'')).toLocaleString('en-US')) + "</td>" +
+"<td style='padding:12px 16px;font-size:13px;color:#475569;white-space:nowrap'><span class='upl-tr-val'>" + (s.traffic===''||s.traffic==null?'—':Number(String(s.traffic).replace(/,/g,'')).toLocaleString('en-US')) + "</span><span class='upl-mob-kw'>KW " + ((s.keywords===''||s.keywords==null)?'—':Number(String(s.keywords).replace(/,/g,'')).toLocaleString('en-US')) + "</span></td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='background:#dcfce7;color:#16a34a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap'>" + (s.lt||'—') + "</span></td>" +
 "<td style='padding:12px 16px;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;white-space:nowrap'>$" + (s.gP||String(s.price||'0').replace('$','')) + "</td>" +
 "<td style='padding:12px 16px;white-space:nowrap'><span style='display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:"+statusColor+"'><span style='width:6px;height:6px;border-radius:50%;background:"+statusBg+";display:inline-block;flex-shrink:0'></span>" + statusText + "</span></td>" +
@@ -10044,5 +10044,33 @@ setTimeout(check,700);
 <script src="/two-factor-v4.js?v=20261218-2fav4" defer></script>
 <script src="/live-counts.js?v=20261218-teamids" defer></script>
 <script src="/settings-tabs.js?v=20261218-acct1" defer></script><script src="/payment-methods.js?v=20261218-acct1" defer></script>
-<script id="upl-pub-failsafe-20261219">(function(){function show(){try{var mc=document.getElementById('mainContainer');if(mc)mc.style.opacity='1';var any=false;['s1','s2','s3','s4','s5','ordersPage','balancePage','settingsPage','ratingPage','referralPage','trendingPage'].forEach(function(id){var e=document.getElementById(id);if(e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none')any=true;});if(!any){var s1=document.getElementById('s1');if(s1)s1.style.display='block';if(typeof renderSites==='function')try{renderSites();}catch(e){}}}catch(e){}}window.addEventListener('load',function(){setTimeout(show,600);});setTimeout(show,2500);})();</script></body>
+<script id="upl-pub-failsafe-20261219">(function(){function show(){try{var mc=document.getElementById('mainContainer');if(mc)mc.style.opacity='1';var any=false;['s1','s2','s3','s4','s5','ordersPage','balancePage','settingsPage','ratingPage','referralPage','trendingPage'].forEach(function(id){var e=document.getElementById(id);if(e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none')any=true;});if(!any){var s1=document.getElementById('s1');if(s1)s1.style.display='block';if(typeof renderSites==='function')try{renderSites();}catch(e){}}}catch(e){}}window.addEventListener('load',function(){setTimeout(show,600);});setTimeout(show,2500);})();</script><style id="upl-pub-cards-final-20261219b">
+.upl-mob-kw{display:none}
+@media(max-width:820px){
+ html body #sitesTbody{display:flex!important;flex-direction:column!important;gap:10px!important;padding:2px!important;background:transparent!important}
+ html body #sitesTbody>tr:not([id^="det-"]){display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px 6px!important;padding:12px 12px 10px!important;border-radius:16px!important;border:1px solid #e3eaf6!important;background:#fff!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;align-items:stretch!important;width:100%!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr>td{padding:0!important;background:transparent!important;border:none!important;width:auto!important;min-width:0!important;white-space:normal!important}
+ html body #sitesTbody>tr>td:nth-child(1){grid-column:1/-1!important;grid-row:1!important}
+ html body #sitesTbody>tr>td:nth-child(1)>div:first-child{font-size:15px!important;font-weight:800!important;color:#0a1f44!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .upl-mob-meta{display:block!important;font-size:11.5px!important;color:#5b6b84!important;font-weight:700!important;margin-top:3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body #sitesTbody>tr>td:nth-child(2),html body #sitesTbody>tr>td:nth-child(3),html body #sitesTbody>tr>td:nth-child(4),html body #sitesTbody>tr>td:nth-child(5){grid-row:2!important;border-radius:9px!important;padding:6px 2px!important;text-align:center!important;font-size:12px!important;font-weight:800!important;color:#0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr>td:nth-child(2){grid-column:1!important;background:#eef2ff!important}
+ html body #sitesTbody>tr>td:nth-child(3){grid-column:2!important;background:#e9fbf5!important}
+ html body #sitesTbody>tr>td:nth-child(4){grid-column:3!important;background:#f4f7ff!important;flex-direction:column!important;gap:1px!important;line-height:1.15!important}
+ html body #sitesTbody>tr>td:nth-child(4)::before{content:"TRAFFIC"!important;display:block!important;font-size:8.5px!important;color:#94a3b8!important;font-weight:800!important;letter-spacing:.6px!important}
+ html body #sitesTbody>tr>td:nth-child(5){grid-column:4!important;background:#e8f9ee!important}
+ html body #sitesTbody>tr>td:nth-child(2) span,html body #sitesTbody>tr>td:nth-child(3) span,html body #sitesTbody>tr>td:nth-child(5) span{background:transparent!important;padding:0!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(2) span{color:#315fdc!important}
+ html body #sitesTbody>tr>td:nth-child(3) span{color:#0d9488!important}
+ html body #sitesTbody>tr>td:nth-child(5) span{color:#15803d!important;font-size:11px!important}
+ html body .upl-mob-kw{display:block!important;font-size:10.5px!important;font-weight:800!important;color:#7c3aed!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(6){grid-column:1/3!important;grid-row:3!important;text-align:left!important;font-size:19px!important;font-weight:900!important;color:#0a1f44!important;padding:2px 2px 0!important;align-self:center!important}
+ html body #sitesTbody>tr>td:nth-child(7){grid-column:3/-1!important;grid-row:3!important;text-align:right!important;align-self:center!important;padding:2px 2px 0!important}
+ html body #sitesTbody>tr>td:nth-child(8){grid-column:1/-1!important;grid-row:4!important;padding-top:2px!important}
+ html body #sitesTbody>tr>td:nth-child(8)>div{display:flex!important;gap:7px!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="edit"]{flex:1!important;justify-content:center!important;min-height:36px!important;border-radius:10px!important;font-size:13px!important;font-weight:700!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="toggle"]{width:44px!important;min-height:36px!important;border-radius:10px!important;justify-content:center!important}
+}
+</style>
+</body>
 </html>
