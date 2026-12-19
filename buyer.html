@@ -2213,5 +2213,52 @@ setInterval(render,1500);
 #uplBuyerChatBadge,#buyerNotifDot{position:absolute!important;top:-5px!important;right:-5px!important;min-width:18px!important;width:auto!important;height:18px!important;border-radius:100px!important;background:#ef4444!important;border:2px solid #fff!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:10px!important;font-weight:800!important;line-height:14px!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important;z-index:5!important;box-shadow:0 2px 6px rgba(239,68,68,.45)!important}
 </style>
 <style id="upl-buyer-orders-20261219">#ordersModal .ord-search input{box-sizing:border-box;width:100%}#ordersModal .ord-actions{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:820px){#ordersModal .ord-search input{font-size:16px!important}#ordersModal .ord-actions>*{flex:1 1 44%;text-align:center;justify-content:center}#ordersModal .ord-meta{flex-wrap:wrap}}</style>
+
+<style id="upl-buyer-order-chat-mobile-full-20261219e">
+/* Bilal 19Dec: buyer order chat mobile full screen + back + order info upar compact */
+#uplBuyerChatInfo{display:none}
+@media(max-width:820px){
+ html body #uplBuyerChatModal{width:100%!important;height:100dvh!important}
+ html body #uplBuyerChatMain,html body #uplBuyerChatPanel{height:100dvh!important;width:100%!important;min-height:0!important}
+ html body #uplBuyerChatPanel>div:first-child{padding:10px 12px!important;gap:8px!important}
+ html body #uplBuyerChatMsgs{padding:14px 12px!important;min-height:0!important}
+ html body #uplBuyerChatInputArea{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
+ html body #uplBuyerChatInput{font-size:16px!important;min-width:0!important}
+ html body #uplBuyerChatLocked{padding:12px!important}
+ html body #uplBuyerChatInfo{display:block;background:#fff;border-bottom:1px solid #e2e8f0;padding:8px 12px;flex-shrink:0}
+ .upl-boc-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:#475569;line-height:1.45}
+ .upl-boc-row b{color:#4f7cff;font-size:13px}
+ .upl-boc-row .upl-boc-site{font-weight:700;color:#0f172a;word-break:break-all}
+ .upl-boc-row .upl-boc-price{font-weight:800;color:#0f172a;margin-left:auto}
+ .upl-boc-anchor{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+<script id="upl-buyer-order-chat-mobile-full-js-20261219e">(function(){
+/* Chat khulte hi header ke neeche compact order info (sirf jo data hai). */
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function info(id){
+ var panel=document.getElementById('uplBuyerChatPanel');if(!panel)return;
+ var bar=document.getElementById('uplBuyerChatInfo');
+ if(!bar){bar=document.createElement('div');bar.id='uplBuyerChatInfo';
+  panel.insertBefore(bar,panel.children[1]||null);}
+ if(!id){bar.innerHTML='';return;}
+ var list=[];try{list=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){}
+ var o=list.find(function(x){return (x.tracking_id||x.order_id||x.id)===id;})||{};
+ if(window.innerWidth<=820){var sub=document.getElementById('uplBuyerChatSub');if(sub)sub.innerHTML='<span class="upl-bc-chip">Order '+esc(id)+'</span>';}
+ var site=o.site_url||o.siteUrl||o.site||o.domain||o.website||'';
+ var type=o.service||o.type||o.order_type||o.service_type||'';
+ var anchor=o.anchor||o.anchor_text||o.anchorText||'';
+ var price=o.price!=null?o.price:(o.total!=null?o.total:(o.amount!=null?o.amount:''));
+ bar.innerHTML='<div class="upl-boc-row"><b>'+esc(id)+'</b>'
+  +(site?'<span class="upl-boc-site">'+esc(site)+'</span>':'')
+  +(type?'<span>'+esc(type)+'</span>':'')
+  +(price!==''?'<span class="upl-boc-price">$'+esc(price)+'</span>':'')
+  +'</div>'
+  +(anchor?'<div class="upl-boc-anchor">Anchor: '+esc(anchor)+'</div>':'');
+}
+var _open=window.openBuyerOrderChat;
+if(typeof _open==='function'){window.openBuyerOrderChat=function(id){_open(id);info(id);};}
+})();
+</script>
 </body>
 </html>
