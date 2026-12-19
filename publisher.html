@@ -961,7 +961,7 @@ window._balanceCache=c;
 <div id="competeOpp" style="display:none;padding:18px 20px;border-bottom:1px solid var(--br);background:#fff7ed"></div>
 <div style="display:flex;gap:0;align-items:stretch" id="pubSitesLayout">
 <div style="flex:1;min-width:0">
-<div style="padding:16px 20px;border-bottom:1px solid var(--br);background:#fafbff;border-top:3px solid var(--ac)">
+<div id="pubFilterCard" style="padding:16px 20px;border-bottom:1px solid var(--br);background:#fafbff;border-top:3px solid var(--ac)">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
 <div style="display:flex;align-items:center;gap:8px">
 <div style="width:28px;height:28px;background:var(--ac);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px">🔍</div>
@@ -970,7 +970,7 @@ window._balanceCache=c;
 </div>
 <button onclick="clearFilters()" style="font-size:12px;font-weight:600;color:#ef4444;background:none;border:none;cursor:pointer;font-family:inherit">✕ Clear all</button>
 </div>
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
+<div id="pubFilterGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
 <div>
 <div style="font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Price ($)</div>
 <div style="display:flex;align-items:center;gap:6px">
@@ -1009,7 +1009,7 @@ window._balanceCache=c;
 <!-- Advanced Filters (collapsed) -->
 <div id="pubAdvFilters" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)">
 <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">Advanced filters</div>
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+<div id="pubAdvGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
 <div>
 <div style="font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Ahrefs DR</div>
 <div style="display:flex;gap:4px"><input id="drMin" type="number" placeholder="0" oninput="clearTimeout(window._pubFT);window._pubFT=setTimeout(applyFilters,30)" style="width:100%;background:var(--wh);border:1.5px solid var(--br);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box"><input id="drMax" type="number" placeholder="100" oninput="clearTimeout(window._pubFT);window._pubFT=setTimeout(applyFilters,30)" style="width:100%;background:var(--wh);border:1.5px solid var(--br);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);box-sizing:border-box"></div>
@@ -1032,7 +1032,7 @@ window._balanceCache=c;
 </div>
 </div>
 </div>
-<div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;margin-bottom:12px;align-items:center">
+<div id="pubFilterSearchRow" style="display:grid;grid-template-columns:1fr auto auto;gap:12px;margin-bottom:12px;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:var(--wh);border:1.5px solid var(--br);border-radius:9px;padding:8px 14px;transition:border-color .2s" onfocusin="this.style.borderColor='var(--ac)'" onfocusout="this.style.borderColor='var(--br)'">
 <span style="color:var(--mu);font-size:15px">🔍</span>
 <input id="siteSearch" type="text" placeholder="Search your site by URL — result appears instantly..." oninput="clearTimeout(window._pubSrchT);window._pubSrchT=setTimeout(applyFilters,30)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyFilters();}" style="border:none;outline:none;font-size:13px;font-family:inherit;color:var(--tx);background:transparent;flex:1" name="uplyncio-site-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')">
@@ -1051,7 +1051,7 @@ window._balanceCache=c;
 </select>
 </div>
 </div>
-<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+<div id="pubFilterFoot" style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
 <button onclick="var b=document.getElementById('pubAdvFilters');if(b.style.display==='none'){b.style.display='block';this.textContent='Less filters ▲'}else{b.style.display='none';this.textContent='More filters ▼'}" style="padding:8px 16px;background:#f1f5f9;color:#64748b;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">More filters ▼</button>
 <button onclick="clearFilters()" style="font-size:12px;font-weight:600;color:#ef4444;background:none;border:none;cursor:pointer;font-family:inherit">✕ Clear all</button>
 </div>
@@ -10199,6 +10199,30 @@ setTimeout(check,700);
  html body .main #sitesTbody>tr[id^="det-"] .upl-det-main[style]{gap:8px!important}
  html body .main #sitesTbody>tr[id^="det-"] .upl-det-stats>div,
  html body .main #sitesTbody>tr[id^="det-"] .upl-det-extra>div{padding:6px 8px!important;min-width:0!important}
+}
+</style>
+<style id="upl-pub-filter-compact-20261219">/* Bilal 19Dec: mobile filter card kam jagah */
+@media(max-width:820px){
+#pubFilterCard{padding:10px 10px 8px!important}
+#pubFilterCard>div:first-child{margin-bottom:8px!important}
+#pubFilterGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:8px!important}
+#pubAdvGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+#pubFilterGrid>div>div:first-child,#pubAdvGrid>div>div:first-child{font-size:10px!important;margin-bottom:3px!important;letter-spacing:.4px!important}
+#pubFilterCard input,#pubFilterCard select{height:36px!important;padding:5px 8px!important;font-size:13px!important;border-radius:8px!important;min-width:0!important}
+#pubAdvFilters{margin-top:8px!important;padding-top:8px!important}
+#pubFilterSearchRow{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin-bottom:0!important}
+#pubFilterSearchRow>div:first-child{padding:4px 6px 4px 10px!important;gap:6px!important;border-radius:9px!important}
+#pubFilterSearchRow>div:first-child input{height:30px!important;padding:2px!important}
+#pubFilterSearchRow>div:first-child button{padding:6px 14px!important}
+#pubFilterSearchRow>div:nth-child(2),#pubFilterSearchRow>div:nth-child(3){display:inline-flex!important;vertical-align:middle}
+#pubFilterSearchRow{grid-template-columns:1fr auto!important}
+#pubFilterSearchRow>div:first-child{grid-column:1/-1}
+#pubFilterSearchRow>div:nth-child(2){grid-column:1;font-size:12px!important}
+#pubFilterSearchRow>div:nth-child(3){grid-column:2;justify-self:end;gap:5px!important}
+#pubFilterSearchRow>div:nth-child(3) span{font-size:11px!important}
+#pubFilterSearchRow>div:nth-child(3) select{height:34px!important;padding:4px 22px 4px 8px!important;font-size:12px!important}
+#pubFilterFoot{margin-top:8px!important;justify-content:space-between!important;align-items:center!important}
+#pubFilterFoot button:first-child{padding:6px 14px!important}
 }
 </style>
 </body>
