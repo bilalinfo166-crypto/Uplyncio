@@ -2597,7 +2597,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
 <div style="display:flex;align-items:center;gap:8px">
 <span style="font-size:14px">📝</span>
-<div style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px">Article / Content</div>
+<div style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px">Client Article</div>
 </div>
 <button onclick="copyArticle()" style="display:flex;align-items:center;gap:6px;background:#f0f4ff;border:1px solid #c7d7ff;color:#4f7cff;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">📋 Copy All</button>
 </div>
@@ -7245,7 +7245,7 @@ window.loadPublisherOrdersFromDb = async function(){
   }
   try{
     var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
-    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=id,tracking_id,order_id,publisher_price,price,site_url,buyer_name,buyer_email,target_url,anchor_text,requirements,notes,service_type,status,created_at,updated_at,accepted_at,delivery_deadline,deadline,acceptance_deadline,live_url,improvement_count,link_guarantee_until,site_da,site_dr,article_content,content,rejection_reason,notes&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
+    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=id,tracking_id,order_id,publisher_price,price,site_url,buyer_name,buyer_email,target_url,anchor_text,requirements,notes,service_type,status,created_at,updated_at,accepted_at,delivery_deadline,deadline,acceptance_deadline,live_url,improvement_count,link_guarantee_until,site_da,site_dr,article_content,article_html,article_file_link,article_title,article_doc_name,content,rejection_reason,notes&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
       headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2)}
     });
     var rows=await r.json().catch(function(){return null;});
@@ -7277,8 +7277,8 @@ window.loadPublisherOrdersFromDb = async function(){
         link_guarantee_until:o.link_guarantee_until||null,
         type:o.service_type||'Guest Post', service:o.service_type||'Guest Post',
         da:o.site_da||0, dr:o.site_dr||0,
-        contentSize:'', specialTopic:'No', articleLink:'',
-        articleContent:o.article_content||o.content||'',
+        contentSize:'', specialTopic:'No', articleLink:o.article_file_link||'', articleTitle:o.article_title||'', articleDocName:o.article_doc_name||'',
+        articleContent:o.article_html||o.article_content||o.content||'',
         chat:[],
         statusHistory:[{status:mapStatus(o.status),timestamp:o.created_at||new Date().toISOString(),note:'Order received'}]
       };
@@ -7291,7 +7291,7 @@ window.loadPublisherOrdersFromDb = async function(){
         var localStatus=exists.status, localUpdated=exists.updatedAt||'';
         Object.assign(exists,mapped);
         if(keepChat&&keepChat.length) exists.chat=keepChat;
-        if(keepContent) exists.articleContent=keepContent;
+        if(keepContent&&!exists.articleContent) exists.articleContent=keepContent;
         if(keepHist&&keepHist.length>1) exists.statusHistory=keepHist;
         /* Local action DB se aage ho (purana /api sync fail hua tha) to status wapis na ghumao */
         if((rank[localStatus]||0)>(rank[mapped.status]||0) && localUpdated && String(localUpdated)>String(o.updated_at||'')){
@@ -7612,7 +7612,14 @@ hist.innerHTML='<div style="font-size:12px;color:#94a3b8">No history yet.</div>'
 }
 // Article content
 var ab = document.getElementById('odArticleBox');
-ab.innerHTML = o.articleContent||''; ab.contentEditable = (o.status==='rejected'||o.status==='completed'||o.status==='guarantee')?'false':'true'; var _as=document.getElementById('odArticleSection'); if(_as)_as.style.display=(o.status==='rejected'&&!o.articleContent&&!o.articleLink)?'none':'block';
+var _as=document.getElementById('odArticleSection'); if(_as)_as.style.display='block';
+var _ro=(o.status==='rejected'||o.status==='completed'||o.status==='guarantee');
+ab.contentEditable=_ro?'false':'true';
+if(o.articleContent){ ab.innerHTML=o.articleContent; ab.removeAttribute('data-empty'); }
+else if(o.articleLink){ ab.innerHTML='<span style="color:#64748b">Client sent the article as a document — open the doc link above to read it.</span>'; ab.setAttribute('data-empty','1'); }
+else if(_ro){ ab.innerHTML='<span style="color:#94a3b8">No article was sent with this order.</span>'; ab.setAttribute('data-empty','1'); }
+else { ab.innerHTML=''; ab.removeAttribute('data-empty'); }
+ab.onfocus=function(){ if(ab.getAttribute('data-empty')&&ab.contentEditable==='true'){ab.innerHTML='';ab.removeAttribute('data-empty');} };
 updateWordCount();
 // Show/hide action buttons based on status
 var actions = document.getElementById('odActions');
@@ -7647,7 +7654,7 @@ currentOrderId=null;
 }
 function saveArticleContent(){
 if(!currentOrderId) return;
-var content = document.getElementById('odArticleBox').innerHTML;
+var _abx=document.getElementById('odArticleBox'); var content=_abx.getAttribute('data-empty')?'':_abx.innerHTML;
 sampleOrders = OrderManager.saveContent(sampleOrders, currentOrderId, content);
 }
 function savePublishedUrl(){
@@ -7687,14 +7694,14 @@ updateWordCount();
 }
 function copyArticle(){
 var box = document.getElementById('odArticleBox');
-var text = box.innerText||box.textContent;
+var text = box.getAttribute('data-empty')?'':(box.innerText||box.textContent);
 navigator.clipboard.writeText(text).then(function(){
 toast('📋 Article copied to clipboard!','#16a34a');
 });
 }
 function updateWordCount(){
 var box = document.getElementById('odArticleBox');
-var text = (box.innerText||box.textContent||'').trim();
+var text = box.getAttribute('data-empty')?'':(box.innerText||box.textContent||'').trim();
 var words = text ? text.split(/\s+/).filter(Boolean).length : 0;
 var wc = document.getElementById('odWordCount');
 if(wc) wc.textContent = words+' words';
