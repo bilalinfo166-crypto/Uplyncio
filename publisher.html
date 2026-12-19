@@ -3735,7 +3735,7 @@ return "<div style='padding:16px 20px;border-right:1px solid #e2e8f0'><div style
 "<div class='upl-det-head' style='padding:12px 16px;background:#f8faff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:7px'><span style='font-size:15px'>🌐</span><span style='font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.5px'>Site Info</span></div>" +
 "<div style='padding:14px 16px;display:flex;flex-direction:column;gap:9px'>" +
 "<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Categories</span><span style='font-size:13px;font-weight:700;color:#0f172a;text-align:right;max-width:140px'>" + (String(s.cat||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')||'—') + "</span></div>" +
-"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Top Traffic Country</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.country||'—') + "</span></div>" +
+"<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Top Traffic Country</span><span style='font-size:13px;font-weight:700;color:#0f172a;display:inline-flex;align-items:center;gap:6px'><span class='upl-det-flag'>" + (s.country&&typeof uplFlagHtml==='function'?uplFlagHtml(s.country,24):'') + "</span>" + (s.country||'—') + "</span></div>" +
 "<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Language</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + (s.lang||'—') + "</span></div>" +
 "<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:12px;color:#64748b'>Max links/article</span><span style='font-size:13px;font-weight:700;color:#0f172a'>" + ((s.maxLinks===''||s.maxLinks==null)?'—':s.maxLinks) + "</span></div>" +
 "</div>" +
@@ -10362,6 +10362,32 @@ html body #stab-billing-content #billGuarantee{width:20px!important;height:20px!
  html body #stab-billing-content div[style*="margin-bottom:16px"],html body #stab-billing-content div[style*="margin-bottom:20px"]{margin-bottom:10px!important}
  html body #stab-billing-content div:has(>#billGuarantee){padding:11px!important;gap:9px!important;align-items:flex-start!important}
  html body #stab-billing-content label[for="billGuarantee"]{font-size:12px!important;line-height:1.45!important}
+}
+</style><style id="upl-pub-dropdown-laptop-compact-20261219">/* Bilal 19Dec: laptop site dropdown kam jagah mein cover, flag Top Traffic Country ke saath. Mobile na badlo. */
+.upl-det-flag{display:inline-flex;align-items:center;line-height:0}
+@media(max-width:820px){.upl-det-flag{display:none!important}}
+@media(min-width:821px){
+ html body .upl-det{padding:12px 14px 10px!important;margin:2px 2px 8px!important;border-radius:14px!important}
+ html body .upl-det-stats,html body .upl-det-extra{margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-stats>div,html body .upl-det-extra>div{padding:8px 12px!important;min-width:0!important}
+ html body .upl-det-stats>div>div:first-child,html body .upl-det-extra>div>div:first-child{font-size:9px!important;letter-spacing:.6px!important;margin-bottom:2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .upl-det-stats>div>div:nth-child(2),html body .upl-det-extra>div>div:nth-child(2){font-size:13px!important;line-height:1.25!important}
+ html body .upl-det-req{padding:8px 12px!important;margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-req>div:first-child{font-size:9px!important;margin-bottom:2px!important}
+ html body .upl-det-req>div:last-child{font-size:12.5px!important;line-height:1.4!important}
+ html body .upl-det-main{gap:10px!important;margin-bottom:8px!important}
+ html body .upl-det-card{border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-card:hover{transform:none!important;box-shadow:none!important}
+ html body .upl-det-head{padding:7px 12px!important;gap:6px!important}
+ html body .upl-det-head span:first-child{font-size:13px!important}
+ html body .upl-det-head span:last-child{font-size:11px!important}
+ html body .upl-det-card>div:last-child{padding:8px 12px!important;gap:5px!important}
+ html body .upl-det-card>div:last-child>div{padding:4px 0!important}
+ html body .upl-det-card>div:last-child span{font-size:12px!important;line-height:1.25!important}
+ html body .upl-det-card>div:last-child span[id^="p"]{font-size:14px!important}
+ html body .upl-det-actions{gap:8px!important;padding-top:0!important}
+ html body .upl-det-actions button{padding:7px 14px!important;font-size:12px!important;border-radius:8px!important;box-shadow:none!important}
+ html body .upl-det-actions button:hover{transform:none!important;box-shadow:none!important}
 }
 </style></body>
 </html>
