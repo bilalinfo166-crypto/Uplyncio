@@ -11345,7 +11345,9 @@ function _decorate(){document.querySelectorAll('#ordersList .upl-ord-card').forE
  card.setAttribute('data-oid',m[1]);btn.classList.add('upl-ord-details-btn');btn.setAttribute('onclick',"openOrderDetail('"+m[1]+"',this)");btn.setAttribute('aria-expanded','false');
  if(!card.querySelector(':scope > .upl-ord-inline')){var slot=document.createElement('div');slot.className='upl-ord-inline';card.appendChild(slot);}
 });}
-window.renderOrders=function(){_restore();var r=_origRender.apply(this,arguments);_decorate();return r;};
+function _attach(id){var card=document.querySelector('#ordersList .upl-ord-card[data-oid="'+id+'"]');if(!card||!_inner)return false;var slot=card.querySelector(':scope > .upl-ord-inline');if(!slot)return false;slot.appendChild(_inner);card.classList.add('upl-ord-open');_inlineId=id;var db=card.querySelector('.upl-ord-details-btn');if(db)db.setAttribute('aria-expanded','true');if(_modal)_modal.style.display='none';document.body.style.overflow='';document.body.style.paddingRight='';document.documentElement.style.overflow='';return true;}
+/* Bilal 19Dec: dropdown auto band na ho — 30s live refresh/render par khula dropdown waisa hi khula rahe, sirf user Details/X dabaye to band ho. Article/input state bhi preserve. */
+window.renderOrders=function(){var keep=(window.innerWidth<=820)?_inlineId:null;var sy=window.scrollY;_restore();var r=_origRender.apply(this,arguments);_decorate();if(keep){if(_attach(keep)){window.scrollTo(0,sy);}else{_origClose.apply(this,arguments);}}return r;};
 window.closeOrderDetail=function(){_restore();return _origClose.apply(this,arguments);};
 window.openOrderDetail=function(id,btn){
  var mobile=window.innerWidth<=820;
@@ -11355,10 +11357,7 @@ window.openOrderDetail=function(id,btn){
  if(!mobile||!_modal||!_inner)return r;
  var card=btn?btn.closest('.upl-ord-card'):document.querySelector('#ordersList .upl-ord-card[data-oid="'+id+'"]');
  if(!card)return r;
- var slot=card.querySelector(':scope > .upl-ord-inline');if(!slot)return r;
- slot.appendChild(_inner);card.classList.add('upl-ord-open');_inlineId=id;
- var db=card.querySelector('.upl-ord-details-btn');if(db)db.setAttribute('aria-expanded','true');
- _modal.style.display='none';document.body.style.overflow='';document.body.style.paddingRight='';document.documentElement.style.overflow='';
+ _attach(id);
  return r;
 };
 window.addEventListener('resize',function(){if(window.innerWidth>820&&_inlineId&&_modal&&_inner){_restore();_modal.style.display='flex';document.body.style.overflow='hidden';}});
