@@ -2260,5 +2260,156 @@ var _open=window.openBuyerOrderChat;
 if(typeof _open==='function'){window.openBuyerOrderChat=function(id){_open(id);info(id);};}
 })();
 </script>
+
+<style id="upl-buyer-order-chat-badge-css-20261219f">
+/* Bilal 19Dec: har order ke chat button par red exact unread count */
+.upl-order-chat-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:100px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;line-height:14px;text-align:center;box-sizing:border-box;z-index:6;box-shadow:0 2px 6px rgba(239,68,68,.45);font-family:Arial,sans-serif;pointer-events:none}
+#ordersModal .ord-actions button{position:relative;overflow:visible}
+</style>
+<script id="upl-buyer-order-chat-badge-js-20261219f">(function(){
+/* Har order chat button = usi order ke exact unread msgs (1,2,3,4...),
+   header chat = sab orders ka total. Chat read karte hi dono se khatam. */
+function orders(){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){return[];}}
+function oid(o){return o.tracking_id||o.order_id||o.id||'';}
+function msgs(id){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_chat_'+id)||'[]');}catch(e){return[];}}
+function readMap(){try{return JSON.parse(localStorage.getItem('upl_buyer_chat_read')||'{}');}catch(e){return{};}}
+function orderUnread(id,rm){
+ var seen=rm[id]||0;
+ return msgs(id).filter(function(m){return m&&m.sender!=='buyer'&&new Date(m.timestamp).getTime()>seen;}).length;
+}
+function setBadge(btn,n){
+ if(!btn)return;
+ btn.style.position='relative';
+ btn.style.overflow='visible';
+ var b=btn.querySelector(':scope > .upl-order-chat-badge');
+ if(n>0){
+  if(!b){b=document.createElement('span');b.className='upl-order-chat-badge';btn.appendChild(b);}
+  if(b.textContent!==String(n))b.textContent=String(n);
+  b.style.display='block';
+  btn.setAttribute('aria-label','Chat, '+n+' unread message'+(n===1?'':'s'));
+ }else if(b){b.remove();}
+}
+function render(){
+ var rm=readMap(),counts={},total=0;
+ orders().forEach(function(o){var id=oid(o);counts[id]=orderUnread(id,rm);total+=counts[id];});
+ /* Order card ke chat button par usi order ka count */
+ document.querySelectorAll('button[onclick*="buyerMessagePublisher("],button[onclick*="openBuyerOrderChat("]').forEach(function(btn){
+  var m=(btn.getAttribute('onclick')||'').match(/(?:buyerMessagePublisher|openBuyerOrderChat)\(['"]([^'"]+)['"]\)/);
+  if(!m)return;
+  setBadge(btn,counts[m[1]]!=null?counts[m[1]]:orderUnread(m[1],rm));
+ });
+ /* Inbox rows par bhi usi order ka exact count */
+ document.querySelectorAll('#uplBuyerChatRows .upl-bc-row').forEach(function(row){
+  var m=(row.getAttribute('onclick')||'').match(/openBuyerOrderChat\(['"]([^'"]+)['"]\)/);
+  if(!m)return;
+  row.style.position='relative';
+  setBadge(row,counts[m[1]]||0);
+ });
+ try{if(typeof window.uplUpdateBuyerChatBadge==='function')window.uplUpdateBuyerChatBadge();}catch(e){}
+ return counts;
+}
+window.uplBuyerOrderChatUnreadCounts=render;
+document.addEventListener('click',function(e){
+ var btn=e.target&&e.target.closest?e.target.closest('button[onclick*="buyerMessagePublisher("]'):null;
+ if(btn){var b=btn.querySelector('.upl-order-chat-badge');if(b)b.remove();}
+ setTimeout(render,80);setTimeout(render,400);
+},true);
+window.addEventListener('storage',render);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+setInterval(render,1000);
+})();
+</script>
+
+<style id="upl-orders-pagination-css-20261219f">
+/* Bilal 19Dec: orders aik page par 10, zyada hon to page 2,3,4 */
+.upl-ord-pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:14px 4px 6px;scrollbar-width:none}
+.upl-ord-pagination::-webkit-scrollbar{display:none}
+.upl-ord-pagination button{flex:0 0 auto;min-width:36px;height:36px;padding:0 10px;border-radius:9px;border:1px solid #dbe4f3;background:#fff;color:#334155;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.upl-ord-pagination button:hover:not(:disabled){border-color:#4f7cff;color:#4f7cff}
+.upl-ord-pagination button.upl-pg-on{background:#4f7cff;border-color:#4f7cff;color:#fff}
+.upl-ord-pagination button:disabled{opacity:.45;cursor:default}
+.upl-ord-pagination .upl-pg-info{flex:0 0 auto;font-size:12px;color:#64748b;font-weight:600;padding:0 4px;white-space:nowrap}
+.upl-ord-pagination .upl-pg-dots{flex:0 0 auto;color:#94a3b8;font-weight:700}
+</style>
+<script id="upl-orders-pagination-js-20261219f">(function(){
+var PER=10,page=1,lastSig='';
+function cards(){return Array.prototype.slice.call(document.querySelectorAll('#ordersList article.ord-card'));}
+function controls(){
+ var list=document.getElementById('ordersList');if(!list)return null;
+ var c=document.getElementById('uplOrdPagination');
+ if(!c){c=document.createElement('div');c.id='uplOrdPagination';c.className='upl-ord-pagination';list.parentNode.insertBefore(c,list.nextSibling);}
+ return c;
+}
+function pageNums(totalPages){
+ var nums=[],i;
+ if(totalPages<=7){for(i=1;i<=totalPages;i++)nums.push(i);return nums;}
+ var keep={};[1,2,page-1,page,page+1,totalPages-1,totalPages].forEach(function(n){if(n>=1&&n<=totalPages)keep[n]=1;});
+ var prev=0;
+ Object.keys(keep).map(Number).sort(function(a,b){return a-b;}).forEach(function(n){
+  if(prev&&n-prev>1)nums.push('…');
+  nums.push(n);prev=n;
+ });
+ return nums;
+}
+function apply(scroll){
+ var list=document.getElementById('ordersList');if(!list)return;
+ var all=cards(),total=all.length,totalPages=Math.max(1,Math.ceil(total/PER));
+ if(page>totalPages)page=totalPages;
+ if(page<1)page=1;
+ all.forEach(function(card,i){
+  var show=i>=(page-1)*PER&&i<page*PER;
+  card.style.display=show?'':'none';
+ });
+ var c=controls();if(!c)return;
+ var sig=total+'/'+page+'/'+totalPages;
+ if(sig!==lastSig){
+  lastSig=sig;
+  if(totalPages<=1){c.innerHTML=total?'<span class="upl-pg-info">Page 1 of 1 ('+total+' order'+(total===1?'':'s')+')</span>':'';c.style.display=total?'flex':'none';}
+  else{
+   c.style.display='flex';
+   var html='<button type="button" data-pg="prev" '+(page<=1?'disabled':'')+'>‹ Prev</button>';
+   pageNums(totalPages).forEach(function(n){
+    html+=n==='…'?'<span class="upl-pg-dots">…</span>'
+      :'<button type="button" data-pg="'+n+'" class="'+(n===page?'upl-pg-on':'')+'" aria-current="'+(n===page?'page':'false')+'">'+n+'</button>';
+   });
+   html+='<button type="button" data-pg="next" '+(page>=totalPages?'disabled':'')+'>Next ›</button>';
+   html+='<span class="upl-pg-info">Page '+page+' of '+totalPages+' ('+total+' orders)</span>';
+   c.innerHTML=html;
+   c.querySelectorAll('button[data-pg]').forEach(function(b){
+    b.onclick=function(){
+     var v=b.getAttribute('data-pg');
+     page=v==='prev'?page-1:v==='next'?page+1:parseInt(v,10);
+     lastSig='';apply(true);
+    };
+   });
+  }
+  /* Showing line sahi range ke saath */
+  var from=total?(page-1)*PER+1:0,to=Math.min(total,page*PER);
+  var rl=document.getElementById('oResultLine');
+  if(rl&&total)rl.textContent='Showing '+from+'–'+to+' of '+total+' orders';
+  var first=list.firstElementChild;
+  if(first&&/^Showing /.test(first.textContent||'')&&total)first.textContent='Showing '+from+'–'+to+' of '+total+' orders';
+ }
+ if(scroll){
+  var target=document.getElementById('ordersPage')||list;
+  try{target.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){target.scrollIntoView();}
+ }
+ return {page:page,totalPages:totalPages,total:total,perPage:PER};
+}
+window.uplOrdersPagination=apply;
+window.uplOrdersGoPage=function(n){page=n;lastSig='';return apply(true);};
+/* Search/tab badle to page 1 se shuru */
+document.addEventListener('input',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('#ordersSearch')){page=1;lastSig='';setTimeout(function(){apply(false);},60);}
+},true);
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('[onclick*="setOTab("],[onclick*="filterOrders("]'):null;
+ if(b){page=1;lastSig='';setTimeout(function(){apply(false);},80);}
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){apply(false);});else apply(false);
+setInterval(function(){apply(false);},900);
+})();
+</script>
 </body>
 </html>
