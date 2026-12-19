@@ -10788,5 +10788,88 @@ function anon(){
 }
 </style>
 <script src="/referral.js?v=20261219-ref1" defer></script>
+
+<style id="upl-chat-unread-closed-20261219b">
+/* Bilal 19Dec: naya msg = yellow/unread, read = normal white.
+   Order complete/reject = purani chat dikhe, neeche red "This chat is closed". */
+.upl-sample-row.upl-read{background:#fff!important}
+.upl-sample-row.upl-read:hover{background:#f8faff!important}
+#inboxChatLocked.upl-chat-closed,#chatLockedBar.upl-chat-closed{display:block!important;background:#fef2f2!important;border-top:2px solid #ef4444!important;color:#b91c1c!important;font-weight:800!important}
+@media(max-width:820px){#inboxChatLocked.upl-chat-closed,#chatLockedBar.upl-chat-closed{padding:12px 14px!important;font-size:12.5px!important}}
+</style>
+<script id="upl-chat-unread-closed-js-20261219b">(function(){
+var CLOSED=['completed','rejected','archived','cancelled','canceled'];
+function isClosed(o){return o&&CLOSED.indexOf(String(o.status||'').toLowerCase())>=0;}
+function findOrder(id){try{return (window.sampleOrders||[]).find(function(x){return x.id===id;});}catch(e){return null;}}
+function sampleRead(){try{return JSON.parse(localStorage.getItem('upl_sample_chat_read')||'[]');}catch(e){return[];}}
+function markSampleRead(id){var r=sampleRead();if(r.indexOf(id)<0){r.push(id);try{localStorage.setItem('upl_sample_chat_read',JSON.stringify(r));}catch(e){}}}
+function applyColors(){
+ var el=document.getElementById('inboxList');if(!el)return;
+ var srows=el.querySelectorAll('.upl-sample-row');
+ if(srows.length){
+  var read=sampleRead(),ids=['sample-guest-post','sample-link-insertion'];
+  srows.forEach(function(row,i){
+   var isRead=read.indexOf(ids[i])>=0;
+   row.classList.toggle('upl-read',isRead);
+   row.style.background=isRead?'#fff':'#fffbeb';
+  });
+  return;
+ }
+ var orders=[];
+ try{orders=(window.sampleOrders||[]).filter(function(o){return o&&o.chat&&o.chat.length>0;});}catch(e){}
+ orders.sort(function(a,b){return new Date(b.chat[b.chat.length-1].timestamp)-new Date(a.chat[a.chat.length-1].timestamp);});
+ var rows=el.children;
+ for(var i=0;i<orders.length&&i<rows.length;i++)(function(o,row){
+  var unread=!!o.unreadChat;
+  row.style.background=unread?'#fffbeb':'#fff';
+  row.onmouseover=function(){this.style.background=unread?'#fef3c7':'#f8faff';};
+  row.onmouseout=function(){this.style.background=unread?'#fffbeb':'#fff';};
+  row.onclick=function(){window.openInboxChat(o.id);};
+ })(orders[i],rows[i]);
+}
+window.uplApplyChatRowColors=applyColors;
+var _render=window.renderInboxList;
+if(typeof _render==='function'){window.renderInboxList=function(){_render();applyColors();};}
+function closedText(o){return '🔒 This chat is closed — this order is '+o.status+'. You can read the messages, but you cannot send new ones.';}
+var _open=window.openInboxChat;
+if(typeof _open==='function'){window.openInboxChat=function(id){
+ _open(id);
+ var o=findOrder(id),locked=document.getElementById('inboxChatLocked');
+ if(o&&locked){
+  if(isClosed(o)){
+   var area=document.getElementById('inboxChatInputArea');if(area)area.style.display='none';
+   locked.classList.add('upl-chat-closed');locked.style.display='block';locked.textContent=closedText(o);
+  }else locked.classList.remove('upl-chat-closed');
+ }
+ applyColors();
+};}
+var _openChat=window.openChat;
+if(typeof _openChat==='function'){window.openChat=function(id){
+ _openChat(id);
+ var o=findOrder(id),bar=document.getElementById('chatLockedBar');
+ if(o&&bar){
+  if(isClosed(o)){
+   var wrap=document.getElementById('chatInputWrap');if(wrap)wrap.style.display='none';
+   bar.classList.add('upl-chat-closed');bar.style.display='block';bar.textContent=closedText(o);
+  }else bar.classList.remove('upl-chat-closed');
+ }
+ applyColors();
+};}
+var _sample=window.openSampleInboxChat;
+if(typeof _sample==='function'){window.openSampleInboxChat=function(id){
+ markSampleRead(id);
+ _sample(id);
+ var locked=document.getElementById('inboxChatLocked');
+ if(locked)locked.classList.remove('upl-chat-closed');
+ if(typeof window.renderInboxList==='function')window.renderInboxList();
+ applyColors();
+};}
+/* Inbox khula ho aur naya msg aye to row foran yellow ho jaye */
+setInterval(function(){
+ var m=document.getElementById('inboxModal');
+ if(m&&m.style.display==='flex')applyColors();
+},2000);
+})();
+</script>
 </body>
 </html>
