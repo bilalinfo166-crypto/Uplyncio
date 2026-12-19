@@ -17,7 +17,7 @@
 #sitesTableEl tbody>tr:not([id^="det-"])>td:last-child{border-right:1px solid #e6ebf2;border-radius:0 12px 12px 0}
 #sitesTableEl tbody>tr:not([id^="det-"]):hover>td{background:#f8faff;border-color:#dbe4f0}
 #sitesTableEl tbody>tr[id^="det-"]>td{border:none!important;background:transparent}
-@media(max-width:820px){#pubSitesLayout{flex-direction:column}}
+@media(max-width:760px){#pubSitesLayout{flex-direction:column}}
 
 /* Publisher site dropdown: eye-catching detail panel (2026-12-15) */
 @keyframes uplDetIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
@@ -2558,9 +2558,10 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-size:12px;color:#94a3b8" id="odService"></div>
 </div>
 </div>
-<button onclick="closeOrderDetail()" style="width:34px;height:34px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:18px;color:#64748b;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f8faff';this.style.color='#64748b'">✕</button>
+<div style="display:flex;align-items:center;gap:8px"><span id="odStatusPill"></span><button onclick="closeOrderDetail()" style="width:34px;height:34px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:18px;color:#64748b;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f8faff';this.style.color='#64748b'">✕</button></div>
 </div>
-<div style="padding:20px 24px;border-bottom:1px solid #f1f5f9;display:grid;grid-template-columns:repeat(5,1fr);gap:0">
+<div id="odBanner" style="display:none;margin:14px 20px 0;border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6"></div>
+<div class="upl-od-grid" style="padding:16px 20px;border-bottom:1px solid #f1f5f9;display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
 <div style="padding:0 16px 0 0;border-right:1px solid #f1f5f9">
 <div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Order ID</div>
 <div style="font-size:16px;font-weight:900;color:#4f7cff;font-family:Manrope,sans-serif" id="odId"></div>
@@ -2583,39 +2584,16 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-family:Manrope,sans-serif;font-size:26px;font-weight:900;color:#0f172a" id="odPrice"></div>
 </div>
 </div>
-<div style="padding:16px 24px;border-bottom:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr;gap:12px">
-<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
-<div style="width:32px;height:32px;border-radius:8px;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">ℹ️</div>
-<div id="orderTatDeadline" style="margin-bottom:8px;font-size:12.5px"></div>
-<div style="font-size:12.5px;color:#1e40af;line-height:1.65">Please <strong>carefully check the requirements</strong> before accepting. Failing to complete will decrease your completion rate and you will lose the payment.</div>
-</div>
-<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
-<div style="width:32px;height:32px;border-radius:8px;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⚠️</div>
-<div style="font-size:12.5px;color:#92400e;line-height:1.65">Task is pending your acceptance. <strong>Accept or reject within 3 business days.</strong> After acceptance, delivery must be completed within the remaining days (max 10 days total from order date). Auto-rejection will decrease your completion rate.</div>
-</div>
-</div>
-<div style="padding:16px 24px;border-bottom:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0">
-<div style="padding-right:20px;border-right:1px solid #f1f5f9">
-<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Required Content Size</div>
-<div style="font-size:15px;font-weight:800;color:#0f172a" id="odSize"></div>
-</div>
-<div style="padding:0 20px;border-right:1px solid #f1f5f9">
-<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Special Topic</div>
-<div style="font-size:15px;font-weight:800;color:#0f172a" id="odTopic"></div>
-</div>
-<div style="padding-left:20px">
-<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Task Status</div>
-<div id="odStatusLabel"></div>
-</div>
-</div>
-<div style="padding:18px 24px;border-bottom:1px solid #f1f5f9">
+<div id="odChips" style="padding:12px 20px;border-bottom:1px solid #f1f5f9;display:flex;flex-wrap:wrap;gap:8px"></div>
+<span id="odSize" style="display:none"></span><span id="odTopic" style="display:none"></span><span id="odStatusLabel" style="display:none"></span>
+<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
 <span style="font-size:14px">📌</span>
 <div style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px">Special Requirements</div>
 </div>
 <div id="odReqs" style="font-size:13.5px;color:#334155;line-height:1.8;background:#f8faff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px"></div>
 </div>
-<div style="padding:18px 24px;border-bottom:1px solid #f1f5f9">
+<div id="odArticleSection" style="padding:14px 20px;border-bottom:1px solid #f1f5f9">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
 <div style="display:flex;align-items:center;gap:8px">
 <span style="font-size:14px">📝</span>
@@ -2640,13 +2618,13 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="flex:1"></div>
 <span id="odWordCount" style="font-size:11px;color:#94a3b8;font-weight:500">0 words</span>
 </div>
-<div id="odArticleBox" contenteditable="true" oninput="updateWordCount()" style="min-height:200px;max-height:340px;overflow-y:auto;padding:16px;font-size:14px;color:#0f172a;line-height:1.8;outline:none;font-family:inherit"></div>
+<div id="odArticleBox" contenteditable="true" oninput="updateWordCount()" style="min-height:110px;max-height:260px;overflow-y:auto;padding:16px;font-size:14px;color:#0f172a;line-height:1.8;outline:none;font-family:inherit"></div>
 <div style="background:#f8faff;border-top:1px solid #e2e8f0;padding:8px 14px">
 <span style="font-size:11px;color:#94a3b8">💡 Paste your article here, or open the Google Doc above to copy it</span>
 </div>
 </div>
 </div>
-<div id="odPublishedSection" style="display:none;padding:16px 24px;border-bottom:1px solid #f1f5f9">
+<div id="odPublishedSection" style="display:none;padding:14px 20px;border-bottom:1px solid #f1f5f9">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
 <span style="font-size:14px">🌐</span>
 <div style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px">Published URL</div>
@@ -2658,7 +2636,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-size:11.5px;color:#94a3b8;margin-top:8px">When you click Send for Approval, our system checks the live article first — the client link and exact anchor text must be present. If anything is missing or wrong, it will be shown here in red and the order will not move to Approval until you fix it.</div>
 <div id="odLinkCheckMsg" style="display:none;margin-top:10px;border-radius:9px;padding:11px 14px;font-size:13px;line-height:1.6"></div>
 </div>
-<div style="padding:16px 24px;border-bottom:1px solid #f1f5f9">
+<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
 <span style="font-size:14px">📅</span>
 <div style="font-size:11px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px">Order History</div>
@@ -5645,7 +5623,7 @@ var unread = o.unreadChat;
 var isCompleted = o.status==='completed';
 var bgColor = unread ? '#f8faff' : '#fff';
 var row = document.createElement('div');
-row.style.cssText = 'padding:16px 24px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:'+bgColor;
+row.style.cssText = 'padding:14px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:'+bgColor;
 row.onmouseover = function(){ this.style.background='#f0f4ff'; };
 row.onmouseout = function(){ this.style.background=bgColor; };
 row.onclick = (function(id){ return function(){
@@ -7267,7 +7245,7 @@ window.loadPublisherOrdersFromDb = async function(){
   }
   try{
     var token=''; try{ token=localStorage.getItem('uplyncio_access_token')||''; }catch(e){}
-    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=id,tracking_id,order_id,publisher_price,price,site_url,buyer_name,buyer_email,target_url,anchor_text,requirements,notes,service_type,status,created_at,updated_at,accepted_at,delivery_deadline,deadline,acceptance_deadline,live_url,improvement_count,link_guarantee_until,site_da,site_dr,article_content,content&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
+    var r=await fetch(_SB_URL2+'/rest/v1/orders?select=id,tracking_id,order_id,publisher_price,price,site_url,buyer_name,buyer_email,target_url,anchor_text,requirements,notes,service_type,status,created_at,updated_at,accepted_at,delivery_deadline,deadline,acceptance_deadline,live_url,improvement_count,link_guarantee_until,site_da,site_dr,article_content,content,rejection_reason,notes&or='+encodeURIComponent('('+ors.join(',')+')')+'&order=created_at.desc&limit=200',{
       headers:{'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2)}
     });
     var rows=await r.json().catch(function(){return null;});
@@ -7295,7 +7273,7 @@ window.loadPublisherOrdersFromDb = async function(){
         acceptance_deadline:o.acceptance_deadline||null, delivery_deadline:o.delivery_deadline||null,
         promotedUrl:o.target_url||'', anchor:o.anchor_text||'',
         publishedUrl:o.live_url||'', live_url:o.live_url||'',
-        improvementCount:o.improvement_count||0, improvement_count:o.improvement_count||0,
+        improvementCount:o.improvement_count||0, improvement_count:o.improvement_count||0, rejectReason:o.rejection_reason||'', rejection_reason:o.rejection_reason||'', updatedAt:o.updated_at||'',
         link_guarantee_until:o.link_guarantee_until||null,
         type:o.service_type||'Guest Post', service:o.service_type||'Guest Post',
         da:o.site_da||0, dr:o.site_dr||0,
@@ -7499,7 +7477,11 @@ async function rejectOrder(id){
   if(!confirm('Reject this order? Buyer will be refunded.')) return;
   var o = sampleOrders.find(function(x){ return x.id===id; });
   if(!o) return;
-  var reason = prompt('Reason for rejection (optional):') || 'Publisher rejected the order';
+  var reason = prompt('Reason for rejection (required — buyer will see this reason):');
+  if(reason===null) return;
+  reason=String(reason).trim();
+  if(reason.split(/\s+/).filter(Boolean).length<3){ alert('Please write a valid reason (at least 3 words). Buyer will see this reason.'); return; }
+  o.rejectReason=reason;
   sampleOrders = OrderManager.updateStatus(sampleOrders, id, 'rejected', reason);
   renderOrders(); updateBalance();
   toast('Order rejected. Buyer has been refunded.','#64748b');
@@ -7511,16 +7493,66 @@ function markDone(id){
   setTimeout(function(){ var i=document.getElementById('odPublishedUrl'); if(i) i.focus(); }, 150);
 }
 var currentOrderId = null;
+function _odEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function _odRejectReason(o){
+ var raw=String(o.rejectReason||o.rejection_reason||'').trim();
+ if(!raw && o.statusHistory){ for(var i=o.statusHistory.length-1;i>=0;i--){ if(o.statusHistory[i].status==='rejected'&&o.statusHistory[i].note){raw=String(o.statusHistory[i].note).trim();break;} } }
+ var created=o.createdAt?new Date(o.createdAt).getTime():0;
+ var accepted=(o.acceptedAt||o.accepted_at)?new Date(o.acceptedAt||o.accepted_at).getTime():0;
+ var ended=o.updatedAt?new Date(o.updatedAt).getTime():0;
+ if(/auto[- ]?reject/i.test(raw)) return {auto:true,text:'Auto-rejected by the system — '+raw.replace(/^auto[- ]?rejected[:\s-]*/i,'')};
+ if(raw && !/^publisher rejected( the order)?\.?$/i.test(raw) && !/^order rejected by publisher\.?$/i.test(raw))
+   return {auto:false,text:'Rejected by the publisher — '+raw};
+ if(accepted && ended && ended-accepted>10*864e5) return {auto:true,text:'Auto-rejected by the system — live link was not submitted within 10 days of accepting.'};
+ if(!accepted && created && ended && ended-created>3*864e5) return {auto:true,text:'Auto-rejected by the system — order was not accepted within 3 days.'};
+ if(!accepted && created && Date.now()-created>3*864e5 && !raw) return {auto:true,text:'Auto-rejected by the system — order was not accepted within 3 days.'};
+ return {auto:false,text:'Rejected by the publisher (no reason was given by the publisher).'};
+}
+function _odBannerChips(o){
+ var b=document.getElementById('odBanner'), chips=document.getElementById('odChips');
+ var day=864e5, now=Date.now();
+ var created=o.createdAt?new Date(o.createdAt).getTime():0;
+ var accepted=(o.acceptedAt||o.accepted_at)?new Date(o.acceptedAt||o.accepted_at).getTime():0;
+ function show(bg,bd,col,html){ if(b){b.style.display='block';b.style.background=bg;b.style.border='1px solid '+bd;b.style.color=col;b.innerHTML=html;} }
+ if(b){b.style.display='none';b.innerHTML='';}
+ if(o.status==='rejected'){ var r=_odRejectReason(o);
+   show('#fef2f2','#fecaca','#991b1b','<div style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">❌ Rejection Reason'+(r.auto?' · Auto-Rejected':' · Publisher')+'</div>'+_odEsc(r.text)+'<div style="font-size:12px;margin-top:4px">Buyer has been refunded. This order is closed.</div>');
+ } else if(o.status==='acceptance'){
+   var left=created?Math.ceil((created+3*day-now)/day):0;
+   show('#fffbeb','#fde68a','#92400e','⏳ <strong>Accept or reject within 3 days</strong>'+(left>0?' — '+left+' day'+(left>1?'s':'')+' left.':' — deadline passed.')+' After accepting, submit the live link within 10 days. Auto-rejection decreases your completion rate.');
+ } else if(o.status==='progress'||o.status==='improvement'){
+   var dl=o.deadline?new Date(o.deadline).getTime():(accepted?accepted+10*day:0);
+   var dlLeft=dl?Math.ceil((dl-now)/day):0;
+   show('#eff6ff','#bfdbfe','#1e40af',(o.status==='improvement'?'📝 <strong>Improvement requested</strong> — fix and resubmit the live link.':'⚙️ <strong>In Progress</strong> — publish and submit the live link.')+(dl?' Deadline: <strong>'+fmtDate(new Date(dl).toISOString())+'</strong>'+(dlLeft>0?' ('+dlLeft+' day'+(dlLeft>1?'s':'')+' left)':' (overdue)')+'.':''));
+ } else if(o.status==='approval'){
+   show('#faf5ff','#e9d5ff','#6b21a8','✋ <strong>Waiting for buyer approval</strong> — live link submitted'+(o.publishedUrl||o.live_url?': <a href="'+_odEsc(o.publishedUrl||o.live_url)+'" target="_blank" rel="noopener" style="color:#2563eb">'+_odEsc(o.publishedUrl||o.live_url)+'</a>':'')+'.');
+ } else if(o.status==='completed'||o.status==='guarantee'){
+   show('#f0fdf4','#bbf7d0','#166534','✅ <strong>Completed</strong>'+(o.link_guarantee_until?' — link guarantee until <strong>'+fmtDateShort(o.link_guarantee_until)+'</strong> (6 months).':'.')+' Keep the link live during the guarantee period.');
+ }
+ if(chips){
+   var c=[];
+   function chip(t){c.push('<span style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:100px;padding:4px 12px;font-size:12px;color:#334155">'+t+'</span>');}
+   chip('📄 '+_odEsc(o.contentSize||'500 words')); if(o.specialTopic&&o.specialTopic!=='No') chip('🎯 Topic: '+_odEsc(o.specialTopic));
+   if(o.da||o.dr) chip('DA '+_odEsc(o.da||'—')+' · DR '+_odEsc(o.dr||'—'));
+   if(accepted) chip('✓ Accepted '+fmtDateShort(new Date(accepted).toISOString()));
+   if(o.deadline && (o.status==='progress'||o.status==='improvement')) chip('📅 Deadline '+fmtDateShort(o.deadline));
+   var imp=parseInt(o.improvementCount||o.improvement_count||0);
+   if(imp>0) chip('📝 Improvements '+imp+' / 3');
+   if(o.link_guarantee_until&&(o.status==='completed'||o.status==='guarantee')) chip('🛡️ Guarantee till '+fmtDateShort(o.link_guarantee_until));
+   chips.innerHTML=c.join('');
+ }
+}
+
 function openOrderDetail(id){
 var o = sampleOrders.find(function(x){return x.id===id;});
 if(!o) return;
 currentOrderId = id;
 var sc = statusConfig[o.status]||statusConfig.review;
-document.getElementById('odType').textContent = o.type;
+document.getElementById('odType').textContent = /link insertion/i.test(String(o.serviceType||o.type||o.service||''))?'Link Insertion':'Guest Post';
 // Show verified client badge in order detail
 var odVB = document.getElementById('odVerifiedBadge');
 if(odVB) odVB.style.display = o.buyerVerified ? 'inline' : 'none';
-document.getElementById('odService').textContent = o.service;
+document.getElementById('odService').textContent = (o.taskId||o.id||'')+' · '+fmtDate(o.createdAt); var _pill=document.getElementById('odStatusPill'); if(_pill)_pill.innerHTML='<span style="background:'+sc.bg+';color:'+sc.color+';font-size:12px;padding:4px 12px;border-radius:100px;white-space:nowrap">'+sc.icon+' '+sc.label+'</span>'; _odBannerChips(o);
 document.getElementById('odId').textContent = o.taskId;
 document.getElementById('odDate').textContent = fmtDate(o.createdAt);
 document.getElementById('odSite').innerHTML = (typeof _ordLinkP==='function')?_ordLinkP(o.siteUrl,13):o.siteUrl;
@@ -7571,7 +7603,7 @@ var hc = hconf[h.status]||{label:h.status,color:'#64748b',bg:'#f1f5f9'};
 return '<div style="display:flex;align-items:flex-start;gap:12px;padding:8px 12px;background:#f8faff;border-radius:8px;border:1px solid #e2e8f0">'+
 '<span style="background:'+hc.bg+';color:'+hc.color+';font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;white-space:nowrap;flex-shrink:0">'+hc.label+'</span>'+
 '<div style="flex:1">'+
-(h.note?'<div style="font-size:12px;color:#475569">'+h.note+'</div>':'')+'</div>'+
+(h.note?'<div style="font-size:12px;color:#475569">'+_odEsc(h.note)+'</div>':'')+'</div>'+
 '<div style="font-size:11px;color:#94a3b8;white-space:nowrap;flex-shrink:0">'+fmtDate(h.timestamp)+'</div>'+
 '</div>';
 }).join('');
@@ -7580,7 +7612,7 @@ hist.innerHTML='<div style="font-size:12px;color:#94a3b8">No history yet.</div>'
 }
 // Article content
 var ab = document.getElementById('odArticleBox');
-ab.innerHTML = o.articleContent||'';
+ab.innerHTML = o.articleContent||''; ab.contentEditable = (o.status==='rejected'||o.status==='completed'||o.status==='guarantee')?'false':'true'; var _as=document.getElementById('odArticleSection'); if(_as)_as.style.display=(o.status==='rejected'&&!o.articleContent&&!o.articleLink)?'none':'block';
 updateWordCount();
 // Show/hide action buttons based on status
 var actions = document.getElementById('odActions');
@@ -7635,8 +7667,13 @@ notifyBuyerOrderEvent('publisher_order_accepted',sampleOrders.find(function(x){r
 }
 function odReject(){
 if(!currentOrderId) return;
-if(!confirm('Reject this order? This will be recorded in the order history.')) return;
-sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'rejected', 'Order rejected by publisher');
+var _o=sampleOrders.find(function(x){return x.id===currentOrderId;});
+var _reason=prompt('Reason for rejection (required — buyer will see this reason):');
+if(_reason===null) return;
+_reason=String(_reason).trim();
+if(_reason.split(/\s+/).filter(Boolean).length<3){ alert('Please write a valid reason (at least 3 words). Buyer will see this reason.'); return; }
+if(_o)_o.rejectReason=_reason;
+sampleOrders = OrderManager.updateStatus(sampleOrders, currentOrderId, 'rejected', _reason);
 closeOrderDetail();
 renderOrders();
 toast('Order rejected and recorded.','#ef4444');
@@ -7834,7 +7871,7 @@ setTimeout(function(){el.remove();},3000);
 </div>
 <div id="txnDetailModal" onclick="if(event.target===this)closeTxnDetail()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;justify-content:center;align-items:center;backdrop-filter:blur(3px)">
 <div style="background:#fff;border-radius:16px;width:100%;max-width:700px;box-shadow:0 24px 60px rgba(0,0,0,.2);overflow:hidden">
-<div style="padding:16px 24px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#fafbff">
+<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#fafbff">
 <div>
 <div style="font-size:15px;font-weight:800;color:#0f172a" id="tdTitle"></div>
 <div style="font-size:12px;color:#94a3b8;margin-top:2px" id="tdDate"></div>
@@ -7847,7 +7884,7 @@ setTimeout(function(){el.remove();},3000);
 <button onclick="closeTxnDetail()" style="width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:16px;color:#64748b;display:flex;align-items:center;justify-content:center">✕</button>
 </div>
 </div>
-<div style="padding:16px 24px;border-bottom:1px solid #f1f5f9">
+<div style="padding:14px 20px;border-bottom:1px solid #f1f5f9">
 <div style="font-size:12px;color:#475569;line-height:1.7" id="tdDesc"></div>
 <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
 <span style="font-size:11px;font-weight:700;color:#94a3b8">Running Balance:</span>
@@ -10503,7 +10540,7 @@ function addBack(){var panel=document.getElementById('inboxChatPanel');if(!panel
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBack);else addBack();
 })();</script><style id="upl-pub-sample-chat-css-20261219">
 .upl-sample-badge{display:inline-block;white-space:nowrap;flex-shrink:0;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:100px;vertical-align:middle}
-.upl-sample-row{padding:16px 24px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:#fffbeb}
+.upl-sample-row{padding:14px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:#fffbeb}
 .upl-sample-row:hover{background:#fef3c7}
 #inboxChatStatus{white-space:nowrap;flex-shrink:0}
 @media(max-width:820px){.upl-sample-row{padding:14px 16px}}
@@ -11127,6 +11164,7 @@ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,htm
 <style id="upl-orders-normal-text-20261219">/* Bilal 19Dec: Orders text bold nahi, normal; heading/Order ID/price munasib semibold. Sirf Orders. */
 #ordersPage,#ordersPage *,#orderDetailModal,#orderDetailModal *{font-weight:400!important}
 #ordersPage h1{font-weight:600!important}
+@media(max-width:640px){#orderDetailModal{padding:10px 8px!important}#orderDetailModal .upl-od-grid{grid-template-columns:1fr 1fr!important}#orderDetailModal .upl-od-grid3{grid-template-columns:1fr 1fr!important}#orderDetailModal #odActions{flex-wrap:wrap}#orderDetailModal .upl-od-grid>div:last-child{text-align:left!important}#orderDetailModal #odActions button{flex:1;justify-content:center}}
 #ordersPage .upl-ord-grid>div:first-child>div:nth-child(2),#ordersPage .upl-ord-grid>div:last-child>div:nth-child(2),#orderDetailModal #odType,#orderDetailModal #odId,#orderDetailModal #odPrice{font-weight:600!important}
 </style>
 </body>
