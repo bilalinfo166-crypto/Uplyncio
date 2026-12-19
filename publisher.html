@@ -2532,7 +2532,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div class="upl-ord-search" style="display:flex;gap:8px;flex-wrap:wrap">
 <input id="oFilterTracking" type="text" placeholder="🔍 Order ID (UPL-2026-…)" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:170px" name="uplyncio-order-tracking" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly>
 <input id="oFilterUrl" type="text" placeholder="🔍 Site URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.removeAttribute('readonly');this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-site" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly>
-<input id="oFilterPromoted" type="text" placeholder="🔍 Promoted URL" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:160px" onfocus="this.removeAttribute('readonly');this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-promoted" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly>
+<input id="oFilterPromoted" type="text" placeholder="🔍 Target Link" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:160px" onfocus="this.removeAttribute('readonly');this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-promoted" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly>
 <input id="oFilterAnchor" type="text" placeholder="🔍 Anchor text" oninput="renderOrders()" style="background:var(--wh);border:1px solid var(--br);border-radius:7px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none;color:var(--tx);width:150px" onfocus="this.removeAttribute('readonly');this.style.borderColor='var(--ac)'" onblur="this.style.borderColor='var(--br)'" name="uplyncio-order-anchor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly>
 </div>
 </div>
@@ -2571,12 +2571,12 @@ document.documentElement.classList.add('upl-sett-ready');
 <div style="font-size:13px;font-weight:800;color:#4f7cff" id="odSite"></div>
 </div>
 <div style="padding:0 16px;border-right:1px solid #f1f5f9">
-<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Promoted URL</div>
-<div style="font-size:12px;font-weight:600;color:#0f172a;word-break:break-all;line-height:1.4" id="odPromoted"></div>
+<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Anchor Text</div>
+<div style="font-size:12px;color:#0f172a" id="odAnchor"></div>
 </div>
 <div style="padding:0 16px;border-right:1px solid #f1f5f9">
-<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Anchor Text</div>
-<div style="font-size:12px;font-weight:600;color:#0f172a" id="odAnchor"></div>
+<div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Target Link</div>
+<div style="font-size:12px;color:#2563eb;word-break:break-all;line-height:1.4" id="odPromoted"></div>
 </div>
 <div style="padding:0 0 0 16px;text-align:right">
 <div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Total Price</div>
@@ -7403,6 +7403,7 @@ sampleOrders.forEach(function(o){if(c.hasOwnProperty(o.status))c[o.status]++;});
 [['oTabAll','all'],['oTabAcc','acceptance'],['oTabProg','progress'],['oTabAppr','approval'],['oTabImp','improvement'],['oTabDone','completed'],['oTabRej','rejected']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.textContent=c[x[1]];});
 }
 function _ordEscP(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function _ordLinkP(v,fs){var u=String(v||'').trim();if(!u||u==='—')return '—';var href=/^https?:\/\//i.test(u)?u:(/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)?'https://'+u:'');if(!href)return '<span style="color:#2563eb">'+_ordEscP(u)+'</span>';return '<a href="'+_ordEscP(href)+'" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;word-break:break-all;font-size:'+(fs||13)+'px">'+_ordEscP(u)+'</a>';}
 function clearOrderFilters(){['oFilterTracking','oFilterUrl','oFilterPromoted','oFilterAnchor'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});var pill=document.querySelector('.opill[data-tab="all"]');if(pill)setOTab(pill,'all');else{currentOTab='all';renderOrders();}}
 function renderOrders(){
 if(!Array.isArray(sampleOrders)) sampleOrders=[];
@@ -7458,15 +7459,15 @@ actionBtns+
 '</div>'+
 '<div>'+
 '<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Your Site</div>'+
-'<div style="font-size:14px;font-weight:700;color:var(--ac);word-break:break-all">'+_ordEscP(o.siteUrl||o.site_url||o.site||'—')+'</div>'+
-'</div>'+
-'<div>'+
-'<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Promoted URL</div>'+
-'<div style="font-size:13px;font-weight:600;color:var(--tx);word-break:break-all;line-height:1.4">'+_ordEscP(o.promotedUrl||o.targetUrl||o.target_url||'—')+'</div>'+
+'<div style="word-break:break-all">'+_ordLinkP(o.siteUrl||o.site_url||o.site||'—',14)+'</div>'+
 '</div>'+
 '<div>'+
 '<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Anchor Text</div>'+
-'<div style="font-size:13px;font-weight:600;color:var(--tx);word-break:break-word">'+_ordEscP(o.anchor||o.anchorText||o.anchor_text||'—')+'</div>'+
+'<div style="font-size:13px;color:var(--tx);word-break:break-word">'+_ordEscP(o.anchor||o.anchorText||o.anchor_text||'—')+'</div>'+
+'</div>'+
+'<div>'+
+'<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Target Link</div>'+
+'<div style="line-height:1.4">'+_ordLinkP(o.promotedUrl||o.targetUrl||o.target_url||'—',13)+'</div>'+
 '</div>'+
 '<div style="text-align:right">'+
 '<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Price</div>'+
@@ -7524,8 +7525,8 @@ if(odVB) odVB.style.display = o.buyerVerified ? 'inline' : 'none';
 document.getElementById('odService').textContent = o.service;
 document.getElementById('odId').textContent = o.taskId;
 document.getElementById('odDate').textContent = fmtDate(o.createdAt);
-document.getElementById('odSite').textContent = o.siteUrl;
-document.getElementById('odPromoted').textContent = o.promotedUrl;
+document.getElementById('odSite').innerHTML = (typeof _ordLinkP==='function')?_ordLinkP(o.siteUrl,13):o.siteUrl;
+document.getElementById('odPromoted').innerHTML = (typeof _ordLinkP==='function')?_ordLinkP(o.promotedUrl||o.targetUrl||o.target_url,12):(o.promotedUrl||'');
 document.getElementById('odAnchor').textContent = o.anchor;
 document.getElementById('odPrice').textContent = '$'+o.price;
 document.getElementById('odSize').textContent = o.contentSize||'500 words';
