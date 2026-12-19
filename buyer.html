@@ -2551,5 +2551,21 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)poll
 #buyerNotifList>div:active{background:#fef3c7!important}
 @media(max-width:640px){#buyerNotifPanel{left:8px!important;right:8px!important;width:auto!important;top:104px!important;max-height:calc(100dvh - 118px)!important}}
 </style>
+<style id="upl-orders-footer-scroll-20261219i">/* Bilal 19Dec: My Orders footer fixed/pinned nahi — scroll karke sab se neeche jao tab footer show hoga, pagination us se pehle. Head/sidebar sticky, baqi structure waisa hi. */
+#ordersModal .upl-view-footer{position:static!important;bottom:auto!important;left:auto!important;right:auto!important}
+@media(min-width:769px){
+ #ordersModal{overflow-y:auto!important;align-items:flex-start!important;padding:18px!important}
+ #ordersModal .ord-sheet{height:auto!important;max-height:none!important;min-height:calc(100dvh - 36px)!important;grid-template-rows:auto auto auto auto auto!important;overflow:clip!important;margin:0 auto!important}
+ #ordersModal .ord-head{position:sticky!important;top:18px!important;z-index:6!important;border-radius:28px 28px 0 0!important}
+ #ordersModal #ordersList{overflow:visible!important;min-height:0!important}
+ #ordersModal .ord-side{grid-row:2/6!important;align-self:start!important;position:sticky!important;top:118px!important;max-height:calc(100dvh - 136px)!important;overflow-y:auto!important}
+ #ordersModal .upl-ord-pagination{grid-column:2!important;grid-row:4!important;background:#fff!important;border-top:1px solid #e2e8f0!important;padding:6px 12px 5px!important}
+ #ordersModal .upl-view-footer{grid-column:2!important;grid-row:5!important;margin-top:0!important}
+}
+@media(max-width:768px){
+ #ordersModal .ord-sheet{height:auto!important;max-height:none!important}
+ #ordersModal .upl-view-footer{position:static!important}
+}
+</style>
 </body>
 </html>
