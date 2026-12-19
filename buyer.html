@@ -1833,5 +1833,263 @@ setTimeout(loadHeavy,20000);})();</script><script id="upl-a11y">/* PageSpeed fin
 }
 document.addEventListener('keydown',function(e){var el=e.target;if((e.key==='Enter'||e.key===' ')&&el&&el.getAttribute&&el.getAttribute('role')==='button'&&el.tagName!=='BUTTON'){e.preventDefault();el.click();}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-['pointerdown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){setTimeout(run,300);},{once:true,passive:true});});})();</script></body>
+['pointerdown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){setTimeout(run,300);},{once:true,passive:true});});})();</script><script id="upl-chat-guard-20261219">
+/* Uplyncio Order Chat Guard — Bilal 19Dec2026
+   Har message send se pehle check: email/phone/WhatsApp/obfuscated contact,
+   sheet/payment/invoice/social/short links aur direct-contact koshish block.
+   Live article URL aur order ki normal baat allowed hai. */
+window.UplChatGuard=(function(){
+function norm(t){
+ var s=' '+String(t||'').toLowerCase()+' ';
+ s=s.replace(/[\u200b-\u200d\ufeff]/g,'');
+ s=s.replace(/upl-\d{4}-\d+/g,' orderid ');
+ s=s.replace(/\[\s*at\s*\]|\(\s*at\s*\)|\{\s*at\s*\}/g,' @ ');
+ s=s.replace(/\[\s*dot\s*\]|\(\s*dot\s*\)|\{\s*dot\s*\}/g,' . ');
+ s=s.replace(/\s+at\s+/g,' @ ');
+ s=s.replace(/\s+dot\s+/g,' . ');
+ s=s.replace(/\s*@\s*/g,'@').replace(/\s*\.\s*/g,'.');
+ return s;
+}
+function check(text){
+ var raw=String(text||''), s=norm(raw);
+ var rules=[
+  [/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/,'email address'],
+  [/\b[a-z0-9._%+-]+@[a-z0-9-]+\s+(com|net|org|io|co|pk|info|biz)\b/,'email address'],
+  [/\b(gmail|yahoo|hotmail|outlook|icloud|protonmail|live)\s*\.?\s*(com|net|org)\b/,'email address'],
+  [/\b(whatsapp|whats app|wa\.me|telegram|t\.me|skype|signal app|viber|imo|wechat)\b/,'messaging app contact'],
+  [/\b(call me|text me|phone number|mobile number|my number is|contact me|dm me|message me on|reach me at|talk outside|outside uplyncio|direct contact|personal contact)\b/,'direct contact'],
+  [/\b(instagram|facebook|linkedin|twitter|snapchat|tiktok)\b.*\b(@|handle|profile|dm|message|contact)\b/,'social media contact'],
+  [/(docs\.google\.|drive\.google\.|sheets\.google\.|google\.com\/spreadsheets|dropbox\.com|wetransfer\.|mediafire\.|mega\.nz)/,'file or sheet link'],
+  [/(paypal\.me|paypal\.com|payoneer|wise\.com|transferwise|binance|coinbase|skrill|neteller|perfectmoney|payeer)/,'direct payment'],
+  [/\b(pay me directly|direct payment|pay outside|bank transfer|iban|account number|sort code|routing number|wallet address|send (the )?payment to|my paypal|send (me )?(an )?invoice|my invoice|invoice link)\b/,'direct payment'],
+  [/(bit\.ly|tinyurl\.|t\.co\/|goo\.gl|rb\.gy|shorturl|cutt\.ly|is\.gd)/,'shortened link'],
+  [/\b0x[a-f0-9]{20,}\b/,'crypto wallet'],
+  [/\b(bc1|1|3)[a-z0-9]{25,}\b/,'crypto wallet']
+ ];
+ for(var i=0;i<rules.length;i++){ if(rules[i][0].test(s)) return {blocked:true,reason:rules[i][1]}; }
+ /* Phone: UPL order id pehle hata diya; 9+ digits wali sequence */
+ var digitRuns=raw.replace(/UPL-\d{4}-\d+/gi,' ').match(/\+?\d[\d\s().-]{7,}\d/g)||[];
+ for(var j=0;j<digitRuns.length;j++){
+   var digits=digitRuns[j].replace(/\D/g,'');
+   if(digits.length>=9 && digits.length<=15) return {blocked:true,reason:'phone number'};
+ }
+ /* Spelled-out contact: "zero three zero ..." type */
+ if(/\b(zero|one|two|three|four|five|six|seven|eight|nine)(\s+(zero|one|two|three|four|five|six|seven|eight|nine)){6,}\b/.test(s))
+   return {blocked:true,reason:'phone number'};
+ return {blocked:false};
+}
+function recordViolation(role,orderId,reason){
+ var key='upl_chat_violations',list=[];
+ try{list=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+ list.push({role:role,order_id:orderId||'',reason:reason,at:new Date().toISOString()});
+ try{
+  localStorage.setItem(key,JSON.stringify(list.slice(-50)));
+  localStorage.setItem('uplyncio_restricted','1');
+  localStorage.setItem('upl_chat_blocked_reason',reason);
+ }catch(e){}
+ try{
+  if(typeof addNotification==='function')
+    addNotification('chat_violation','⚠️ Chat rule violation flagged for admin',
+      'Order '+(orderId||'')+': a message with '+reason+' was blocked. Account flagged for admin review.','chat-violation:'+(orderId||''));
+ }catch(e){}
+ return list.length;
+}
+function warning(reason){
+ return '🚫 Message blocked: sharing '+reason+' is not allowed on Uplyncio. '+
+  'Keep all communication and payment inside this order chat. '+
+  'This attempt has been flagged for admin review and your account may be blocked.';
+}
+return {check:check,recordViolation:recordViolation,warning:warning};
+})();
+
+</script>
+<style id="upl-buyer-order-chat-css-20261219">
+/* Bilal 19Dec: buyer mein bhi publisher jaisa order chat, mobile + PC */
+#uplBuyerChatBtn{position:relative;cursor:pointer;flex:0 0 auto}
+#uplBuyerChatBtn>div{width:36px;height:36px;border-radius:9px;background:#f8faff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:18px}
+#uplBuyerChatModal{display:none;position:fixed;inset:0;background:#fff;z-index:100070;flex-direction:row;overflow:hidden;font-family:inherit}
+#uplBuyerChatList{width:340px;flex-shrink:0;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100dvh;background:#fff}
+#uplBuyerChatMain{flex:1;display:flex;flex-direction:column;height:100dvh;background:#f8faff;min-width:0}
+.upl-bc-row{padding:16px 24px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:#fff}
+.upl-bc-row:hover{background:#f0f4ff}
+.upl-bc-avatar{width:44px;height:44px;min-width:44px;flex:0 0 44px;border-radius:50%;background:linear-gradient(135deg,#e0e7ff,#c7d7ff);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#1d4ed8}
+.upl-bc-chip{display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+#uplBuyerChatBack{display:none}
+#uplBuyerChatWarn{display:none;margin:0 24px 10px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#b91c1c;font-size:12.5px;line-height:1.55;font-weight:600}
+@media(max-width:820px){
+ #uplBuyerChatList{width:100%;border-right:none}
+ #uplBuyerChatMain{display:none;width:100%}
+ #uplBuyerChatModal.chat-open #uplBuyerChatList{display:none}
+ #uplBuyerChatModal.chat-open #uplBuyerChatMain{display:flex}
+ #uplBuyerChatBack{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;color:#0f172a;font-size:18px;font-weight:800;cursor:pointer}
+ #uplBuyerChatWarn{margin:0 14px 10px}
+ .upl-bc-row{padding:14px 16px}
+}
+</style>
+<script id="upl-buyer-order-chat-20261219">(function(){
+/* Bilal 19Dec: buyer order chat — publisher wala hi system.
+   Order place par chat, complete/reject par close (parh sakte, send nahi),
+   har chat mein Order ID, contact/payment share strong guard se block. */
+var CLOSED=['completed','rejected','cancelled','canceled','archived'];
+var currentId=null;
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function orders(){try{return JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');}catch(e){return[];}}
+function oid(o){return o.tracking_id||o.order_id||o.id||'';}
+function isClosed(o){return CLOSED.indexOf(String(o.status||'').toLowerCase())>=0;}
+function chatKey(id){return 'uplyncio_buyer_chat_'+id;}
+function msgs(id){try{return JSON.parse(localStorage.getItem(chatKey(id))||'[]');}catch(e){return[];}}
+function saveMsgs(id,m){try{localStorage.setItem(chatKey(id),JSON.stringify(m.slice(-200)));}catch(e){}}
+function build(){
+ if(document.getElementById('uplBuyerChatModal'))return;
+ var m=document.createElement('div');m.id='uplBuyerChatModal';
+ m.innerHTML=
+ '<div id="uplBuyerChatList">'
+ +'<div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">'
+ +'<div><div style="font-size:17px;font-weight:800;color:#0f172a">Inbox <span id="uplBuyerChatCount" style="font-size:13px;font-weight:600;color:#94a3b8"></span></div>'
+ +'<div style="font-size:11px;color:#94a3b8;margin-top:2px">All order conversations</div></div>'
+ +'<button onclick="closeBuyerOrderChat()" style="width:30px;height:30px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:16px;color:#64748b" title="Close">✕</button></div>'
+ +'<div id="uplBuyerChatRows" style="flex:1;overflow-y:auto"></div></div>'
+ +'<div id="uplBuyerChatMain">'
+ +'<div id="uplBuyerChatEmpty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;padding:24px;text-align:center">'
+ +'<div style="font-size:56px;margin-bottom:16px">💬</div><div style="font-size:16px;font-weight:700;color:#475569;margin-bottom:6px">Select a conversation</div>'
+ +'<div style="font-size:13px">Click on an order from the left to open the chat</div></div>'
+ +'<div id="uplBuyerChatPanel" style="display:none;flex-direction:column;height:100dvh">'
+ +'<div style="padding:14px 24px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0">'
+ +'<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">'
+ +'<button id="uplBuyerChatBack" onclick="document.getElementById(\'uplBuyerChatModal\').classList.remove(\'chat-open\')" aria-label="Back to inbox">←</button>'
+ +'<div style="width:38px;height:38px;min-width:38px;flex:0 0 38px;border-radius:50%;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff">P</div>'
+ +'<div style="min-width:0"><div id="uplBuyerChatTitle" style="font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>'
+ +'<div id="uplBuyerChatSub" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div></div>'
+ +'<div id="uplBuyerChatStatus" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;white-space:nowrap;flex:0 0 auto"></div></div>'
+ +'<div id="uplBuyerChatMsgs" style="flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px"></div>'
+ +'<div id="uplBuyerChatWarn"></div>'
+ +'<div id="uplBuyerChatInputArea" style="padding:14px 24px;border-top:1px solid #e2e8f0;background:#fff;flex-shrink:0">'
+ +'<div style="display:flex;gap:8px;align-items:flex-end">'
+ +'<textarea id="uplBuyerChatInput" rows="2" placeholder="Message the publisher about this order..." style="flex:1;border:1px solid #e2e8f0;border-radius:12px;padding:11px 14px;font-size:14px;font-family:inherit;resize:none;outline:none;color:#0f172a"></textarea>'
+ +'<button onclick="sendBuyerOrderChat()" style="background:#4f7cff;color:#fff;border:none;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">Send</button>'
+ +'</div><div style="font-size:11px;color:#94a3b8;margin-top:7px">Keep all communication and payment inside Uplyncio. Sharing email, phone, WhatsApp or payment details is blocked.</div></div>'
+ +'<div id="uplBuyerChatLocked" style="display:none;padding:16px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;color:#64748b;font-size:13px;font-weight:600;text-align:center;flex-shrink:0"></div>'
+ +'</div></div>';
+ document.body.appendChild(m);
+ var bell=document.getElementById('buyerNotifBell');
+ if(bell&&!document.getElementById('uplBuyerChatBtn')){
+  var b=document.createElement('div');b.id='uplBuyerChatBtn';b.title='Order chats';
+  b.innerHTML='<div>💬</div>';b.onclick=function(){openBuyerOrderChat();};
+  bell.parentNode.insertBefore(b,bell);
+ }
+}
+function renderList(){
+ var rows=document.getElementById('uplBuyerChatRows');if(!rows)return;
+ var list=orders();
+ var count=document.getElementById('uplBuyerChatCount');
+ if(count)count.textContent='('+list.length+')';
+ if(!list.length){
+  rows.innerHTML='<div style="text-align:center;padding:60px 24px;color:#94a3b8"><div style="font-size:48px;margin-bottom:14px">💬</div>'
+  +'<div style="font-size:15px;font-weight:600;color:#475569;margin-bottom:6px">No messages yet</div>'
+  +'<div style="font-size:13px;line-height:1.6">Place an order and its chat with the publisher will appear here.</div></div>';
+  return;
+ }
+ rows.innerHTML=list.map(function(o){
+  var id=oid(o),m=msgs(id),last=m[m.length-1],closed=isClosed(o);
+  return '<div class="upl-bc-row" onclick="openBuyerOrderChat(\''+esc(id)+'\')">'
+  +'<div class="upl-bc-avatar">P</div>'
+  +'<div style="flex:1;min-width:0">'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">'
+  +'<div style="font-size:13.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Order '+esc(id)+'</div>'
+  +(closed?'<span style="font-size:10px;font-weight:700;background:#f1f5f9;color:#94a3b8;padding:2px 8px;border-radius:100px;flex:0 0 auto">Closed</span>'
+          :'<span style="font-size:10px;font-weight:700;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:100px;flex:0 0 auto">'+esc(o.status||'Open')+'</span>')
+  +'</div>'
+  +'<div style="font-size:12px;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.site_url||o.domain||o.site||'')+' · '+esc(o.service_type||'Guest Post')+'</div>'
+  +'<div style="font-size:12.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(last?last.text:'Chat with the publisher about this order')+'</div>'
+  +'</div></div>';
+ }).join('');
+}
+function renderMsgs(o){
+ var box=document.getElementById('uplBuyerChatMsgs');if(!box)return;
+ var m=msgs(oid(o));
+ if(!m.length){
+  box.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:13px;margin-top:40px;line-height:1.7">No messages yet.<br>Ask the publisher for an order update, or share anything about this order here.</div>';
+  return;
+ }
+ box.innerHTML=m.map(function(x){
+  var me=x.sender==='buyer';
+  return '<div style="display:flex;flex-direction:'+(me?'row-reverse':'row')+';gap:8px;align-items:flex-end">'
+  +'<div style="width:30px;height:30px;min-width:30px;flex:0 0 30px;border-radius:50%;background:'+(me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">'+(me?'B':'P')+'</div>'
+  +'<div style="max-width:72%"><div style="background:'+(me?'#4f7cff':'#fff')+';color:'+(me?'#fff':'#0f172a')+';border-radius:'+(me?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(me?'transparent':'#e2e8f0')+';word-break:break-word">'+esc(x.text)+'</div>'
+  +'<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(me?'right':'left')+'">'+esc(new Date(x.timestamp).toLocaleString())+'</div></div></div>';
+ }).join('');
+ box.scrollTop=box.scrollHeight;
+}
+function showWarn(msg){
+ var w=document.getElementById('uplBuyerChatWarn');if(!w)return;
+ w.textContent=msg;w.style.display='block';
+ setTimeout(function(){w.style.display='none';},9000);
+}
+window.openBuyerOrderChat=function(id){
+ build();
+ var modal=document.getElementById('uplBuyerChatModal');
+ modal.style.display='flex';document.body.style.overflow='hidden';
+ renderList();
+ if(!id){modal.classList.remove('chat-open');return;}
+ var o=orders().find(function(x){return oid(x)===id;});
+ if(!o){modal.classList.remove('chat-open');return;}
+ currentId=id;
+ document.getElementById('uplBuyerChatTitle').textContent=(o.site_url||o.domain||'Publisher')+' — '+(o.service_type||'Guest Post');
+ document.getElementById('uplBuyerChatSub').innerHTML='<span class="upl-bc-chip">Order '+esc(id)+'</span> '+(o.publisher_name?esc(o.publisher_name):'Publisher');
+ var st=document.getElementById('uplBuyerChatStatus'),closed=isClosed(o);
+ st.textContent=closed?('Closed · '+(o.status||'')):(o.status||'Open');
+ st.style.background=closed?'#f1f5f9':'#dcfce7';st.style.color=closed?'#64748b':'#15803d';
+ document.getElementById('uplBuyerChatInputArea').style.display=closed?'none':'block';
+ var locked=document.getElementById('uplBuyerChatLocked');
+ locked.style.display=closed?'block':'none';
+ if(closed)locked.textContent='🔒 Chat closed — this order is '+o.status+'. You can read the messages, but you cannot send new ones.';
+ document.getElementById('uplBuyerChatEmpty').style.display='none';
+ var panel=document.getElementById('uplBuyerChatPanel');
+ panel.style.display='flex';panel.style.flexDirection='column';
+ modal.classList.add('chat-open');
+ renderMsgs(o);
+};
+window.closeBuyerOrderChat=function(){
+ var modal=document.getElementById('uplBuyerChatModal');
+ if(modal){modal.style.display='none';modal.classList.remove('chat-open');}
+ document.body.style.overflow='';
+};
+window.sendBuyerOrderChat=function(){
+ if(!currentId)return;
+ var o=orders().find(function(x){return oid(x)===currentId;});
+ if(!o)return;
+ if(isClosed(o)){showWarn('🔒 This chat is closed because the order is '+o.status+'. You can read the messages, but you cannot send new ones.');return;}
+ var inp=document.getElementById('uplBuyerChatInput');
+ var text=inp.value.trim();if(!text)return;
+ if(window.UplChatGuard){
+  var r=UplChatGuard.check(text);
+  if(r.blocked){UplChatGuard.recordViolation('buyer',currentId,r.reason);
+   showWarn(UplChatGuard.warning(r.reason));return;}
+ }
+ var m=msgs(currentId);
+ m.push({sender:'buyer',text:text,timestamp:new Date().toISOString()});
+ saveMsgs(currentId,m);inp.value='';renderMsgs(o);renderList();
+ try{
+  if(typeof _pubNotify==='function')
+   _pubNotify(o.publisher_id,o.publisher_email,'💬 New message from client',
+    'Order '+currentId+'\n\n'+text,'💬');
+ }catch(e){}
+ try{
+  if(window.UplyncioEmail&&o.publisher_email)
+   UplyncioEmail.queue('publisher_new_message',o.publisher_email,
+    {name:o.publisher_name||'Publisher',order_id:currentId,
+     site_url:o.site_url||'',message:text});
+ }catch(e){}
+};
+/* Message Publisher button ab prompt ki jagah yehi chat kholega */
+function hook(){
+ build();
+ if(window.buyerMessagePublisher&&String(window.buyerMessagePublisher).indexOf('prompt')>=0)
+  window.buyerMessagePublisher=function(id){openBuyerOrderChat(id);};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+setInterval(hook,1500);
+})();
+</script>
+</body>
 </html>
