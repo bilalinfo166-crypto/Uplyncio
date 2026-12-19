@@ -7439,9 +7439,7 @@ actionBtns='<button onclick="markDone(\''+o.id+'\')" style="background:#16a34a;c
 return '<div class="upl-ord-card" style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s" onmouseover="this.style.boxShadow=\'0 4px 16px rgba(0,0,0,.07)\'" onmouseout="this.style.boxShadow=\'none\'">' +
 '<div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;background:#fafbff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">'+
 '<div style="display:flex;align-items:center;gap:10px">'+
-'<span style="font-size:12px;font-weight:700;color:var(--mu)">'+_ordEscP(o.type||o.service_type||'Guest Post')+'</span>'+
-'<span style="width:4px;height:4px;border-radius:50%;background:var(--mu);display:inline-block"></span>'+
-'<span style="font-size:12px;color:var(--mu)">'+_ordEscP(o.service||o.service_type||'')+'</span>'+
+'<span style="font-size:12px;font-weight:500;color:var(--mu)">'+_ordEscP(/link insertion/i.test(String(o.type||o.service||o.service_type||''))?'Link Insertion':'Guest Post')+'</span>'+
 (o.buyerVerified ? '<span style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:6px">👑 Verified Client</span>' : '')+
 '</div>'+
 '<div style="display:flex;align-items:center;gap:8px">'+
