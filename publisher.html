@@ -194,6 +194,23 @@ button,a,input,select,textarea{touch-action:manipulation}
  .pf{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:100vw!important;box-sizing:border-box!important;margin-top:18px!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))!important;justify-content:center!important;text-align:center!important;z-index:auto!important}
  .main{padding-bottom:24px!important}
 }
+</style><style id="upl-pub-settings-polish-20261219">/* Bilal 19Dec: publisher settings buyer quality, mobile fit */
+@media(max-width:768px){
+#settingsPage{padding:10px!important}
+#settingsPage .stab{padding:10px 12px!important;font-size:13px!important}
+#settingsPage input[type=radio],#settingsPage input[type=checkbox]{width:18px!important;height:18px!important;flex:0 0 auto!important}
+#stab-billing-content label{white-space:nowrap}
+#settingsPage div:has(>#googleBtn){flex-wrap:wrap!important;gap:10px}
+#settingsPage div:has(>#googleBtn)>div{flex:1 1 auto;min-width:0}
+#googleBtn{width:100%!important;text-align:center}
+#unverifiedBadge,#verifiedBadge{width:fit-content;max-width:100%}
+#stab-activity-content [style*="grid-template-columns"]{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important}
+#actTotalOrders,#actCompleted,#actCompRate{font-size:20px!important}
+#actTotalOrders+div,#actCompleted+div,#actCompRate+div{font-size:11px!important;line-height:1.3}
+#settingsPage button[onclick^="save"]{width:100%!important}
+#settingsPage .upl-tab-card{padding:16px!important}
+#settingsPage .upl-view-footer{margin-top:18px;padding:16px;text-align:center;color:#64748b;font-size:12px;line-height:1.7}
+}
 </style></head>
 <body>
 <script>
@@ -2138,7 +2155,7 @@ window._balanceCache=c;
 <div style="font-size:12px;color:var(--mu);margin-top:4px">Completed</div>
 </div>
 <div style="background:#f8faff;border:1px solid var(--br);border-radius:10px;padding:16px;text-align:center">
-<div style="font-family:Manrope,sans-serif;font-size:28px;font-weight:900;color:#d97706" id="actCompRate">0%</div>
+<div style="font-family:Manrope,sans-serif;font-size:28px;font-weight:900;color:#d97706" id="actCompRate">N/A</div>
 <div style="font-size:12px;color:var(--mu);margin-top:4px">Completion Rate</div>
 </div>
 </div>
@@ -2240,6 +2257,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <div id="settSaveStatus" style="font-size:13px;color:#16a34a;font-weight:600;display:none">✅ Settings saved!</div>
 <button onclick="saveSettings()" style="background:var(--ac);color:#fff;border:none;border-radius:10px;padding:12px 32px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">Save Changes</button>
 </div>
+<div class="upl-view-footer">© 2026 Uplyncio Guest Post Marketplace — Official Platform Licence. All rights reserved.</div>
 </div>
 </div>
 <div id="balancePage" style="display:none">
@@ -6124,7 +6142,7 @@ var d=document.getElementById('actCompleted');
 var r=document.getElementById('actCompRate');
 if(t) t.textContent=total;
 if(d) d.textContent=done;
-if(r) r.textContent=rate+'%';
+if(r) r.textContent=total>0?rate+'%':'N/A';
 }
 function toggleBillingType(type){
 var row = document.getElementById('companyNameRow');
@@ -10054,7 +10072,7 @@ setTimeout(check,700);
 <script src="/password-security.js?v=20261218code8"></script>
 <script src="/two-factor-v4.js?v=20261218-2fav4" defer></script>
 <script src="/live-counts.js?v=20261218-teamids" defer></script>
-<script src="/settings-tabs.js?v=20261218-acct1" defer></script><script src="/payment-methods.js?v=20261218-acct1" defer></script>
+<script src="/settings-tabs.js?v=20261219-usa1" defer></script><script src="/payment-methods.js?v=20261218-acct1" defer></script>
 <script id="upl-pub-failsafe-20261219">(function(){function show(){try{var mc=document.getElementById('mainContainer');if(mc)mc.style.opacity='1';var any=false;['s1','s2','s3','s4','s5','ordersPage','balancePage','settingsPage','ratingPage','referralPage','trendingPage'].forEach(function(id){var e=document.getElementById(id);if(e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none')any=true;});if(!any){var s1=document.getElementById('s1');if(s1)s1.style.display='block';if(typeof renderSites==='function')try{renderSites();}catch(e){}}}catch(e){}}window.addEventListener('load',function(){setTimeout(show,600);});setTimeout(show,2500);})();</script><style id="upl-pub-cards-final-20261219b">
 .upl-mob-kw{display:none}
 @media(max-width:820px){
