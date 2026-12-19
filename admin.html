@@ -759,7 +759,7 @@ async function loadWithdrawals(){
   var b=document.getElementById('bdgWd');b.textContent=pend.length;b.style.display=pend.length?'inline-block':'none';
   if(!rows.length){box.innerHTML='<div class="empty"><span class="big">💰</span>No withdrawal requests yet.</div>';return}
   box.innerHTML='<div class="tblWrap"><table><thead><tr><th>Publisher</th><th>Amount</th><th>Fee 10%</th><th>Net to send</th><th>Method</th><th>Account</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>'+
-   rows.map(function(w){var amt=Number(w.amount||0);return '<tr><td>'+esc(w.publisher_email||w.email||w.publisher_id||'—')+'</td><td>'+money(amt)+'</td><td>'+money(amt*.1)+'</td><td><b>'+money(amt*.9)+'</b></td><td>'+esc(w.method||'—')+'</td><td>'+esc(w.account||w.wallet||w.paypal_email||'—')+'</td><td>'+pill(w.status)+'</td><td>'+dstr(w.created_at)+'</td>'+
+   rows.map(function(w){var amt=Number(w.amount||0);return '<tr><td>'+esc(w.publisher_email||w.email||w.publisher_id||'—')+'</td><td>'+money(amt)+'</td><td>'+money(amt*.1)+'</td><td><b>'+money(amt*.9)+'</b></td><td>'+esc(w.method||'—')+'</td><td>'+esc(w.account||w.account_details||w.wallet||w.paypal_email||'—')+'</td><td>'+pill(w.status)+'</td><td>'+dstr(w.created_at)+'</td>'+
    '<td style="white-space:nowrap">'+(/pend/i.test(w.status||'')?'<button class="btnSm btnOk" onclick="wdAction(\''+w.id+'\',\'Paid\',this)">✓ Mark paid</button> <button class="btnSm btnNo" onclick="wdAction(\''+w.id+'\',\'Rejected\',this)">✕ Reject</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
  }catch(e){box.innerHTML=lockedBox('Withdrawals','GRANT SELECT, UPDATE ON public.withdrawals TO authenticated;')}
 }
@@ -769,7 +769,7 @@ async function wdAction(id,status,btn){
  try{
   var r=await fetch(SB+'/rest/v1/withdrawals?id=eq.'+id,{method:'PATCH',headers:hdrs({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({status:status})});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  try{var w=(window._wdRows||[]).filter(function(x){return String(x.id)===String(id)})[0];var em=w&&(w.publisher_email||w.email);if(w&&em&&window.UplyncioEmail){var amt=Number(w.amount||0);var wd={name:(em.split('@')[0]),invoice_id:'WD-'+String(w.id).slice(0,8).toUpperCase(),amount:'$'+amt.toFixed(2),fee:'$'+(amt*.1).toFixed(2),net_amount:'$'+(amt*.9).toFixed(2),method:w.method||'—',destination:w.account||w.wallet||w.paypal_email||'—',reference:'WD-'+w.id,date:new Date().toLocaleString('en-GB'),reason:'Please contact info@uplyncio.com for details.'};UplyncioEmail.queue(status==='Paid'?'withdraw_paid':'withdraw_rejected',em,wd);}}catch(e){}
+  try{var w=(window._wdRows||[]).filter(function(x){return String(x.id)===String(id)})[0];var em=w&&(w.publisher_email||w.email);if(w&&em&&window.UplyncioEmail){var amt=Number(w.amount||0);var wd={name:(em.split('@')[0]),invoice_id:'WD-'+String(w.id).slice(0,8).toUpperCase(),amount:'$'+amt.toFixed(2),fee:'$'+(amt*.1).toFixed(2),net_amount:'$'+(amt*.9).toFixed(2),method:w.method||'—',destination:w.account||w.account_details||w.wallet||w.paypal_email||'—',reference:'WD-'+w.id,date:new Date().toLocaleString('en-GB'),reason:'Please contact info@uplyncio.com for details.'};UplyncioEmail.queue(status==='Paid'?'withdraw_paid':'withdraw_rejected',em,wd);}}catch(e){}
   toast('✅ Withdrawal '+status+' — invoice email queued');loadWithdrawals();
  }catch(e){toast('⚠️ Failed: '+e.message);btn.disabled=false}
 }
