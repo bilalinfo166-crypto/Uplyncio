@@ -2404,6 +2404,7 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 <div style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);overflow:hidden">
 <div style="padding:14px 20px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div style="width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px"><span style="font-size:15px;font-weight:800;color:var(--tx)">🧾 My Payment History</span><span id="txnSummary" style="font-size:12px;color:var(--mu)"></span></div>
 <span style="font-size:12px;font-weight:700;color:var(--mu)">Transaction type:</span>
 <button class="txn-pill active" onclick="filterTxn(this,'all')" style="padding:5px 14px;border-radius:100px;border:1px solid var(--ac);background:#f0f4ff;color:var(--ac);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">All Payments</button>
 <button class="txn-pill" onclick="filterTxn(this,'earning')" style="padding:5px 14px;border-radius:100px;border:1px solid var(--br);background:var(--wh);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Earnings Received</button>
@@ -5876,21 +5877,26 @@ if(o.status==='completed'){
 var cd=o.completedAt||o.completed_at||o.updatedAt||o.updated_at||o.createdAt||o.date;
 if(o.statusHistory){var h=o.statusHistory.filter(function(x){return x.status==='completed'})[0];if(h)cd=h.timestamp;}
 runBal+=amt;
-txns.push({date:cd,type:'earning',desc:'Earning received — order completed'+(site?' on '+site:'')+'. Order ID: '+oid,amount:'+$'+amt.toFixed(2),bal:runBal,orderId:oid});
+txns.push({date:cd,type:'earning',desc:'Earning received — order completed'+(site?' on '+site:'')+'. Order ID: '+oid,amount:'+$'+amt.toFixed(2),bal:runBal,delta:amt,orderId:oid});
 }else if(['acceptance','review','progress','approval','improvement','guarantee'].indexOf(o.status)>-1){
-txns.push({date:o.createdAt||o.date,type:'earning',desc:'Reserved for active order'+(site?' on '+site:'')+' — moves to Main Balance when completed. Order ID: '+oid,amount:'(reserved) $'+amt.toFixed(2),bal:runBal,orderId:oid});
+txns.push({date:o.createdAt||o.date,type:'earning',desc:'Reserved for active order'+(site?' on '+site:'')+' — moves to Main Balance when completed. Order ID: '+oid,amount:'(reserved) $'+amt.toFixed(2),bal:runBal,delta:0,orderId:oid});
 }
 });
 (window._linkCases||[]).filter(function(c){return c.status==='deducted';}).forEach(function(c){
 runBal-=(Number(c.amount)||0);
-txns.push({date:c.deducted_at||c.created_at,type:'other',desc:'Link removed — amount deducted. Order '+c.order_ref+' ('+(c.site_url||'')+')',amount:'-$'+Number(c.amount||0).toFixed(2),bal:runBal,orderId:c.order_ref});
+txns.push({date:c.deducted_at||c.created_at,type:'other',desc:'Link removed — amount deducted. Order '+c.order_ref+' ('+(c.site_url||'')+')',amount:'-$'+Number(c.amount||0).toFixed(2),bal:runBal,delta:-(Number(c.amount)||0),orderId:c.order_ref});
 });
 (window._withdrawals||[]).slice().sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at)}).forEach(function(w){
 var amt=Number(w.amount)||0;var st=String(w.status||'Pending');
 if(/pend|paid|approved|process/i.test(st))runBal-=amt;
-txns.push({date:w.created_at,type:'withdraw',desc:'Withdrawal '+st.toLowerCase()+' via '+(w.method||'—')+' to '+(w.account||w.account_details||'—')+' (net $'+(amt*0.9).toFixed(2)+' after 10% fee)',amount:'-$'+amt.toFixed(2),bal:runBal,orderId:'WD-'+String(w.id||'').slice(0,8).toUpperCase()});
+txns.push({date:w.created_at,type:'withdraw',desc:'Withdrawal '+st.toLowerCase()+' via '+(w.method||'—')+' to '+(w.account||w.account_details||'—')+' (net $'+(amt*0.9).toFixed(2)+' after 10% fee)',amount:'-$'+amt.toFixed(2),bal:runBal,delta:(/pend|paid|approved|process/i.test(st)?-amt:0),orderId:'WD-'+String(w.id||'').slice(0,8).toUpperCase()});
 });
+txns.sort(function(a,b){return new Date(a.date)-new Date(b.date);});var _rb=0;txns.forEach(function(t){_rb+=(t.delta||0);t.bal=Math.round(_rb*100)/100;});
 txns.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+try{var _te=0,_tw=0,_tp=0;sampleOrders.forEach(function(o){if(o.status==='completed')_te+=parseFloat(o.publisherPrice!=null&&o.publisherPrice!==''?o.publisherPrice:o.price)||0;});
+(window._withdrawals||[]).forEach(function(w){if(/paid/i.test(w.status||''))_tw+=Number(w.amount)||0;else if(/pend|process|approved/i.test(w.status||''))_tp+=Number(w.amount)||0;});
+var _sm=document.getElementById('txnSummary');if(_sm)_sm.textContent='Total earned $'+_te.toFixed(2)+' · Withdrawn (paid) $'+_tw.toFixed(2)+(_tp>0?' · Withdrawal pending $'+_tp.toFixed(2):'');}catch(e){}
+
 var filtered=txns.filter(function(t){
 if(filter==='earning') return t.type==='earning';
 if(filter==='withdraw') return t.type==='withdraw';
