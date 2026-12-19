@@ -2321,7 +2321,7 @@ setInterval(render,1000);
 })();
 </script>
 
-<style id="upl-orders-pagination-css-20261219f">
+<style id="upl-orders-pagination-css-20261219g">
 /* Bilal 19Dec: orders aik page par 10, zyada hon to page 2,3,4 */
 .upl-ord-pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:14px 4px 6px;scrollbar-width:none}
 .upl-ord-pagination::-webkit-scrollbar{display:none}
@@ -2331,14 +2331,33 @@ setInterval(render,1000);
 .upl-ord-pagination button:disabled{opacity:.45;cursor:default}
 .upl-ord-pagination .upl-pg-info{flex:0 0 auto;font-size:12px;color:#64748b;font-weight:600;padding:0 4px;white-space:nowrap}
 .upl-ord-pagination .upl-pg-dots{flex:0 0 auto;color:#94a3b8;font-weight:700}
+/* Bilal 19Dec: buyer Orders footer fix — pagination footer ke upar saaf, footer sab se end par.
+   Pehle pagination ko grid jagah nahi thi, wo footer ke neeche sidebar ke neeche girti thi. */
+@media(min-width:769px){
+#ordersModal .ord-sheet{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
+#ordersModal .ord-side{grid-row:2/6!important}
+#ordersModal .upl-ord-pagination{grid-column:2!important;grid-row:4!important;background:#fff!important;border-top:1px solid #e2e8f0!important;padding:10px 16px 8px!important}
+#ordersModal .upl-view-footer{grid-column:2!important;grid-row:5!important}
+}
+@media(max-width:768px){
+#ordersModal .upl-ord-pagination{padding:12px 8px 4px!important}
+#ordersModal .upl-view-footer{display:block!important;background:#fff!important;border-top:1px solid #dbe7f2!important;margin-top:10px!important;padding-top:8px!important}
+#ordersModal .upl-view-footer .upl-footer-menu{display:none!important}
+#ordersModal .upl-view-footer .upl-footer-row{flex-wrap:wrap!important;justify-content:center!important;text-align:center!important;padding:6px 12px 4px!important}
+#ordersModal .upl-view-footer .upl-licence-in-footer{display:flex!important;justify-content:center!important;background:0 0!important;border:0!important;box-shadow:none!important;color:#475569!important;font-size:10.5px!important;padding:2px 12px 10px!important;margin:0!important}
+#ordersModal .upl-view-footer .upl-licence-in-footer strong{color:#0a1628!important}
+}
 </style>
-<script id="upl-orders-pagination-js-20261219f">(function(){
+<script id="upl-orders-pagination-js-20261219g">(function(){
 var PER=10,page=1,lastSig='';
 function cards(){return Array.prototype.slice.call(document.querySelectorAll('#ordersList article.ord-card'));}
 function controls(){
  var list=document.getElementById('ordersList');if(!list)return null;
  var c=document.getElementById('uplOrdPagination');
  if(!c){c=document.createElement('div');c.id='uplOrdPagination';c.className='upl-ord-pagination';list.parentNode.insertBefore(c,list.nextSibling);}
+ /* Footer hamesha pagination ke baad, page ke end par */
+ var foot=list.parentNode?list.parentNode.querySelector(':scope > .upl-view-footer'):null;
+ if(foot&&c.nextSibling!==foot)list.parentNode.insertBefore(c,foot);
  return c;
 }
 function pageNums(totalPages){
