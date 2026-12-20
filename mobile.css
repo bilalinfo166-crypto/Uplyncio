@@ -281,3 +281,23 @@ img,video,iframe{max-width:100%}img{height:auto}
  body .process-grid,body .svc-grid,body .feat-grid,body .rel-grid,body .why-grid,body .tech-grid,body .proc-grid,body .price-grid,body .faq-grid,body .how-grid,body .stats-grid{grid-template-columns:1fr!important;gap:10px!important}
  body .process-wrap,body .svc-wrap,body .what-wrap,body .health-wrap,body .proc-wrap,body .cta-wrap{padding-left:6px!important;padding-right:6px!important;max-width:100%!important;box-sizing:border-box!important}
 }
+
+/* Bilal 20 Dec: home wala style sab service pages par — round compact cards,
+   smooth scroll reveal, saaf contrast. Footer ko haath nahi lagaya. */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+.upl-rv{opacity:.001;transform:translate3d(0,18px,0) scale(.997);transform-origin:center top;backface-visibility:hidden;will-change:opacity,transform;transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1)!important;transition-delay:var(--upl-d,0s)!important}
+.upl-rv.upl-in{opacity:1;transform:translate3d(0,0,0) scale(1)}
+section [class*="card"],main [class*="card"],.ts-card,.svc-card,.tech-card,.faq-i,.step,.ts-step{border-radius:18px!important}
+section h1,section h2,main h1,main h2{opacity:1!important}
+@media(max-width:768px){
+ .upl-rv{transform:translate3d(0,14px,0) scale(.998);transition-duration:.56s!important}
+ nav,.nav,.uplh-nav{-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;backdrop-filter:blur(8px) saturate(1.15)!important}
+ body section,body main>section{margin-left:6px!important;margin-right:6px!important;border-radius:22px!important;overflow:hidden}
+ body section .wrap,body section .container{padding-left:6px!important;padding-right:6px!important}
+ section [class*="card"],main [class*="card"]{border-radius:18px!important}
+}
+@media(min-width:769px){
+ body section,body main>section{border-radius:26px}
+}
+@media(prefers-reduced-motion:reduce){.upl-rv{opacity:1;transform:none;transition:none!important}html{scroll-behavior:auto}}
