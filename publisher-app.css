@@ -1095,3 +1095,23 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
 #ordersPage .upl-ord-search{margin-bottom:0!important}
 #ordersPage .upl-ord-tabs{margin:10px 0 12px!important}
 #ordersPage #oResultLine{margin-top:0!important}
+
+/* upl-order-card-clean-20261220 + side menu buttons neeche (Bilal 20Dec) */
+#mainSidebar>.si:first-of-type{margin-top:auto!important}
+#mainSidebar .sb-bot{margin-top:10px!important}
+#ordersPage .upl-ord-card{border-radius:16px!important;margin-bottom:10px!important;box-shadow:0 3px 12px rgba(15,50,100,.05)!important}
+#ordersPage .upl-ord-head{padding:10px 16px!important;background:#fbfcff!important}
+#ordersPage .upl-ord-grid{padding:13px 16px 11px!important;gap:16px!important}
+#ordersPage .upl-ord-foot{display:flex!important;gap:8px!important;align-items:center!important;padding:0 16px 13px!important}
+#ordersPage .upl-ord-foot button{min-height:36px!important;padding:7px 18px!important;border-radius:10px!important;font-size:12.5px!important;font-weight:700!important;margin:0!important;cursor:pointer;font-family:inherit}
+#ordersPage .upl-ord-foot .upl-ord-submit{flex:0 0 auto}
+@media(max-width:820px){
+#ordersPage .upl-ord-head{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px!important;padding:10px 12px!important}
+#ordersPage .upl-ord-actions{display:flex!important;align-items:center!important;gap:7px!important;width:auto!important}
+#ordersPage .upl-ord-status{grid-column:auto!important;grid-row:auto!important}
+#ordersPage .upl-ord-actions button{height:36px!important}
+#ordersPage .upl-ord-chat{width:38px!important}
+#ordersPage .upl-ord-foot{padding:0 12px 12px!important}
+#ordersPage .upl-ord-foot button{flex:1 1 0!important;min-height:42px!important;font-size:13px!important}
+#ordersPage .upl-ord-grid{padding:11px 12px 9px!important}
+}
