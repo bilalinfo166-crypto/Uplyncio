@@ -11,7 +11,7 @@
   var SERVICES = {
     'on-page-seo.html': ['On-Page SEO', ['On-Page SEO Audit', 'Single Page Optimization', 'Full Website On-Page SEO', 'Monthly On-Page SEO', 'Custom Package']],
     'off-page-seo.html': ['Off-Page SEO', ['Essential Off-Page SEO', 'Advanced Off-Page SEO', 'Premium Off-Page SEO', 'White Label Off-Page SEO', 'Custom Package']],
-    'technical-seo.html': ['Technical SEO', ['Technical SEO Audit', 'Technical Fixes (Implementation)', 'Monthly Technical SEO', 'Custom Package']],
+    'technical-seo.html': ['Technical SEO', ['Free Technical SEO Audit', 'Essential Technical SEO', 'Advanced Technical SEO', 'Monthly Technical SEO', 'White Label Technical SEO', 'Custom Package']],
     'technical-seo-audit.html': ['Technical SEO Audit', ['Basic Audit Report', 'Full Audit + Fix Plan', 'Audit + Implementation', 'Custom Package']],
     'local-seo.html': ['Local SEO', ['Local SEO Audit', 'Google Business Profile Optimization', 'Monthly Local SEO', 'Multi-Location Local SEO', 'Custom Package']],
     'white-label-local-seo.html': ['White Label Local SEO', ['White Label — Single Client', 'White Label — Agency (Multiple Clients)', 'Custom Package']],
@@ -532,18 +532,21 @@
     });
   });
 
-  // ---------- Audit / pricing / Get Started order popup (Local + On-Page + Off-Page) ----------
+  // ---------- Audit / pricing / Get Started order popup (Local + On-Page + Off-Page + Technical) ----------
   // Every audit, pricing-card and Get Started click on these two pages opens a
   // details popup; submitting emails the request to info@uplyncio.com through
   // the same email_queue system as the order form above.
-  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html') {
+  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html') {
     var isLocal = file === 'local-seo.html';
     var isOff = file === 'off-page-seo.html';
+    var isTech = file === 'technical-seo.html';
     var popupPackages = isLocal
       ? ['Free Local SEO Audit', 'Essential Local SEO', 'Advanced Local SEO', 'Multi-Location Local SEO', 'White Label Local SEO', 'Custom Package']
       : isOff
         ? ['Free Off-Page SEO Recommendations', 'Essential Off-Page SEO', 'Advanced Off-Page SEO', 'Premium Off-Page SEO', 'White Label Off-Page SEO', 'Custom Package']
-        : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
+        : isTech
+          ? ['Free Technical SEO Audit', 'Essential Technical SEO', 'Advanced Technical SEO', 'Monthly Technical SEO', 'White Label Technical SEO', 'Custom Package']
+          : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
     var pStyle = document.createElement('style');
     pStyle.textContent = [
       '#upl-popup{display:none;position:fixed;inset:0;background:rgba(2,6,16,.9);backdrop-filter:blur(10px) saturate(.65);-webkit-backdrop-filter:blur(10px) saturate(.65);z-index:100060;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
@@ -594,9 +597,12 @@
           '<div><label for="up-locations">Number of Locations *</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
         : isOff
           ? '<div class="up-full"><label for="up-pages">Niche / Target Pages *</label><input id="up-pages" type="text" placeholder="e.g. SaaS — yoursite.com/features page you want links to"></div>'
-          : '<div class="up-full"><label for="up-pages">Target Pages / Keywords *</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
+          : isTech
+            ? '<div><label for="up-pages">Website Platform *</label><input id="up-pages" type="text" placeholder="e.g. WordPress, Shopify, custom"></div>' +
+              '<div><label for="up-locations">Approximate Site Size *</label><select id="up-locations"><option value="">Select…</option><option>Under 50 pages</option><option>50–500 pages</option><option>500–5,000 pages</option><option>5,000+ pages</option></select></div>'
+            : '<div class="up-full"><label for="up-pages">Target Pages / Keywords *</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
       '<div class="up-full"><label for="up-msg">Project Details *</label><textarea id="up-msg" placeholder="' +
-      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
+      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : isTech ? 'Known issues, Search Console warnings, speed or indexing problems — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
       '"></textarea></div>' +
       '</div>' +
       '<input type="text" id="up-web" style="display:none" tabindex="-1" autocomplete="off">' +
@@ -650,6 +656,13 @@
         if (probe.indexOf('white label') !== -1) return 'White Label Local SEO';
         return 'Free Local SEO Audit';
       }
+      if (isTech) {
+        if (probe.indexOf('essential') !== -1 || probe.indexOf('start with an audit') !== -1) return 'Essential Technical SEO';
+        if (probe.indexOf('advanced') !== -1 || probe.indexOf('fix my website') !== -1) return 'Advanced Technical SEO';
+        if (probe.indexOf('monthly') !== -1 || probe.indexOf('monitor my site') !== -1) return 'Monthly Technical SEO';
+        if (probe.indexOf('white label') !== -1 || probe.indexOf('talk to us') !== -1) return 'White Label Technical SEO';
+        return 'Free Technical SEO Audit';
+      }
       if (isOff) {
         if (probe.indexOf('essential') !== -1 || probe.indexOf('start with guest') !== -1) return 'Essential Off-Page SEO';
         if (probe.indexOf('advanced') !== -1 || probe.indexOf('build my authority') !== -1) return 'Advanced Off-Page SEO';
@@ -668,8 +681,9 @@
       if (!el || popup.contains(el) || modal.contains(el) || section.contains(el)) return;
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var href = (el.getAttribute && el.getAttribute('href')) || '';
-      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing'));
-      var isAudit = (t.indexOf('audit') !== -1 || t.indexOf('recommendations') !== -1) && (href === 'contact.html' || href === '#upl-order' || inPricing);
+      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing,#technical-pricing'));
+      var onclick = (el.getAttribute && el.getAttribute('onclick')) || '';
+      var isAudit = (t.indexOf('audit') !== -1 || t.indexOf('recommendations') !== -1) && (href === 'contact.html' || href === '#upl-order' || inPricing || onclick.indexOf('openForm') !== -1);
       var isGetStarted = t === 'get started' || t.indexOf('get started') === 0;
       var inCard = !!(el.closest && el.closest('[class*="price-card"]'));
       var isPricingCta = inPricing && inCard && href !== '' && href.indexOf('mailto:') !== 0;
@@ -679,7 +693,7 @@
       e.stopPropagation();
       var pkg = packageFor(el, t);
       var title = (isAudit && (pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1))
-        ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : 'Request an On-Page SEO Audit')
+        ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : isTech ? 'Get Your Free Technical SEO Audit' : 'Request an On-Page SEO Audit')
         : (pkg.indexOf('Free ') === 0 ? pkg : 'Order ' + pkg);
       openPopup(pkg, title);
     }, true);
@@ -721,8 +735,8 @@
         (phone ? '<br><strong>Phone / WhatsApp:</strong> ' + esc(phone) : '') +
         '<br><strong>Website:</strong> ' + esc(site) +
         (city ? '<br><strong>Business City / Area:</strong> ' + esc(city) : '') +
-        (locations ? '<br><strong>Locations:</strong> ' + esc(locations) : '') +
-        (pages ? '<br><strong>Target Pages / Keywords:</strong> ' + esc(pages) : '') + '</p>' +
+        (locations ? '<br><strong>' + (isTech ? 'Site Size' : 'Locations') + ':</strong> ' + esc(locations) : '') +
+        (pages ? '<br><strong>' + (isTech ? 'Website Platform' : 'Target Pages / Keywords') + ':</strong> ' + esc(pages) : '') + '</p>' +
         (msg ? '<p style="white-space:pre-wrap;background:#f8faff;border:1px solid #e8edf5;border-radius:8px;padding:14px 16px">' + esc(msg) + '</p>' : '') +
         '<p style="color:#64748b;font-size:13px">Sent from ' + esc(location.href) + ' — reply to ' + esc(email) + '</p>' +
         '</div></div>';
