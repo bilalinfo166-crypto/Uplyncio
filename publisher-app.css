@@ -1089,3 +1089,9 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  #ordersPage .upl-ord-tabs::-webkit-scrollbar{display:none!important}
  #ordersPage .upl-ord-search{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
 }
+
+/* upl-orders-tabs-below-search-20261220 */
+/* Bilal 20Dec: status options header mein nahi, order section mein search ke neeche. */
+#ordersPage .upl-ord-search{margin-bottom:0!important}
+#ordersPage .upl-ord-tabs{margin:10px 0 12px!important}
+#ordersPage #oResultLine{margin-top:0!important}
