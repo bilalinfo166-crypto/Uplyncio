@@ -56,4 +56,13 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
 Sitemap: https://uplyncio.com/sitemap.xml
