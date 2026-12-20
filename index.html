@@ -2267,7 +2267,7 @@ var _byDom={};
 good.forEach(function(s){var d=String(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase(); if(!d)return; s._dom=d; if(!_byDom[d]||(s.price||0)<(_byDom[d].price||0))_byDom[d]=s;});
 good=Object.keys(_byDom).map(function(k){return _byDom[k];});
 good.sort(function(a,b){ var d=((b.da||0)+(b.dr||0))-((a.da||0)+(a.dr||0)); return d!==0?d:(b.traffic||0)-(a.traffic||0); });
-sites = good.slice(0,10).map(function(s){
+sites = good.slice(0,20).map(function(s){
 var tr = s.traffic||0;
 return {n:s._dom, u:s._dom, da:s.da||0, dr:s.dr||0, tr:tr, trD:formatTraffic(tr), kw:s.organic_keywords||0, kwD:formatTraffic(s.organic_keywords||0), niche:s.category?s.category.split(',')[0].trim():'General', country:s.country||'', link:s.link_type||'Dofollow', tat:s.tat||'', price:Math.ceil((s.price||0)*1.3), gP:Math.ceil((s.price||0)*1.3), wp:s.write_publish_price?Math.ceil(s.write_publish_price*1.3):0, li:(s.li_accepted&&s.link_insertion_price)?Math.ceil(s.link_insertion_price*1.3):0};
 });
