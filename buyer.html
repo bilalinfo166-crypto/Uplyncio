@@ -1797,7 +1797,7 @@ document.documentElement.classList.add('upl-sett-ready');
 
 <script>(function(){var loaded=false,loading=false,queue=[];
 function load(cb){if(loaded){cb&&cb();return;}if(cb)queue.push(cb);if(loading)return;loading=true;
-var s=document.createElement("script");s.src="/buyer-app.js?v=20261220-ordershead1";s.onload=function(){loaded=true;var q=queue;queue=[];q.forEach(function(f){try{f();}catch(e){}});};document.head.appendChild(s);}
+var s=document.createElement("script");s.src="/buyer-app.js?v=20261220-ordersbelowsearch1";s.onload=function(){loaded=true;var q=queue;queue=[];q.forEach(function(f){try{f();}catch(e){}});};document.head.appendChild(s);}
 window.__uplLoadBuyerApp=load;
 "_forgotShowStep,addArticleLink,addMoreAnchor,applyFilters,applyFiltersDebounced,applyHeading,backToEditOrder,buyerLogout,buyerSignupNext,checkVerification,clearAllFilters,clearArticleImageSelection,clearLoginError,close2FAModal,closeAddFunds,closeBalancePage,closeBuyerMenu,closeBuyerMobileMenu,closeBuyerSettings,closeCPForm,closeCartPopup,closeForgotModal,closeLogin,closeModal,closePaymentModal,closeSignup,closeVerifyModal,completeSignupSocial,confirmPayment,copy2FASecret,downloadInvoice,editField,filterByCategory,filterTx,formatArticle,googleLogin,handleArticleDocFile,handleLogin,htuToggleFaq,linkGoogle,markAllBuyerNotifsRead,openAddFunds,openBalancePage,openBuyerSignup,openCampaigns,openContentForm,openContentPurchase,openForgotModal,openLogin,openModal,openOrdersPage,openPaymentModal,openSignup,quickFilter,renderTxHistory,requireBuyerLogin,resendCode,resendForgotCode,saveBillingDetails,saveBuyerState,saveContactInfo,saveNotifSettings,saveSettings,selectAFAmt,selectAFMethod,selectCPDeadline,selectCPType,selectPlacement,sendForgotCode,setArticleImageSize,setSiteFilter,show2FAStep,showBuyerSettings,showBuyerVerifyPopup,showSwitchRolePopupBuyer,showToast,stepArticleImageSize,submitAddFunds,submitCPOrder,submitNewPassword,submitVerifyCode,switchArticleInput,switchSettTab,switchTab,toggleBuyerHelp,toggleBuyerMenu,toggleBuyerMobileMenu,toggleBuyerNotifPanel,toggleBuyerSeo,toggleCart,toggleExpand,toggleHeadingMenu,toggleNotif,toggleOrderGuide,togglePwd,toggleSave,toggleTwoFa,unlinkGoogle,updateAFSummary,updateCPPrice,uplEditorRedo,uplEditorUndo,uploadArticleImages,verify2FACode,verifyResetCode".split(",").forEach(function(name){window[name]=function(){var args=arguments,self=this;load(function(){var fn=window[name];if(fn&&fn.__uplStub!==true)fn.apply(self,args);});};window[name].__uplStub=true;});
 var st="";try{st=(location.hash||"")+" "+(sessionStorage.getItem("buyer_page_state")||"");}catch(e){}
@@ -2582,6 +2582,31 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)poll
  #ordersModal .ord-sheet{height:auto!important;max-height:none!important;overflow:visible!important}
  #ordersModal .ord-menubar{position:sticky!important;top:0!important;z-index:20!important}
  #ordersModal .upl-view-footer{position:static!important}
+}
+</style>
+
+<style id="upl-orders-tabs-below-search-20261220">/* Bilal 20Dec: status options header mein nahi, order section mein search ke neeche; side menu home wali hi, footer scroll end par. */
+#ordersModal .ord-head-tabs{display:flex!important;align-items:center!important;align-self:start!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;width:100%!important;padding:2px 20px 10px!important;margin:0!important;border-top:none!important}
+#ordersModal .ord-head-tabs::-webkit-scrollbar{display:none!important}
+#ordersModal .ord-head-tab{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;gap:6px!important;min-height:34px!important;padding:6px 12px!important;border:1px solid #dbe7f2!important;border-radius:100px!important;background:#fff!important;color:#475569!important;font-family:inherit!important;font-size:12.5px!important;font-weight:600!important;line-height:1!important;white-space:nowrap!important;cursor:pointer!important}
+#ordersModal .ord-head-tab:hover{background:#f0f6ff!important}
+#ordersModal .ord-head-tab.active{background:#eaf2ff!important;border:2px solid #4f7cff!important;color:#123a72!important;font-weight:700!important}
+#ordersModal .ord-head-cnt{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:20px!important;height:18px!important;padding:0 5px!important;border-radius:100px!important;background:#eef2f7!important;color:#64748b!important;font-size:10.5px!important;font-weight:800!important}
+#ordersModal .ord-head-tab.active .ord-head-cnt{background:#4f7cff!important;color:#fff!important}
+@media(min-width:769px){
+ html body #ordersModal .ord-sheet{grid-template-rows:minmax(56px,auto) auto minmax(0,1fr) auto auto!important}
+ html body #ordersModal .ord-sheet>.ord-head{grid-column:1/-1!important;grid-row:1/6!important;align-self:start!important}
+ html body #ordersModal .ord-sheet>.ord-side{grid-column:1!important;grid-row:2/6!important;top:56px!important;height:calc(100dvh - 110px)!important;max-height:calc(100dvh - 110px)!important}
+ html body #ordersModal .ord-sheet>.ord-searchwrap{grid-column:2!important;grid-row:2!important;min-width:0!important}
+ html body #ordersModal .ord-sheet>#ordersList{grid-column:2!important;grid-row:3!important}
+ html body #ordersModal .ord-sheet>.upl-ord-pagination{grid-column:2!important;grid-row:4!important}
+ html body #ordersModal .ord-sheet>.upl-view-footer{grid-column:2!important;grid-row:5!important}
+}
+@media(max-width:768px){
+ html body #ordersModal .ord-sheet>.ord-head{display:none!important}
+ #ordersModal .ord-head-tabs{padding:2px 11px 10px!important}
+ #ordersModal .ord-head-tab{min-height:36px!important;padding:7px 12px!important}
+ html body #ordersModal .ord-sheet.menu-open>.ord-side{max-height:calc(100dvh - 120px)!important}
 }
 </style>
 </body>
