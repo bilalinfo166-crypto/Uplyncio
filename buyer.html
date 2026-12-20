@@ -225,7 +225,7 @@ html,body{overflow-x:clip!important;max-width:100%}
 <div class="bal-wrap">
 <div class="bal-item"><div class="bal-lbl">Balance</div><div class="bal-val green" id="navBalance">$0.00</div></div>
 <div style="width:1px;height:18px;background:#e2e8f0"></div>
-<div class="bal-item"><div class="bal-lbl">Reserved</div><div class="bal-val">$0.00</div></div>
+<div class="bal-item"><div class="bal-lbl">Reserved</div><div class="bal-val" id="navReserved">$0.00</div></div>
 </div>
 <button class="nav-btn btn-accent" onclick="openAddFunds()"><span class="af-full">+ Add Funds</span><span class="af-short">+ Funds</span></button>
 <div style="position:relative;cursor:pointer" id="buyerNotifBell" onclick="toggleBuyerNotifPanel()" title="Notifications">
@@ -1797,7 +1797,7 @@ document.documentElement.classList.add('upl-sett-ready');
 
 <script>(function(){var loaded=false,loading=false,queue=[];
 function load(cb){if(loaded){cb&&cb();return;}if(cb)queue.push(cb);if(loading)return;loading=true;
-var s=document.createElement("script");s.src="/buyer-app.js?v=20261220-cardclean1";s.onload=function(){loaded=true;var q=queue;queue=[];q.forEach(function(f){try{f();}catch(e){}});};document.head.appendChild(s);}
+var s=document.createElement("script");s.src="/buyer-app.js?v=20261220-balance1";s.onload=function(){loaded=true;var q=queue;queue=[];q.forEach(function(f){try{f();}catch(e){}});};document.head.appendChild(s);}
 window.__uplLoadBuyerApp=load;
 "_forgotShowStep,addArticleLink,addMoreAnchor,applyFilters,applyFiltersDebounced,applyHeading,backToEditOrder,buyerLogout,buyerSignupNext,checkVerification,clearAllFilters,clearArticleImageSelection,clearLoginError,close2FAModal,closeAddFunds,closeBalancePage,closeBuyerMenu,closeBuyerMobileMenu,closeBuyerSettings,closeCPForm,closeCartPopup,closeForgotModal,closeLogin,closeModal,closePaymentModal,closeSignup,closeVerifyModal,completeSignupSocial,confirmPayment,copy2FASecret,downloadInvoice,editField,filterByCategory,filterTx,formatArticle,googleLogin,handleArticleDocFile,handleLogin,htuToggleFaq,linkGoogle,markAllBuyerNotifsRead,openAddFunds,openBalancePage,openBuyerSignup,openCampaigns,openContentForm,openContentPurchase,openForgotModal,openLogin,openModal,openOrdersPage,openPaymentModal,openSignup,quickFilter,renderTxHistory,requireBuyerLogin,resendCode,resendForgotCode,saveBillingDetails,saveBuyerState,saveContactInfo,saveNotifSettings,saveSettings,selectAFAmt,selectAFMethod,selectCPDeadline,selectCPType,selectPlacement,sendForgotCode,setArticleImageSize,setSiteFilter,show2FAStep,showBuyerSettings,showBuyerVerifyPopup,showSwitchRolePopupBuyer,showToast,stepArticleImageSize,submitAddFunds,submitCPOrder,submitNewPassword,submitVerifyCode,switchArticleInput,switchSettTab,switchTab,toggleBuyerHelp,toggleBuyerMenu,toggleBuyerMobileMenu,toggleBuyerNotifPanel,toggleBuyerSeo,toggleCart,toggleExpand,toggleHeadingMenu,toggleNotif,toggleOrderGuide,togglePwd,toggleSave,toggleTwoFa,unlinkGoogle,updateAFSummary,updateCPPrice,uplEditorRedo,uplEditorUndo,uploadArticleImages,verify2FACode,verifyResetCode".split(",").forEach(function(name){window[name]=function(){var args=arguments,self=this;load(function(){var fn=window[name];if(fn&&fn.__uplStub!==true)fn.apply(self,args);});};window[name].__uplStub=true;});
 var st="";try{st=(location.hash||"")+" "+(sessionStorage.getItem("buyer_page_state")||"");}catch(e){}
