@@ -2108,6 +2108,7 @@ return;
 }
 _paintBalance(balance,reserved,bonus);
 _saveBalanceCache(balance,reserved,bonus);
+if(window._uplPubBalanceSync)window._uplPubBalanceSync(balance,reserved);
 }
 
 // ── BUYER ORDER EVENT EMAILS (accepted / link live) ──
@@ -6576,4 +6577,34 @@ function queueEmailSummary(kind,summary){
   }catch(e){}
 }
 window.UplDup={norm:norm,fetchExisting:fetchExisting,lowestOther:lowestOther,isOwnRow:isOwnRow,isAdminRow:isAdminRow};
+})();
+
+/* ── Publisher balance DB sync (Bilal 20 Dec 2026) ──
+   Reserved = active orders ki publisher earnings, Balance = completed
+   orders ki earnings (withdraw/deduction minus). Dono users table mein
+   bhi sync hote hain taake admin/record mein bhi sahi rahen. */
+(function(){
+'use strict';
+var _t=null,_last='';
+window._uplPubBalanceSync=function(balance,reserved){
+  var key=balance.toFixed(2)+'|'+reserved.toFixed(2);
+  if(key===_last)return;_last=key;
+  clearTimeout(_t);
+  _t=setTimeout(function(){
+    try{
+      var u={};try{u=JSON.parse(localStorage.getItem('uplyncio_user')||'{}')}catch(e){}
+      var email=(u.email||'').toLowerCase();if(!email)return;
+      var base=(typeof SUPABASE_URL!=='undefined'&&SUPABASE_URL)||window._SB_URL2||'https://ridafwpazwqjhimecyyl.supabase.co';
+      var k=(typeof SUPABASE_ANON_KEY!=='undefined'&&SUPABASE_ANON_KEY)||window._SB_KEY2||'';
+      if(!k)return;
+      var earned=0;
+      if(Array.isArray(window.sampleOrders||sampleOrders)){(window.sampleOrders||sampleOrders).forEach(function(o){if(o.status==='completed')earned+=parseFloat(o.publisherPrice!=null&&o.publisherPrice!==''?o.publisherPrice:o.price)||0;});}
+      fetch(base+'/rest/v1/users?email=eq.'+encodeURIComponent(email),{
+        method:'PATCH',
+        headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json',Prefer:'return=minimal'},
+        body:JSON.stringify({balance:Math.max(0,balance),reserved:Math.max(0,reserved),total_earned:earned})
+      }).catch(function(){});
+    }catch(e){}
+  },800);
+};
 })();
