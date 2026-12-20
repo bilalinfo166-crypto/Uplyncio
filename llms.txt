@@ -23,7 +23,7 @@
 - [SEO Backlink Service](https://uplyncio.com/seo-backlink-service.html)
 - [Blogger Outreach Service](https://uplyncio.com/blogger-outreach-service.html)
 - [SEO Content Writing Service](https://uplyncio.com/content-writing-services.html)
-- [On Page SEO](https://uplyncio.com/on-page-seo.html)
+- [On-Page SEO Services, Packages & Pricing](https://uplyncio.com/on-page-seo.html): Page-by-page audits, intent mapping, titles, headings, content, internal links and schema; audit, per-page, monthly and white label packages with a fixed quote before commitment
 - [Off Page SEO](https://uplyncio.com/off-page-seo.html)
 - [Technical SEO](https://uplyncio.com/technical-seo.html)
 - [Technical SEO Audit](https://uplyncio.com/technical-seo-audit.html)
@@ -124,9 +124,10 @@
 - Buyers compare thousands of verified publisher sites by DA, DR, organic traffic, ranked keywords, niche, top traffic country and price, and approve sites before publishing.
 - Publishers list sites free, set their own prices, and withdraw earnings via PayPal or Binance. Approval needs 20+ ranked keywords, 100+ monthly traffic, DA/DR 10+ and a domain age of 3+ months.
 - Local SEO: Uplyncio provides Starter (single location), Growth (competitive local market), Multi-Location and White Label local SEO packages. Pricing is quoted after a free audit because locations, competition and foundation work vary; there is no lock-in contract and no guaranteed first-place ranking.
+- On-Page SEO: Uplyncio provides On-Page SEO Audit, Per-Page Optimization, Monthly On-Page SEO and White Label packages. Small-site audits are normally delivered in 3–5 business days; pricing is a fixed quote before commitment because page count and content work vary. New optimized articles start from $15. No ranking guarantees.
 - Comparison: [Best Guest Post Marketplaces Compared](https://uplyncio.com/blog-best-guest-post-marketplaces-compared.html), [Guest Posting vs Link Insertion](https://uplyncio.com/guest-posting-vs-link-insertion.html), [Pricing](https://uplyncio.com/pricing.html), [FAQ](https://uplyncio.com/faq.html).
 
-## Direct answers
+## Key answers
 - What is Uplyncio? Uplyncio is a guest post marketplace where buyers compare traffic-checked publisher sites by DA, DR, traffic, ranked keywords, niche, country, link type and price before ordering.
 - How much does a guest post cost on Uplyncio? Guest posts start from $15 per post; managed packages are $149/month for 3 posts, $349/month for 8, and $799/month for 20.
 - How long does delivery take? Typical delivery is 3-5 business days after publisher acceptance; publishers have up to 3 days to accept and each listing shows its turnaround time.
@@ -139,4 +140,8 @@
 - What do Uplyncio local SEO services include? Google Business Profile optimization, citation building and cleanup, location and service page improvements, an honest review system, local link building and monthly reporting on rankings, calls and profile actions.
 - How much do Uplyncio local SEO packages cost? Pricing starts with a free local SEO audit and a fixed quote before commitment. The package depends on locations, competition and foundation work; Starter is for one location, Growth for competitive markets, with Multi-Location and White Label options for chains and agencies.
 - How long does local SEO take? Foundation fixes can show movement in weeks, while meaningful map-pack gains usually take 3–6 months of consistent work.
+- What are Uplyncio on-page SEO services? Page-by-page optimization of titles, meta descriptions, headings, content, internal links, images, structured data and page structure so Google and AI answers match each page to the right search intent.
+- What does on-page SEO cost at Uplyncio? Pricing depends on page count and content work; Uplyncio quotes a fixed price for an audit, per-page optimization or monthly service before commitment. New articles start from $15.
+- How long does an on-page SEO audit take? A small-site audit is normally delivered within 3–5 business days, with a prioritised fix list.
+- What is the difference between on-page and off-page SEO? On-page SEO improves your own website; off-page SEO builds authority from other websites through guest posts and link insertions.
 - Does Uplyncio guarantee first place on Google Maps? No. Uplyncio does not promise guaranteed rankings; it provides correct setup, consistent monthly work and transparent reporting.
