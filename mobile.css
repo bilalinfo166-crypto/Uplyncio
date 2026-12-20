@@ -301,3 +301,5 @@ section h1,section h2,main h1,main h2{opacity:1!important}
  body section,body main>section{border-radius:26px}
 }
 @media(prefers-reduced-motion:reduce){.upl-rv{opacity:1;transform:none;transition:none!important}html{scroll-behavior:auto}}
+/* Bilal 20 Dec: sab footers full width sides tak, side kone/gap nahi */
+body footer,body .footer,body .uplh-footer{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important;border-radius:0!important;box-sizing:border-box!important}
