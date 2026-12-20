@@ -23,8 +23,8 @@
     'guest-posting.html': ['Guest Posting', ['Single Guest Post (from $15)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']],
     'guest-posting-packages.html': ['Guest Posting Packages', ['Starter Package', 'Growth Package', 'Authority Package', 'Custom Package']],
     'high-authority-guest-posts.html': ['High Authority Guest Posts', ['Single High Authority Post', '5 High Authority Posts', '10 High Authority Posts', 'Custom Package']],
-    'link-building.html': ['Link Building', ['Starter — $149 / 3 links', 'Growth — $349 / 8 links', 'Authority — $799 / 20 links', 'Custom Package']],
-    'link-building-packages.html': ['Link Building Packages', ['Starter — $149 / 3 links', 'Growth — $349 / 8 links', 'Authority — $799 / 20 links', 'Custom Package']],
+    'link-building.html': ['Link Building', ['Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Package']],
+    'link-building-packages.html': ['Link Building Packages', ['Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Package']],
     'high-da-links.html': ['High DA Links', ['Single High DA Link', '5 High DA Links', '10 High DA Links', 'Custom Package']],
     'niche-edits.html': ['Niche Edits / Link Insertions', ['Single Link Insertion', '5 Link Insertions', '10 Link Insertions', 'Custom Package']],
     'white-label.html': ['White Label Link Building', ['White Label — Starter', 'White Label — Growth', 'White Label — Authority', 'Custom Package']],
@@ -103,7 +103,7 @@
     if (bad.length) {
       errFn('⚠ Please fill the red field' + (bad.length > 1 ? 's' : '') + ' marked below — ' +
         bad.length + ' field' + (bad.length > 1 ? 's are' : ' is') + ' still empty. Your request will be sent once everything is filled.');
-      bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (ex) {}
       setTimeout(function () { try { bad[0].focus({ preventScroll: true }); } catch (ex) { bad[0].focus(); } }, 350);
     }
     return bad.length;
@@ -535,9 +535,11 @@
 
   // ---------- Audit / pricing / Get Started / Build My Package popup ----------
   // Local + On-Page + Off-Page + Technical: audit, pricing-card and Get Started
-  // clicks open a details popup. Guest Posting / Link Building Packages: only
-  // the Custom card's "Build My Package" button opens it (links, DA, niche and
-  // budget are required). Submitting emails info@uplyncio.com via email_queue.
+  // clicks open a details popup. Guest Posting Packages: only the Custom
+  // card's "Build My Package" button opens it. Link Building Packages:
+  // pricing-card Get Started opens it with that package selected, and the
+  // Custom card's "Build My Package" opens it too (links, DA, niche and
+  // budget are required, red validation). Submitting emails info@uplyncio.com.
   if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html' || file === 'guest-posting-packages.html' || file === 'link-building-packages.html') {
     var isLocal = file === 'local-seo.html';
     var isOff = file === 'off-page-seo.html';
@@ -548,7 +550,7 @@
     var popupPackages = isGuestPkg
       ? ['Custom Guest Posting Package', 'Starter Package', 'Growth Package', 'Authority Package']
       : isLinkPkg
-        ? ['Custom Link Building Package', 'Starter — $149 / 3 links', 'Growth — $349 / 8 links', 'Authority — $799 / 20 links']
+        ? ['Custom Link Building Package', 'Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)']
         : isLocal
       ? ['Free Local SEO Audit', 'Essential Local SEO', 'Advanced Local SEO', 'Multi-Location Local SEO', 'White Label Local SEO', 'Custom Package']
       : isOff
@@ -605,7 +607,7 @@
         ? '<div><label for="up-links">Links Needed Per Month *</label><input id="up-links" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 10"></div>' +
           '<div><label for="up-da">Preferred DA Range *</label><select id="up-da"><option value="">Select DA range…</option><option>DA 30–50</option><option>DA 40–70</option><option>DA 50+</option><option>DA 70+</option><option>No preference — recommend for me</option></select></div>' +
           '<div><label for="up-niche">Your Niche *</label><input id="up-niche" type="text" placeholder="e.g. SaaS, finance, health, travel"></div>' +
-          '<div><label for="up-budget">Monthly Budget *</label><select id="up-budget"><option value="">Select budget…</option><option>Under $149 / month</option><option>$149–$349 / month</option><option>$349–$799 / month</option><option>$799+ / month</option></select></div>'
+          '<div><label for="up-budget">Monthly Budget *</label><select id="up-budget"><option value="">Select budget…</option>' + (isLinkPkg ? '<option>Under $449 / month</option><option>$449–$999 / month</option><option>$999–$2499 / month</option><option>$2499+ / month</option>' : '<option>Under $149 / month</option><option>$149–$349 / month</option><option>$349–$799 / month</option><option>$799+ / month</option>') + '</select></div>'
         : isLocal
         ? '<div><label for="up-city">Business City / Area *</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
           '<div><label for="up-locations">Number of Locations *</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
@@ -667,7 +669,10 @@
       var head = card ? card.querySelector('h3') : null;
       var probe = ((head ? head.textContent : '') + ' ' + text).toLowerCase();
       if (isGuestPkg) return 'Custom Guest Posting Package';
-      if (isLinkPkg) return 'Custom Link Building Package';
+      if (isLinkPkg) {
+        var dp = el.getAttribute && el.getAttribute('data-upl-package');
+        return dp || 'Custom Link Building Package';
+      }
       if (isLocal) {
         if (probe.indexOf('essential') !== -1) return 'Essential Local SEO';
         if (probe.indexOf('advanced') !== -1) return 'Advanced Local SEO';
@@ -700,15 +705,16 @@
       if (!el || popup.contains(el) || modal.contains(el) || section.contains(el)) return;
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var href = (el.getAttribute && el.getAttribute('href')) || '';
-      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing,#technical-pricing'));
+      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing,#technical-pricing,#link-pricing'));
       var onclick = (el.getAttribute && el.getAttribute('onclick')) || '';
       var isAudit = (t.indexOf('audit') !== -1 || t.indexOf('recommendations') !== -1) && (href === 'contact.html' || href === '#upl-order' || inPricing || onclick.indexOf('openForm') !== -1);
       var isGetStarted = t === 'get started' || t.indexOf('get started') === 0;
-      var inCard = !!(el.closest && el.closest('[class*="price-card"]'));
+      var inCard = !!(el.closest && el.closest('[class*="price-card"],.card'));
       var isPricingCta = inPricing && inCard && href !== '' && href.indexOf('mailto:') !== 0;
       var isNextSteps = href === 'contact.html' && t === 'contact page';
       var isBuild = t.indexOf('build my package') !== -1 || (el.getAttribute && el.getAttribute('data-build-package'));
-      if (isPkg && !isBuild) return; // packages pages: existing Get Started / marketplace links stay as they are
+      if (isGuestPkg && !isBuild) return; // guest packages: only Build My Package opens the popup
+      if (isLinkPkg && !isBuild && !isPricingCta) return; // link packages: pricing cards + Build My Package open it; header/marketplace links stay
       if (!isBuild && !isAudit && !isGetStarted && !isPricingCta && !isNextSteps) return;
       e.preventDefault();
       e.stopPropagation();
