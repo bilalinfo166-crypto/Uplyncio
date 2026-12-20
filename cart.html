@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://uplyncio.com/cart">
 <link rel="prefetch" href="buyer.html">
-<link rel="prefetch" as="script" href="/buyer-app.js?v=20261220-refresh1">
+<link rel="prefetch" as="script" href="/buyer-app.js?v=20261220-guarantee12">
 <link rel="prefetch" as="style" href="/buyer-app.css?v=20261220-campaigntabs1">
 <meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script><script src="/account-guard.js?v=20261218-acct1"></script>
 <style id="upl-direct-saved-css">html.upl-direct-saved #viewCart{display:none!important}html.upl-direct-saved #viewSaved{display:flex!important}html.upl-direct-saved #tabCart{color:var(--mu)!important;border-bottom-color:transparent!important;background:none!important}html.upl-direct-saved #tabSaved{color:var(--ac)!important;border-bottom-color:var(--ac)!important}</style><script id="upl-direct-saved-js">(function(){try{if(location.hash==='#saved')document.documentElement.classList.add('upl-direct-saved');}catch(e){}})();</script>
@@ -229,7 +229,7 @@ nav{background:var(--wh);border-bottom:1px solid var(--br);padding:0 32px;height
 <hr class="sb-divider">
 <div class="sb-total"><span>Total</span><span id="sumTotal">$0</span></div>
 <button class="btn-checkout" onclick="proceedCheckout()">Proceed to checkout</button>
-<div class="sb-trust"><span>🔒 SSL secured</span><span>💳 PayPal / Crypto</span><span>🛡 6-month guarantee</span></div>
+<div class="sb-trust"><span>🔒 SSL secured</span><span>💳 PayPal / Crypto</span><span>🛡 12-month guarantee</span></div>
 </div>
 <div class="sb-help">Need bulk orders or a custom package? Email <a href="mailto:info@uplyncio.com">info@uplyncio.com</a> — we respond within 24 hours.</div>
 </div>
@@ -1217,7 +1217,7 @@ window.proceedCheckout=function(){
   +'<div class="ct-co-line"><span>Available balance</span><b class="'+(enough?'good':'bad')+'">'+money(bal)+'</b></div>'
   +(enough?'<div class="ct-co-line"><span>Balance after cart</span><b class="good">'+money(bal-total)+'</b></div>':'<div class="ct-co-line"><span>Amount needed</span><b class="bad">'+money(short)+'</b></div>')
   +'<div class="ct-co-line grand"><span>Total Due</span><b>'+money(total)+'</b></div></div>'+note+'</div>'
-  +'<div class="ct-co-actions">'+actions+'</div><div class="ct-co-secure">🔒 Secured by Uplyncio · Publisher has 3 days to accept · 6-month link guarantee</div></div>';
+  +'<div class="ct-co-actions">'+actions+'</div><div class="ct-co-secure">🔒 Secured by Uplyncio · Publisher has 3 days to accept · 12-month link guarantee</div></div>';
   modal.addEventListener('click',function(e){if(e.target===modal)window.closeCartCheckout();});
   document.body.appendChild(modal);
   document.body.style.overflow='hidden';hideChat();
