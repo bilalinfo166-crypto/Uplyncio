@@ -4780,9 +4780,9 @@ el.innerHTML=filtered.map(function(o){
 var sc=statusConfig[o.status]||statusConfig.review;
 var actionBtns='';
 if(o.status==='acceptance'){
-actionBtns='<button onclick="acceptOrder(\''+o.id+'\')" style="background:var(--ac);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">✓ Accept</button><button onclick="rejectOrder(\''+o.id+'\')" style="background:#fef2f2;border:1px solid #fecaca;color:#ef4444;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-left:6px">✕ Reject</button>';
+actionBtns='<button class="upl-ord-accept" onclick="acceptOrder(\''+o.id+'\')" style="background:var(--ac);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s">✓ Accept</button><button class="upl-ord-reject" onclick="rejectOrder(\''+o.id+'\')" style="background:#fef2f2;border:1px solid #fecaca;color:#ef4444;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-left:6px">✕ Reject</button>';
 } else if(o.status==='progress'||o.status==='improvement'){
-actionBtns='<button onclick="markDone(\''+o.id+'\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🔗 Submit Live Link</button>';
+actionBtns='<button class="upl-ord-submit" onclick="markDone(\''+o.id+'\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🔗 Submit Live Link</button>';
 }
 return '<div class="upl-ord-card" style="background:var(--wh);border:1px solid var(--br);border-radius:var(--r);margin-bottom:12px;overflow:hidden;transition:box-shadow .2s" onmouseover="this.style.boxShadow=\'0 4px 16px rgba(0,0,0,.07)\'" onmouseout="this.style.boxShadow=\'none\'">' +
 '<div style="padding:12px 20px;border-bottom:1px solid #f1f5f9;background:#fafbff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">'+
@@ -4791,10 +4791,9 @@ return '<div class="upl-ord-card" style="background:var(--wh);border:1px solid v
 (o.buyerVerified ? '<span style="background:#fef9c3;color:#92400e;border:1px solid #fbbf24;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:6px">👑 Verified Client</span>' : '')+
 '</div>'+
 '<div style="display:flex;align-items:center;gap:8px">'+
-actionBtns+
-'<span style="background:'+sc.bg+';color:'+sc.color+';font-size:12px;font-weight:700;padding:5px 14px;border-radius:100px">'+sc.icon+' '+sc.label+'</span>'+
-'<button onclick="openChat(\''+o.id+'\')" title="Chat'+(o.status==='completed'||o.status==='rejected'?' (closed — read only)':'')+'" style="background:#f0f4ff;border:1px solid #c7d7ff;color:var(--ac);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;position:relative">💬'+(o.unreadChat?'<span style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:100px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-sizing:border-box">'+(typeof o.unreadChat==='number'?o.unreadChat:'')+'</span>':'')+'</button>'+
-'<button onclick="openOrderDetail(\''+o.id+'\')" title="Details" style="background:#f1f5f9;border:1px solid var(--br);color:var(--t2);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">•••</button>'+
+'<span class="upl-ord-status" style="background:'+sc.bg+';color:'+sc.color+';font-size:12px;font-weight:700;padding:5px 14px;border-radius:100px">'+sc.icon+' '+sc.label+'</span>'+
+'<button class="upl-ord-chat" onclick="openChat(\''+o.id+'\')" title="Chat'+(o.status==='completed'||o.status==='rejected'?' (closed — read only)':'')+'" style="background:#f0f4ff;border:1px solid #c7d7ff;color:var(--ac);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;position:relative">💬'+(o.unreadChat?'<span style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:100px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-sizing:border-box">'+(typeof o.unreadChat==='number'?o.unreadChat:'')+'</span>':'')+'</button>'+
+'<button class="upl-ord-details-btn" onclick="openOrderDetail(\''+o.id+'\')" title="Details" style="background:#f1f5f9;border:1px solid var(--br);color:var(--t2);border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">•••</button>'+
 '</div>'+
 '</div>'+
 '<div class="upl-ord-grid" style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:18px;align-items:start">'+
@@ -4827,7 +4826,7 @@ if(!di) return extra;
 var bg=di.kind==='reminder'?'#fef2f2':(di.kind==='acceptance'?'#fffbeb':'#eff6ff');
 var bd=di.kind==='reminder'?'#fecaca':(di.kind==='acceptance'?'#fde68a':'#bfdbfe');
 var tc=di.kind==='reminder'?'#b91c1c':(di.kind==='acceptance'?'#92400e':'#1d4ed8');
-return '<div style="padding:0 20px 10px"><div style="background:'+bg+';border:1px solid '+bd+';border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;color:'+tc+'">'+di.text+'</div></div>'+extra;})()+
+return '<div style="padding:0 20px 10px"><div style="background:'+bg+';border:1px solid '+bd+';border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;color:'+tc+'">'+di.text+'</div></div>'+extra;})()+(actionBtns?'<div class="upl-ord-foot">'+actionBtns+'</div>':'')+
 (o.notes?'<div style="padding:0 20px 14px"><div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#92400e;display:flex;align-items:flex-start;gap:8px"><span>📌</span><span>'+o.notes+'</span></div></div>':'')+
 '</div>';
 }).join('');
