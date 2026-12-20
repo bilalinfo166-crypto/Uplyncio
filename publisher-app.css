@@ -1076,3 +1076,16 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
 #inboxDot,#notifDot{background:#dc2626!important}
 #pubNavGetVerifiedBtn,button[onclick="openBuyVerifiedModal()"]{background:#b45309!important;color:#fff!important}
 #s1HelpIcon{color:#2f5fe8!important}
+
+
+/* upl-orders-header-home-menu-20261220 */
+/* Bilal 20Dec: order status options Orders header mein, search un ke baad; side menu home wali hi rahegi. */
+#ordersPage .upl-ord-headrow{display:block!important;margin-bottom:10px!important}
+#ordersPage .upl-ord-headrow h1{margin:0!important}
+#ordersPage .upl-ord-tabs{display:flex!important;gap:5px!important;flex-wrap:wrap!important;margin:8px 0 10px!important}
+#ordersPage .upl-ord-search{display:flex!important;gap:6px!important;flex-wrap:wrap!important}
+@media(max-width:820px){
+ #ordersPage .upl-ord-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;padding-bottom:5px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+ #ordersPage .upl-ord-tabs::-webkit-scrollbar{display:none!important}
+ #ordersPage .upl-ord-search{display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important}
+}
