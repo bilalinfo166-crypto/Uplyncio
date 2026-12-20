@@ -89,6 +89,7 @@
     var v = (el.value || '').trim();
     if (!v) return false;
     if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    if (el.type === 'number') return Number(v) > 0;
     return true;
   }
   // specs: [{el, msg}] — marks EVERY empty/invalid field red, returns count.
@@ -532,15 +533,23 @@
     });
   });
 
-  // ---------- Audit / pricing / Get Started order popup (Local + On-Page + Off-Page + Technical) ----------
-  // Every audit, pricing-card and Get Started click on these two pages opens a
-  // details popup; submitting emails the request to info@uplyncio.com through
-  // the same email_queue system as the order form above.
-  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html') {
+  // ---------- Audit / pricing / Get Started / Build My Package popup ----------
+  // Local + On-Page + Off-Page + Technical: audit, pricing-card and Get Started
+  // clicks open a details popup. Guest Posting / Link Building Packages: only
+  // the Custom card's "Build My Package" button opens it (links, DA, niche and
+  // budget are required). Submitting emails info@uplyncio.com via email_queue.
+  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html' || file === 'guest-posting-packages.html' || file === 'link-building-packages.html') {
     var isLocal = file === 'local-seo.html';
     var isOff = file === 'off-page-seo.html';
     var isTech = file === 'technical-seo.html';
-    var popupPackages = isLocal
+    var isGuestPkg = file === 'guest-posting-packages.html';
+    var isLinkPkg = file === 'link-building-packages.html';
+    var isPkg = isGuestPkg || isLinkPkg;
+    var popupPackages = isGuestPkg
+      ? ['Custom Guest Posting Package', 'Starter Package', 'Growth Package', 'Authority Package']
+      : isLinkPkg
+        ? ['Custom Link Building Package', 'Starter — $149 / 3 links', 'Growth — $349 / 8 links', 'Authority — $799 / 20 links']
+        : isLocal
       ? ['Free Local SEO Audit', 'Essential Local SEO', 'Advanced Local SEO', 'Multi-Location Local SEO', 'White Label Local SEO', 'Custom Package']
       : isOff
         ? ['Free Off-Page SEO Recommendations', 'Essential Off-Page SEO', 'Advanced Off-Page SEO', 'Premium Off-Page SEO', 'White Label Off-Page SEO', 'Custom Package']
@@ -592,7 +601,12 @@
       '<div class="up-full"><label for="up-pkg">Select Package *</label><select id="up-pkg">' +
       popupPackages.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('') +
       '</select></div>' +
-      (isLocal
+      (isPkg
+        ? '<div><label for="up-links">Links Needed Per Month *</label><input id="up-links" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 10"></div>' +
+          '<div><label for="up-da">Preferred DA Range *</label><select id="up-da"><option value="">Select DA range…</option><option>DA 30–50</option><option>DA 40–70</option><option>DA 50+</option><option>DA 70+</option><option>No preference — recommend for me</option></select></div>' +
+          '<div><label for="up-niche">Your Niche *</label><input id="up-niche" type="text" placeholder="e.g. SaaS, finance, health, travel"></div>' +
+          '<div><label for="up-budget">Monthly Budget *</label><select id="up-budget"><option value="">Select budget…</option><option>Under $149 / month</option><option>$149–$349 / month</option><option>$349–$799 / month</option><option>$799+ / month</option></select></div>'
+        : isLocal
         ? '<div><label for="up-city">Business City / Area *</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
           '<div><label for="up-locations">Number of Locations *</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
         : isOff
@@ -602,7 +616,7 @@
               '<div><label for="up-locations">Approximate Site Size *</label><select id="up-locations"><option value="">Select…</option><option>Under 50 pages</option><option>50–500 pages</option><option>500–5,000 pages</option><option>5,000+ pages</option></select></div>'
             : '<div class="up-full"><label for="up-pages">Target Pages / Keywords *</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
       '<div class="up-full"><label for="up-msg">Project Details *</label><textarea id="up-msg" placeholder="' +
-      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : isTech ? 'Known issues, Search Console warnings, speed or indexing problems — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
+      (isPkg ? 'Target pages, anchor text ideas, countries, timeline — anything we should know…' : isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : isTech ? 'Known issues, Search Console warnings, speed or indexing problems — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
       '"></textarea></div>' +
       '</div>' +
       '<input type="text" id="up-web" style="display:none" tabindex="-1" autocomplete="off">' +
@@ -618,6 +632,9 @@
       var sel = popup.querySelector('#up-pkg');
       if (pkg && popupPackages.indexOf(pkg) !== -1) sel.value = pkg;
       popup.querySelector('#up-title').textContent = title || ('Order ' + service);
+      popup.querySelector('#up-sub').textContent = isPkg
+        ? 'Tell us how many links you need, your DA range, niche and monthly budget — our team will build your package and reply with sites and pricing. No payment needed to send your request.'
+        : 'Fill in your details and our team will reply with the next steps and a clear fixed quote. No payment needed to send your request.';
       popup.querySelector('#up-form').style.display = '';
       popup.querySelector('#up-ok').style.display = 'none';
       popup.querySelector('#up-err').style.display = 'none';
@@ -649,6 +666,8 @@
       var card = el.closest ? el.closest('[class*="price-card"],[class*="pricing"] article,article') : null;
       var head = card ? card.querySelector('h3') : null;
       var probe = ((head ? head.textContent : '') + ' ' + text).toLowerCase();
+      if (isGuestPkg) return 'Custom Guest Posting Package';
+      if (isLinkPkg) return 'Custom Link Building Package';
       if (isLocal) {
         if (probe.indexOf('essential') !== -1) return 'Essential Local SEO';
         if (probe.indexOf('advanced') !== -1) return 'Advanced Local SEO';
@@ -688,11 +707,14 @@
       var inCard = !!(el.closest && el.closest('[class*="price-card"]'));
       var isPricingCta = inPricing && inCard && href !== '' && href.indexOf('mailto:') !== 0;
       var isNextSteps = href === 'contact.html' && t === 'contact page';
-      if (!isAudit && !isGetStarted && !isPricingCta && !isNextSteps) return;
+      var isBuild = t.indexOf('build my package') !== -1 || (el.getAttribute && el.getAttribute('data-build-package'));
+      if (isPkg && !isBuild) return; // packages pages: existing Get Started / marketplace links stay as they are
+      if (!isBuild && !isAudit && !isGetStarted && !isPricingCta && !isNextSteps) return;
       e.preventDefault();
       e.stopPropagation();
       var pkg = packageFor(el, t);
-      var title = (isAudit && (pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1))
+      var title = isBuild ? 'Build My Package'
+        : (isAudit && (pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1))
         ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : isTech ? 'Get Your Free Technical SEO Audit' : 'Request an On-Page SEO Audit')
         : (pkg.indexOf('Free ') === 0 ? pkg : 'Order ' + pkg);
       openPopup(pkg, title);
@@ -704,7 +726,8 @@
       function val(id) { var n = popup.querySelector(id); return n ? n.value.trim() : ''; }
       var name = val('#up-name'), email = val('#up-email'), phone = val('#up-phone'),
         site = val('#up-site'), pkg = val('#up-pkg'), msg = val('#up-msg'),
-        city = val('#up-city'), locations = val('#up-locations'), pages = val('#up-pages');
+        city = val('#up-city'), locations = val('#up-locations'), pages = val('#up-pages'),
+        links = val('#up-links'), da = val('#up-da'), niche = val('#up-niche'), budget = val('#up-budget');
       var errEl = popup.querySelector('#up-err'), btn = popup.querySelector('#up-btn');
       function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
       errEl.style.display = 'none';
@@ -718,6 +741,10 @@
         { el: popup.querySelector('#up-city'), msg: 'Please fill your business city / area.' },
         { el: popup.querySelector('#up-locations'), msg: 'Please select the number of locations.' },
         { el: popup.querySelector('#up-pages'), msg: 'Please fill this field.' },
+        { el: popup.querySelector('#up-links'), msg: links ? 'Please write how many links you need (1 or more).' : 'Please fill how many links you need per month.' },
+        { el: popup.querySelector('#up-da'), msg: 'Please select your preferred DA range.' },
+        { el: popup.querySelector('#up-niche'), msg: 'Please fill your niche.' },
+        { el: popup.querySelector('#up-budget'), msg: 'Please select your monthly budget.' },
         { el: popup.querySelector('#up-msg'), msg: 'Please fill your project details.' }
       ], err)) return;
       try {
@@ -726,7 +753,8 @@
       } catch (ex) {}
       btn.disabled = true; btn.textContent = 'Sending…';
       var isAuditPkg = pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1;
-      var subject = (isAuditPkg ? 'Audit Request — ' : 'Service Order — ') + service + ' — ' + pkg + ' — ' + name + ' (' + email + ')';
+      var isCustomPkg = pkg.toLowerCase().indexOf('custom') === 0;
+      var subject = (isCustomPkg ? 'Custom Package Request — ' : isAuditPkg ? 'Audit Request — ' : 'Service Order — ') + service + ' — ' + pkg + ' — ' + name + ' (' + email + ')';
       var html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">' +
         '<div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — ' + esc(service) + (isAuditPkg ? ' Audit Request' : ' Order Request') + '</h2></div>' +
         '<div style="padding:24px;border:1px solid #e2e8f0">' +
@@ -736,7 +764,11 @@
         '<br><strong>Website:</strong> ' + esc(site) +
         (city ? '<br><strong>Business City / Area:</strong> ' + esc(city) : '') +
         (locations ? '<br><strong>' + (isTech ? 'Site Size' : 'Locations') + ':</strong> ' + esc(locations) : '') +
-        (pages ? '<br><strong>' + (isTech ? 'Website Platform' : 'Target Pages / Keywords') + ':</strong> ' + esc(pages) : '') + '</p>' +
+        (pages ? '<br><strong>' + (isTech ? 'Website Platform' : 'Target Pages / Keywords') + ':</strong> ' + esc(pages) : '') +
+        (links ? '<br><strong>Links Needed Per Month:</strong> ' + esc(links) : '') +
+        (da ? '<br><strong>Preferred DA Range:</strong> ' + esc(da) : '') +
+        (niche ? '<br><strong>Niche:</strong> ' + esc(niche) : '') +
+        (budget ? '<br><strong>Monthly Budget:</strong> ' + esc(budget) : '') + '</p>' +
         (msg ? '<p style="white-space:pre-wrap;background:#f8faff;border:1px solid #e8edf5;border-radius:8px;padding:14px 16px">' + esc(msg) + '</p>' : '') +
         '<p style="color:#64748b;font-size:13px">Sent from ' + esc(location.href) + ' — reply to ' + esc(email) + '</p>' +
         '</div></div>';
@@ -745,7 +777,7 @@
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({
           to_email: 'info@uplyncio.com', subject: subject, html: html,
-          summary: { type: isAuditPkg ? 'audit_request' : 'service_order', source: 'popup', service: service, package: pkg, name: name, email: email, phone: phone, website: site, city: city, locations: locations, target_pages: pages, message: msg, page: location.href },
+          summary: { type: isCustomPkg ? 'custom_package_request' : isAuditPkg ? 'audit_request' : 'service_order', source: 'popup', service: service, package: pkg, name: name, email: email, phone: phone, website: site, city: city, locations: locations, target_pages: pages, links_per_month: links, da_range: da, niche: niche, monthly_budget: budget, message: msg, page: location.href },
           status: 'pending'
         })
       }).then(function (r) {
