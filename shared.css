@@ -64,3 +64,5 @@ body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f0f2f5;color:#
 html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}
 img,video,iframe{max-width:100%}img{height:auto}
+/* Bilal 20 Dec: sab footers full width sides tak, side kone/gap nahi */
+body footer,body .footer,body .uplh-footer{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important;border-radius:0!important;box-sizing:border-box!important}
