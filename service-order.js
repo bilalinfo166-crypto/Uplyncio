@@ -418,4 +418,203 @@
     });
   });
 
+  // ---------- Audit / pricing / Get Started order popup (Local SEO + On-Page SEO only) ----------
+  // Every audit, pricing-card and Get Started click on these two pages opens a
+  // details popup; submitting emails the request to info@uplyncio.com through
+  // the same email_queue system as the order form above.
+  if (file === 'local-seo.html' || file === 'on-page-seo.html') {
+    var isLocal = file === 'local-seo.html';
+    var popupPackages = isLocal
+      ? ['Free Local SEO Audit', 'Essential Local SEO', 'Advanced Local SEO', 'Multi-Location Local SEO', 'White Label Local SEO', 'Custom Package']
+      : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
+    var pStyle = document.createElement('style');
+    pStyle.textContent = [
+      '#upl-popup{display:none;position:fixed;inset:0;background:rgba(4,10,22,.82);backdrop-filter:blur(6px);z-index:100060;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
+      '#upl-popup.open{display:block}',
+      '#upl-popup .up-box{background:#fff;border-radius:18px;max-width:640px;margin:0 auto;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:inherit}',
+      '#upl-popup .up-head{background:linear-gradient(135deg,#06121f,#0a2a4a);padding:22px 26px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}',
+      '#upl-popup .up-head h3{color:#fff;font-size:22px;font-weight:800;margin:0 0 6px;line-height:1.3}',
+      '#upl-popup .up-head p{color:#b9c9e4;font-size:14px;margin:0;line-height:1.55}',
+      '#upl-popup .up-close{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;width:34px;height:34px;border-radius:9px;font-size:16px;cursor:pointer;flex-shrink:0}',
+      '#upl-popup .up-body{padding:24px 26px}',
+      '#upl-popup .up-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}',
+      '#upl-popup label{display:block;font-size:13px;font-weight:700;color:#0f2a44;margin:0 0 6px}',
+      '#upl-popup input,#upl-popup select,#upl-popup textarea{width:100%;box-sizing:border-box;border:1.5px solid #d7e2f2;border-radius:10px;padding:12px 14px;font-size:16px;font-family:inherit;color:#10233c;background:#fbfdff}',
+      '#upl-popup input:focus,#upl-popup select:focus,#upl-popup textarea:focus{outline:none;border-color:#00d4aa;box-shadow:0 0 0 3px rgba(0,212,170,.18)}',
+      '#upl-popup .up-full{grid-column:1/-1}',
+      '#upl-popup textarea{min-height:84px;resize:vertical}',
+      '#upl-popup .up-submit{width:100%;margin-top:20px;background:linear-gradient(90deg,#4f7cff,#00d4aa);color:#fff;border:none;border-radius:11px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}',
+      '#upl-popup .up-submit:disabled{opacity:.6;cursor:wait}',
+      '#upl-popup .up-err{display:none;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:14px}',
+      '#upl-popup .up-ok{display:none;text-align:center;padding:30px 10px}',
+      '#upl-popup .up-ok h4{color:#065f46;font-size:21px;margin:0 0 10px}',
+      '#upl-popup .up-ok p{color:#33475e;font-size:15px;line-height:1.65;margin:0}',
+      '#upl-popup .up-note{color:#64748b;text-align:center;font-size:13px;margin:14px 0 0}',
+      '@media(max-width:640px){#upl-popup .up-grid{grid-template-columns:1fr}#upl-popup .up-body{padding:20px}#upl-popup .up-head{padding:20px}}'
+    ].join('');
+    document.head.appendChild(pStyle);
+
+    var popup = document.createElement('div');
+    popup.id = 'upl-popup';
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'true');
+    popup.innerHTML =
+      '<div class="up-box">' +
+      '<div class="up-head"><div><h3 id="up-title">Order ' + esc(service) + '</h3>' +
+      '<p id="up-sub">Fill in your details and our team will reply with the next steps and a clear fixed quote. No payment needed to send your request.</p></div>' +
+      '<button type="button" class="up-close" id="up-close" aria-label="Close">✕</button></div>' +
+      '<div class="up-body">' +
+      '<form id="up-form" novalidate><div class="up-grid">' +
+      '<div><label for="up-name">Your Name *</label><input id="up-name" type="text" placeholder="Full name" autocomplete="name"></div>' +
+      '<div><label for="up-email">Email Address *</label><input id="up-email" type="email" placeholder="you@company.com" autocomplete="email"></div>' +
+      '<div><label for="up-phone">Phone / WhatsApp</label><input id="up-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
+      '<div><label for="up-site">Your Website URL *</label><input id="up-site" type="url" placeholder="https://yourwebsite.com"></div>' +
+      '<div class="up-full"><label for="up-pkg">Select Package *</label><select id="up-pkg">' +
+      popupPackages.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('') +
+      '</select></div>' +
+      (isLocal
+        ? '<div><label for="up-city">Business City / Area</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
+          '<div><label for="up-locations">Number of Locations</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
+        : '<div class="up-full"><label for="up-pages">Target Pages / Keywords</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
+      '<div class="up-full"><label for="up-msg">Project Details</label><textarea id="up-msg" placeholder="' +
+      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
+      '"></textarea></div>' +
+      '</div>' +
+      '<input type="text" id="up-web" style="display:none" tabindex="-1" autocomplete="off">' +
+      '<div class="up-err" id="up-err"></div>' +
+      '<button type="submit" class="up-submit" id="up-btn">Send Request ➤</button>' +
+      '<p class="up-note">🔒 Confidential · ⚡ Reply within 1 business day · Prefer email? <a href="mailto:info@uplyncio.com" style="color:#0a7c66;font-weight:700">info@uplyncio.com</a></p>' +
+      '</form>' +
+      '<div class="up-ok" id="up-ok"></div>' +
+      '</div></div>';
+    document.body.appendChild(popup);
+
+    function openPopup(pkg, title) {
+      var sel = popup.querySelector('#up-pkg');
+      if (pkg && popupPackages.indexOf(pkg) !== -1) sel.value = pkg;
+      popup.querySelector('#up-title').textContent = title || ('Order ' + service);
+      popup.querySelector('#up-form').style.display = '';
+      popup.querySelector('#up-ok').style.display = 'none';
+      popup.querySelector('#up-err').style.display = 'none';
+      var btn = popup.querySelector('#up-btn');
+      btn.disabled = false; btn.textContent = 'Send Request ➤';
+      // prefill from the bottom order form if already typed there
+      [['#uo-name', '#up-name'], ['#uo-email', '#up-email'], ['#uo-site', '#up-site']].forEach(function (pr) {
+        var from = section.querySelector(pr[0]), to = popup.querySelector(pr[1]);
+        if (from && to && !to.value && from.value) to.value = from.value;
+      });
+      popup.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      var first = popup.querySelector('#up-name');
+      if (first) setTimeout(function () { first.focus(); }, 60);
+    }
+    function closePopup() {
+      popup.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    window.UplyncioOrderPopup = { open: openPopup, close: closePopup };
+    popup.querySelector('#up-close').addEventListener('click', closePopup);
+    popup.addEventListener('click', function (e) { if (e.target === popup) closePopup(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && popup.classList.contains('open')) closePopup();
+    });
+
+    // Which package a pricing card belongs to (card heading wins over button text).
+    function packageFor(el, text) {
+      var card = el.closest ? el.closest('[class*="price-card"],[class*="pricing"] article,article') : null;
+      var head = card ? card.querySelector('h3') : null;
+      var probe = ((head ? head.textContent : '') + ' ' + text).toLowerCase();
+      if (isLocal) {
+        if (probe.indexOf('essential') !== -1) return 'Essential Local SEO';
+        if (probe.indexOf('advanced') !== -1) return 'Advanced Local SEO';
+        if (probe.indexOf('multi') !== -1) return 'Multi-Location Local SEO';
+        if (probe.indexOf('white label') !== -1) return 'White Label Local SEO';
+        return 'Free Local SEO Audit';
+      }
+      if (probe.indexOf('per-page') !== -1 || probe.indexOf('optimize my pages') !== -1) return 'Per-Page Optimization';
+      if (probe.indexOf('monthly') !== -1) return 'Monthly On-Page SEO';
+      if (probe.indexOf('white label') !== -1 || probe.indexOf('talk to us') !== -1) return 'White Label On-Page SEO';
+      return 'On-Page SEO Audit';
+    }
+
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('a,button') : null;
+      if (!el || popup.contains(el) || modal.contains(el) || section.contains(el)) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      var href = (el.getAttribute && el.getAttribute('href')) || '';
+      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing'));
+      var isAudit = t.indexOf('audit') !== -1 && (href === 'contact.html' || href === '#upl-order' || inPricing);
+      var isGetStarted = t === 'get started' || t.indexOf('get started') === 0;
+      var inCard = !!(el.closest && el.closest('[class*="price-card"]'));
+      var isPricingCta = inPricing && inCard && href !== '' && href.indexOf('mailto:') !== 0;
+      var isNextSteps = href === 'contact.html' && t === 'contact page';
+      if (!isAudit && !isGetStarted && !isPricingCta && !isNextSteps) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var pkg = packageFor(el, t);
+      var title = (isAudit && pkg.toLowerCase().indexOf('audit') !== -1)
+        ? (isLocal ? 'Get Your Free Local SEO Audit' : 'Request an On-Page SEO Audit')
+        : 'Order ' + pkg;
+      openPopup(pkg, title);
+    }, true);
+
+    popup.querySelector('#up-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      function val(id) { var n = popup.querySelector(id); return n ? n.value.trim() : ''; }
+      var name = val('#up-name'), email = val('#up-email'), phone = val('#up-phone'),
+        site = val('#up-site'), pkg = val('#up-pkg'), msg = val('#up-msg'),
+        city = val('#up-city'), locations = val('#up-locations'), pages = val('#up-pages');
+      var errEl = popup.querySelector('#up-err'), btn = popup.querySelector('#up-btn');
+      function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
+      errEl.style.display = 'none';
+      if (popup.querySelector('#up-web').value) return; // honeypot
+      if (!name) return err('Please write your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
+      if (!site) return err('Please write your website URL.');
+      try {
+        var last = parseInt(localStorage.getItem('upl_popup_last') || '0', 10);
+        if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
+      } catch (ex) {}
+      btn.disabled = true; btn.textContent = 'Sending…';
+      var isAuditPkg = pkg.toLowerCase().indexOf('audit') !== -1;
+      var subject = (isAuditPkg ? 'Audit Request — ' : 'Service Order — ') + service + ' — ' + pkg + ' — ' + name + ' (' + email + ')';
+      var html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">' +
+        '<div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — ' + esc(service) + (isAuditPkg ? ' Audit Request' : ' Order Request') + '</h2></div>' +
+        '<div style="padding:24px;border:1px solid #e2e8f0">' +
+        '<p><strong>Service:</strong> ' + esc(service) + '<br><strong>Package:</strong> ' + esc(pkg) +
+        '<br><strong>Name:</strong> ' + esc(name) + '<br><strong>Email:</strong> ' + esc(email) +
+        (phone ? '<br><strong>Phone / WhatsApp:</strong> ' + esc(phone) : '') +
+        '<br><strong>Website:</strong> ' + esc(site) +
+        (city ? '<br><strong>Business City / Area:</strong> ' + esc(city) : '') +
+        (locations ? '<br><strong>Locations:</strong> ' + esc(locations) : '') +
+        (pages ? '<br><strong>Target Pages / Keywords:</strong> ' + esc(pages) : '') + '</p>' +
+        (msg ? '<p style="white-space:pre-wrap;background:#f8faff;border:1px solid #e8edf5;border-radius:8px;padding:14px 16px">' + esc(msg) + '</p>' : '') +
+        '<p style="color:#64748b;font-size:13px">Sent from ' + esc(location.href) + ' — reply to ' + esc(email) + '</p>' +
+        '</div></div>';
+      fetch(SB_URL + '/rest/v1/email_queue', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          to_email: 'info@uplyncio.com', subject: subject, html: html,
+          summary: { type: isAuditPkg ? 'audit_request' : 'service_order', source: 'popup', service: service, package: pkg, name: name, email: email, phone: phone, website: site, city: city, locations: locations, target_pages: pages, message: msg, page: location.href },
+          status: 'pending'
+        })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('queue ' + r.status);
+        try { localStorage.setItem('upl_popup_last', String(Date.now())); } catch (ex) {}
+        popup.querySelector('#up-form').style.display = 'none';
+        var ok = popup.querySelector('#up-ok');
+        ok.innerHTML = '<div style="font-size:44px">✅</div><h4>Request sent!</h4>' +
+          '<p>Our team received your <strong>' + esc(pkg) + '</strong> request and will reply to <strong>' + esc(email) +
+          '</strong> within 1 business day with the next steps.</p>' +
+          '<button type="button" class="up-submit" id="up-done" style="max-width:260px">Done</button>';
+        ok.style.display = 'block';
+        ok.querySelector('#up-done').addEventListener('click', closePopup);
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Send Request ➤';
+        err('Could not send just now — please email info@uplyncio.com directly with your package and website.');
+      });
+    });
+  }
+
 })();
