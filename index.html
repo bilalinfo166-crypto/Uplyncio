@@ -1389,6 +1389,47 @@ div[style*="color:#10b981"],span[style*="color:#10b981"]{color:#047857!important
 }
 @media(max-width:360px){#how .sec-title{font-size:23px!important}#how .how-step{padding-left:60px!important}}
 </style>
+<style>
+/* Choose Us next-level compact cards (Bilal 20 Dec): sides fit, kam jaga, saaf contrast */
+.choose-outer{background:linear-gradient(180deg,#f6f8fb,#eef4fc);border-top:1px solid #dbe4ef;padding:58px 32px 62px}
+.choose-inner{max-width:1180px;margin:0 auto}
+.choose-head{text-align:center;margin-bottom:10px}
+.choose-title{font-family:'Manrope',sans-serif;font-size:clamp(28px,4vw,40px);font-weight:800;color:#0b1b2e!important;-webkit-text-fill-color:#0b1b2e;letter-spacing:-1px;line-height:1.15;margin:0}
+.choose-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 12px}
+.choose-divider div:first-child{flex:1;max-width:120px;height:1.5px;background:linear-gradient(90deg,transparent,#2f5fe8)}
+.choose-divider div:nth-child(2){width:8px;height:8px;border-radius:50%;background:#2f5fe8}
+.choose-divider div:last-child{flex:1;max-width:120px;height:1.5px;background:linear-gradient(-90deg,transparent,#00705c)}
+#choose-us .choose-title .grad{background-image:linear-gradient(90deg,#2f5fe8,#00705c)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+.choose-sub{text-align:center;font-size:14.5px;color:#44586e;margin:0 auto 30px;font-style:italic;max-width:720px;line-height:1.65}
+.choose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.choose-card{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid #dbe7f5;border-radius:18px;padding:34px 22px 22px;box-shadow:0 10px 28px rgba(2,12,27,.08);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.choose-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#2f5fe8,#00705c)}
+.choose-card:hover{transform:translateY(-3px);border-color:#9dbcf5;box-shadow:0 16px 36px rgba(2,12,27,.13)}
+.choose-num{position:absolute;top:16px;left:50%;transform:translateX(-50%);min-width:46px;height:26px;padding:0 12px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2f5fe8,#00705c);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;line-height:1;box-shadow:0 8px 18px rgba(47,95,232,.25)}
+.choose-card-t{font-family:'Manrope',sans-serif;font-size:16.5px;font-weight:800;color:#0f2137;margin:16px 0 7px;text-align:center;line-height:1.3}
+.choose-card-d{font-size:13.5px;color:#475569;line-height:1.65;text-align:center}
+@media(max-width:768px){
+.choose-outer{padding:20px 6px 22px!important}
+.choose-inner{max-width:100%!important}
+.choose-head{margin-bottom:6px!important}
+.choose-title{font-size:25px!important;line-height:1.2!important;letter-spacing:-.5px!important}
+.choose-divider{margin:10px 0 8px!important}
+.choose-divider div:first-child,.choose-divider div:last-child{max-width:72px!important}
+.choose-sub{font-size:13.5px!important;line-height:1.55!important;margin:0 auto 14px!important;padding:0 8px!important}
+.choose-grid{grid-template-columns:1fr!important;gap:10px!important}
+.choose-card{padding:14px 14px 14px 68px!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(2,12,27,.07)!important}
+.choose-card::before{left:0;right:auto;top:0;bottom:0;width:4px;height:auto;background:linear-gradient(180deg,#2f5fe8,#00705c)}
+.choose-card:hover{transform:none!important}
+.choose-num{top:14px!important;left:14px!important;transform:none!important;width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:13px!important;font-size:15px!important}
+.choose-card-t{margin:1px 0 4px!important;text-align:left!important;font-size:15.5px!important}
+.choose-card-d{text-align:left!important;font-size:13px!important;line-height:1.55!important}
+}
+@media(max-width:360px){
+.choose-card{padding-left:62px!important}
+.choose-num{left:11px!important;width:38px!important;min-width:38px!important;height:38px!important}
+.choose-title{font-size:23px!important}
+}
+</style>
 </head>
 <body>
 <script>
@@ -1778,62 +1819,62 @@ Array.prototype.forEach.call(rows,function(r){
 <div class="how-step"><div class="step-n">04</div><div class="step-t">Get Your Live URL</div><div class="step-d">Receive the published post URL with your backlink confirmed live. Track your live placement from your dashboard.</div></div>
 </div>
 </div></div>
-<div style="background:var(--bg);border-top:1px solid var(--border);padding:96px 48px">
-<div style="max-width:1180px;margin:0 auto">
-<div style="text-align:center;margin-bottom:16px">
-<h2 style="font-family:'Manrope',sans-serif;font-size:clamp(26px,4vw,40px);font-weight:800;color:var(--text);letter-spacing:-1px">Choose Us For <span class="grad">A Reason!</span></h2>
+<div class="choose-outer" id="choose-us">
+<div class="choose-inner">
+<div class="choose-head">
+<h2 class="choose-title">Choose Us For <span class="grad">A Reason!</span></h2>
 </div>
-<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px">
+<div class="choose-divider">
 <div style="flex:1;max-width:120px;height:1.5px;background:linear-gradient(90deg,transparent,var(--accent))"></div>
 <div style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></div>
 <div style="flex:1;max-width:120px;height:1.5px;background:linear-gradient(-90deg,transparent,var(--accent))"></div>
 </div>
-<p style="text-align:center;font-size:14px;color:var(--text2);margin-bottom:56px;font-style:italic">From Driving Traffic To Building Goodwill, We Can Be Your Partner-In-Growth.</p>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">01</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">High-Quality Content</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">Our passionate team of writers ensures every word aligns with your brand's voice and objectives, enhancing your online presence and authority.</div>
+<p class="choose-sub">From Driving Traffic To Building Goodwill, We Can Be Your Partner-In-Growth.</p>
+<div class="choose-grid">
+<div class="choose-card">
+<div class="choose-num">01</div>
+<div class="choose-card-t">High-Quality Content</div>
+<div class="choose-card-d">Our passionate team of writers ensures every word aligns with your brand's voice and objectives, enhancing your online presence and authority.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">02</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">White-Hat Backlink Strategies</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">As a white-label link building agency, we knit white-hat SEO practices ensuring all backlinks are ethical and comply with Google policies.</div>
+<div class="choose-card">
+<div class="choose-num">02</div>
+<div class="choose-card-t">White-Hat Backlink Strategies</div>
+<div class="choose-card-d">As a white-label link building agency, we knit white-hat SEO practices ensuring all backlinks are ethical and comply with Google policies.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">03</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">Private Label Services</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">We provide white-label options for agencies to offer guest posting and link building under their own brand via our expertise and network.</div>
+<div class="choose-card">
+<div class="choose-num">03</div>
+<div class="choose-card-t">Private Label Services</div>
+<div class="choose-card-d">We provide white-label options for agencies to offer guest posting and link building under their own brand via our expertise and network.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">04</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">Comprehensive Reporting</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">We provide in-depth reports on backlink performance including referral traffic, engagement levels, and SEO impact so you always know what's working.</div>
+<div class="choose-card">
+<div class="choose-num">04</div>
+<div class="choose-card-t">Comprehensive Reporting</div>
+<div class="choose-card-d">We provide in-depth reports on backlink performance including referral traffic, engagement levels, and SEO impact so you always know what's working.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">05</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">Customised Approach</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">We provide personalized strategies by targeting the most relevant websites, heading you towards valuable SEO opportunities aligned with your brand.</div>
+<div class="choose-card">
+<div class="choose-num">05</div>
+<div class="choose-card-t">Customised Approach</div>
+<div class="choose-card-d">We provide personalized strategies by targeting the most relevant websites, heading you towards valuable SEO opportunities aligned with your brand.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">06</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">SEO Optimization</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">SEO is in our veins. We devote our efforts to SEO best practices to ensure your guest posts are fully optimized for search engines like Google.</div>
+<div class="choose-card">
+<div class="choose-num">06</div>
+<div class="choose-card-t">SEO Optimization</div>
+<div class="choose-card-d">SEO is in our veins. We devote our efforts to SEO best practices to ensure your guest posts are fully optimized for search engines like Google.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">07</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">24/7 Customer Support</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">Our dedicated support team is always available to assist with queries, updates, and service concerns. Quick resolutions, smooth communication, every time.</div>
+<div class="choose-card">
+<div class="choose-num">07</div>
+<div class="choose-card-t">24/7 Customer Support</div>
+<div class="choose-card-d">Our dedicated support team is always available to assist with queries, updates, and service concerns. Quick resolutions, smooth communication, every time.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">08</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">Backlink Monitoring</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">We keep close watch on your backlink profile using advanced monitoring tools — tracking link status, quality, and performance to keep your SEO foundation strong.</div>
+<div class="choose-card">
+<div class="choose-num">08</div>
+<div class="choose-card-t">Backlink Monitoring</div>
+<div class="choose-card-d">We keep close watch on your backlink profile using advanced monitoring tools — tracking link status, quality, and performance to keep your SEO foundation strong.</div>
 </div>
-<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:40px 28px 28px;position:relative;transition:all .25s" onmouseover="this.style.borderColor='var(--teal)';this.style.transform='translateY(-4px)';this.style.boxShadow='0 20px 50px rgba(0,0,0,.4)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none'">
-<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--teal);color:#07090f;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;padding:5px 16px;border-radius:100px">09</div>
-<div style="font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;color:var(--text);margin-bottom:12px;text-align:center">AI-Powered SEO Audit</div>
-<div style="font-size:13.5px;color:var(--text2);line-height:1.8;text-align:center">Through AI-powered audit tools, we provide deep and accurate SEO analysis covering technical issues, content quality, indexing, speed, and overall site performance.</div>
+<div class="choose-card choose-card-teal">
+<div class="choose-num">09</div>
+<div class="choose-card-t">AI-Powered SEO Audit</div>
+<div class="choose-card-d">Through AI-powered audit tools, we provide deep and accurate SEO analysis covering technical issues, content quality, indexing, speed, and overall site performance.</div>
 </div>
 </div>
 </div>
