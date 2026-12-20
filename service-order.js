@@ -20,16 +20,16 @@
     'google-business-profile-optimization.html': ['Google Business Profile Optimization', ['Profile Setup', 'Profile Optimization', 'Monthly GBP Management', 'Custom Package']],
     'local-citation-building.html': ['Local Citation Building', ['25 Citations', '50 Citations', '100 Citations', 'Custom Package']],
     'multi-location-local-seo.html': ['Multi-Location Local SEO', ['2–5 Locations', '6–20 Locations', '20+ Locations', 'Custom Package']],
-    'guest-posting.html': ['Guest Posting', ['Single Guest Post (from $19)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']],
+    'guest-posting.html': ['Guest Posting', ['Free Backlink Audit', 'Starter Guest Posting — $249/month (3 posts)', 'Growth Guest Posting — $449/month (8 posts)', 'Authority Guest Posting — $999/month (20 posts)', 'Custom Guest Posting Package']],
     'guest-posting-packages.html': ['Guest Posting Packages', ['Starter Package', 'Growth Package', 'Authority Package', 'Custom Package']],
     'high-authority-guest-posts.html': ['High Authority Guest Posts', ['Single High Authority Post', '5 High Authority Posts', '10 High Authority Posts', 'Custom Package']],
-    'link-building.html': ['Link Building', ['Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Package']],
+    'link-building.html': ['Link Building', ['Free Backlink Audit', 'Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Link Building Package']],
     'link-building-packages.html': ['Link Building Packages', ['Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Package']],
-    'high-da-links.html': ['High DA Links', ['Single High DA Link', '5 High DA Links', '10 High DA Links', 'Custom Package']],
-    'niche-edits.html': ['Niche Edits / Link Insertions', ['Single Link Insertion', '5 Link Insertions', '10 Link Insertions', 'Custom Package']],
-    'white-label.html': ['White Label Link Building', ['White Label — Starter', 'White Label — Growth', 'White Label — Authority', 'Custom Package']],
+    'high-da-links.html': ['High DA Links', ['Free Backlink Audit', 'High DA Links DA 50+ — from $149/link', 'High DA Links DA 70+ — from $299/link', 'High DA Links DA 80+ — from $499/link', 'Custom High DA Links Package']],
+    'niche-edits.html': ['Niche Edits / Link Insertions', ['Free Backlink Audit', 'Essential Niche Edits — from $99/link', 'Advanced Niche Edits — from $149/link', 'Premium Niche Edits — from $249/link', 'Custom Niche Edits Package']],
+    'white-label.html': ['White Label Link Building', ['Free Agency Audit', 'White Label Starter — $449/month', 'White Label Growth — $999/month', 'White Label Authority — $2499/month', 'Custom White Label Package']],
     'content-writing-services.html': ['Content Writing', ['500 Words — $15', '1,000 Words — $29', '1,500 Words — $45', 'Bulk Content Order', 'Custom Package']],
-    'press-release.html': ['Press Release', ['Single Press Release', 'Press Release + Distribution', 'Monthly Press Releases', 'Custom Package']],
+    'press-release.html': ['Press Release', ['Free PR Consultation', 'Essential Press Release — $299/release', 'Growth Press Release — $499/release', 'Premium Press Release — $899/release', 'Custom Press Release Package']],
     'social-media.html': ['Social Media', ['Social Media Setup', 'Monthly Social Media Management', 'Custom Package']],
     'web-development.html': ['Web Development', ['Landing Page', 'Business Website', 'Ecommerce Website', 'Website Fixes / Maintenance', 'Custom Package']],
     'ai-agents.html': ['AI Agents', ['AI Chatbot Setup', 'Custom AI Agent', 'Custom Package']],
@@ -542,14 +542,15 @@
   // pricing-card Get Started opens it with that package selected, and the
   // Custom card's "Build My Package" opens it too (links, DA, niche and
   // budget are required, red validation). Submitting emails info@uplyncio.com.
-  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html' || file === 'guest-posting-packages.html' || file === 'link-building-packages.html') {
+  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html' || file === 'technical-seo.html' || file === 'guest-posting-packages.html' || file === 'link-building-packages.html' || file === 'guest-posting.html' || file === 'link-building.html' || file === 'niche-edits.html' || file === 'press-release.html' || file === 'high-da-links.html' || file === 'white-label.html') {
     var isLocal = file === 'local-seo.html';
     var isOff = file === 'off-page-seo.html';
     var isTech = file === 'technical-seo.html';
     var isGuestPkg = file === 'guest-posting-packages.html';
     var isLinkPkg = file === 'link-building-packages.html';
     var isPkg = isGuestPkg || isLinkPkg;
-    var popupPackages = isGuestPkg
+    var svc6 = { 'guest-posting.html': ['Free Backlink Audit', 'Starter Guest Posting — $249/month (3 posts)', 'Growth Guest Posting — $449/month (8 posts)', 'Authority Guest Posting — $999/month (20 posts)', 'Custom Guest Posting Package'], 'link-building.html': ['Free Backlink Audit', 'Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Link Building Package'], 'niche-edits.html': ['Free Backlink Audit', 'Essential Niche Edits — from $99/link', 'Advanced Niche Edits — from $149/link', 'Premium Niche Edits — from $249/link', 'Custom Niche Edits Package'], 'press-release.html': ['Free PR Consultation', 'Essential Press Release — $299/release', 'Growth Press Release — $499/release', 'Premium Press Release — $899/release', 'Custom Press Release Package'], 'high-da-links.html': ['Free Backlink Audit', 'High DA Links DA 50+ — from $149/link', 'High DA Links DA 70+ — from $299/link', 'High DA Links DA 80+ — from $499/link', 'Custom High DA Links Package'], 'white-label.html': ['Free Agency Audit', 'White Label Starter — $449/month', 'White Label Growth — $999/month', 'White Label Authority — $2499/month', 'Custom White Label Package'] }[file];
+    var popupPackages = svc6 ? svc6 : isGuestPkg
       ? ['Custom Guest Posting Package', 'Starter Package', 'Growth Package', 'Authority Package']
       : isLinkPkg
         ? ['Custom Link Building Package', 'Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)']
@@ -609,7 +610,9 @@
         ? '<div><label for="up-links">Links Needed Per Month *</label><input id="up-links" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 10"></div>' +
           '<div><label for="up-da">Preferred DA Range *</label><select id="up-da"><option value="">Select DA range…</option><option>DA 30–50</option><option>DA 40–70</option><option>DA 50+</option><option>DA 70+</option><option>No preference — recommend for me</option></select></div>' +
           '<div><label for="up-niche">Your Niche *</label><input id="up-niche" type="text" placeholder="e.g. SaaS, finance, health, travel"></div>' +
-          '<div><label for="up-budget">Monthly Budget *</label><select id="up-budget"><option value="">Select budget…</option>' + (isLinkPkg ? '<option>Under $449 / month</option><option>$449–$999 / month</option><option>$999–$2499 / month</option><option>$2499+ / month</option>' : '<option>Under $149 / month</option><option>$149–$349 / month</option><option>$349–$799 / month</option><option>$799+ / month</option>') + '</select></div>'
+          '<div><label for="up-budget">Monthly Budget *</label><select id="up-budget"><option value="">Select budget…</option>' + (isLinkPkg ? '<option>Under $449 / month</option><option>$449–$999 / month</option><option>$999–$2499 / month</option><option>$2499+ / month</option>' : '<option>Under $249 / month</option><option>$249–$449 / month</option><option>$449–$999 / month</option><option>$999+ / month</option>') + '</select></div>'
+        : svc6
+        ? '<div class="up-full"><label for="up-pages">' + (file === 'press-release.html' ? 'Announcement / Target Pages *' : 'Niche / Target Pages *') + '</label><input id="up-pages" type="text" placeholder="' + (file === 'press-release.html' ? 'e.g. Product launch — page you want featured' : 'e.g. SaaS — yoursite.com/features page you want links to') + '"></div>'
         : isLocal
         ? '<div><label for="up-city">Business City / Area *</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
           '<div><label for="up-locations">Number of Locations *</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
@@ -670,6 +673,8 @@
       var card = el.closest ? el.closest('[class*="price-card"],[class*="pricing"] article,article') : null;
       var head = card ? card.querySelector('h3') : null;
       var probe = ((head ? head.textContent : '') + ' ' + text).toLowerCase();
+      var dpkg = el.getAttribute && el.getAttribute('data-upl-package');
+      if (dpkg && popupPackages.indexOf(dpkg) !== -1) return dpkg;
       if (isGuestPkg) return 'Custom Guest Posting Package';
       if (isLinkPkg) {
         var dp = el.getAttribute && el.getAttribute('data-upl-package');
@@ -707,7 +712,7 @@
       if (!el || popup.contains(el) || modal.contains(el) || section.contains(el)) return;
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var href = (el.getAttribute && el.getAttribute('href')) || '';
-      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing,#technical-pricing,#link-pricing'));
+      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing,#technical-pricing,#link-pricing,#guest-pricing,#niche-pricing,#press-pricing,#highda-pricing,#white-pricing'));
       var onclick = (el.getAttribute && el.getAttribute('onclick')) || '';
       var isAudit = (t.indexOf('audit') !== -1 || t.indexOf('recommendations') !== -1) && (href === 'contact.html' || href === '#upl-order' || inPricing || onclick.indexOf('openForm') !== -1);
       var isGetStarted = t === 'get started' || t.indexOf('get started') === 0;
@@ -723,7 +728,7 @@
       var pkg = packageFor(el, t);
       var title = isBuild ? 'Build My Package'
         : (isAudit && (pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1))
-        ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : isTech ? 'Get Your Free Technical SEO Audit' : 'Request an On-Page SEO Audit')
+        ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : isTech ? 'Get Your Free Technical SEO Audit' : svc6 ? pkg : 'Request an On-Page SEO Audit')
         : (pkg.indexOf('Free ') === 0 ? pkg : 'Order ' + pkg);
       openPopup(pkg, title);
     }, true);
