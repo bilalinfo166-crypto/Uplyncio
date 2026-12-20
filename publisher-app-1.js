@@ -5837,7 +5837,7 @@ if(window.innerWidth > 768) closeMobMenu();
 
 ;
 /* publisher inline block 596425 */
-(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement('script');s.src='/chatbot.js?v=20261218code8';s.defer=true;document.body.appendChild(s);}['pointerdown','keydown','scroll','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:8000});else setTimeout(load,8000);})();
+(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement('script');s.src='/chatbot.js?v=20261220help1';s.defer=true;document.body.appendChild(s);}['pointerdown','keydown','scroll','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:8000});else setTimeout(load,8000);})();
 ;
 /* publisher inline block 596865 */
 
