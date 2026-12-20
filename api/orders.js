@@ -59,8 +59,8 @@ function invNum(){ return 'INV-' + new Date().getFullYear() + '-' + Date.now().t
 // not delivered by day 10 = auto-reject + refund.
 // Delivery: live link is checked (client link + exact anchor) before Approval.
 // Improvement: buyer may request max 3 improvements. Guarantee: link recover
-// responsibility for 6 months after completion.
-const DAY = 86400000, ACCEPT_DAYS = 3, DELIVER_DAYS = 10, REMIND_DAYS = 7, MAX_IMPROVEMENTS = 3, GUARANTEE_DAYS = 183;
+// responsibility for 12 months after completion.
+const DAY = 86400000, ACCEPT_DAYS = 3, DELIVER_DAYS = 10, REMIND_DAYS = 7, MAX_IMPROVEMENTS = 3, GUARANTEE_DAYS = 365;
 function plusDays(d, n){ return new Date(new Date(d).getTime() + n*DAY).toISOString(); }
 async function refundBuyer(o){
   if (!o.buyer_id) return;
@@ -415,9 +415,9 @@ export default async function handler(req, res) {
           if (o && o.target_url) { const c = await verifyLiveLink(live_url, o.target_url, o.anchor_text); alive = c.ok; problems = c.problems; }
           else { const r = await fetch(live_url,{ method:'HEAD', signal:AbortSignal.timeout(8000), redirect:'follow' }); alive = r.ok||r.status<500; status = r.status; }
           await sb('orders?order_id=eq.'+encodeURIComponent(o.order_id),'PATCH',{ link_status:alive?'Live':'Down', link_last_checked:new Date().toISOString() });
-          // 6-month guarantee: publisher must recover a removed link.
+          // 12-month guarantee: publisher must recover a removed link.
           const inGuarantee = o && o.link_guarantee_until && new Date(o.link_guarantee_until).getTime() > Date.now();
-          if (!alive && inGuarantee && o.publisher_id) notify(o.publisher_id, '⚠️ Link Removed — Recover It', 'The link for order '+dispId(o)+' on '+o.site_url+' is no longer live. You are responsible for recovering it within the 6-month guarantee (until '+fmt(o.link_guarantee_until)+'). '+(problems[0]||''), 'warning').catch(()=>{});
+          if (!alive && inGuarantee && o.publisher_id) notify(o.publisher_id, '⚠️ Link Removed — Recover It', 'The link for order '+dispId(o)+' on '+o.site_url+' is no longer live. You are responsible for recovering it within the 12-month guarantee (until '+fmt(o.link_guarantee_until)+'). '+(problems[0]||''), 'warning').catch(()=>{});
           return res.status(200).json({ success:true, alive, status, problems, in_guarantee:!!inGuarantee });
         } catch(e) {
           await sb('orders?order_id=eq.'+encodeURIComponent(o.order_id),'PATCH',{ link_status:'Unknown', link_last_checked:new Date().toISOString() });
