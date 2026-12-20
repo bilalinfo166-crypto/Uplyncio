@@ -2118,6 +2118,45 @@ Array.prototype.forEach.call(rows,function(r){
 </div>
 </div>
 </div>
+<style>
+/* Price Calculator next-level compact round card (Bilal 20 Dec): sides fit, kam jaga, saaf contrast */
+#calculator{box-sizing:border-box;width:calc(100% - 36px);max-width:1180px;margin:18px auto;padding:34px 28px 30px!important;border:1px solid rgba(143,176,255,.24);border-radius:26px;overflow:hidden;background:radial-gradient(720px 340px at 10% 0%,rgba(79,124,255,.18),transparent 62%),radial-gradient(620px 320px at 94% 16%,rgba(0,212,170,.13),transparent 60%),linear-gradient(160deg,#0a1730,#060b16 72%);box-shadow:0 22px 54px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.06)}
+#calculator>div:first-child{margin-bottom:18px!important}
+#calculator .sec-eye{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid rgba(143,176,255,.38);border-radius:999px;background:rgba(79,124,255,.16);color:#a9c2ff!important;-webkit-text-fill-color:#a9c2ff;font-size:10.5px;font-weight:800;letter-spacing:1.45px;line-height:1;margin-bottom:11px}
+#calculator .sec-title{color:#ffffff!important;-webkit-text-fill-color:#ffffff;font-size:clamp(28px,4vw,40px)!important;line-height:1.14!important;letter-spacing:-.9px;margin:0 0 9px!important}
+#calculator .sec-title .grad{background-image:linear-gradient(90deg,#8fb0ff,#2ee6c8)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+#calculator .sec-sub{color:#d7e6ff!important;-webkit-text-fill-color:#d7e6ff;font-size:14.5px!important;line-height:1.6!important;max-width:560px!important}
+#calculator .calc-wrap{max-width:920px;margin:0 auto;padding:24px!important;border:1px solid #dbe7f5!important;border-radius:20px!important;background:linear-gradient(180deg,#ffffff,#f8fbff)!important;box-shadow:0 16px 38px rgba(0,0,0,.26)!important}
+#calculator .calc-grid{gap:22px!important;align-items:stretch}
+#calculator .calc label{margin:0 0 8px!important;color:#0f2137!important;-webkit-text-fill-color:#0f2137;font-size:13.5px;font-weight:800;line-height:1.35}
+#calculator #calcCountLabel{color:#00705c!important;-webkit-text-fill-color:#00705c}
+#calculator .calc input[type=range]{width:100%;height:28px;margin:0 0 14px;accent-color:#00705c;cursor:pointer}
+#calculator .calc select{width:100%;height:50px;min-height:50px;padding:0 14px;border:1.5px solid #b9cbe2!important;border-radius:13px!important;background:#ffffff!important;color:#16283d!important;font-size:15px;font-weight:600}
+#calculator .calc-grid>div:first-child p{margin-top:13px!important;color:#475569!important;-webkit-text-fill-color:#475569;font-size:12.8px!important;line-height:1.6!important}
+#calculator .calc-out{display:flex;flex-direction:column;justify-content:center;padding:20px 18px!important;border:1.5px dashed #35b99a!important;border-radius:18px!important;background:linear-gradient(180deg,#eafff7,#dffcf2)!important}
+#calculator .calc-out>div:first-child{color:#33506b!important;-webkit-text-fill-color:#33506b;font-size:11.5px!important;font-weight:800!important;letter-spacing:1.3px!important}
+#calculator .calc-price{color:#00705c!important;-webkit-text-fill-color:#00705c;font-size:46px!important;line-height:1.08!important;margin:3px 0 1px}
+#calculator #calcPer{color:#334155!important;-webkit-text-fill-color:#334155;font-weight:650;margin-bottom:15px!important}
+#calculator .calc-out .btn{width:100%;min-height:52px;padding:13px 16px!important;border-radius:14px!important;font-size:15px!important;line-height:1.25;white-space:normal!important;text-align:center;box-shadow:0 10px 24px rgba(0,150,105,.28)}
+#calculator .calc-out>div:last-child{color:#475569!important;-webkit-text-fill-color:#475569;margin-top:11px!important;line-height:1.45}
+@media(max-width:768px){
+#calculator{width:calc(100% - 12px);margin:12px auto;padding:20px 10px 16px!important;border-radius:22px}
+#calculator>div:first-child{margin-bottom:14px!important;padding:0 6px}
+#calculator .sec-eye{padding:5px 10px;font-size:10px;margin-bottom:9px}
+#calculator .sec-title{font-size:26px!important;line-height:1.16!important;margin-bottom:7px!important}
+#calculator .sec-sub{font-size:13.5px!important;line-height:1.55!important}
+#calculator .calc-wrap{padding:16px 12px!important;border-radius:18px!important}
+#calculator .calc-grid{grid-template-columns:1fr!important;gap:14px!important}
+#calculator .calc label{font-size:13px}
+#calculator .calc input[type=range]{height:26px;margin-bottom:11px}
+#calculator .calc select{height:48px;min-height:48px;font-size:16px;border-radius:12px!important}
+#calculator .calc-grid>div:first-child p{margin-top:11px!important;font-size:12.5px!important;line-height:1.55!important}
+#calculator .calc-out{padding:16px 12px!important;border-radius:16px!important}
+#calculator .calc-price{font-size:40px!important}
+#calculator #calcPer{margin-bottom:13px!important}
+#calculator .calc-out .btn{min-height:50px;font-size:14.5px!important}
+}
+</style>
 <div class="sec" id="calculator">
 <div style="text-align:center;margin-bottom:40px"><div class="sec-eye">Price Calculator</div>
 <div class="sec-title">Estimate Your <span class="grad">Link Budget</span></div>
