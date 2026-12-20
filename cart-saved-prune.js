@@ -148,3 +148,40 @@
     startPrune();
   }
 })();
+
+/* Bilal 20Dec: menu section switch instant — Loading overlay kabhi nahi.
+   Cart/Saved se My Orders / Order Content / Campaigns par click ho to
+   seedha buyer section khule. Purani cached cart.html mein overlay wala
+   uplCartGo ho tab bhi ye override use rok deta hai. Buyer page aur us
+   ki app file idle mein prefetch, taake click par page foran aye. */
+(function () {
+  'use strict';
+  function prefetch(href, as) {
+    try {
+      if (document.querySelector('link[rel="prefetch"][href="' + href + '"]')) return;
+      var l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = href; if (as) l.as = as;
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
+  function warmBuyer() {
+    prefetch('buyer.html');
+    prefetch('/buyer-app.js?v=20261220-campaigntabs1', 'script');
+    prefetch('/buyer-app.css?v=20261220-campaigntabs1', 'style');
+  }
+  if (/cart(\.html)?\/?$/.test(location.pathname)) {
+    window.uplCartGo = function (page) {
+      try { sessionStorage.setItem('buyer_page_state', JSON.stringify({ page: page, data: {}, ts: Date.now() })); } catch (e) {}
+      var hash = { orders: 'orders', content: 'content', campaigns: 'campaigns', settings: 'settings', addFunds: 'add-funds', balance: 'balance' }[page] || '';
+      var o = document.getElementById('uplNavOverlay');
+      if (o) o.remove();
+      location.href = 'buyer.html' + (hash ? ('#' + hash) : '');
+    };
+    if (window.requestIdleCallback) requestIdleCallback(warmBuyer, { timeout: 3000 });
+    else setTimeout(warmBuyer, 1200);
+  } else if (/buyer(\.html)?\/?$/.test(location.pathname)) {
+    /* Saved/Cart buyer se full page hai — pehle se prefetch, click foran. */
+    if (window.requestIdleCallback) requestIdleCallback(function () { prefetch('cart.html'); }, { timeout: 3000 });
+    else setTimeout(function () { prefetch('cart.html'); }, 1200);
+  }
+})();
