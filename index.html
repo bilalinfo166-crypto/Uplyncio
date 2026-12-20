@@ -1204,6 +1204,7 @@ a.btn-accent,button.btn-accent,nav a.btn-accent,.nav a.btn-accent{color:#ffffff!
 .step-n{color:#64748b!important}
 div[style*="color:#10b981"],span[style*="color:#10b981"]{color:#047857!important}
 </style>
+<style id="upl-touch-target-20261220">/* Bilal 20Dec desktop PSI: password Show button + input touch target size/spacing; button field ke andar overlap nahi, saath mein 56x48, 8px gap */div:has(>input[id$="Pass"]){display:flex!important;gap:8px!important;align-items:stretch!important}div:has(>input[id$="Pass"])>input[id$="Pass"]{flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:48px!important;padding-right:13px!important;box-sizing:border-box!important}div:has(>input[id$="Pass"])>button{position:static!important;transform:none!important;flex:0 0 auto!important;min-width:56px!important;min-height:48px!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#f8fafc!important;border:1.5px solid #dbe3ef!important;border-radius:9px!important;color:#334155!important;font-size:12.5px!important;font-weight:700!important;font-family:inherit!important;cursor:pointer!important;box-sizing:border-box!important}div:has(>input[id$="Pass"])>button:focus-visible{outline:3px solid rgba(79,124,255,.45)!important;outline-offset:2px!important}#signupStep2Modal div:has(>input[id$="Pass"])>button{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important}</style>
 </head>
 <body>
 <script>
@@ -2435,7 +2436,7 @@ onfocus="this.style.borderColor='#4f7cff';this.style.background='#fff'" onblur="
 <input type="password" placeholder="Enter your password" id="loginPass" aria-label="Password" oninput="clearLoginError()"
 style="width:100%;padding:12px 42px 12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;color:#1a202c;transition:border .2s;background:#f9fafb"
 onfocus="this.style.borderColor='#4f7cff';this.style.background='#fff'" onblur="this.style.borderColor='#e2e8f0';this.style.background='#f9fafb'">
-<button onclick="togglePwd('loginPass',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#94a3b8;font-weight:600;font-family:inherit">👁</button>
+<button type="button" aria-label="Show or hide password" onclick="togglePwd('loginPass',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:12px;color:#94a3b8;font-weight:600;font-family:inherit">👁</button>
 </div>
 <div id="loginPassErr" style="display:none;font-size:12px;color:#ef4444;margin-top:4px;font-weight:600"></div>
 </div>
