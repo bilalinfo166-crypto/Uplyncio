@@ -161,4 +161,16 @@ try{
   var n=0,t=setInterval(function(){reassert();if(++n>20)clearInterval(t);},500);
  }
 }catch(e){}
+/* Bilal 20Dec: signed-in buyer ke menu sections instant khulen —
+   buyer-app.js pehle se preload (signed-out PageSpeed par asar nahi),
+   taake All Sites / My Orders / Order Content / Campaigns click par
+   Loading ya wait na aye. */
+try{
+ if(IS_BUYER&&LS.getItem('uplyncio_loggedIn')==='1'){
+  var pl=document.createElement('link');
+  pl.rel='preload';pl.as='script';
+  pl.href='/buyer-app.js?v=20261220-campaigntabs1';
+  document.head.appendChild(pl);
+ }
+}catch(e){}
 })();
