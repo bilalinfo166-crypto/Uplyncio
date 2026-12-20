@@ -1,0 +1,1078 @@
+/* upl-pwd-popup-unify */
+/* Bilal 16Dec: password popups chota, round, homepage blur bg; login popup untouched */#settForgotModal,#resetPwdModal,#changePassModal{align-items:center!important;justify-content:center!important;background:rgba(15,23,42,.42)!important;backdrop-filter:blur(8px) saturate(1.15)!important;-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important}#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{box-shadow:0 24px 60px rgba(15,23,42,.28)!important;border:1px solid rgba(226,232,240,.9)!important;width:360px!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;border-radius:24px!important;box-sizing:border-box!important;margin:auto!important}#resetPwdModal>div{padding:22px 22px 20px!important}/* Bilal 16Dec: dono popup ek size (fixed height) + galat code red box */#forgotModal>div,#forgotPwdModal>div,#verifyModal>div,#settForgotModal>div,#resetPwdModal>div,#changePassModal>div{height:min(520px,calc(100dvh - 32px))!important}.upl-code-bad{border-color:#ef4444!important;background:#fef2f2!important;box-shadow:0 0 0 3px rgba(239,68,68,.18)!important;color:#b91c1c!important}@keyframes uplShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.upl-shake{animation:uplShake .3s ease}
+/* upl-autofill-fix */
+/* Bilal 16Dec: autofill par box ka rang/text kharab na ho */#resetPwdModal input:-webkit-autofill,#resetPwdModal input:-webkit-autofill:hover,#resetPwdModal input:-webkit-autofill:focus,#resetPwdModal input:-webkit-autofill:active,#settForgotModal input:-webkit-autofill,#settForgotModal input:-webkit-autofill:hover,#settForgotModal input:-webkit-autofill:focus,#settForgotModal input:-webkit-autofill:active,#changePassModal input:-webkit-autofill,#changePassModal input:-webkit-autofill:hover,#changePassModal input:-webkit-autofill:focus,#changePassModal input:-webkit-autofill:active{-webkit-box-shadow:0 0 0 1000px #ffffff inset!important;box-shadow:0 0 0 1000px #ffffff inset!important;-webkit-text-fill-color:#0f172a!important;color:#0f172a!important;caret-color:#0f172a!important;transition:background-color 9999s ease-in-out 0s}#resetPwdModal input:autofill,#settForgotModal input:autofill,#changePassModal input:autofill{background:#ffffff!important;color:#0f172a!important;caret-color:#0f172a!important}
+/* upl-settings-mobile-fix */
+/* Bilal 18Dec: mobile account settings screen mein fix — left/right wiggle aur upar/neeche jump khatam, sirf mobile */
+@media(max-width:768px){
+html,body{overflow-x:clip!important;max-width:100%}
+#settingsPage{overflow-x:clip!important;max-width:100vw;box-sizing:border-box;padding:14px!important;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+#settingsPage,#settingsPage *{box-sizing:border-box}
+#settingsPage *{max-width:100%}
+#settingsPage [style*="grid-template-columns"]{grid-template-columns:1fr!important}
+#settingsPage input,#settingsPage select,#settingsPage textarea{width:100%!important;min-width:0!important;font-size:16px!important}
+#settingsPage button{max-width:100%;min-width:0}
+#settingsPage img,#settingsPage svg{max-width:100%;height:auto}
+#settingsPage div:has(>.stab){overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#settingsPage .stab{flex:0 0 auto}
+#settingsPage *{animation:none!important;transition:none!important}
+#settingsPage .upl-view-footer{margin-top:16px}
+/* Bilal 18Dec: notification channels mobile stack — text vertical na toote, input poori width neeche */
+#settingsPage{overflow-wrap:break-word}
+#settingsPage [id^="stab-"] div{word-break:normal}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp),#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail){flex-wrap:wrap!important}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp)>div,#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail)>div{flex:1 1 calc(100% - 44px)!important;min-width:0}
+#settingsPage #stab-notif-content div:has(>div):has(>input#notifWhatsapp)>input,#settingsPage #stab-notif-content div:has(>div):has(>input#notifEmail)>input{flex:1 1 100%!important;width:100%!important;margin-top:2px}
+#settingsPage #stab-notif-content div:has(>span+input#notifWhatsapp){flex-wrap:nowrap!important}
+#settingsPage #stab-notif-content div:has(>span+input#notifWhatsapp)>input{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+#settingsPage .upl-tab-row>div,#settingsPage [style*="justify-content:space-between"]>div:first-child{min-width:0}
+}
+
+/* publisher-polish-20261219 */
+
+html,body{overflow-x:clip}
+img,svg,video{max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+button,a,input,select,textarea{touch-action:manipulation}
+.upl-view-footer{margin-top:auto}
+@media(max-width:768px){
+ #sitesTbody>tr>td:nth-child(5){grid-column:3/-1!important} #sitesTbody>tr>td:nth-child(4){grid-column:1/3!important} #sitesTbody>tr>td:nth-child(6){grid-column:3/-1!important} input,select,textarea{font-size:16px!important}
+ button{min-height:40px}
+ body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* upl-logo-contrast */
+.sb-tx{color:#0a1f44!important;-webkit-text-fill-color:#0a1f44!important}.sb-tx em{color:#1d4ed8!important;-webkit-text-fill-color:#1d4ed8!important;font-style:normal!important}
+/* upl-pub-mobile-20261219 */
+
+@media(max-width:768px){
+ body{display:block!important;overflow-x:hidden!important}
+ #mainContainer{opacity:1!important}
+ .main{margin-left:0!important;margin-top:0!important;width:100%!important;max-width:100vw!important;padding:118px 12px 130px!important;box-sizing:border-box!important}
+ .sb{width:min(82vw,260px)!important;transform:translateX(-105%)!important;z-index:10001!important}
+ .sb.mob-open{transform:translateX(0)!important}
+ .mob-overlay{z-index:10000!important}
+ .mob-menu-btn{display:flex!important;top:8px!important;left:8px!important;width:42px!important;height:42px!important;z-index:10002!important}
+ .tb{left:0!important;right:0!important;height:auto!important;min-height:56px!important;flex-wrap:wrap!important;padding:8px 10px 8px 58px!important;gap:6px 10px!important;row-gap:6px!important}
+ .tb>div:first-child{display:none!important}
+ .tb>div:nth-of-type(2){gap:14px!important;flex-wrap:wrap!important;order:1}
+ .tb-b{display:flex!important;flex-direction:column!important;font-size:10.5px!important;line-height:1.25!important;white-space:nowrap!important}
+ .tb-b strong{font-size:13px!important}
+ .tb>div:last-of-type{gap:7px!important;order:2;margin-left:auto!important}
+ .tb-ic,.tb-av{width:32px!important;height:32px!important;font-size:13px!important;flex:none!important}
+ .tb [id*="erif"],.tb .verified-badge{font-size:11px!important;padding:5px 9px!important;white-space:nowrap!important}
+ #notifPanel{right:8px!important;left:8px!important;width:auto!important;top:104px!important}
+ .main [style*="grid-template-columns"]{grid-template-columns:1fr!important}
+ .main .card,.main .uc{padding:18px 14px!important;max-width:100%!important}
+ .gh{flex-direction:column!important;align-items:stretch!important;padding:16px!important}
+ .ib{grid-template-columns:1fr!important}
+ .cl{padding:16px!important;border-right:none!important}
+ .pf{left:0!important;right:0!important;padding:10px 96px 10px 12px!important;z-index:90!important}
+ /* sites table -> cards */
+ #sitesTableEl{display:block!important;width:100%!important}
+ #sitesTableEl thead{display:none!important}
+ #sitesTbody{display:flex!important;flex-direction:column!important;gap:10px!important;padding:10px!important;background:#f8faff}
+ #sitesTbody>tr{display:grid!important;grid-template-columns:1fr 1fr 1fr 1fr!important;align-items:center!important;gap:6px 8px!important;background:#fff!important;border:1px solid #e2e8f0!important;border-radius:14px!important;padding:12px!important;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+ #sitesTbody>tr>td{display:block!important;padding:2px!important;white-space:nowrap!important;width:auto!important;border:none!important;min-width:0!important;word-break:normal!important;overflow-wrap:normal!important} #sitesTbody>tr>td span{white-space:nowrap!important}
+ #sitesTbody>tr>td:first-child{grid-column:1/-1!important;font-size:14px!important;word-break:break-all!important}
+ #sitesTbody>tr>td:nth-child(4){font-size:12px!important}
+ #sitesTbody>tr>td:nth-child(4)::before{content:"Traffic ";color:#94a3b8;font-size:10.5px;font-weight:700;text-transform:uppercase}
+ #sitesTbody>tr>td:nth-child(6){text-align:right!important}
+ #sitesTbody>tr>td:nth-child(7){grid-column:1/3!important}
+ #sitesTbody>tr>td:nth-child(8){grid-column:3/-1!important;text-align:right!important}
+ #sitesTbody>tr[id^="det-"]{display:none!important;padding:0!important}
+ #sitesTbody>tr[id^="det-"][style*="table-row"],#sitesTbody>tr[id^="det-"].open{display:block!important}
+ #sitesTbody>tr[id^="det-"]>td{grid-column:1/-1!important;padding:0!important}
+ .upl-det{padding:14px!important;border-left:none!important;border-radius:12px}
+ .upl-det-stats{grid-template-columns:1fr 1fr!important}
+ table:not(#sitesTableEl){display:block!important;overflow-x:auto!important;max-width:100%!important;-webkit-overflow-scrolling:touch}
+ #sitesTbody>tr>td:nth-child(5){grid-column:3/-1!important} #sitesTbody>tr>td:nth-child(4){grid-column:1/3!important} #sitesTbody>tr>td:nth-child(6){grid-column:3/-1!important} input,select,textarea{font-size:16px!important}
+}
+@media(max-width:400px){.tb-b:nth-child(3){display:none!important}}
+
+/* upl-pub-cards-compact-20261219 */
+
+.upl-mob-meta{display:none}
+@media(max-width:768px){
+ #sitesTbody{gap:10px!important;padding:2px!important;background:transparent!important}
+ #sitesTbody>tr:not([id^="det-"]){grid-template-columns:repeat(4,1fr)!important;gap:7px 6px!important;padding:12px 12px 10px!important;border-radius:16px!important;border:1px solid #e3eaf6!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;align-items:stretch!important}
+ #sitesTbody>tr>td{padding:0!important;background:transparent!important}
+ /* domain */
+ #sitesTbody>tr>td:nth-child(1){grid-column:1/-1!important;grid-row:1!important;padding:0 2px 1px!important}
+ #sitesTbody>tr>td:nth-child(1)>div:first-child{font-size:15px!important;font-weight:800!important;color:#0a1f44!important;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-mob-meta{display:block;font-size:11px;color:#7c8aa5;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-mob-meta span{color:#a3b0c4;font-weight:500}
+ /* stats row: DA DR Traffic Dofollow */
+ #sitesTbody>tr>td:nth-child(2),#sitesTbody>tr>td:nth-child(3),#sitesTbody>tr>td:nth-child(4),#sitesTbody>tr>td:nth-child(5){grid-row:2!important;background:#f4f7ff!important;border-radius:9px!important;padding:6px 2px!important;text-align:center!important;font-size:12px!important;font-weight:800!important;color:#0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:30px;box-sizing:border-box}
+ #sitesTbody>tr>td:nth-child(2){grid-column:1!important}
+ #sitesTbody>tr>td:nth-child(3){grid-column:2!important;background:#e9fbf5!important}
+ #sitesTbody>tr>td:nth-child(4){grid-column:3!important;flex-direction:column!important;gap:0!important;line-height:1.15!important}
+ #sitesTbody>tr>td:nth-child(4)::before{content:"TRAFFIC"!important;display:block;font-size:8.5px!important;color:#94a3b8!important;font-weight:800;letter-spacing:.6px}
+ #sitesTbody>tr>td:nth-child(5){grid-column:4!important;background:#e8f9ee!important}
+ #sitesTbody>tr>td:nth-child(2) span,#sitesTbody>tr>td:nth-child(3) span,#sitesTbody>tr>td:nth-child(5) span{background:transparent!important;padding:0!important;font-size:12px!important;font-weight:800!important}
+ #sitesTbody>tr>td:nth-child(2) span{color:#315fdc!important}
+ #sitesTbody>tr>td:nth-child(3) span{color:#0d9488!important}
+ #sitesTbody>tr>td:nth-child(5) span{color:#15803d!important;font-size:11px!important}
+ /* price + status */
+ #sitesTbody>tr>td:nth-child(6){grid-column:1/3!important;grid-row:3!important;text-align:left!important;font-size:19px!important;font-weight:900!important;color:#0a1f44!important;padding:2px 2px 0!important;align-self:center}
+ #sitesTbody>tr>td:nth-child(7){grid-column:3/-1!important;grid-row:3!important;text-align:right!important;align-self:center;padding:2px 2px 0!important}
+ /* actions */
+ #sitesTbody>tr>td:nth-child(8){grid-column:1/-1!important;grid-row:4!important;text-align:left!important;padding-top:2px!important}
+ #sitesTbody>tr>td:nth-child(8)>div{display:flex!important;gap:7px!important}
+ #sitesTbody>tr>td:nth-child(8) button[data-action="edit"]{flex:1!important;justify-content:center!important;min-height:36px!important;border-radius:10px!important;font-size:13px!important;font-weight:700!important;background:linear-gradient(135deg,#4f7cff,#2f5fe8)!important}
+ #sitesTbody>tr>td:nth-child(8) button[data-action="toggle"]{width:44px!important;min-height:36px!important;border-radius:10px!important;justify-content:center}
+}
+
+/* upl-pub-card-kwflag-20261219 */
+
+.upl-mob-kw{display:none!important}
+@media(max-width:768px){
+ .upl-mob-meta{display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:nowrap!important}
+ .upl-kw-num{color:#92400e!important;background:linear-gradient(135deg,#fde68a,#fbbf24)!important;padding:1px 7px!important;border-radius:6px!important;font-weight:900!important;font-size:11.5px!important}
+ .upl-mob-meta img{flex:none!important}
+ #sitesTableEl{width:calc(100% + 24px)!important;margin-left:-12px!important;margin-right:-12px!important}
+ #sitesTbody{padding:0!important;gap:8px!important}
+ #sitesTbody>tr:not([id^="det-"]){width:100%!important;box-sizing:border-box!important;border-left:none!important;border-right:none!important;border-radius:0!important;margin:0!important}
+}
+
+/* upl-pub-footer-flow-mobile */
+/* Bilal 19Dec: mobile footer fixed nahi — scroll karke neeche jao phir footer, content ke aakhir mein */
+@media(max-width:768px){
+ .pf{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:100vw!important;box-sizing:border-box!important;margin-top:18px!important;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))!important;justify-content:center!important;text-align:center!important;z-index:auto!important}
+ .main{padding-bottom:24px!important}
+}
+
+/* upl-pub-settings-polish-20261219 */
+/* Bilal 19Dec: publisher settings buyer quality, mobile fit */
+@media(max-width:768px){
+#settingsPage{padding:10px!important}
+#settingsPage .stab{padding:10px 12px!important;font-size:13px!important}
+#settingsPage input[type=radio],#settingsPage input[type=checkbox]{width:18px!important;height:18px!important;flex:0 0 auto!important}
+#stab-billing-content label{white-space:nowrap}
+#settingsPage div:has(>#googleBtn){flex-wrap:wrap!important;gap:10px}
+#settingsPage div:has(>#googleBtn)>div{flex:1 1 auto;min-width:0}
+#googleBtn{width:100%!important;text-align:center}
+#unverifiedBadge,#verifiedBadge{width:fit-content;max-width:100%}
+#stab-activity-content [style*="grid-template-columns"]{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important}
+#actTotalOrders,#actCompleted,#actCompRate{font-size:20px!important}
+#actTotalOrders+div,#actCompleted+div,#actCompRate+div{font-size:11px!important;line-height:1.3}
+#settingsPage button[onclick^="save"]{width:100%!important}
+#settingsPage .upl-tab-card{padding:16px!important}
+#settingsPage .upl-view-footer{margin-top:18px;padding:16px;text-align:center;color:#64748b;font-size:12px;line-height:1.7}
+}
+
+/* upl-pub-heading-fix-20261219 */
+@media(max-width:768px){.main{padding-top:142px!important}}
+/* upl-pub-social-20261219 */
+/* Bilal 19Dec: publisher footer social icons, buyer placement — footer ke upar, sirf icons */
+.pf .upl-pub-social{flex:1 1 100%;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:9px;width:100%;box-sizing:border-box;padding:2px 0 4px}
+.pf .upl-pub-social a{width:38px;height:38px;flex:0 0 38px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 3px 10px rgba(15,23,42,.18)}
+.pf .upl-pub-social a:nth-child(1){background:#1877f2}
+.pf .upl-pub-social a:nth-child(2){background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.pf .upl-pub-social a:nth-child(3){background:#000}
+.pf .upl-pub-social a:nth-child(4){background:#0a66c2}
+.pf .upl-pub-social a:nth-child(5){background:red}
+.pf .upl-pub-social a:nth-child(6){background:#e60023}
+.pf .upl-pub-social a:nth-child(7){background:linear-gradient(135deg,#25f4ee 0 16%,#000 16% 84%,#fe2c55 84%)}
+.pf .upl-pub-social svg{width:18px;height:18px;fill:currentColor;color:#fff}
+.pf .upl-pub-social a:nth-child(2) svg{fill:none;stroke:#fff}
+@media(max-width:380px){.pf .upl-pub-social{gap:6px}.pf .upl-pub-social a{width:34px;height:34px;flex-basis:34px}}
+
+/* inline */
+.ticker-inner{display:flex;width:max-content;animation:tickerMove 30s linear infinite}.ticker-txt{font-size:12px;color:#92400e;font-weight:700;padding:0 40px;white-space:nowrap;flex-shrink:0}@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}.mob-menu-btn{display:none;position:fixed;top:10px;left:10px;z-index:9999;background:var(--wh);border:1.5px solid var(--br);border-radius:10px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.1);font-size:18px;color:var(--tx)}.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;backdrop-filter:blur(3px)}.mob-overlay.active{display:block}@media(max-width:768px){.mob-menu-btn{display:flex}body{overflow-x:hidden}.sb{transform:translateX(-220px);transition:transform .25s ease;z-index:400;box-shadow:6px 0 30px rgba(0,0,0,.2);width:240px}.sb.mob-open{transform:translateX(0)}.tb{left:0 !important;padding:0 14px 0 58px;height:52px}.main-content,.main-area,.content-wrap,.page-wrap{margin-left:0 !important;padding-top:52px}.content{padding:12px 14px 16px}.card-stats{grid-template-columns:repeat(2,1fr) !important;gap:8px;padding:10px 12px}.m-opts{grid-template-columns:1fr}.site-cards-wrap,.sc-grid{grid-template-columns:1fr !important}}@media(max-width:480px){.card-stats{grid-template-columns:repeat(2,1fr) !important}.tb{padding:0 10px 0 54px}}
+/* inline */
+
+.upl-help-intro{font-size:13px;color:#475569;line-height:1.6;margin:0 0 14px}.upl-help-intro b{color:#0f172a}
+.upl-help-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.upl-help-card{background:#f8faff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+.upl-help-card h4{margin:0 0 8px;font-size:13px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.upl-help-num{width:22px;height:22px;border-radius:50%;background:#4f7cff;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.upl-help-card p,.upl-help-card li{font-size:12.5px;color:#475569;line-height:1.65}
+.upl-help-card p{margin:0}.upl-help-card ul{margin:0;padding-left:16px}.upl-help-card b{color:#1e40af}
+.upl-help-note{margin-top:14px;background:#f0fdf9;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#166534;line-height:1.6}
+@media(max-width:820px){.upl-help-grid{grid-template-columns:1fr;gap:10px}#s1HelpBody{padding:14px!important}}
+
+/* upl-addsite-oneline-20261219 */
+
+#t1 #urlWrap{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;max-width:560px!important;min-width:0!important;border:1.5px solid #dbe3f0;border-radius:12px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s}
+#t1 #urlWrap:focus-within{border-color:#4f7cff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}
+#t1 #urlWrap .up{flex:0 0 auto!important;display:flex;align-items:center;padding:0 2px 0 14px!important;background:#fff!important;border-right:none!important;color:#64748b;font-size:15px;font-weight:600;white-space:nowrap}
+#t1 #urlWrap .ui{flex:1 1 auto!important;width:auto!important;min-width:0!important;padding:13px 8px 13px 2px!important;border:none!important;outline:none;background:#fff;font-size:15px}
+#t1 #urlWrap .un{flex:0 0 auto!important;width:auto!important;margin:5px;padding:0 20px!important;background:#4f7cff;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+#t1 #urlWrap .un:hover{background:#3d6aff}
+@media(max-width:820px){
+#t1 #urlWrap{max-width:100%!important}
+#t1 #urlWrap .up{padding-left:12px!important;font-size:15px}
+#t1 #urlWrap .ui{font-size:16px!important;padding:12px 6px 12px 2px!important}
+#t1 #urlWrap .un{padding:0 16px!important;font-size:14px}
+}
+
+/* upl-upload-compact-20261219 */
+
+#t2 .upl-up-template{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:13px 16px;background:linear-gradient(135deg,#f0f4ff,#ecfdf9);border:1px solid #c7d7ff;border-radius:14px}
+#t2 .upl-up-ic{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #dbeafe;border-radius:11px;font-size:19px}
+#t2 .upl-up-btn{padding:10px 18px;background:#4f7cff;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 2px 10px rgba(79,124,255,.28)}
+#t2 .upl-up-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+#recentUploadsList{border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#fff}
+#recentUploadsList>div{padding:10px 14px!important}
+#dropZone{background:#f8faff;border:2px dashed #b9ccff;border-radius:16px;padding:24px 18px;text-align:center;margin-bottom:8px;transition:border-color .2s,background .2s}
+#t2 .upl-up-services{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+#t2 .upl-up-service{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px 14px}
+#t2 .upl-up-service b{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#0f172a;margin-bottom:5px}
+#t2 .upl-up-service p{margin:0;font-size:12px;color:#64748b;line-height:1.55}
+#t2 .upl-up-price{display:flex;gap:8px;align-items:center;background:#fffbeb;border:1px solid #fde68a;border-radius:11px;padding:10px 13px;font-size:13px;font-weight:700;color:#92400e;margin-bottom:16px}
+@media(max-width:820px){
+#t2 .upl-up-template{flex-wrap:wrap;padding:12px}
+#t2 .upl-up-template .upl-up-btn{width:100%}
+#recentUploadsList>div{flex-wrap:wrap;gap:6px 10px!important;padding:10px 12px!important}
+#dropZone{padding:20px 12px}
+#t2 .upl-up-services{grid-template-columns:1fr;gap:9px}
+#t2 .upl-up-service{padding:11px 12px}
+}
+
+/* inline */
+
+#withdrawModal .wd-card{background:#fff;border-radius:18px;width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;box-shadow:0 24px 64px rgba(15,23,42,.28);font-family:'Plus Jakarta Sans',sans-serif}
+#withdrawModal .wd-card::-webkit-scrollbar{display:none}#withdrawModal .wd-head{display:flex;align-items:center;gap:10px;padding:11px 16px 9px;border-bottom:1px solid #eef2f7}
+#withdrawModal .wd-ic{width:33px;height:33px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+#withdrawModal .wd-title{font-family:Manrope,sans-serif;font-size:16.5px;font-weight:800;color:#0f172a;line-height:1.2}
+#withdrawModal .wd-sub{font-size:11.5px;color:#94a3b8;margin-top:1px}
+#withdrawModal .wd-x{margin-left:auto;width:29px;height:29px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;cursor:pointer;font-size:14px;color:#64748b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#withdrawModal .wd-body{padding:11px 16px 14px}
+#withdrawModal .wd-win{display:flex;gap:7px;align-items:flex-start;background:#f0f4ff;border:1px solid #dbe6ff;border-radius:10px;padding:7px 10px;font-size:11px;color:#1e40af;line-height:1.45;margin-bottom:9px}
+#withdrawModal .wd-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#0f2a5c,#1d4ed8 60%,#0ea5a4);border-radius:13px;padding:10px 13px;margin-bottom:10px;color:#fff}
+#withdrawModal .wd-bal small{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#bfdbfe;font-weight:700}
+#withdrawModal .wd-bal b{font-family:Manrope,sans-serif;font-size:21px;font-weight:800;line-height:1.15}
+#withdrawModal .wd-chips{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+#withdrawModal .wd-chip{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:3px 9px;white-space:nowrap}
+#withdrawModal .wd-lab{font-size:12px;font-weight:600;color:#0f172a;display:block;margin:0 0 4px}
+#withdrawModal .wd-amt{display:flex;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8faff}
+#withdrawModal .wd-amt:focus-within{border-color:#4f7cff;background:#fff}
+#withdrawModal .wd-amt span{display:flex;align-items:center;padding:0 4px 0 13px;font-size:15px;font-weight:700;color:#94a3b8}
+#withdrawModal .wd-amt input{flex:1;border:none;outline:none;background:transparent;padding:9px 6px;font-size:15px;font-weight:600;font-family:inherit;color:#0f172a;min-width:0}
+#withdrawModal .wd-max{border:none;background:#eef4ff;color:#2563eb;font-size:11.5px;font-weight:800;padding:0 14px;cursor:pointer;font-family:inherit}
+#withdrawModal .wd-calc{margin-top:6px;background:#f8faff;border:1px solid #e8edf8;border-radius:10px;padding:7px 11px;font-size:12px;color:#475569;line-height:1.45}
+#withdrawModal .wd-calc .r{display:flex;justify-content:space-between;gap:10px}
+#withdrawModal .wd-calc .net{border-top:1px dashed #dbe3f0;margin-top:5px;padding-top:5px;color:#0f172a;font-weight:700}
+#withdrawModal .wd-calc .net b{color:#059669}
+#withdrawModal .wd-methods{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#withdrawModal .wd-m{border:1.5px solid #e2e8f0;background:#f8faff;border-radius:12px;padding:8px 11px;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+#withdrawModal .wd-m b{display:block;font-size:13.5px;color:#0f172a}
+#withdrawModal .wd-m small{font-size:11px;color:#94a3b8}
+#withdrawModal .wd-m.on{border-color:#4f7cff;background:#eef4ff;box-shadow:0 0 0 3px rgba(79,124,255,.14)}
+#withdrawModal .wd-m .dot{float:right;width:16px;height:16px;border-radius:50%;border:2px solid #cbd5e1;box-sizing:border-box}
+#withdrawModal .wd-m.on .dot{border-color:#4f7cff;background:#4f7cff;box-shadow:inset 0 0 0 3px #fff}
+#withdrawModal .wd-info{font-size:11.5px;color:#64748b;margin-top:5px;line-height:1.5}
+#withdrawModal .wd-info:empty{display:none}
+#withdrawModal .wd-addr{width:100%;background:#f8faff;border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit;outline:none;color:#0f172a;box-sizing:border-box}
+#withdrawModal .wd-addr:focus{border-color:#4f7cff;background:#fff}
+#withdrawModal .wd-note{font-size:10.5px;color:#94a3b8;line-height:1.45;margin:8px 2px 10px}
+#withdrawModal .wd-btns{display:flex;gap:9px}
+#withdrawModal .wd-cancel{flex:0 0 104px;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:10px;font-size:13.5px;font-weight:700;color:#475569;cursor:pointer;font-family:inherit}
+#withdrawModal .wd-submit{flex:1;background:linear-gradient(135deg,#4f7cff,#00b894);color:#fff;border:none;border-radius:11px;padding:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(79,124,255,.28)}
+@media(max-width:480px){#withdrawModal{padding:8px!important}#withdrawModal .wd-card{max-height:calc(100dvh - 16px)}#withdrawModal .wd-body{padding:10px 13px 12px}#withdrawModal .wd-head{padding:10px 13px 8px}#withdrawModal .wd-bal b{font-size:20px}}
+
+/* upl-mobile */
+
+/* Uplyncio mobile-friendly overhaul 2026-12-12 — responsive only, desktop unchanged */
+.nav-logo,.logo,.logo span,.nav-logo em,.logo em{white-space:nowrap!important}
+.nav-logo em,.logo em{margin:0!important;padding:0!important;font-style:normal!important}
+.upl-ham{display:none}
+@media(max-width:900px){
+ html,body{overflow-x:hidden!important;max-width:100vw}
+ img,video,iframe,svg{max-width:100%}
+ img,video{height:auto}
+ .footer-g,.fg{grid-template-columns:1fr 1fr!important;gap:28px!important}
+ .svc-grid,.pricing-grid,.testi-grid,.how-grid,.calc-grid,.join-grid,.more-svc-grid,.rel-grid,.blog-grid,.cards-grid{grid-template-columns:1fr 1fr!important}
+ .stats-bar,.stats-grid,.stat-grid{grid-template-columns:repeat(2,1fr)!important}
+ .niche-grid{grid-template-columns:repeat(3,1fr)!important}
+ table{display:block!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%}
+ .mp-table-wrap,.table-wrap,.tbl-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ .mp-table-wrap table,.table-wrap table{display:table!important;min-width:620px}
+}
+@media(max-width:768px){
+ body{font-size:16px}
+ .sec,section{padding-left:16px!important;padding-right:16px!important}
+ .sec{padding-top:36px!important;padding-bottom:36px!important}
+ h1{font-size:clamp(26px,7.5vw,34px)!important;line-height:1.15!important}
+ h2,.sec-title{font-size:clamp(22px,6vw,28px)!important;line-height:1.2!important}
+ h3{font-size:19px!important}
+ p,.sec-sub,.hero-sub{font-size:16px!important;line-height:1.6!important}
+ /* header + hamburger */
+ nav,.nav{padding:0 14px!important;min-height:58px!important;gap:10px!important}
+ .nav-logo,.logo{font-size:20px!important}
+ .nav-right .btn-ghost,.nr .btn-g{display:none!important}
+ .nav-right .btn,.nav-right button,.nr .btn-a{padding:9px 13px!important;font-size:13.5px!important;min-height:44px}
+ .upl-ham{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border:1px solid rgba(148,184,230,.45);border-radius:10px;background:transparent;color:#fff;font-size:20px;cursor:pointer;margin-left:auto}
+ nav .nav-links,nav .nl{display:none!important}
+ nav.upl-open .nav-links,nav.upl-open .nl{display:flex!important;flex-direction:column!important;position:absolute;top:100%;left:0;right:0;background:#0b1220;padding:10px 16px 16px;gap:2px!important;z-index:999;box-shadow:0 18px 30px rgba(0,0,0,.35);list-style:none;margin:0}
+ nav{position:relative}
+ nav.upl-open .nav-links a,nav.upl-open .nl a{display:block;padding:13px 6px!important;font-size:16px!important;color:#e6eefc!important;border-bottom:1px solid rgba(148,184,230,.15)}
+ nav.upl-open .drop{position:static!important;box-shadow:none!important;background:transparent!important}
+ /* hero + buttons + trust */
+ .hero{padding:44px 16px 34px!important;min-height:0!important}
+ .hero-cta,.cta-btns,.hero-btns{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
+ .hero-cta a,.hero-cta button,.btn-xl{width:100%!important;justify-content:center!important;text-align:center}
+ .btn,button,a.btn,.btn-a,.btn-g{min-height:44px}
+ .hero-trust{flex-wrap:wrap!important;justify-content:center!important;gap:8px 14px!important}
+ .trust-sep{display:none!important}
+ .trust-item{font-size:14px!important}
+ /* grids/cards */
+ .svc-grid,.pricing-grid,.testi-grid,.how-grid,.calc-grid,.join-grid,.more-svc-grid,.rel-grid,.blog-grid,.cards-grid,.fg2,.tog-g,.bud-g,.price-cols,.expand-grid,.eg-col{grid-template-columns:1fr!important}
+ .niche-grid{grid-template-columns:repeat(2,1fr)!important}
+ .footer-g,.fg{grid-template-columns:1fr!important;gap:26px!important}
+ .footer-bot,.fbot{flex-direction:column!important;align-items:center!important;text-align:center;gap:14px!important}
+ .pay-row,.footer-pay{flex-wrap:wrap!important;justify-content:center!important}
+ .proof-row{flex-wrap:wrap!important;gap:6px 10px!important}
+ .proof-topic{display:none!important}
+ /* forms + modals */
+ input,select,textarea{font-size:16px!important;min-height:44px;max-width:100%}
+ .f-group,.fg,.fgroup{width:100%}
+ .modal,.modal-card,[class*="modal-box"]{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:92dvh!important;overflow-y:auto!important;margin:12px auto!important}
+ .otp-row{gap:6px!important}.otp-box{width:42px!important;height:50px!important}
+ /* sticky + chat */
+ .sticky-cta{left:8px!important;right:8px!important;bottom:8px!important;padding:10px 12px!important;font-size:13.5px!important;border-radius:14px!important}
+ .sticky-cta span{display:none!important}
+ .chat-bubble,#chatBubble,.chat-widget{bottom:86px!important;right:12px!important;width:52px!important;height:52px!important}
+ /* buyer/publisher/admin */
+ .main,main,.content,.page-wrap{margin-left:0!important;padding:16px!important;width:100%!important}
+ .filter-bar{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+ .filter-bar>*{flex:1 1 44%!important;min-width:0!important}
+ .filter-bar input[type="search"],.filter-bar .search{flex:1 1 100%!important}
+ .card-stats,.stats-row{grid-template-columns:repeat(2,1fr)!important}
+ .stab,.utab,.ord-tab,.tx-filter{min-height:44px}
+ .tabs,.tab-bar,.utabs,.svc-tabs{display:flex!important;overflow-x:auto!important;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+ .tabs>*,.tab-bar>*,.utabs>*{flex:0 0 auto!important}
+ .cart-drawer,.drawer,[class*="cart-panel"]{width:min(100vw,400px)!important;max-width:100vw!important}
+ .site-card,.card{padding:16px!important}
+ .card-actions{flex-wrap:wrap!important;gap:10px!important}
+ .card-actions>*{flex:1 1 40%}
+ .sidebar{max-width:82vw!important}
+ .main{max-width:100vw!important}
+ .content,.main-wrap{padding:14px!important;width:100%!important;max-width:100vw!important;box-sizing:border-box}
+ /* admin: sidebar -> top scroll bar */
+ .sidebar .nav-item{white-space:nowrap}
+ body:has(.sidebar .nav-item) .sidebar{position:static!important;width:100%!important;max-width:100vw!important;flex-direction:row!important;align-items:center;overflow-x:auto!important;padding:8px 10px!important}
+ body:has(.sidebar .nav-item) .main{margin-left:0!important;padding:16px!important}
+ .stat-grid{grid-template-columns:repeat(2,1fr)!important}
+ .header{flex-wrap:wrap!important;gap:10px!important}
+ .search{width:100%!important}
+ .wrap{padding-left:16px!important;padding-right:16px!important}
+ article,.article-body{font-size:16.5px!important;line-height:1.7!important}
+ .answer,.cta{padding:18px!important}
+}
+@media(max-width:480px){
+ .stats-bar,.stats-grid,.stat-grid,.card-stats{grid-template-columns:repeat(2,1fr)!important}
+ .niche-grid{grid-template-columns:repeat(2,1fr)!important}
+ .nav-right .btn,.nr .btn-a{padding:8px 10px!important;font-size:12.5px!important}
+ .hero-badge{font-size:12.5px!important}
+ .sticky-cta a{padding:10px 14px!important}
+ .filter-bar>*{flex:1 1 100%!important}
+ .otp-box{width:38px!important}
+}
+
+/* upl-dark-text2 */
+
+.process-sec,.why-wrap,.marketplace-band,.stats-band{color:#eef2ff}
+.process-sec h2,.process-sec h3,.process-sec h4,.tl-step h4,.why-wrap h2,.why-wrap h3,.why-wrap h4,
+.marketplace-band h2,.marketplace-band h3,.stats-band h2,.stats-band h3{color:#ffffff!important}
+.process-sec p,.tl-step p,.why-wrap p,.why-wrap li,.marketplace-band p,.stats-band p{color:#dbe7f7!important}
+.tl-step p{font-size:13.5px!important;line-height:1.65!important}
+.tl-step h4{font-size:15px!important}
+
+/* upl-hero-text */
+.hero h1,.page-hero h1,.hero .hero-sub,.page-hero p{color:#ffffff!important}.hero p,.page-hero .hero-sub{color:#dbe7f7!important}.hero-badge,.eyebrow,.hero .badge{color:#a7f3e8!important}.hero .btn-ghost,.page-hero .btn-ghost{color:#ffffff!important;border:1.5px solid rgba(255,255,255,.55)!important;background:transparent!important}.hero,.page-hero{opacity:1!important}.hero *, .page-hero *{animation-fill-mode:forwards!important}
+/* upl-contrast-fix */
+
+/* Contrast fix 2026-12-14: har text saaf parha jaye */
+.upl-visual{background:#fff!important;color:#1a202c!important}
+.upl-visual h3,.upl-visual h4{color:#0f1628!important;-webkit-text-fill-color:#0f1628!important}
+.upl-visual p,.upl-visual .upl-vsub{color:#475569!important;-webkit-text-fill-color:#475569!important;opacity:1!important}
+.upl-visual .upl-vrow,.upl-visual .upl-vfoot{color:#1a202c!important;-webkit-text-fill-color:#1a202c!important}
+.uplh-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.uplh-accent:hover{background:#2450c8!important}
+.uplh-fextra{color:#93a7c9!important;-webkit-text-fill-color:#93a7c9!important}
+input::placeholder,textarea::placeholder{color:#5b6b82!important;opacity:1!important}
+.nav .nav-logo,.nav-logo{color:#eef2ff!important;-webkit-text-fill-color:#eef2ff!important}
+.nav .nav-logo em,.nav-logo em{color:#2ee6c8!important;-webkit-text-fill-color:#2ee6c8!important}
+.btn-accent,.nav-btn.btn-accent{background:#2f5fe8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.live-badge{background:#15803d!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.plat-card .plat-name{color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important}
+.plat-card .plat-tag,.plat-card .plat-lbl{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
+
+/* upl-pub-cards-final-20261219b */
+
+.upl-mob-kw{display:none}
+@media(max-width:820px){
+ html body #sitesTbody{display:flex!important;flex-direction:column!important;gap:10px!important;padding:2px!important;background:transparent!important}
+ html body #sitesTbody>tr:not([id^="det-"]){display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px 6px!important;padding:12px 12px 10px!important;border-radius:16px!important;border:1px solid #e3eaf6!important;background:#fff!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important;align-items:stretch!important;width:100%!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr>td{padding:0!important;background:transparent!important;border:none!important;width:auto!important;min-width:0!important;white-space:normal!important}
+ html body #sitesTbody>tr>td:nth-child(1){grid-column:1/-1!important;grid-row:1!important}
+ html body #sitesTbody>tr>td:nth-child(1)>div:first-child{font-size:15px!important;font-weight:800!important;color:#0a1f44!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .upl-mob-meta{display:block!important;font-size:11.5px!important;color:#5b6b84!important;font-weight:700!important;margin-top:3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body #sitesTbody>tr>td:nth-child(2),html body #sitesTbody>tr>td:nth-child(3),html body #sitesTbody>tr>td:nth-child(4),html body #sitesTbody>tr>td:nth-child(5){grid-row:2!important;border-radius:9px!important;padding:6px 2px!important;text-align:center!important;font-size:12px!important;font-weight:800!important;color:#0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr>td:nth-child(2){grid-column:1!important;background:#eef2ff!important}
+ html body #sitesTbody>tr>td:nth-child(3){grid-column:2!important;background:#e9fbf5!important}
+ html body #sitesTbody>tr>td:nth-child(4){grid-column:3!important;background:#f4f7ff!important;flex-direction:column!important;gap:1px!important;line-height:1.15!important}
+ html body #sitesTbody>tr>td:nth-child(4)::before{content:"TRAFFIC"!important;display:block!important;font-size:8.5px!important;color:#94a3b8!important;font-weight:800!important;letter-spacing:.6px!important}
+ html body #sitesTbody>tr>td:nth-child(5){grid-column:4!important;background:#e8f9ee!important}
+ html body #sitesTbody>tr>td:nth-child(2) span,html body #sitesTbody>tr>td:nth-child(3) span,html body #sitesTbody>tr>td:nth-child(5) span{background:transparent!important;padding:0!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(2) span{color:#315fdc!important}
+ html body #sitesTbody>tr>td:nth-child(3) span{color:#0d9488!important}
+ html body #sitesTbody>tr>td:nth-child(5) span{color:#15803d!important;font-size:11px!important}
+ html body .upl-mob-kw{display:block!important;font-size:10.5px!important;font-weight:800!important;color:#7c3aed!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(6){grid-column:1/3!important;grid-row:3!important;text-align:left!important;font-size:19px!important;font-weight:900!important;color:#0a1f44!important;padding:2px 2px 0!important;align-self:center!important}
+ html body #sitesTbody>tr>td:nth-child(7){grid-column:3/-1!important;grid-row:3!important;text-align:right!important;align-self:center!important;padding:2px 2px 0!important}
+ html body #sitesTbody>tr>td:nth-child(8){grid-column:1/-1!important;grid-row:4!important;padding-top:2px!important}
+ html body #sitesTbody>tr>td:nth-child(8)>div{display:flex!important;gap:7px!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="edit"]{flex:1!important;justify-content:center!important;min-height:36px!important;border-radius:10px!important;font-size:13px!important;font-weight:700!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="toggle"]{width:44px!important;min-height:36px!important;border-radius:10px!important;justify-content:center!important}
+}
+
+/* upl-pub-card-flagfit-20261219c */
+
+.upl-flag-wrap{display:none}
+@media(max-width:820px){
+ html body #sitesTableEl{display:block!important;width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;box-sizing:border-box!important}
+ html body #sitesTbody{padding:0!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr:not([id^="det-"]){width:100%!important;max-width:100%!important;margin:0!important;border-left:none!important;border-right:none!important;border-radius:0!important;box-sizing:border-box!important}
+ html body .upl-site-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important}
+ html body .upl-site-name{font-size:15px!important;font-weight:800!important;color:#0a1f44!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;flex:1!important;min-width:0!important;padding-top:2px!important}
+ html body .upl-flag-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;flex:none!important;text-align:center!important}
+ html body .upl-flag-label{font-size:8px!important;line-height:1.1!important;color:#94a3b8!important;font-weight:700!important;letter-spacing:.2px!important;white-space:nowrap!important}
+ html body .upl-mob-meta{display:flex!important;align-items:center!important;gap:5px!important;margin-top:1px!important}
+}
+
+/* upl-pub-cardstyle-20261219d */
+
+@media(max-width:820px){
+ html,body{overflow-x:clip!important}
+ html body #sitesTableEl{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;background:transparent!important}
+ html body #sitesTbody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:10px!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;background:transparent!important}
+ html body #sitesTbody>tr:not([id^="det-"]){display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:14px!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #d7e3f5!important;border-radius:18px!important;box-shadow:0 6px 20px rgba(15,23,42,.09),0 1px 4px rgba(15,23,42,.06)!important;overflow:hidden!important}
+ html body #sitesTbody>tr>td{min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+ html body .upl-site-head{max-width:100%!important;min-width:0!important}
+ html body .upl-site-name{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html body .upl-flag-wrap{flex:0 1 auto!important;min-width:0!important;max-width:92px!important}
+ html body .upl-flag-label{white-space:normal!important;text-align:center!important}
+ html body .upl-mob-meta{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(2),html body #sitesTbody>tr>td:nth-child(3),html body #sitesTbody>tr>td:nth-child(4),html body #sitesTbody>tr>td:nth-child(5){min-width:0!important;overflow:hidden!important}
+ html body #sitesTbody>tr>td:nth-child(2) span,html body #sitesTbody>tr>td:nth-child(3) span,html body #sitesTbody>tr>td:nth-child(5) span,html body .upl-tr-val{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(6),html body #sitesTbody>tr>td:nth-child(7){min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(8){min-width:0!important;max-width:100%!important}
+ html body #sitesTbody>tr>td:nth-child(8)>div{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="edit"]{flex:1 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important}
+ html body #sitesTbody>tr>td:nth-child(8) button[data-action="toggle"]{flex:0 0 44px!important;min-width:44px!important}
+ html body #sitesTbody>tr[id^="det-"]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:18px!important}
+}
+
+/* upl-pub-cardfit-20261219e */
+
+/* Bilal 19Dec: mobile cards left/right kholo, screen fit, dono sides barabar chhota margin */
+@media(max-width:820px){
+ html body #sitesTableEl{display:block!important;width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;box-sizing:border-box!important}
+ html body #sitesTbody{padding:10px 6px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ html body #sitesTbody>tr:not([id^="det-"]){width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+}
+
+/* upl-pub-dropdown-compact-20261219g */
+
+/* Bilal 19Dec: mobile dropdown usi site card ke andar, alag card nahi, kam jagah mein sab fit */
+@media(max-width:820px){
+ html body #sitesTbody>tr:not([id^="det-"]):has(+tr[id^="det-"]:not([style*="display:none"]):not([style*="display: none"])){
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;
+  border-bottom-color:#fff!important;box-shadow:0 6px 20px rgba(15,23,42,.09)!important;
+ }
+ html body #sitesTbody>tr[id^="det-"]:not([style*="display:none"]):not([style*="display: none"]){
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:-13px 0 0!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;
+  background:#fff!important;border:1px solid #d7e3f5!important;border-top:none!important;
+  border-radius:0 0 18px 18px!important;box-shadow:0 8px 20px rgba(15,23,42,.09)!important;
+ }
+ html body #sitesTbody>tr[id^="det-"]>td{display:block!important;width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;box-sizing:border-box!important;background:#fff!important;border:none!important}
+ html body .upl-det{animation:none!important;opacity:1!important;margin:0!important;padding:2px 10px 10px!important;background:#fff!important;border:none!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+ html body .upl-det::before{display:none!important}
+ html body .upl-det-stats,html body .upl-det-extra{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;
+  margin:0!important;border:1px solid #e2e8f0!important;box-shadow:none!important;overflow:hidden!important;background:#fff!important;
+ }
+ html body .upl-det-stats{border-radius:10px 10px 0 0!important;border-bottom:none!important}
+ html body .upl-det-extra{border-radius:0 0 10px 10px!important;margin-bottom:8px!important}
+ html body .upl-det-stats>div,html body .upl-det-extra>div{
+  min-width:0!important;padding:6px 8px!important;box-sizing:border-box!important;
+  border-right:none!important;border-bottom:1px solid #eef2f7!important;background:#fff!important;overflow:hidden!important;
+ }
+ html body .upl-det-stats>div:nth-child(odd),html body .upl-det-extra>div:nth-child(odd){border-right:1px solid #eef2f7!important}
+ html body .upl-det-extra>div:nth-last-child(-n+2){border-bottom:none!important}
+ html body .upl-det-stats>div>div:first-child,html body .upl-det-extra>div>div:first-child{
+  font-size:8px!important;line-height:1.15!important;letter-spacing:.45px!important;color:#64748b!important;margin:0 0 2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ html body .upl-det-stats>div>div:last-child,html body .upl-det-extra>div>div:last-child{
+  font-size:12px!important;line-height:1.2!important;font-weight:800!important;color:#0f172a!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ html body .upl-det-stats>div>div:last-child span{font-size:10px!important}
+ html body .upl-det-req{margin:0 0 8px!important;padding:7px 9px!important;border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-req>div:first-child{font-size:8px!important;margin-bottom:2px!important}
+ html body .upl-det-req>div:last-child{font-size:11.5px!important;line-height:1.35!important}
+ html body .upl-det-main{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0 0 8px!important}
+ html body .upl-det-main>.upl-det-card:first-child{grid-column:1/-1!important}
+ html body .upl-det-card{min-width:0!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden!important}
+ html body .upl-det-card:hover{transform:none!important;box-shadow:none!important}
+ html body .upl-det-head{padding:5px 8px!important;gap:5px!important}
+ html body .upl-det-head span:first-child{font-size:12px!important}
+ html body .upl-det-head span:last-child{font-size:9.5px!important;letter-spacing:.35px!important;white-space:nowrap!important}
+ html body .upl-det-card>div:last-child{padding:5px 8px!important;gap:4px!important}
+ html body .upl-det-card>div:last-child>div{padding:3px 0!important;gap:6px!important;min-width:0!important}
+ html body .upl-det-card>div:last-child span{font-size:11px!important;line-height:1.2!important;min-width:0!important}
+ html body .upl-det-card>div:last-child span[id^="p"]{font-size:13px!important;white-space:nowrap!important}
+ html body .upl-det-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:0!important}
+ html body .upl-det-actions button{
+  flex:1 1 30%!important;min-width:0!important;justify-content:center!important;
+  padding:7px 5px!important;border-radius:9px!important;font-size:11.5px!important;line-height:1.15!important;box-shadow:none!important;white-space:nowrap!important;
+ }
+ html body .upl-det-actions button:hover{transform:none!important;box-shadow:none!important}
+}
+
+/* upl-pub-dropdown-compact-20261219h */
+
+/* Bilal 19Dec: asal wajah .main [style*=grid] rule compact grid ko 1fr kar rahi thi; high-specificity override */
+@media(max-width:820px){
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-stats[style],
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-extra[style],
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-main[style]{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;
+ }
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-main[style]{gap:8px!important}
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-stats>div,
+ html body .main #sitesTbody>tr[id^="det-"] .upl-det-extra>div{padding:6px 8px!important;min-width:0!important}
+}
+
+/* upl-pub-filter-compact-20261219 */
+/* Bilal 19Dec: mobile filter card kam jagah */
+@media(max-width:820px){
+#pubFilterCard{padding:10px 10px 8px!important}
+#pubFilterCard>div:first-child{margin-bottom:8px!important}
+#pubFilterGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:8px!important}
+#pubAdvGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+#pubFilterGrid>div>div:first-child,#pubAdvGrid>div>div:first-child{font-size:10px!important;margin-bottom:3px!important;letter-spacing:.4px!important}
+#pubFilterCard input,#pubFilterCard select{height:36px!important;padding:5px 8px!important;font-size:13px!important;border-radius:8px!important;min-width:0!important}
+#pubAdvFilters{margin-top:8px!important;padding-top:8px!important}
+#pubFilterSearchRow{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin-bottom:0!important}
+#pubFilterSearchRow>div:first-child{padding:4px 6px 4px 10px!important;gap:6px!important;border-radius:9px!important}
+#pubFilterSearchRow>div:first-child input{height:30px!important;padding:2px!important}
+#pubFilterSearchRow>div:first-child button{padding:6px 14px!important}
+#pubFilterSearchRow>div:nth-child(2),#pubFilterSearchRow>div:nth-child(3){display:inline-flex!important;vertical-align:middle}
+#pubFilterSearchRow{grid-template-columns:1fr auto!important}
+#pubFilterSearchRow>div:first-child{grid-column:1/-1}
+#pubFilterSearchRow>div:nth-child(2){grid-column:1;font-size:12px!important}
+#pubFilterSearchRow>div:nth-child(3){grid-column:2;justify-self:end;gap:5px!important}
+#pubFilterSearchRow>div:nth-child(3) span{font-size:11px!important}
+#pubFilterSearchRow>div:nth-child(3) select{height:34px!important;padding:4px 22px 4px 8px!important;font-size:12px!important}
+#pubFilterFoot{margin-top:8px!important;justify-content:space-between!important;align-items:center!important}
+#pubFilterFoot button:first-child{padding:6px 14px!important}
+}
+
+/* upl-pub-tabs-stable-divider-20261219 */
+
+@media(max-width:820px){
+#sitesList>div>div:first-child{height:50px!important;min-height:50px!important;max-height:50px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;align-items:stretch!important;padding:0 6px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important}
+#sitesList>div>div:first-child::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#sitesList .stab{height:50px!important;min-height:50px!important;box-sizing:border-box!important;flex:0 0 auto!important;align-items:center!important;padding:0 12px!important;margin-bottom:0!important;line-height:1!important}
+#sitesList .stab span{min-width:26px!important;text-align:center!important;box-sizing:border-box!important}
+#pubFilterCard{border-bottom:3px solid #4f7cff!important;margin-bottom:12px!important;box-shadow:0 6px 14px -8px rgba(79,124,255,.45)!important}
+div:has(>#siteCount){border-top:1px solid #dbe4f5!important;border-bottom:1px solid #dbe4f5!important;background:#eef3ff!important;padding:9px 12px!important;margin:0 0 10px!important}
+div:has(>#siteCount)::before{content:"🌐 Sites";font-size:12px;font-weight:800;color:#1a202c;margin-right:auto}
+#siteCount{margin-left:auto!important;font-weight:700!important}
+}
+
+/* upl-pub-heading-final-20261219 */
+/* Bilal 19Dec: heading header ke neeche hide ho raha tha. Asal wajah file ke aakhir wala upl-mobile style .main padding:16px karke 142px wale fix ko override kar raha tha. Header ko mobile par sticky (flow mein) kar diya, taake heading hamesha header ke neeche poora dikhe, header jitna bhi lamba ho. */@media(max-width:768px){html body .tb{position:sticky!important;top:0!important;z-index:200!important}html body #mainContainer.main{padding-top:16px!important}}
+/* upl-pub-settings-final-20261219 */
+
+/* Bilal 19Dec: publisher settings mobile + laptop best quality */
+#settingsPage .stab{border-radius:10px 10px 0 0}
+#settingsPage>div:has(>.stab){scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
+#settingsPage>div:has(>.stab)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#settingsPage input,#settingsPage select,#settingsPage textarea{border-radius:10px!important;transition:border-color .15s,box-shadow .15s}
+#settingsPage input:focus,#settingsPage select:focus,#settingsPage textarea:focus{border-color:#4f7cff!important;box-shadow:0 0 0 3px rgba(79,124,255,.15)!important;outline:none!important}
+#settingsPage [id^="stab-"][id$="-content"]>div{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,70,.05)}
+@media(min-width:769px){
+ html body .pf{position:static!important;margin-left:210px!important;bottom:auto!important;left:auto!important;right:auto!important}
+ html body #mainContainer.main{padding-bottom:28px!important}
+}
+@media(max-width:768px){
+ #settingsPage .stab{padding:10px 12px!important;font-size:13px!important}
+ #settingsPage input{padding-right:38px!important}
+ #stab-activity-content [style*="grid-template-columns"]>div{padding:12px 6px!important;min-width:0!important}
+ #stab-activity-content [style*="grid-template-columns"]>div div{word-break:normal!important;overflow-wrap:normal!important}
+ html body .pf{margin-left:0!important}
+}
+
+/* upl-pub-pagination-20261219 */
+
+@media(max-width:820px){
+#sitesPagination{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:12px 6px!important;box-sizing:border-box!important;width:100%!important}
+#pgInfo{font-size:12px!important;text-align:center!important;white-space:nowrap!important}
+#pgButtons{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;max-width:100%!important}
+#pgButtons button{flex:0 0 auto!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;padding:7px 8px!important;min-width:30px!important;height:34px!important;font-size:12px!important;line-height:1!important;box-sizing:border-box!important}
+#pgButtons button:first-child,#pgButtons button:last-child{padding:7px 9px!important}
+#pgButtons span{flex:0 0 auto!important;padding:0 1px!important;white-space:nowrap!important}
+}
+
+/* upl-pub-footer-laptop-20261219 */
+/* Bilal 19Dec: laptop footer full content width, buyer jaisa saaf — mobile untouched */
+@media(min-width:769px){
+.main>.pf{position:static!important;margin:18px 0 0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;column-gap:24px!important;row-gap:14px!important;padding:18px 28px!important;background:var(--wh)!important;border:1px solid var(--br)!important;border-radius:var(--r)!important}
+.main>.pf .upl-pub-social{grid-column:1/-1!important;justify-content:center!important;padding:0!important}
+.main>.pf>div:nth-child(2){justify-self:start!important;flex-wrap:nowrap!important}
+.main>.pf>span{justify-self:center!important;white-space:nowrap!important}
+.main>.pf .fla{justify-self:end!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+}
+#emptyState{display:none}
+
+/* upl-pub-billing-compact-20261219 */
+/* Bilal 19Dec: billing/company form compact, yellow tick box text cut fix */
+html body #stab-billing-content>div{box-sizing:border-box!important;max-width:100%!important}
+html body #stab-billing-content div:has(>#billGuarantee){width:100%!important;box-sizing:border-box!important;max-width:100%!important}html body #stab-billing-content label[for="billGuarantee"]{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:100%!important;display:block!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+html body #stab-billing-content #billGuarantee{width:20px!important;height:20px!important;min-width:20px!important;flex:0 0 20px!important;margin-top:1px!important}
+@media(max-width:768px){
+ html body #stab-billing-content>div{padding:14px!important;margin-bottom:12px!important}
+ html body #stab-billing-content div[style*="grid-template-columns"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 8px!important;margin-bottom:10px!important}
+ html body #stab-billing-content div[style*="grid-template-columns"]>div{min-width:0!important}
+ html body #stab-billing-content input,html body #stab-billing-content select{padding:8px 9px!important;font-size:13px!important;border-radius:8px!important;min-width:0!important}
+ html body #stab-billing-content label{font-size:11px!important;margin-bottom:4px!important;line-height:1.25!important}
+ html body #stab-billing-content div[style*="margin-bottom:16px"],html body #stab-billing-content div[style*="margin-bottom:20px"]{margin-bottom:10px!important}
+ html body #stab-billing-content div:has(>#billGuarantee){padding:11px!important;gap:9px!important;align-items:flex-start!important}
+ html body #stab-billing-content label[for="billGuarantee"]{font-size:12px!important;line-height:1.45!important}
+}
+
+/* upl-pub-dropdown-laptop-compact-20261219 */
+/* Bilal 19Dec: laptop site dropdown kam jagah mein cover, flag Top Traffic Country ke saath. Mobile na badlo. */
+.upl-det-flag{display:inline-flex;align-items:center;line-height:0}
+@media(max-width:820px){.upl-det-flag{display:none!important}}
+@media(min-width:821px){
+ html body .upl-det{padding:12px 14px 10px!important;margin:2px 2px 8px!important;border-radius:14px!important}
+ html body .upl-det-stats,html body .upl-det-extra{margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-stats>div,html body .upl-det-extra>div{padding:8px 12px!important;min-width:0!important}
+ html body .upl-det-stats>div>div:first-child,html body .upl-det-extra>div>div:first-child{font-size:9px!important;letter-spacing:.6px!important;margin-bottom:2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body .upl-det-stats>div>div:nth-child(2),html body .upl-det-extra>div>div:nth-child(2){font-size:13px!important;line-height:1.25!important}
+ html body .upl-det-req{padding:8px 12px!important;margin-bottom:8px!important;border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-req>div:first-child{font-size:9px!important;margin-bottom:2px!important}
+ html body .upl-det-req>div:last-child{font-size:12.5px!important;line-height:1.4!important}
+ html body .upl-det-main{gap:10px!important;margin-bottom:8px!important}
+ html body .upl-det-card{border-radius:10px!important;box-shadow:none!important}
+ html body .upl-det-card:hover{transform:none!important;box-shadow:none!important}
+ html body .upl-det-head{padding:7px 12px!important;gap:6px!important}
+ html body .upl-det-head span:first-child{font-size:13px!important}
+ html body .upl-det-head span:last-child{font-size:11px!important}
+ html body .upl-det-card>div:last-child{padding:8px 12px!important;gap:5px!important}
+ html body .upl-det-card>div:last-child>div{padding:4px 0!important}
+ html body .upl-det-card>div:last-child span{font-size:12px!important;line-height:1.25!important}
+ html body .upl-det-card>div:last-child span[id^="p"]{font-size:14px!important}
+ html body .upl-det-actions{gap:8px!important;padding-top:0!important}
+ html body .upl-det-actions button{padding:7px 14px!important;font-size:12px!important;border-radius:8px!important;box-shadow:none!important}
+ html body .upl-det-actions button:hover{transform:none!important;box-shadow:none!important}
+}
+
+/* upl-pub-terms-20261219 */
+/* Bilal 19Dec: publisher Terms mazeed behtar, grouped compact mobile+laptop */
+html body #s2 .upl-terms-card{max-width:860px!important;padding:26px 30px!important}
+html body #s2 .upl-terms-card .sub{margin-bottom:14px!important;font-size:13.5px!important;line-height:1.55!important}
+html body #s2 .upl-terms-metrics{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-bottom:16px!important}
+html body #s2 .upl-terms-metrics span{background:#f0f4ff!important;border:1px solid #c7d7ff!important;color:#334155!important;font-size:12px!important;font-weight:600!important;border-radius:100px!important;padding:5px 12px!important;white-space:nowrap!important}
+html body #s2 .upl-terms-metrics b{color:#2f5fe8!important}
+html body #s2 .upl-terms-sec{margin-bottom:14px!important}
+html body #s2 .upl-terms-sec h3{font-size:14px!important;font-weight:800!important;color:#0f172a!important;margin-bottom:8px!important}
+html body #s2 .upl-terms-sec .rule-item{padding:9px 13px!important;margin-bottom:7px!important;border-radius:9px!important}
+html body #s2 .upl-terms-sec .rule-txt{font-size:13px!important;line-height:1.55!important;color:#475569!important}
+html body #s2 .upl-terms-sec .rule-txt b{color:#0f172a!important}
+html body #s2 .warn-box{margin-bottom:14px!important;padding:10px 14px!important;font-size:12.5px!important}
+html body #s2 .upl-terms-pay{grid-template-columns:1fr 1fr!important;margin-bottom:18px!important}
+@media(max-width:768px){
+ html body #s2 .upl-terms-card{padding:18px 14px!important}
+ html body #s2 .upl-terms-card h1{font-size:21px!important}
+ html body #s2 .upl-terms-metrics span{font-size:11px!important;padding:4px 9px!important}
+ html body #s2 .upl-terms-sec .rule-item{padding:8px 11px!important}
+ html body #s2 .upl-terms-sec .rule-txt{font-size:12.5px!important;line-height:1.5!important}
+ html body #s2 .upl-terms-pay{grid-template-columns:1fr!important;gap:9px!important}
+}
+
+/* upl-pub-rules-20261219 */
+/* Bilal 19Dec: Site Listing Rules compact, zyada lamba nahi */
+html body #s3 .upl-rules{margin-bottom:18px!important;padding:14px 16px!important;background:#f0f4ff!important;border:1px solid #c7d7ff!important;border-radius:12px!important}
+html body #s3 .upl-rules-t{font-size:15px!important;font-weight:800!important;color:#0f172a!important;margin-bottom:9px!important}
+html body #s3 .upl-rules-t span{font-weight:600!important;color:#64748b!important;font-size:12.5px!important}
+html body #s3 .upl-rules-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-bottom:11px!important}
+html body #s3 .upl-rules-chips span{background:#fff!important;border:1px solid #c7d7ff!important;color:#334155!important;font-size:12px!important;font-weight:600!important;border-radius:100px!important;padding:4px 11px!important;white-space:nowrap!important}
+html body #s3 .upl-rules-chips b{color:#2f5fe8!important}
+html body #s3 .upl-rules-chips .gold{background:#fffbeb!important;border-color:#fde68a!important}
+html body #s3 .upl-rules-chips .gold b{color:#b45309!important}
+html body #s3 .upl-rules-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px 18px!important}
+html body #s3 .upl-rules-grid div{font-size:12.5px!important;line-height:1.5!important;color:#475569!important;padding-left:13px!important;position:relative!important}
+html body #s3 .upl-rules-grid div:before{content:"";position:absolute!important;left:0!important;top:7px!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#4f7cff!important}
+html body #s3 .upl-rules-grid b{color:#0f172a!important}
+@media(max-width:768px){
+ html body #s3 .upl-rules{padding:12px!important}
+ html body #s3 .upl-rules-t{font-size:14px!important;line-height:1.4!important}
+ html body #s3 .upl-rules-t span{display:block!important;font-size:11.5px!important}
+ html body #s3 .upl-rules-grid{grid-template-columns:1fr!important;gap:6px!important}
+ html body #s3 .upl-rules-chips span{font-size:11px!important;padding:3px 9px!important;white-space:normal!important}
+ html body #s3 .upl-rules-grid div{font-size:12px!important}
+}
+
+/* upl-pub-footer-gap-20261219 */
+/* Bilal 19Dec: site section aur footer ke darmiyan munasib space, chipke na hon */
+@media(min-width:769px){html body .main>.pf{margin-top:36px!important}}
+@media(max-width:768px){html body .main>.pf,html body .pf{margin-top:28px!important}}
+
+/* upl-pub-inbox-mobile-20261219 */
+/* Bilal 19Dec: mobile inbox full screen list, chat select par full screen + back. Laptop untouched. */
+#inboxBackBtn{display:none}
+@media(max-width:820px){
+ html body #inboxModal{z-index:10060!important;width:100%!important}
+ html body #inboxModal>div:first-child{width:100%!important;flex:1 1 auto!important;border-right:none!important;height:100dvh!important}
+ html body #inboxModal>div:nth-child(2){display:none!important}
+ html body #inboxModal.chat-open>div:first-child{display:none!important}
+ html body #inboxModal.chat-open>div:nth-child(2){display:flex!important;width:100%!important;flex:1 1 auto!important;height:100dvh!important}
+ html body #inboxChatPanel{height:100dvh!important;width:100%!important}
+ html body #inboxBackBtn{display:flex!important;align-items:center;justify-content:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;color:#0f172a;font-size:18px;font-weight:800;cursor:pointer}
+ html body #inboxChatMessages{padding:16px 14px!important}
+ html body #inboxChatInputArea,html body #inboxChatLocked{padding:12px 14px!important}
+ html body #inboxChatTitle{white-space:normal!important;word-break:break-word}
+}
+
+/* upl-pub-sample-chat-css-20261219 */
+
+.upl-sample-badge{display:inline-block;white-space:nowrap;flex-shrink:0;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:100px;vertical-align:middle}
+.upl-sample-row{padding:14px 20px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center;gap:14px;background:#fffbeb}
+.upl-sample-row:hover{background:#fef3c7}
+#inboxChatStatus{white-space:nowrap;flex-shrink:0}
+@media(max-width:820px){.upl-sample-row{padding:14px 16px}}
+
+/* upl-order-chat-strong-css-20261219 */
+
+/* Bilal 19Dec: chat header avatar lamba na ho, title/badge saaf */
+html body #inboxChatPanel>div:first-child>div:first-child{min-width:0!important;flex:1 1 auto!important}
+html body #inboxChatPanel>div:first-child>div:first-child>div:nth-child(2){width:38px!important;height:38px!important;min-width:38px!important;flex:0 0 38px!important;border-radius:50%!important}
+html body #inboxChatPanel>div:first-child>div:first-child>div:last-child{min-width:0!important}
+html body #inboxChatTitle{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #inboxChatSubtitle{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #inboxChatStatus{flex:0 0 auto!important}
+.upl-order-id-chip{display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+#uplChatGuardWarn{display:none;margin:0 24px 10px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#b91c1c;font-size:12.5px;line-height:1.55;font-weight:600}
+@media(max-width:820px){#uplChatGuardWarn{margin:0 14px 10px}}
+
+/* upl-pub-referral-20261219 */
+
+/* Referral page mobile: grids collapse, kam jagah mein saaf (Bilal 19Dec) */
+@media(max-width:820px){
+#referralPage>div:nth-child(2){padding:22px 18px!important;margin-bottom:16px!important}
+#referralPage h2{font-size:23px!important}
+#referralPage>div:nth-child(3){grid-template-columns:1fr!important;gap:12px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(4){padding:18px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(4)>div:nth-child(2){grid-template-columns:1fr 1fr!important;gap:18px 10px!important}
+#referralPage>div:nth-child(4)>div:nth-child(2)>div:first-child{display:none!important}
+#referralPage>div:nth-child(5){padding:18px!important;margin-bottom:16px!important}
+#referralPage>div:nth-child(6){grid-template-columns:1fr 1fr!important;gap:10px!important}
+#referralPage button{min-height:40px}
+}
+
+/* upl-chat-unread-closed-20261219b */
+
+/* Bilal 19Dec: naya msg = yellow/unread, read = normal white.
+   Order complete/reject = purani chat dikhe, neeche red "This chat is closed". */
+.upl-sample-row.upl-read{background:#fff!important}
+.upl-sample-row.upl-read:hover{background:#f8faff!important}
+#inboxChatLocked.upl-chat-closed,#chatLockedBar.upl-chat-closed{display:block!important;background:#fef2f2!important;border-top:2px solid #ef4444!important;color:#b91c1c!important;font-weight:800!important}
+@media(max-width:820px){#inboxChatLocked.upl-chat-closed,#chatLockedBar.upl-chat-closed{padding:12px 14px!important;font-size:12.5px!important}}
+
+/* upl-trending-compact-20261219 */
+
+/* Trending eye-catching charts 2026-12-19 */
+#trendingPage h1{background:linear-gradient(90deg,#0f172a,#4f7cff 55%,#00d4aa);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div{border:none!important;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(15,23,42,.14)}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div:nth-child(1){background:linear-gradient(135deg,#4f7cff,#7c3aed)!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div:nth-child(2){background:linear-gradient(135deg,#00b894,#00d4aa)!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div:nth-child(3){background:linear-gradient(135deg,#f59e0b,#f97316)!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div:nth-child(4){background:linear-gradient(135deg,#ec4899,#8b5cf6)!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div::after{content:"";position:absolute;right:-26px;top:-26px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.18)}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div>div{color:#fff!important;position:relative;z-index:1}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div>div:first-child{opacity:.85}
+#trendingPage .upl-trend-row{display:grid;grid-template-columns:34px 118px 1fr 86px;gap:10px;align-items:center;padding:7px 16px;border-bottom:1px solid #f4f7ff}
+#trendingPage .upl-trend-row:hover{background:#f8faff}
+#trendingPage .upl-tr-rank{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;box-shadow:0 4px 10px rgba(15,23,42,.18)}
+#trendingPage .upl-tr-name{font-size:13.5px;font-weight:800;color:var(--tx);line-height:1.15}
+#trendingPage .upl-tr-meta{font-size:11px;color:var(--mu);margin-top:2px;white-space:nowrap}
+#trendingPage .upl-tr-barwrap{height:20px;background:#eef2ff;border-radius:99px;overflow:hidden;position:relative}
+#trendingPage .upl-tr-bar{height:100%;border-radius:99px;min-width:34px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;color:#fff;font-size:11px;font-weight:900;transition:width .8s ease}
+#trendingPage .upl-tr-count{text-align:right;font-size:13px;font-weight:900;color:var(--tx)}
+#trendingPage .upl-tr-count small{display:block;font-size:10.5px;font-weight:700;color:var(--mu)}
+#trendingPage .upl-trend-more{width:100%;padding:10px;border:none;background:linear-gradient(90deg,#eef2ff,#e6fff7);color:#4f7cff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+#trendingPage .upl-da-chart{display:flex;align-items:flex-end;gap:8px;height:168px;padding:18px 16px 8px}
+#trendingPage .upl-da-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}
+#trendingPage .upl-da-val{font-size:11.5px;font-weight:900;color:var(--tx);white-space:nowrap}
+#trendingPage .upl-da-bar{width:100%;max-width:46px;border-radius:9px 9px 3px 3px;min-height:8px;box-shadow:0 6px 14px rgba(15,23,42,.15)}
+#trendingPage .upl-da-lab{font-size:10.5px;font-weight:800;color:var(--mu);white-space:nowrap}
+#trendingPage .upl-da-sub{font-size:9.5px;color:var(--mu);white-space:nowrap}
+@media(max-width:820px){
+#trendingPage>div:nth-of-type(2){flex-wrap:wrap;gap:4px;margin-bottom:12px!important}
+#trendingPage h1{font-size:20px!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-bottom:12px!important}
+#trendingPage [style*="grid-template-columns:repeat(4,1fr)"]>div{padding:12px!important;border-radius:14px!important}
+#trendingPage [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;gap:10px!important}
+#trendingPage .upl-trend-row{grid-template-columns:28px 1fr 64px;gap:4px 8px;padding:8px 12px}
+#trendingPage .upl-tr-barwrap{grid-column:2/4;height:17px}
+#trendingPage .upl-tr-count{grid-row:1;grid-column:3}
+#trendingPage .upl-da-chart{height:150px;gap:5px;padding:14px 10px 8px}
+#trendingPage .upl-da-val{font-size:10.5px}
+}
+
+/* upl-chat-badge-css-20261219c */
+
+/* Bilal 19Dec: header chat icon par red badge, exact live unread count (9+ nahi) */
+#inboxDot{display:none;position:absolute!important;top:-6px!important;right:-6px!important;min-width:19px!important;height:19px!important;border-radius:100px!important;background:#ef4444!important;border:2px solid #fff!important;color:#fff!important;font-size:10.5px!important;font-weight:800!important;line-height:15px!important;text-align:center!important;padding:0 5px!important;box-sizing:border-box!important;z-index:5!important;box-shadow:0 2px 6px rgba(239,68,68,.45)}
+
+/* upl-pub-orders-footer-20261219 */
+/* Bilal 19Dec: Orders footer page ke bilkul end par — content chhota ho to footer beech mein na ruke, neeche khaali gap na ho. Social icons footer ke upar hi rahenge. Sirf Orders section, baqi pages untouched. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{display:flex!important;flex-direction:column!important;min-height:calc(100dvh - 66px)!important;box-sizing:border-box!important;padding-bottom:18px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{content:"";order:1;flex:0 0 36px}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{order:2;margin-top:auto!important}
+@media(max-width:768px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:calc(100dvh - var(--upl-tb-h,112px))!important;padding-bottom:16px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:28px}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+
+/* upl-badge-same-size-20261219d */
+/* Bilal 19Dec: chat + bell badge same size/style */
+#inboxDot,#notifDot{position:absolute!important;top:-5px!important;right:-5px!important;min-width:18px!important;width:auto!important;height:18px!important;border-radius:100px!important;background:#ef4444!important;border:2px solid #fff!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:10px!important;font-weight:800!important;line-height:14px!important;text-align:center!important;padding:0 4px!important;box-sizing:border-box!important;z-index:5!important;box-shadow:0 2px 6px rgba(239,68,68,.45)!important}
+
+/* upl-orders-20261219 */
+
+#ordersPage .upl-ord-search input{box-sizing:border-box}
+@media(max-width:820px){
+#ordersPage .upl-ord-search{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+#ordersPage .upl-ord-search input{width:100%!important;font-size:16px!important;padding:10px 12px!important}
+#ordersPage .upl-ord-tabs{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#ordersPage .upl-ord-tabs::-webkit-scrollbar{display:none}
+#ordersPage .upl-ord-grid{grid-template-columns:1fr 1fr!important;gap:14px 16px!important;padding:14px 16px!important}
+#ordersPage .upl-ord-card>div:first-child{padding:10px 14px!important}
+#ordersPage .upl-ord-card>div:first-child button{padding:6px 10px!important;font-size:11.5px!important;white-space:nowrap}
+#ordersPage .upl-ord-card>div:first-child span{white-space:nowrap}
+}
+
+/* upl-orders-space-20261219e */
+/* Bilal 19Dec: Orders page upar/neeche space manage — header/search/tabs compact, footer gap kam, order section ko zyada jagah. Sirf Orders. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{padding-top:6px!important;padding-left:24px!important;padding-right:24px!important;padding-bottom:12px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:14px!important}
+#ordersPage .bc{margin-bottom:2px!important;font-size:12px!important}
+#ordersPage>div:nth-child(2){margin-bottom:8px!important;gap:8px!important}
+#ordersPage h1{font-size:22px!important;line-height:1.15!important}
+#ordersPage .upl-ord-search{gap:6px!important}
+#ordersPage .upl-ord-search input{padding:6px 10px!important;font-size:12.5px!important}
+#ordersPage .upl-ord-tabs{margin-bottom:8px!important;gap:5px!important}
+#ordersPage .upl-ord-tabs .opill{padding:5px 11px!important}
+#ordersPage #oResultLine{margin:0 0 6px!important}
+#ordersPage .upl-ord-card{margin-bottom:8px!important}
+#ordersPage .upl-ord-card>div:first-child{padding:8px 16px!important}
+#ordersPage .upl-ord-grid{padding:12px 16px!important;gap:14px!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{padding:12px 24px!important;row-gap:8px!important}
+@media(max-width:820px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{padding-top:10px!important;padding-left:12px!important;padding-right:12px!important;padding-bottom:12px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])::after,html[data-upl-pub-page="orders"] body #mainContainer.main::after{flex-basis:12px!important}
+ #ordersPage h1{font-size:20px!important}
+ #ordersPage .upl-ord-search{gap:6px!important}
+ #ordersPage .upl-ord-search input{padding:8px 10px!important;font-size:16px!important}
+ #ordersPage .upl-ord-tabs{margin-bottom:6px!important;padding-bottom:4px!important}
+ #ordersPage .upl-ord-tabs .opill{padding:5px 10px!important;flex:0 0 auto!important}
+ #ordersPage .upl-ord-card>div:first-child{padding:8px 12px!important}
+ #ordersPage .upl-ord-grid{padding:12px!important;gap:12px!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{padding:12px!important;row-gap:8px!important;margin-top:auto!important}
+}
+
+/* upl-orders-normal-text-20261219 */
+/* Bilal 19Dec: Orders text bold nahi, normal; heading/Order ID/price munasib semibold. Sirf Orders. */
+#ordersPage,#ordersPage *,#orderDetailModal,#orderDetailModal *{font-weight:400!important}
+#ordersPage h1{font-weight:600!important}
+@media(max-width:640px){#orderDetailModal{padding:10px 8px!important}#orderDetailModal .upl-od-grid{grid-template-columns:1fr 1fr!important}#orderDetailModal .upl-od-grid3{grid-template-columns:1fr 1fr!important}#orderDetailModal #odActions{flex-wrap:wrap}#orderDetailModal .upl-od-grid>div:last-child{text-align:left!important}#orderDetailModal #odActions button{flex:1;justify-content:center}}
+#ordersPage .upl-ord-grid>div:first-child>div:nth-child(2),#ordersPage .upl-ord-grid>div:last-child>div:nth-child(2),#orderDetailModal #odType,#orderDetailModal #odId,#orderDetailModal #odPrice{font-weight:600!important}
+
+/* upl-pub-myplatforms-gap-20261219 */
+/* Bilal 19Dec: My Platforms mobile breadcrumb ke neeche How to work card ke upar khaali jagah khatam. Sirf ye space, baaki kuch nahi. */@media(max-width:768px){html body #mainContainer.main{padding-top:10px!important}#s1>.bc{margin-bottom:2px!important}#s1>.pg{display:none!important;height:0!important;margin:0!important}#s1>#mainVerifNudge{margin-top:6px!important;margin-bottom:10px!important}#s1>div:has(>[onclick="toggleS1Help()"]){margin-top:0!important}}
+/* upl-balance-20261219 */
+@media(max-width:820px){.upl-bal-cards{grid-template-columns:1fr!important;gap:10px!important}#balancePage [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}#withdrawModal>div{margin:0;max-height:calc(100dvh - 16px);overflow-y:auto;scrollbar-width:none}#txnList>div{grid-template-columns:74px 1fr 84px!important;padding:12px 14px!important}#txnList>div>div:nth-child(4),#txnList>div>div:nth-child(5){display:none!important}}
+/* upl-orders-mobile-card-20261219 */
+/* Bilal 19Dec: Orders mobile — har order aik card, details dropdown usi card mein. PC popup waisa hi. */
+@media(max-width:820px){
+#ordersPage .upl-ord-card{border-radius:16px!important;margin:0 2px 10px!important;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+#ordersPage .upl-ord-card.upl-ord-open{border-color:#4f7cff!important;box-shadow:0 6px 20px rgba(79,124,255,.16)}
+#ordersPage .upl-ord-card>div:first-child{padding:10px 12px!important;gap:8px!important}
+#ordersPage .upl-ord-details-btn{width:auto!important;height:32px!important;padding:0 12px!important;border-radius:100px!important;background:#eff6ff!important;border:1px solid #bfdbfe!important;color:#2563eb!important;font-size:0!important}
+#ordersPage .upl-ord-details-btn::after{content:"Details ▾";font-size:12px;font-weight:600}
+#ordersPage .upl-ord-card.upl-ord-open .upl-ord-details-btn::after{content:"Details ▴"}
+#ordersPage .upl-ord-grid{grid-template-columns:1fr 1fr!important;gap:12px 14px!important;padding:12px!important}
+#ordersPage .upl-ord-grid>div{min-width:0}
+#ordersPage .upl-ord-grid>div:nth-child(4){grid-column:1/-1}
+#ordersPage .upl-ord-grid>div:nth-child(5){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f1f5f9;padding-top:8px;text-align:left!important}
+#ordersPage .upl-ord-grid>div:nth-child(5)>div:first-child{margin:0!important}
+#ordersPage .upl-ord-grid>div:nth-child(5)>div:nth-child(2){font-size:20px!important}
+#ordersPage .upl-ord-inline{display:none;border-top:1px solid #dbeafe;background:#fff}
+#ordersPage .upl-ord-card.upl-ord-open .upl-ord-inline{display:block}
+#ordersPage .upl-ord-inline>div{border-radius:0!important;box-shadow:none!important;max-width:none!important;width:100%!important;margin:0!important}
+#ordersPage .upl-ord-inline>div>div:first-child{padding:10px 12px!important}
+#ordersPage .upl-ord-inline #odBanner{margin:10px 12px 0!important;padding:10px 12px!important}
+#ordersPage .upl-ord-inline .upl-od-grid{grid-template-columns:1fr 1fr!important;padding:12px!important;gap:12px!important}
+#ordersPage .upl-ord-inline .upl-od-grid>div{padding:0!important;border-right:none!important;min-width:0}
+#ordersPage .upl-ord-inline .upl-od-grid>div:last-child{text-align:left!important}
+#ordersPage .upl-ord-inline #odChips{padding:10px 12px!important}
+#ordersPage .upl-ord-inline #odArticleSection,#ordersPage .upl-ord-inline #odPublishedSection{padding:12px!important}
+#ordersPage .upl-ord-inline #odArticleBox{max-height:220px!important;padding:12px!important}
+#ordersPage .upl-ord-inline #odPublishedSection>div:nth-child(2){flex-direction:column;align-items:stretch!important}
+#ordersPage .upl-ord-inline #odActions{padding:12px!important;flex-wrap:wrap}
+#ordersPage .upl-ord-inline #odActions button{flex:1;justify-content:center;padding:11px 10px!important}
+#ordersPage .upl-ord-inline #odActions span{display:none}
+}
+
+/* upl-pub-pg-colorfix-20261219 */
+/* Bilal 19Dec: Add websites breadcrumb ke neeche blue-teal color block khatam */html body .main .pg{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important}#s3>.bc,#s2>.bc,#s4>.bc{margin-bottom:10px!important}
+/* upl-orders-mobile-neat-20261219b */
+/* Bilal 19Dec: mobile order card neat — har cheez alag saaf, mix nahi */
+@media(max-width:820px){
+#ordersPage .upl-ord-card{margin:0 0 14px!important;border-radius:16px!important;overflow:hidden}
+#ordersPage .upl-ord-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px 14px!important;background:#fbfcff!important}
+#ordersPage .upl-ord-service{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ordersPage .upl-ord-service>span:first-child{font-size:14px!important;color:#0f172a!important}
+#ordersPage .upl-ord-actions{display:grid!important;grid-template-columns:1fr 1fr 42px auto!important;gap:8px!important;align-items:center!important;width:100%}
+#ordersPage .upl-ord-status{grid-column:1/-1;grid-row:1;justify-self:start;font-size:12px!important;padding:5px 12px!important;white-space:nowrap}
+#ordersPage .upl-ord-actions button{height:40px!important;border-radius:10px!important;font-size:13px!important;padding:0 10px!important;white-space:nowrap;margin:0!important;display:flex;align-items:center;justify-content:center}
+#ordersPage .upl-ord-chat{width:42px!important;padding:0!important}
+#ordersPage .upl-ord-actions .upl-ord-details-btn{padding:0 14px!important;font-size:0!important;color:transparent!important}
+#ordersPage .upl-ord-actions .upl-ord-details-btn::after{color:#2563eb!important}
+#ordersPage .upl-ord-accept{grid-column:1;grid-row:2}#ordersPage .upl-ord-reject{grid-column:2;grid-row:2}#ordersPage .upl-ord-chat{grid-column:3;grid-row:2}#ordersPage .upl-ord-details-btn{grid-column:4;grid-row:2}#ordersPage .upl-ord-submit{grid-row:2}#ordersPage .upl-ord-grid>div:nth-child(3){grid-column:1/-1;padding-left:0!important;border-left:none!important}#ordersPage .upl-ord-grid>div:nth-child(2) a{font-size:12.5px!important;word-break:break-word!important}
+#ordersPage .upl-ord-submit{grid-column:1/3}
+#ordersPage .upl-ord-actions:not(:has(.upl-ord-accept)):not(:has(.upl-ord-submit)){grid-template-columns:1fr 42px auto!important}
+#ordersPage .upl-ord-grid{grid-template-columns:1fr 1fr!important;gap:0!important;padding:4px 14px 10px!important}
+#ordersPage .upl-ord-grid>div{padding:10px 10px 10px 0!important;border-bottom:1px solid #f1f5f9;min-width:0}
+#ordersPage .upl-ord-grid>div:nth-child(even){padding-left:12px!important;border-left:1px solid #f1f5f9}
+#ordersPage .upl-ord-grid>div:nth-child(4){grid-column:1/-1;padding-left:0!important;border-left:none!important}
+#ordersPage .upl-ord-grid>div:nth-child(5){grid-column:1/-1;display:flex!important;align-items:center;justify-content:space-between;border-bottom:none;padding:10px 0 2px!important}
+#ordersPage .upl-ord-grid a{word-break:break-all!important;line-height:1.45}
+#ordersPage .upl-ord-extra{padding:0 14px 10px!important}
+#ordersPage .upl-ord-extra>div{padding:9px 12px!important;font-size:12px!important;line-height:1.5;border-radius:10px!important}
+#ordersPage .upl-ord-extra:last-of-type>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* dropdown alag sections */
+#ordersPage .upl-ord-inline{border-top:2px solid #dbeafe!important;background:#fbfcff!important}
+#ordersPage .upl-ord-inline .upl-od-grid{grid-template-columns:1fr!important;padding:6px 14px!important;gap:0!important}
+#ordersPage .upl-ord-inline .upl-od-grid>div{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:9px 0!important;border-bottom:1px solid #eef2f7!important;text-align:right!important}
+#ordersPage .upl-ord-inline .upl-od-grid>div>div:first-child{flex:0 0 auto;text-align:left}
+#ordersPage .upl-ord-inline #odBanner{margin:12px 14px 4px!important;line-height:1.55}
+#ordersPage .upl-ord-inline #odChips{padding:10px 14px!important;display:flex;flex-wrap:wrap;gap:6px}
+#ordersPage .upl-ord-inline #odArticleSection,#ordersPage .upl-ord-inline #odPublishedSection{padding:12px 14px!important;border-top:1px solid #eef2f7}
+#ordersPage .upl-ord-inline #odActions{padding:12px 14px 16px!important;gap:8px!important}
+#ordersPage .upl-ord-inline #odActions button{height:44px!important;border-radius:10px!important}
+}
+
+/* upl-orders-mobile-short-20261219c */
+/* Bilal 19Dec: mobile order card short, repeat nahi — card mein sirf zaroori, dropdown mein sirf nayi details, article box bara */
+@media(max-width:820px){
+/* card short */
+#ordersPage .upl-ord-card{margin:0 0 10px!important}
+#ordersPage .upl-ord-head{gap:8px!important;padding:10px 12px!important}
+#ordersPage .upl-ord-actions button{height:38px!important}
+#ordersPage .upl-ord-grid{padding:2px 12px 8px!important}
+#ordersPage .upl-ord-grid>div{padding:7px 8px 7px 0!important}
+#ordersPage .upl-ord-grid>div:nth-child(even){padding-left:10px!important}
+#ordersPage .upl-ord-grid>div:nth-child(5){padding:7px 0 0!important}
+#ordersPage .upl-ord-grid>div:nth-child(5)>div:nth-child(2){font-size:18px!important}
+/* card ke banner/notes dropdown mein hain, card mein repeat nahi */
+#ordersPage .upl-ord-extra{display:none!important}
+/* dropdown: sirf nayi details */
+#ordersPage .upl-ord-inline>div>div:first-child{display:none!important}
+#ordersPage .upl-ord-inline .upl-od-grid{display:none!important}
+#ordersPage .upl-ord-inline #odBanner{margin:10px 12px 0!important;padding:9px 11px!important;font-size:12px!important;line-height:1.5!important}
+#ordersPage .upl-ord-inline #odChips{padding:8px 12px!important;border-bottom:1px solid #f1f5f9}
+#ordersPage .upl-ord-inline>div>div:has(>#odReqs){padding:10px 12px!important}
+#ordersPage .upl-ord-inline #odReqs{padding:10px 12px!important;font-size:13px!important;line-height:1.6!important}
+#ordersPage .upl-ord-inline #odArticleSection{padding:12px!important}
+#ordersPage .upl-ord-inline #odArticleBox{min-height:300px!important;max-height:460px!important;padding:16px!important;font-size:14.5px!important;line-height:1.8!important}
+#ordersPage .upl-ord-inline #odPublishedSection{padding:12px!important}
+#ordersPage .upl-ord-inline>div>div:has(>#odHistory){padding:10px 12px!important}
+#ordersPage .upl-ord-inline #odHistory{gap:5px!important;font-size:12px!important}
+#ordersPage .upl-ord-inline #odActions{padding:10px 12px 14px!important}
+#ordersPage .upl-ord-inline #odActions button{height:42px!important}
+}
+
+/* upl-order-chat-mobile-full-20261219e */
+
+/* Bilal 19Dec: order chat mobile par squeezed side-by-side na ho — full screen,
+   back button, order info upar compact. PC untouched. */
+#chatBackBtn{display:none}
+@media(max-width:820px){
+ html body #chatModal{z-index:10070!important;flex-direction:column!important;width:100%!important;height:100dvh!important}
+ html body #chatModal>div:first-child{width:100%!important;height:auto!important;flex:0 0 auto!important;border-right:none!important;border-bottom:1px solid #e2e8f0!important}
+ html body #chatModal>div:first-child>div:first-child{display:none!important}
+ html body #chatModal>div:first-child>div:nth-child(2){padding:8px 12px!important;flex:none!important;overflow:visible!important}
+ html body #chatSidebarContent{gap:6px!important}
+ html body #chatModal>div:nth-child(2){width:100%!important;flex:1 1 auto!important;min-height:0!important;height:auto!important}
+ html body #chatModal>div:nth-child(2)>div:first-child{padding:10px 12px!important;gap:10px!important}
+ html body #chatBackBtn{display:flex!important;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid #e2e8f0;background:#f8faff;color:#0f172a;font-size:18px;font-weight:800;cursor:pointer}
+ html body #chatMessages{padding:14px 12px!important;min-height:0!important}
+ html body #chatInputWrap{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
+ html body #chatInput{font-size:16px!important;min-width:0!important}
+ html body #chatLockedBar{padding:12px!important}
+ .upl-oc-info{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px}
+ .upl-oc-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:12.5px;color:#475569;line-height:1.45}
+ .upl-oc-row b{color:#4f7cff;font-size:13px}
+ .upl-oc-row .upl-oc-site{font-weight:700;color:#0f172a;word-break:break-all}
+ .upl-oc-row .upl-oc-price{font-weight:800;color:#0f172a;margin-left:auto}
+ .upl-oc-anchor{font-size:12px;color:#64748b;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .upl-oc-req{margin-top:6px;font-size:12px;color:#475569}
+ .upl-oc-req summary{cursor:pointer;font-weight:700;color:#4f7cff;list-style:none}
+ .upl-oc-req div{margin-top:5px;line-height:1.55;max-height:120px;overflow-y:auto}
+}
+
+/* upl-order-chat-badge-css-20261219f */
+
+/* Bilal 19Dec: har order ke chat icon par red exact unread count */
+.upl-order-chat-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:100px;background:#ef4444;color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;line-height:14px;text-align:center;box-sizing:border-box;z-index:6;box-shadow:0 2px 6px rgba(239,68,68,.45);font-family:Arial,sans-serif;pointer-events:none}
+
+/* upl-orders-pagination-css-20261219f */
+
+/* Bilal 19Dec: orders aik page par 10, zyada hon to page 2,3,4 */
+.upl-ord-pagination{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:8px 4px 4px;scrollbar-width:none}
+.upl-ord-pagination::-webkit-scrollbar{display:none}
+.upl-ord-pagination button{flex:0 0 auto;min-width:28px;height:28px;padding:0 7px;border-radius:7px;border:1px solid #dbe4f3;background:#fff;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1}
+.upl-ord-pagination button:hover:not(:disabled){border-color:#4f7cff;color:#4f7cff}
+.upl-ord-pagination button.upl-pg-on{background:#4f7cff;border-color:#4f7cff;color:#fff}
+.upl-ord-pagination button:disabled{opacity:.45;cursor:default}
+.upl-ord-pagination .upl-pg-info{flex:0 0 auto;font-size:11px;color:#64748b;font-weight:600;padding:0 2px;white-space:nowrap}
+.upl-ord-pagination .upl-pg-dots{flex:0 0 auto;color:#94a3b8;font-weight:700}
+
+/* upl-bell-popup-20261219h */
+/* Bilal 19Dec: bell popup upgrade mobile+PC */
+#notifPanel{width:360px!important;max-width:calc(100vw - 16px)!important;max-height:min(540px,calc(100dvh - 76px))!important;border-radius:16px!important;box-shadow:0 18px 50px rgba(15,23,42,.22)!important}
+#notifList{max-height:none!important;flex:1;overflow-y:auto;overscroll-behavior:contain}
+#notifList>div:active{background:#fef3c7!important}
+@media(max-width:640px){#notifPanel{left:8px!important;right:8px!important;width:auto!important;top:104px!important;max-height:calc(100dvh - 118px)!important}}
+
+/* upl-orders-footer-scroll-20261219i */
+/* Bilal 19Dec: Orders footer fixed/viewport-bottom pinned nahi — scroll karke sab se neeche jao tab footer show hoga, pagination ke baad. Sirf Orders section. */
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:0!important}
+html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;margin-top:14px!important;bottom:auto!important;left:auto!important;right:auto!important}
+@media(max-width:768px){
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"]),html[data-upl-pub-page="orders"] body #mainContainer.main{min-height:0!important}
+ html body #mainContainer.main:has(>#ordersPage[style*="display: block"])>.pf,html[data-upl-pub-page="orders"] body #mainContainer.main>.pf{position:static!important;margin-top:14px!important}
+}
+
+/* upl-pub-perf-20261220: static contrast + tap targets (scanner removed) */
+.tb-av{color:#fff!important;background:linear-gradient(135deg,#2f5fe8,#0b7a63)!important}
+.pf a:not(.upl-pub-social a){display:inline-flex;align-items:center;min-height:24px;color:#55677d!important}
+.pf span{color:#55677d!important}
+div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
+.si.on{color:#2f5fe8!important}
+.sb-bot .si{color:#55677d!important}
+.bc,.bc a{color:#55677d!important}
+.bc a{display:inline-flex;align-items:center;min-height:24px}
+#inboxDot,#notifDot{background:#dc2626!important}
+#pubNavGetVerifiedBtn,button[onclick="openBuyVerifiedModal()"]{background:#b45309!important;color:#fff!important}
+#s1HelpIcon{color:#2f5fe8!important}
