@@ -46,6 +46,77 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+
+  // ---------- Red field validation (all popups + order form) ----------
+  // Bilal rule: if any part is left empty and Send is clicked, that part turns
+  // red with a "please fill" message; the request is sent only when every
+  // part is filled. Filling a field clears its red state immediately.
+  var vStyle = document.createElement('style');
+  vStyle.textContent = [
+    'input.upl-invalid,select.upl-invalid,textarea.upl-invalid{border-color:#dc2626!important;background:#fff5f5!important;box-shadow:0 0 0 3px rgba(220,38,38,.16)!important}',
+    'label.upl-invalid-label{color:#dc2626!important}',
+    '.upl-field-msg{color:#dc2626;font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.4}',
+    '.upl-chips-invalid{outline:2px solid #dc2626;outline-offset:5px;border-radius:12px;background:#fff5f5;padding:8px}'
+  ].join('');
+  document.head.appendChild(vStyle);
+
+  function fieldLabel(el) {
+    var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+    return lab ? lab.textContent.replace(/\s*\*\s*$/, '').trim() : 'This field';
+  }
+  function markInvalid(el, msg) {
+    el.classList.add('upl-invalid');
+    el.setAttribute('aria-invalid', 'true');
+    var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+    if (lab) lab.classList.add('upl-invalid-label');
+    var old = el.parentNode.querySelector('.upl-field-msg[data-for="' + el.id + '"]');
+    if (old) old.remove();
+    var m = document.createElement('div');
+    m.className = 'upl-field-msg';
+    m.setAttribute('data-for', el.id);
+    m.textContent = msg;
+    el.parentNode.appendChild(m);
+  }
+  function clearInvalid(el) {
+    el.classList.remove('upl-invalid');
+    el.removeAttribute('aria-invalid');
+    var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+    if (lab) lab.classList.remove('upl-invalid-label');
+    var m = el.parentNode ? el.parentNode.querySelector('.upl-field-msg[data-for="' + el.id + '"]') : null;
+    if (m) m.remove();
+  }
+  function fieldOk(el) {
+    var v = (el.value || '').trim();
+    if (!v) return false;
+    if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    return true;
+  }
+  // specs: [{el, msg}] — marks EVERY empty/invalid field red, returns count.
+  function validateAll(specs, errFn) {
+    var bad = [];
+    specs.forEach(function (sp) {
+      if (!sp.el) return;
+      if (fieldOk(sp.el)) clearInvalid(sp.el);
+      else { markInvalid(sp.el, sp.msg); bad.push(sp.el); }
+    });
+    if (bad.length) {
+      errFn('⚠ Please fill the red field' + (bad.length > 1 ? 's' : '') + ' marked below — ' +
+        bad.length + ' field' + (bad.length > 1 ? 's are' : ' is') + ' still empty. Your request will be sent once everything is filled.');
+      bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { try { bad[0].focus({ preventScroll: true }); } catch (ex) { bad[0].focus(); } }, 350);
+    }
+    return bad.length;
+  }
+  // Live-clear: as soon as a red field is filled correctly, red goes away.
+  function liveClear(root) {
+    ['input', 'change'].forEach(function (ev) {
+      root.addEventListener(ev, function (e) {
+        var el = e.target;
+        if (el && el.classList && el.classList.contains('upl-invalid') && fieldOk(el)) clearInvalid(el);
+      });
+    });
+  }
+
   var style = document.createElement('style');
   style.textContent = [
     '#upl-order{background:linear-gradient(135deg,#06121f,#0a1f3a);padding:56px 20px}',
@@ -87,7 +158,7 @@
     '<div><label for="uo-email">Email Address *</label><input id="uo-email" type="email" placeholder="you@company.com" autocomplete="email"></div>' +
     '<div><label for="uo-site">Your Website URL *</label><input id="uo-site" type="url" placeholder="https://yourwebsite.com"></div>' +
     '<div><label for="uo-pkg">Select Package *</label><select id="uo-pkg">' + opts + '</select></div>' +
-    '<div class="uo-full"><label for="uo-msg">Project Details</label><textarea id="uo-msg" placeholder="Tell us about your project — goals, target pages/keywords, timeline, anything we should know…"></textarea></div>' +
+    '<div class="uo-full"><label for="uo-msg">Project Details *</label><textarea id="uo-msg" placeholder="Tell us about your project — goals, target pages/keywords, timeline, anything we should know…"></textarea></div>' +
     '</div>' +
     '<input type="text" id="uo-web" style="display:none" tabindex="-1" autocomplete="off">' +
     '<div class="uo-err" id="uo-err"></div>' +
@@ -104,6 +175,7 @@
   else document.body.appendChild(section);
 
   var form = section.querySelector('#uo-form');
+  liveClear(form);
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = section.querySelector('#uo-name').value.trim();
@@ -116,9 +188,13 @@
     function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
     errEl.style.display = 'none';
     if (section.querySelector('#uo-web').value) return; // honeypot
-    if (!name) return err('Please write your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
-    if (!site) return err('Please write your website URL.');
+    if (validateAll([
+      { el: section.querySelector('#uo-name'), msg: 'Please fill your name.' },
+      { el: section.querySelector('#uo-email'), msg: email ? 'Please write a valid email address.' : 'Please fill your email address.' },
+      { el: section.querySelector('#uo-site'), msg: 'Please fill your website URL.' },
+      { el: section.querySelector('#uo-pkg'), msg: 'Please select a package.' },
+      { el: section.querySelector('#uo-msg'), msg: 'Please fill your project details.' }
+    ], err)) return;
     try {
       var last = parseInt(localStorage.getItem('upl_order_last') || '0', 10);
       if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
@@ -279,23 +355,23 @@
     '<div class="us-sec">1 · Your Details</div><div class="us-grid">' +
     '<div><label for="us-name">Full Name *</label><input id="us-name" type="text" placeholder="Full name" autocomplete="name"></div>' +
     '<div><label for="us-email">Email Address *</label><input id="us-email" type="email" placeholder="you@company.com" autocomplete="email"></div>' +
-    '<div><label for="us-phone">Phone / WhatsApp</label><input id="us-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
+    '<div><label for="us-phone">Phone / WhatsApp *</label><input id="us-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
     '<div><label for="us-site">Your Website URL *</label><input id="us-site" type="url" placeholder="https://yourwebsite.com"></div>' +
     '<div><label for="us-niche">Industry / Niche *</label><select id="us-niche">' + selOpts(niches, 'Select niche…') + '</select></div>' +
-    '<div><label for="us-extra-input">' + esc(EXTRA.extraInput[0]) + '</label><input id="us-extra-input" type="text" placeholder="' + esc(EXTRA.extraInput[1]) + '"></div>' +
+    '<div><label for="us-extra-input">' + esc(EXTRA.extraInput[0]) + ' *</label><input id="us-extra-input" type="text" placeholder="' + esc(EXTRA.extraInput[1]) + '"></div>' +
     '</div>' +
     '<div class="us-sec">2 · Your ' + esc(service) + ' Requirements</div>' +
-    '<label>' + esc(EXTRA.checksLabel) + '</label><div class="us-chips" id="us-chips">' +
+    '<label id="us-chips-label">' + esc(EXTRA.checksLabel) + ' *</label><div class="us-chips" id="us-chips">' +
     EXTRA.checks.map(function (c) { return '<button type="button" class="us-chip">' + esc(c) + '</button>'; }).join('') +
     '</div><div class="us-grid" style="margin-top:16px">' +
-    '<div><label for="us-sel1">' + esc(EXTRA.selects[0][0]) + '</label><select id="us-sel1">' + selOpts(EXTRA.selects[0][1], 'Select…') + '</select></div>' +
-    '<div><label for="us-sel2">' + esc(EXTRA.selects[1][0]) + '</label><select id="us-sel2">' + selOpts(EXTRA.selects[1][1], 'Select…') + '</select></div>' +
-    '<div class="us-full"><label for="us-text">' + esc(EXTRA.textLabel) + '</label><textarea id="us-text" placeholder="' + esc(EXTRA.textPh) + '"></textarea></div>' +
+    '<div><label for="us-sel1">' + esc(EXTRA.selects[0][0]) + ' *</label><select id="us-sel1">' + selOpts(EXTRA.selects[0][1], 'Select…') + '</select></div>' +
+    '<div><label for="us-sel2">' + esc(EXTRA.selects[1][0]) + ' *</label><select id="us-sel2">' + selOpts(EXTRA.selects[1][1], 'Select…') + '</select></div>' +
+    '<div class="us-full"><label for="us-text">' + esc(EXTRA.textLabel) + ' *</label><textarea id="us-text" placeholder="' + esc(EXTRA.textPh) + '"></textarea></div>' +
     '</div>' +
     '<div class="us-sec">3 · Budget &amp; Timeline</div><div class="us-grid">' +
-    '<div><label for="us-budget">Monthly / Project Budget</label><select id="us-budget">' + selOpts(budgets, 'Select budget…') + '</select></div>' +
-    '<div><label for="us-timeline">When do you want to start?</label><select id="us-timeline">' + selOpts(timelines, 'Select timeline…') + '</select></div>' +
-    '<div class="us-full"><label for="us-notes">Anything else we should know?</label><textarea id="us-notes" placeholder="Past experience, penalties, specific pages, deadlines — anything that helps us build your strategy…"></textarea></div>' +
+    '<div><label for="us-budget">Monthly / Project Budget *</label><select id="us-budget">' + selOpts(budgets, 'Select budget…') + '</select></div>' +
+    '<div><label for="us-timeline">When do you want to start? *</label><select id="us-timeline">' + selOpts(timelines, 'Select timeline…') + '</select></div>' +
+    '<div class="us-full"><label for="us-notes">Anything else we should know? *</label><textarea id="us-notes" placeholder="Past experience, penalties, specific pages, deadlines — anything that helps us build your strategy…"></textarea></div>' +
     '</div>' +
     '<input type="text" id="us-web" style="display:none" tabindex="-1" autocomplete="off">' +
     '<div class="us-err" id="us-err"></div>' +
@@ -331,8 +407,18 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeStrategy();
   });
+  liveClear(modal.querySelector('#us-form'));
   modal.querySelectorAll('.us-chip').forEach(function (chip) {
-    chip.addEventListener('click', function () { chip.classList.toggle('sel'); });
+    chip.addEventListener('click', function () {
+      chip.classList.toggle('sel');
+      if (modal.querySelector('.us-chip.sel')) {
+        modal.querySelector('#us-chips').classList.remove('upl-chips-invalid');
+        var cl = modal.querySelector('#us-chips-label');
+        if (cl) cl.classList.remove('upl-invalid-label');
+        var cm2 = modal.querySelector('.upl-field-msg[data-for="us-chips"]');
+        if (cm2) cm2.remove();
+      }
+    });
   });
   // Existing page buttons ("Get Custom Strategy" / "Get Strategy") open this
   // system instead of any old page modal.
@@ -360,10 +446,38 @@
     function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
     errEl.style.display = 'none';
     if (modal.querySelector('#us-web').value) return; // honeypot
-    if (!name) return err('Please write your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
-    if (!site) return err('Please write your website URL.');
-    if (!niche) return err('Please select your industry / niche.');
+    var chipsBox = modal.querySelector('#us-chips');
+    var chipsBad = needs.length === 0;
+    chipsBox.classList.toggle('upl-chips-invalid', chipsBad);
+    var chipsLab = modal.querySelector('#us-chips-label');
+    if (chipsLab) chipsLab.classList.toggle('upl-invalid-label', chipsBad);
+    var chipsMsgOld = modal.querySelector('.upl-field-msg[data-for="us-chips"]');
+    if (chipsMsgOld) chipsMsgOld.remove();
+    if (chipsBad) {
+      var cm = document.createElement('div');
+      cm.className = 'upl-field-msg'; cm.setAttribute('data-for', 'us-chips');
+      cm.textContent = 'Please select at least one option above.';
+      chipsBox.parentNode.insertBefore(cm, chipsBox.nextSibling);
+    }
+    var badCount = validateAll([
+      { el: modal.querySelector('#us-name'), msg: 'Please fill your full name.' },
+      { el: modal.querySelector('#us-email'), msg: email ? 'Please write a valid email address.' : 'Please fill your email address.' },
+      { el: modal.querySelector('#us-phone'), msg: 'Please fill your phone / WhatsApp number.' },
+      { el: modal.querySelector('#us-site'), msg: 'Please fill your website URL.' },
+      { el: modal.querySelector('#us-niche'), msg: 'Please select your industry / niche.' },
+      { el: modal.querySelector('#us-extra-input'), msg: 'Please fill this field.' },
+      { el: modal.querySelector('#us-sel1'), msg: 'Please select an option.' },
+      { el: modal.querySelector('#us-sel2'), msg: 'Please select an option.' },
+      { el: modal.querySelector('#us-text'), msg: 'Please fill this field.' },
+      { el: modal.querySelector('#us-budget'), msg: 'Please select your budget.' },
+      { el: modal.querySelector('#us-timeline'), msg: 'Please select when you want to start.' },
+      { el: modal.querySelector('#us-notes'), msg: 'Please fill this field — write anything we should know.' }
+    ], err);
+    if (chipsBad && !badCount) {
+      err('⚠ Please select at least one option in the red section below. Your request will be sent once everything is filled.');
+      chipsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (badCount || chipsBad) return;
     try {
       var last = parseInt(localStorage.getItem('upl_strategy_last') || '0', 10);
       if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
@@ -470,18 +584,18 @@
       '<form id="up-form" novalidate><div class="up-grid">' +
       '<div><label for="up-name">Your Name *</label><input id="up-name" type="text" placeholder="Full name" autocomplete="name"></div>' +
       '<div><label for="up-email">Email Address *</label><input id="up-email" type="email" placeholder="you@company.com" autocomplete="email"></div>' +
-      '<div><label for="up-phone">Phone / WhatsApp</label><input id="up-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
+      '<div><label for="up-phone">Phone / WhatsApp *</label><input id="up-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="tel"></div>' +
       '<div><label for="up-site">Your Website URL *</label><input id="up-site" type="url" placeholder="https://yourwebsite.com"></div>' +
       '<div class="up-full"><label for="up-pkg">Select Package *</label><select id="up-pkg">' +
       popupPackages.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('') +
       '</select></div>' +
       (isLocal
-        ? '<div><label for="up-city">Business City / Area</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
-          '<div><label for="up-locations">Number of Locations</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
+        ? '<div><label for="up-city">Business City / Area *</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
+          '<div><label for="up-locations">Number of Locations *</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
         : isOff
-          ? '<div class="up-full"><label for="up-pages">Niche / Target Pages</label><input id="up-pages" type="text" placeholder="e.g. SaaS — yoursite.com/features page you want links to"></div>'
-          : '<div class="up-full"><label for="up-pages">Target Pages / Keywords</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
-      '<div class="up-full"><label for="up-msg">Project Details</label><textarea id="up-msg" placeholder="' +
+          ? '<div class="up-full"><label for="up-pages">Niche / Target Pages *</label><input id="up-pages" type="text" placeholder="e.g. SaaS — yoursite.com/features page you want links to"></div>'
+          : '<div class="up-full"><label for="up-pages">Target Pages / Keywords *</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
+      '<div class="up-full"><label for="up-msg">Project Details *</label><textarea id="up-msg" placeholder="' +
       (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
       '"></textarea></div>' +
       '</div>' +
@@ -570,6 +684,7 @@
       openPopup(pkg, title);
     }, true);
 
+    liveClear(popup.querySelector('#up-form'));
     popup.querySelector('#up-form').addEventListener('submit', function (e) {
       e.preventDefault();
       function val(id) { var n = popup.querySelector(id); return n ? n.value.trim() : ''; }
@@ -580,9 +695,17 @@
       function err(t) { errEl.textContent = t; errEl.style.display = 'block'; }
       errEl.style.display = 'none';
       if (popup.querySelector('#up-web').value) return; // honeypot
-      if (!name) return err('Please write your name.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please write a valid email address.');
-      if (!site) return err('Please write your website URL.');
+      if (validateAll([
+        { el: popup.querySelector('#up-name'), msg: 'Please fill your name.' },
+        { el: popup.querySelector('#up-email'), msg: email ? 'Please write a valid email address.' : 'Please fill your email address.' },
+        { el: popup.querySelector('#up-phone'), msg: 'Please fill your phone / WhatsApp number.' },
+        { el: popup.querySelector('#up-site'), msg: 'Please fill your website URL.' },
+        { el: popup.querySelector('#up-pkg'), msg: 'Please select a package.' },
+        { el: popup.querySelector('#up-city'), msg: 'Please fill your business city / area.' },
+        { el: popup.querySelector('#up-locations'), msg: 'Please select the number of locations.' },
+        { el: popup.querySelector('#up-pages'), msg: 'Please fill this field.' },
+        { el: popup.querySelector('#up-msg'), msg: 'Please fill your project details.' }
+      ], err)) return;
       try {
         var last = parseInt(localStorage.getItem('upl_popup_last') || '0', 10);
         if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
