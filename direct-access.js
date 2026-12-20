@@ -169,7 +169,7 @@ try{
  if(IS_BUYER&&LS.getItem('uplyncio_loggedIn')==='1'){
   var pl=document.createElement('link');
   pl.rel='preload';pl.as='script';
-  pl.href='/buyer-app.js?v=20261220-refresh1';try{pl.fetchPriority='high'}catch(e){}
+  pl.href='/buyer-app.js?v=20261220-guarantee12';try{pl.fetchPriority='high'}catch(e){}
   document.head.appendChild(pl);
  }
 }catch(e){}
