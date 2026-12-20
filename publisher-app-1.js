@@ -2132,7 +2132,7 @@ function notifyBuyerOrderEvent(template,order,extra){
 // ── ORDER FLOW RULES (16 Dec 2026) ──
 // Acceptance 3 days (auto-reject) · In Progress 10 days, reminder at day 7
 // (auto-reject after day 10) · live link checked before Approval ·
-// max 3 improvements · 6-month link-recovery guarantee.
+// max 3 improvements · 12-month link-recovery guarantee.
 var _DAY_MS = 86400000;
 function _orderStart(o){ return new Date(o.createdAt||o.created_at||o.date||Date.now()).getTime(); }
 function _orderAcceptedAt(o){ return o.acceptedAt||o.accepted_at ? new Date(o.acceptedAt||o.accepted_at).getTime() : null; }
@@ -4575,7 +4575,7 @@ window._syncOrderToDb = function(order, supaStatus, note){
     var patch={status:supaStatus, notes:note||order.notes||null, live_url:order.publishedUrl||order.live_url||null};
     if(supaStatus==='In Progress' && order.accepted_at){ patch.accepted_at=order.accepted_at; patch.delivery_deadline=order.deadline||null; patch.deadline=order.deadline||null; }
     if(supaStatus==='Delivered'){ patch.delivered_at=new Date().toISOString(); }
-    if(supaStatus==='Completed'){ patch.confirmed_at=new Date().toISOString(); patch.link_guarantee_until=new Date(Date.now()+183*86400000).toISOString(); }
+    if(supaStatus==='Completed'){ patch.confirmed_at=new Date().toISOString(); patch.link_guarantee_until=new Date(Date.now()+365*86400000).toISOString(); }
     if(supaStatus==='Rejected'){ patch.rejection_reason=note||order.rejectReason||null; }
     if(order.improvement_count!=null) patch.improvement_count=order.improvement_count;
     fetch(_SB_URL2+'/rest/v1/orders?id=eq.'+encodeURIComponent(order.supabase_id),{
@@ -4822,7 +4822,7 @@ return '<div class="upl-ord-card" style="background:var(--wh);border:1px solid v
 '</div>'+
 (function(){var di=orderDeadlineInfo(o);var extra='';
 if(o.status==='improvement') extra='<div style="padding:0 20px 10px"><div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#9a3412">📝 Improvement requested ('+(o.improvementCount||o.improvement_count||0)+'/3 used) — fix it and resubmit the live link for approval.</div></div>';
-if(o.status==='completed') extra='<div style="padding:0 20px 10px"><div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#166534">🛡️ 6-month link guarantee'+(o.link_guarantee_until?(' until '+fmtDateShort(o.link_guarantee_until)):'')+' — if this link is removed within 6 months, you must recover it.</div></div>';
+if(o.status==='completed') extra='<div style="padding:0 20px 10px"><div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 14px;font-size:12.5px;color:#166534">🛡️ 12-month link guarantee'+(o.link_guarantee_until?(' until '+fmtDateShort(o.link_guarantee_until)):'')+' — if this link is removed within 12 months, you must recover it.</div></div>';
 if(!di) return extra;
 var bg=di.kind==='reminder'?'#fef2f2':(di.kind==='acceptance'?'#fffbeb':'#eff6ff');
 var bd=di.kind==='reminder'?'#fecaca':(di.kind==='acceptance'?'#fde68a':'#bfdbfe');
@@ -4897,7 +4897,7 @@ function _odBannerChips(o){
  } else if(o.status==='approval'){
    show('#faf5ff','#e9d5ff','#6b21a8','✋ <strong>Waiting for buyer approval</strong> — live link submitted'+(o.publishedUrl||o.live_url?': <a href="'+_odEsc(o.publishedUrl||o.live_url)+'" target="_blank" rel="noopener" style="color:#2563eb">'+_odEsc(o.publishedUrl||o.live_url)+'</a>':'')+'.');
  } else if(o.status==='completed'||o.status==='guarantee'){
-   show('#f0fdf4','#bbf7d0','#166534','✅ <strong>Completed</strong>'+(o.link_guarantee_until?' — link guarantee until <strong>'+fmtDateShort(o.link_guarantee_until)+'</strong> (6 months).':'.')+' Keep the link live during the guarantee period.');
+   show('#f0fdf4','#bbf7d0','#166534','✅ <strong>Completed</strong>'+(o.link_guarantee_until?' — link guarantee until <strong>'+fmtDateShort(o.link_guarantee_until)+'</strong> (12 months).':'.')+' Keep the link live during the guarantee period.');
  }
  if(chips){
    var c=[];
