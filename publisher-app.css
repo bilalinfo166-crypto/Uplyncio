@@ -1144,7 +1144,7 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
 
 /* Bilal 20Dec: social icons footer ki doosri (right) taraf sab publisher pages mein */
 @media(min-width:769px){
- html body .main>.pf{grid-template-columns:auto 1fr auto auto!important;column-gap:18px!important}
+ html body .main>.pf{display:grid!important;grid-template-columns:auto 1fr auto auto!important;column-gap:18px!important}
  html body .main>.pf .upl-pub-social{grid-column:4!important;grid-row:1!important;justify-content:flex-end!important;flex-wrap:nowrap!important;padding:0!important}
  html body .main>.pf .upl-pub-social a{width:26px!important;height:26px!important;flex:0 0 26px!important}
  html body .main>.pf .upl-pub-social svg{width:14px!important;height:14px!important}
