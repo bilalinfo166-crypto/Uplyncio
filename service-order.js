@@ -56,7 +56,9 @@
     'input.upl-invalid,select.upl-invalid,textarea.upl-invalid{border-color:#dc2626!important;background:#fff5f5!important;box-shadow:0 0 0 3px rgba(220,38,38,.16)!important}',
     'label.upl-invalid-label{color:#dc2626!important}',
     '.upl-field-msg{color:#dc2626;font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.4}',
-    '.upl-chips-invalid{outline:2px solid #dc2626;outline-offset:5px;border-radius:12px;background:#fff5f5;padding:8px}'
+    '.upl-chips-invalid{outline:2px solid #dc2626;outline-offset:5px;border-radius:12px;background:#fff5f5;padding:8px}',
+    '#upl-popup,#upl-strategy,#upl-popup *,#upl-strategy *{scrollbar-width:none!important;-ms-overflow-style:none!important;scroll-behavior:smooth!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain}',
+    '#upl-popup::-webkit-scrollbar,#upl-strategy::-webkit-scrollbar,#upl-popup *::-webkit-scrollbar,#upl-strategy *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}' /* Bilal 21 Dec: popup scroll line nahi, smooth scroll rahe */
   ].join('');
   document.head.appendChild(vStyle);
 
@@ -303,7 +305,7 @@
 
   var sStyle = document.createElement('style');
   sStyle.textContent = [
-    '#upl-strategy{display:none;position:fixed;inset:0;background:rgba(2,6,16,.88);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto;z-index:100050;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
+    '#upl-strategy{display:none;position:fixed;inset:0;background:rgba(2,6,16,.88);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;z-index:100050;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
     '#upl-strategy.open{display:block}',
     '#upl-strategy .us-box{background:#fff;border:2px solid #00d4aa;border-radius:20px;max-width:780px;margin:0 auto;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateZ(0);font-family:inherit}',
     '#upl-strategy .us-head{background:linear-gradient(135deg,#0a2a4a,#123f6e);border-bottom:3px solid #00d4aa;padding:24px 28px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}',
@@ -560,7 +562,7 @@
           : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
     var pStyle = document.createElement('style');
     pStyle.textContent = [
-      '#upl-popup{display:none;position:fixed;inset:0;background:rgba(2,6,16,.88);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto;z-index:100060;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
+      '#upl-popup{display:none;position:fixed;inset:0;background:rgba(2,6,16,.88);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;z-index:100060;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
       '#upl-popup.open{display:block}',
       '#upl-popup .up-box{background:#fff;border:2px solid #00d4aa;border-radius:20px;max-width:640px;margin:0 auto;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateZ(0);font-family:inherit}',
       '#upl-popup .up-head{background:linear-gradient(135deg,#0a2a4a,#123f6e);border-bottom:3px solid #00d4aa;padding:22px 26px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}',
