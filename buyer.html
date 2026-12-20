@@ -2629,5 +2629,127 @@ html body .upl-view-footer .upl-licence-in-footer{display:flex!important;flex:1 
  html body .upl-view-footer .upl-licence-in-footer{padding:2px 10px 8px!important;text-align:center!important}
 }
 </style>
+
+<style id="upl-buyer-chat-input-fix-css-20261220">
+/* Bilal 20Dec: order chat khule to likhne ki jagah + Send hamesha neeche show ho */
+#uplBuyerChatPanel{min-height:0!important}
+#uplBuyerChatMsgs{min-height:0!important}
+#uplBuyerChatInputArea{position:sticky!important;bottom:0!important;z-index:5!important;box-shadow:0 -6px 18px rgba(15,23,42,.06)}
+#uplBuyerChatInput{min-width:0!important;background:#fff!important}
+#uplBuyerChatInputArea button{min-height:44px!important;flex:0 0 auto!important}
+body:has(#uplBuyerChatModal[style*="display: flex"]) #ace-launcher{display:none!important}
+@media(max-width:820px){
+ #uplBuyerChatInput{font-size:16px!important}
+ #uplBuyerChatInputArea{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<script id="upl-buyer-chat-input-fix-20261220">(function(){
+/* Masla: order cards database se dikh rahe thay lekin chat local orders
+   list khaali honay par Inbox (0) khol deta tha, is liye message box hi
+   nahi aata tha. Ab chat khulne se pehle order database se merge hota hai;
+   database na mile to card se hi order seed ho jata hai, taake chat aur
+   likhne ki jagah har haal mein khule. */
+var SB='https://ridafwpazwqjhimecyyl.supabase.co';
+var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
+var CLOSED=['completed','rejected','cancelled','canceled','archived'];
+function orders(){try{var o=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');return Array.isArray(o)?o:[];}catch(e){return[];}}
+function oid(o){return String((o&&(o.tracking_id||o.order_id||o.id))||'');}
+function save(list){try{localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(list.slice(0,200)));}catch(e){}}
+function merge(rows){
+ if(!Array.isArray(rows)||!rows.length)return orders();
+ var by={},list=orders();
+ list.forEach(function(o){if(oid(o))by[oid(o)]=o;});
+ rows.forEach(function(o){var id=oid(o);if(id)by[id]=Object.assign({},by[id]||{},o);});
+ list=Object.keys(by).map(function(k){return by[k];});
+ list.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
+ save(list);return list;
+}
+function seedFromDom(id){
+ var btns=Array.prototype.slice.call(document.querySelectorAll('button[onclick*="buyerMessagePublisher("],button[onclick*="openBuyerOrderChat("]'));
+ var rows=[];
+ btns.forEach(function(btn){
+  var m=(btn.getAttribute('onclick')||'').match(/(?:buyerMessagePublisher|openBuyerOrderChat)\(['"]([^'"]+)['"]\)/);
+  if(!m||(id&&m[1]!==id))return;
+  var card=btn.closest?btn.closest('article,.ord-card'):null;
+  var text=card?String(card.textContent||'').replace(/\s+/g,' ').trim():'';
+  var siteEl=card?card.querySelector('.ord-site'):null;
+  var priceEl=card?card.querySelector('.ord-price'):null;
+  var status='Acceptance';
+  ['Acceptance','In Progress','Approval','Improvement','Completed','Rejected','Cancelled'].forEach(function(st){if(text.indexOf(st)>-1)status=st;});
+  var anchor='',target='';
+  var am=text.match(/ANCHOR\s+(.+?)\s+TARGET\s+/i);if(am)anchor=am[1].trim();
+  var tm=text.match(/TARGET\s+(https?:\/\/\S+)/i);if(tm)target=tm[1].trim();
+  rows.push({id:m[1],order_id:m[1],tracking_id:m[1],status:status,
+   site_url:siteEl?String(siteEl.textContent||'').trim():'',
+   anchor_text:anchor,target_url:target,
+   price:priceEl?parseFloat(String(priceEl.textContent||'').replace(/[^0-9.]/g,''))||0:0,
+   date:new Date().toISOString()});
+ });
+ if(rows.length)merge(rows);
+ return rows;
+}
+function fetchOrders(id){
+ var user={},uid='';
+ try{user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');uid=localStorage.getItem('uplyncio_currentUid')||'';}catch(e){}
+ var conds=[];
+ if(id)conds.push('order_id.eq.'+encodeURIComponent(id));
+ if(user.email)conds.push('buyer_email.eq.'+encodeURIComponent(String(user.email).toLowerCase()));
+ if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid))conds.push('buyer_id.eq.'+uid);
+ if(!conds.length)return Promise.resolve([]);
+ var ctrl=('AbortController' in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},5000):null;
+ return fetch(SB+'/rest/v1/orders?select=*&or=('+conds.join(',')+')&order=created_at.desc&limit=200',{
+  headers:{apikey:KEY,Authorization:'Bearer '+KEY},
+  signal:ctrl?ctrl.signal:undefined
+ }).then(function(r){return r.ok?r.json():[];})
+  .then(function(rows){if(timer)clearTimeout(timer);return Array.isArray(rows)?rows:[];})
+  .catch(function(){if(timer)clearTimeout(timer);return[];});
+}
+function forceInput(id){
+ if(!id)return;
+ var o=orders().find(function(x){return oid(x)===id;});
+ if(!o)return;
+ var closed=CLOSED.indexOf(String(o.status||'').toLowerCase())>=0;
+ var modal=document.getElementById('uplBuyerChatModal');
+ var panel=document.getElementById('uplBuyerChatPanel');
+ var empty=document.getElementById('uplBuyerChatEmpty');
+ var area=document.getElementById('uplBuyerChatInputArea');
+ var locked=document.getElementById('uplBuyerChatLocked');
+ var input=document.getElementById('uplBuyerChatInput');
+ if(modal)modal.classList.add('chat-open');
+ if(empty)empty.style.display='none';
+ if(panel){panel.style.display='flex';panel.style.flexDirection='column';}
+ if(area)area.style.display=closed?'none':'block';
+ if(locked&&!closed)locked.style.display='none';
+ if(input&&!closed)input.placeholder='Message the publisher about this order...';
+ var ace=document.getElementById('ace-launcher');
+ if(ace)ace.style.display='none';
+}
+var prevOpen=window.openBuyerOrderChat;
+if(typeof prevOpen==='function'){
+ window.openBuyerOrderChat=function(id){
+  seedFromDom(id||null);
+  prevOpen(id);
+  forceInput(id);
+  fetchOrders(id||null).then(function(rows){
+   if(rows.length)merge(rows);
+   var modal=document.getElementById('uplBuyerChatModal');
+   if(modal&&modal.style.display==='flex'){
+    prevOpen(id);
+    forceInput(id);
+   }
+  });
+ };
+}
+var prevClose=window.closeBuyerOrderChat;
+if(typeof prevClose==='function'){
+ window.closeBuyerOrderChat=function(){
+  prevClose();
+  var ace=document.getElementById('ace-launcher');
+  if(ace)ace.style.display='';
+ };
+}
+})();
+</script>
 </body>
 </html>
