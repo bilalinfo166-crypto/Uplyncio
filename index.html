@@ -853,11 +853,7 @@ nav{position:relative!important;top:auto!important;left:auto!important;right:aut
 #how{width:calc(100% - 48px);max-width:1240px;margin:30px auto 38px;border:2px solid rgba(46,230,200,.72)!important;border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px rgba(79,124,255,.14),0 24px 60px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.05)}
 @media(max-width:768px){#how{width:calc(100% - 24px);margin:20px auto 28px;border-radius:18px}}
 </style>
-<style id="upl-scroll-anim-css">
-.upl-rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1);transition-delay:var(--upl-d,0s)}
-.upl-rv.upl-in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.upl-rv{opacity:1;transform:none;transition:none}}
-</style>
+<style id="upl-scroll-anim-css">/* Bilal 20 Dec: whole-home buttery scroll reveal — starts before entering, GPU only, no late pop-in */ .upl-rv{opacity:.001;transform:translate3d(0,18px,0) scale(.997);transform-origin:center top;backface-visibility:hidden;will-change:opacity,transform;transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1)!important;transition-delay:var(--upl-d,0s)!important} .upl-rv.upl-in{opacity:1;transform:translate3d(0,0,0) scale(1)} @media(max-width:768px){.upl-rv{transform:translate3d(0,14px,0) scale(.998);transition-duration:.56s!important} nav,.nav,.uplh-nav{-webkit-backdrop-filter:blur(8px) saturate(1.15)!important;backdrop-filter:blur(8px) saturate(1.15)!important}} @media(prefers-reduced-motion:reduce){.upl-rv{opacity:1;transform:none;transition:none!important}} </style>
 <style id="upl-mobile-inline">/* mobile.css inlined 2026-12-20 PSI */
 /* Uplyncio mobile v2 — 12 Dec 2026. Mobile breakpoints only; desktop unchanged.
    Patterns from Adsy/WhitePress/Collaborator/Accessily mobile: logo+hamburger header,
@@ -3488,7 +3484,7 @@ else { alert('Facebook login is not available yet. Please use Google or Email/Pa
 </script>
 <div class="sticky-cta" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="/buyer.html" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
 <script>
-(function(){var el=document.getElementById('stickyCta');if(!el)return;function upd(){var hdr=document.querySelector('nav,.nav,header');var hh=hdr?hdr.offsetHeight:66;var dismissed=false;try{dismissed=sessionStorage.getItem('uplStickyDismissed')==='1'}catch(e){}if(dismissed){el.classList.remove('show');return}if(window.scrollY>hh){el.classList.add('show')}else{el.classList.remove('show')}}window.addEventListener('scroll',upd,{passive:true});upd();})();
+(function(){var el=document.getElementById('stickyCta');if(!el)return;var dismissed=false;try{dismissed=sessionStorage.getItem('uplStickyDismissed')==='1'}catch(e){}if(dismissed){el.classList.remove('show');return}var ticking=false,shown=null;function upd(){ticking=false;var next=window.scrollY>66;if(next!==shown){shown=next;el.classList.toggle('show',next);}}function queue(){if(!ticking){ticking=true;requestAnimationFrame(upd);}}window.addEventListener('scroll',queue,{passive:true});upd();})();
 document.getElementById('stickyStartFree').addEventListener('click',function(e){e.preventDefault();var bar=document.getElementById('stickyCta');if(bar)bar.style.display='none';if(typeof openBuyerSignup==='function'){openBuyerSignup();}var m=document.getElementById('buyerModal');if(m){m.style.display='flex';m.style.zIndex='100001';}document.body.style.overflow='hidden';});
 document.getElementById('stickyDismiss').addEventListener('click',function(){try{sessionStorage.setItem('uplStickyDismissed','1')}catch(e){}var bar=document.getElementById('stickyCta');if(bar)bar.remove();});
 </script>
@@ -3522,28 +3518,24 @@ document.getElementById('stickyDismiss').addEventListener('click',function(){try
 (function(){
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced||!('IntersectionObserver' in window))return;
-/* --- fade + slide-up reveal with stagger --- */
-var sel='.proof-card,.stat-cell,.sec-header,.svc-card,.how-step,.gift-cards,.calc-wrap,.price-c,.faq-i';
+/* --- Bilal 20 Dec: smooth whole-page reveal, pre-triggered before viewport --- */
+var sel='.proof-card,.stats-bar,.filter-block,.mp-table-wrap,.mp-footer,.sec-header,.svc-card,.how-step,.choose-head,.choose-card,.upl-reviews-head,.upl-reviews-row,.gift-wrap,.calc-wrap,.price-c,.faq-head,.faq-quick,.faq-i,.who-sec>div>div:first-child,.who-grid>div,.cta-in';
 var els=[].slice.call(document.querySelectorAll(sel));
 var vh=window.innerHeight||800;
+function reveal(el,delay){
+  el.style.setProperty('--upl-d',delay+'s');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('upl-in');});});
+  setTimeout(function(){el.classList.remove('upl-rv','upl-in');el.style.removeProperty('--upl-d');},760+delay*1000);
+}
 var io=new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if(!en.isIntersecting)return;
-    var el=en.target;io.unobserve(el);
-    el.classList.add('upl-in');
-    var d=parseFloat(el.style.getPropertyValue('--upl-d'))||0;
-    setTimeout(function(){el.classList.remove('upl-rv','upl-in');el.style.removeProperty('--upl-d')},950+d*1000);
-  });
-},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
-var groups={};
+  var batch=entries.filter(function(en){return en.isIntersecting;}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left;});
+  batch.forEach(function(en,i){io.unobserve(en.target);reveal(en.target,Math.min(i,4)*0.045);});
+},{threshold:0.01,rootMargin:'0px 0px 18% 0px'});
 els.forEach(function(el){
   var r=el.getBoundingClientRect();
-  if(r.top<vh*0.92)return; /* already on screen: leave untouched */
-  var key=el.parentElement?Array.prototype.indexOf.call(document.body.getElementsByTagName('*'),el.parentElement):0;
-  var idx=groups[key]=(groups[key]||0)+1;
-  el.style.setProperty('--upl-d',Math.min((idx-1)*0.09,0.45)+'s');
+  if(r.bottom<0||r.top<vh*0.92)return;
   el.classList.add('upl-rv');
-  io.observe(el);
+  if(r.top<vh*1.16){reveal(el,0);}else{io.observe(el);}
 });
 /* --- live number count-up --- */
 function countUp(el){
