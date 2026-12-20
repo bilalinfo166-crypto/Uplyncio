@@ -1243,6 +1243,41 @@ div[style*="color:#10b981"],span[style*="color:#10b981"]{color:#047857!important
  .nav-right .upl-ico-chip{display:none!important}
 }
 </style>
+<style id="upl-home-filter-compact-20261220">/* Home filter compact + sides tak wide 20 Dec 2026 (Bilal): kam jaga, card left/right barha */
+@media(max-width:768px){
+ .ticker-wrap+.mp-outer{width:calc(100% + 20px)!important;margin:14px -10px 20px!important;border-radius:16px!important}
+ .ticker-wrap+.mp-outer .sec{padding:14px 6px 18px!important}
+ .ticker-wrap+.mp-outer .sec-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:10px!important}
+ .ticker-wrap+.mp-outer .sec-eye{font-size:10px!important;letter-spacing:1.2px!important;margin-bottom:2px!important}
+ .ticker-wrap+.mp-outer .sec-title{font-size:24px!important;line-height:1.15!important;margin:0!important}
+ .ticker-wrap+.mp-outer .sec-header .view-all{font-size:12.5px!important;white-space:nowrap!important;flex:none!important;padding:4px 0!important}
+ .ticker-wrap+.mp-outer .filter-block{width:100%!important;padding:12px 10px!important;margin-bottom:12px!important;border-radius:14px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px 6px!important}
+ .filter-block-title{grid-column:1/-1!important;margin-bottom:2px!important}
+ .filter-block-title h2{font-size:20px!important;line-height:1.2!important;margin-bottom:3px!important;color:#0b1b2e!important}
+ .filter-block-title p{font-size:12.5px!important;line-height:1.4!important}
+ .filter-block .filter-row{display:contents!important}
+  .filter-block .f-group{gap:3px!important;min-width:0!important}
+ .filter-block .f-label{font-size:11px!important;line-height:1.2!important;white-space:nowrap!important}
+ .filter-block .f-input,.filter-block .f-select{height:42px!important;min-height:42px!important;padding:8px!important;font-size:13px!important;border-radius:8px!important;min-width:0!important}
+ .filter-block .f-select{padding-right:22px!important;background-position:right 7px center!important;text-overflow:ellipsis!important}
+ .filter-block .filter-row-1 .f-group:last-child{grid-column:1/-1!important;order:99!important}
+ .filter-block .filter-row-1 .f-group:last-child .f-label{display:none!important}
+ .filter-block .btn-reset{width:100%!important;height:42px!important;min-height:42px!important;padding:8px 10px!important;font-size:13.5px!important;border-radius:8px!important}
+ .filter-block .f-group span{left:8px!important;font-size:13px!important}
+ .filter-block #fPrMin,.filter-block #fPrMax{padding-left:20px!important}
+}
+@media(max-width:380px){
+ .ticker-wrap+.mp-outer .sec-title{font-size:22px!important}
+ .filter-block-title h2{font-size:19px!important}
+ .filter-block .f-label{font-size:10.5px!important}
+ .filter-block .f-input,.filter-block .f-select{font-size:12.5px!important;padding:7px!important}
+ .filter-block .f-select{padding-right:19px!important}
+}
+@media(max-width:359px){
+ .ticker-wrap+.mp-outer .filter-block{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .filter-block .filter-row-1 .f-group:last-child{grid-column:1/-1!important}
+}
+</style>
 </head>
 <body>
 <script>
