@@ -204,3 +204,80 @@ body>figure img,.wrap figure img,article figure img{width:100%!important;max-wid
 html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}
 img,video,iframe{max-width:100%}img{height:auto}
+
+/* ===== Service pages mobile fit — 20 Dec 2026 (Bilal) =====
+   Mobile only: full-width card style, dono sides space khatam (6px gutter),
+   extra vertical jaga kam, thodi jaga mein sab fit. Desktop unchanged.
+   Scoped to <section> pages (service/pricing/packages); publisher dashboard
+   mein section nahi hai, buyer mobile.css use nahi karta. */
+@media(max-width:768px){
+ html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important}
+ body{margin:0!important}
+ /* sections edge-to-edge, compact vertical */
+ section{padding-left:6px!important;padding-right:6px!important;max-width:100%!important;box-sizing:border-box!important}
+ section[style*="padding:80px"],section[style*="padding:72px"],section[style*="padding:70px"],section[style*="padding:64px"],section[style*="padding:60px"],section[style*="padding:56px"],section[style*="padding:52px"],section[style*="padding:48px"],section[style*="padding:100px"],section[style*="padding:96px"],section[style*="padding:90px"]{padding-top:26px!important;padding-bottom:26px!important}
+ section[style*="padding:44px"],section[style*="padding:40px"],section[style*="padding:36px"]{padding-top:22px!important;padding-bottom:22px!important}
+ /* inner containers full width, no side margin */
+ section>div,main>div,.wrap,.container{max-width:100%!important;width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+ .wrap,.container{padding-left:6px!important;padding-right:6px!important}
+ section div[style*="max-width:1100px"],section div[style*="max-width:1180px"],section div[style*="max-width:1000px"],section div[style*="max-width:900px"],section div[style*="max-width:860px"],section div[style*="max-width:800px"]{max-width:100%!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+ /* grids: single column cards, chhota gap */
+ section div[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:10px!important}
+ section div[style*="grid-template-columns:repeat(2"],section div[style*="grid-template-columns: repeat(2"]{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+ /* cards full width, compact padding */
+ section div[style*="border-radius"]{max-width:100%!important;box-sizing:border-box!important}
+ section div[style*="padding:40px"],section div[style*="padding:36px"],section div[style*="padding:34px"],section div[style*="padding:32px"],section div[style*="padding:30px"],section div[style*="padding:28px"],section div[style*="padding:26px"]{padding:14px!important}
+ section div[style*="padding:24px"],section div[style*="padding:22px"],section div[style*="padding:20px"]{padding:13px!important}
+ /* hero compact, buttons full width */
+ section h1{margin:10px 0 8px!important}
+ section h2{margin:0 0 8px!important}
+ section p{margin-top:6px!important;margin-bottom:6px!important}
+ .hero{padding:24px 6px 22px!important}
+ .hero-cta,.cta-btns,.hero-btns,.btn-row{width:100%!important}
+ .hero-cta a,.hero-cta button,.cta-btns a,.btn-xl{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ section a[class*="btn"],section button{max-width:100%!important;box-sizing:border-box!important}
+ /* tables/images fit */
+ section table{width:100%!important;max-width:100%!important}
+ section img{width:100%!important;max-width:100%!important;height:auto!important}
+ /* footer sides fit */
+ footer{padding-left:8px!important;padding-right:8px!important}
+ nav,.nav{padding-left:8px!important;padding-right:8px!important}
+}
+@media(max-width:420px){
+ section{padding-left:5px!important;padding-right:5px!important}
+ .wrap,.container{padding-left:5px!important;padding-right:5px!important}
+}
+@media(max-width:768px){
+ section>div[style*="padding:"]{padding-left:8px!important;padding-right:8px!important}
+ section>div[style*="padding:130px"],section>div[style*="padding:120px"],section>div[style*="padding:110px"],section>div[style*="padding:100px"],section>div[style*="padding:96px"],section>div[style*="padding:90px"],section>div[style*="padding:80px"],section>div[style*="padding:72px"],section>div[style*="padding:64px"]{padding-top:26px!important;padding-bottom:24px!important}
+ .hero-inner{padding:24px 8px!important;max-width:100%!important;width:100%!important;margin:0!important;box-sizing:border-box!important}
+ .hero-btns,.hero-cta,.cta-btns{flex-direction:column!important;gap:10px!important;width:100%!important}
+ .hero-btns>*,.hero-cta>*,.cta-btns>*{flex:none!important;height:auto!important;min-height:52px!important;width:100%!important;max-width:100%!important;justify-content:center!important;box-sizing:border-box!important}
+ section div[style*="display:flex"][style*="flex-wrap:wrap"]>button,section div[style*="display:flex"][style*="flex-wrap:wrap"]>a[style*="padding:14px"]{flex:1 1 100%!important;justify-content:center!important;min-height:52px!important;box-sizing:border-box!important}
+}
+@media(max-width:768px){
+ /* page inline [class*="hero"] padding btn-hero/hero-p par bhi lag jata tha */
+ section .hero-inner,section .hero-content,section .hero-wrap{padding:24px 8px!important}
+ section .hero-p,section .hero-sub,section .hero-btns,section .hero-chips,section .hero-trust,section .hero-stats{padding:0!important}
+ section button.btn-hero,section a.btn-hero,section .hero-btns>button,section .hero-btns>a{padding:14px 20px!important}
+}
+@media(max-width:768px){
+ body header.hero,body .ts-hero{padding:24px 6px 22px!important;box-sizing:border-box!important}
+ body .ts-hero-inner,body .hero-inner,body .hero-content,body .hero-wrap{padding:0 2px!important;max-width:100%!important;width:100%!important;margin:0!important;box-sizing:border-box!important}
+ body .btn-hero,body .cta-row>*{padding:14px 20px!important}
+ body .cta-row{flex-direction:column!important;gap:10px!important;width:100%!important;align-items:stretch!important}
+ body .cta-row>*{flex:none!important;height:auto!important;min-height:52px!important;width:100%!important;max-width:100%!important;justify-content:center!important;box-sizing:border-box!important;text-align:center!important}
+ body main .wrap,body main .container,body section .wrap,body section .container{padding-left:6px!important;padding-right:6px!important;max-width:100%!important}
+ body section.sec,body section[class*="sec"]{padding:22px 6px!important}
+ section[style*="max-width"]{max-width:100%!important;margin-top:22px!important;margin-bottom:22px!important}
+}
+@media(max-width:768px){
+ section div,section article,main div,main article{min-width:0!important}
+ section [class*="grid"],main [class*="grid"]{grid-template-columns:1fr!important;gap:10px!important}
+ section [class*="card"],main [class*="card"]{max-width:100%!important;width:auto!important;box-sizing:border-box!important}
+ .process-card{padding:14px!important;gap:12px!important}
+}
+@media(max-width:768px){
+ body .process-grid,body .svc-grid,body .feat-grid,body .rel-grid,body .why-grid,body .tech-grid,body .proc-grid,body .price-grid,body .faq-grid,body .how-grid,body .stats-grid{grid-template-columns:1fr!important;gap:10px!important}
+ body .process-wrap,body .svc-wrap,body .what-wrap,body .health-wrap,body .proc-wrap,body .cta-wrap{padding-left:6px!important;padding-right:6px!important;max-width:100%!important;box-sizing:border-box!important}
+}
