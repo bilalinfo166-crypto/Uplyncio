@@ -40,3 +40,18 @@
 .price-c>a,.local-plan-btn,.op-plan-btn,.off-plan-btn,.tech-plan-btn,.grid3>.card>a,.price-card>a,.upl-price-card>a{font-size:13px!important;padding:12px 8px!important;line-height:1.3!important;overflow-wrap:break-word}
 .plan-feats li{padding-left:0!important}
 .plan-feats .ck{position:static!important;display:inline-block!important;margin-right:9px!important;background:none!important;width:auto!important;height:auto!important}
+/* Bilal 21 Dec: packages desktop par short, mobile waisa hi */
+@media(min-width:1024px){
+ .pricing-grid,.local-price-grid,.op-price-grid,.off-price-grid,.tech-price-grid,.grid3:has(>.card>.price),.upl-price-grid{gap:12px!important}
+ .pricing-grid:has(>:nth-child(5):last-child),.local-price-grid:has(>:nth-child(5):last-child),.op-price-grid:has(>:nth-child(5):last-child),.off-price-grid:has(>:nth-child(5):last-child),.tech-price-grid:has(>:nth-child(5):last-child),.upl-price-grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)!important}
+ .price-c,.price-card,.local-price-card,.op-price-card,.off-price-card,.tech-price-card,.grid3>.card:has(>.price),.upl-price-card{padding:18px 16px 16px!important}
+ .price-c.feat,.price-card.pop,.local-price-card.popular,.op-price-card.popular,.off-price-card.popular,.tech-price-card.popular,.grid3>.card.pop,.upl-price-card.pop,.upl-free-audit{padding-top:34px!important}
+ .price-c h3,.local-price-card h3,.op-price-card h3,.off-price-card h3,.tech-price-card h3,.grid3>.card h3,.upl-price-card h3{font-size:17px!important}
+ .plan-pr,.local-price,.op-price,.off-price,.tech-scope,.grid3>.card>.price,.price-amt,.upl-price-card .upl-amt{font-size:28px!important;margin:6px 0 2px!important}
+ .plan-per,.local-best,.op-best,.off-best,.tech-best,.grid3>.card>.per,.price-wc,.upl-price-card .upl-per{font-size:12.5px!important;line-height:1.5!important;margin:0 0 12px!important}
+ .plan-feats,.local-price-card ul,.op-price-card ul,.off-price-card ul,.tech-price-card ul,.grid3>.card ul,.price-card ul,.upl-price-card ul{margin:0 0 14px!important}
+ .plan-feats li,.local-price-card li,.op-price-card li,.off-price-card li,.tech-price-card li,.grid3>.card li,.price-card ul li,.upl-price-card li{font-size:12.5px!important;line-height:1.45!important;padding:6px 0 6px 20px!important}
+ .plan-feats li{padding-left:0!important}
+ .local-price-card li:before,.op-price-card li:before,.off-price-card li:before,.tech-price-card li:before,.grid3>.card li:before,.upl-price-card li:before{top:6px!important}
+ .price-c>a,.price-c>button,.local-plan-btn,.op-plan-btn,.off-plan-btn,.tech-plan-btn,.grid3>.card>a,.price-card>a,.price-card>button,.upl-price-card>a{min-height:42px!important;padding:10px 8px!important}
+}
