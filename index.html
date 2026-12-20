@@ -1312,6 +1312,15 @@ div[style*="color:#10b981"],span[style*="color:#10b981"]{color:#047857!important
  .ticker-wrap+.mp-outer .mp-footer{flex-direction:column;gap:8px;text-align:center;padding:14px 4px 4px}
 }
 </style>
+<style id="upl-ticker-30sites-20261220">/* Bilal 20 Dec: patti par 30+ sites her waqt chalti rahen, ruke na */
+.ticker-wrap{overflow:hidden!important;min-height:48px!important}
+.ticker-track{display:flex!important;gap:0!important;width:max-content!important;animation:scroll 110s linear infinite!important;animation-play-state:running!important;will-change:transform}
+.ticker-wrap:hover .ticker-track,.ticker-track:hover{animation-play-state:running!important}
+.t-item{padding-right:52px!important;white-space:nowrap!important;color:#c7d6f5!important}
+.t-item b{color:#fff!important}
+.t-item em{color:#2ee6c8!important;font-style:normal!important;font-weight:700!important}
+@media(max-width:768px){.ticker-track{animation-duration:95s!important}.t-item{padding-right:38px!important;font-size:12.5px!important}}
+</style>
 </head>
 <body>
 <script>
@@ -1379,11 +1388,11 @@ function _sbHomeSites(){
  _sbHomeSitesP=new Promise(function(resolve){
   var started=false;
   var start=function(){ if(started)return; started=true; _sbSitesReq('/api/sites?status=Live&limit=120&min_da=50&min_dr=50&min_traffic=20000&min_keywords=50').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
-  /* PSI network-tree: call critical chain se bahar - pehla scroll ya load ke 4s baad */
+  /* Bilal 20 Dec: ticker patti khali na rahe - hero paint ke foran baad (600ms) call start,
+     scroll ka wait nahi. Premium table bhi isi aik call se bhar jata hai. */
   window.addEventListener('scroll',start,{passive:true,once:true});
   window.addEventListener('pointerdown',start,{passive:true,once:true});
-  if(document.readyState==='complete') setTimeout(start,4000);
-  else window.addEventListener('load',function(){setTimeout(start,4000)});
+  setTimeout(start,600);
  });
  return _sbHomeSitesP;
 }
@@ -2421,18 +2430,33 @@ function closeModal(){document.getElementById('orderModal').classList.remove('ac
 function confirmOrder(){closeModal();const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>{t.classList.remove('show');t.style.display='none';},4500);t.style.display='flex'}
 document.getElementById('orderModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
 function toggleFaq(el){const i=el.parentElement;document.querySelectorAll('.faq-i.open').forEach(x=>{if(x!==i)x.classList.remove('open')});i.classList.toggle('open')}
-// Ticker
+// Ticker (Bilal 20 Dec): kam az kam 30 sites, her waqt chalti rahe, ruke na - mobile+PC
 const t=document.getElementById('ticker');
 if(t){
+var _tickerTries=0;
+var _fillTicker=function(){
 _sbHomeSites()
 .then(function(res){
-if(res.success && Array.isArray(res.sites) && res.sites.length){
-var items = res.sites.slice(0,10).map(function(s){
-return {n:(s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,''), da:'DA '+(s.da||'N/A'), p:'$'+Math.ceil((s.price||0)*1.3)};
+var rows=(res&&res.success&&Array.isArray(res.sites))?res.sites:[];
+var byDom={};
+rows.forEach(function(s){
+  var d=String(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase();
+  if(!d||!(s.price>0))return;
+  if(!byDom[d]||s.price<byDom[d].price)byDom[d]={n:d,da:s.da||0,dr:s.dr||0,p:Math.ceil(s.price*1.3)};
 });
-t.innerHTML=[...items,...items].map(x=>`<div class="t-item">🔗 <b>${x.n}</b> <em>${x.da}</em> · ${x.p}</div>`).join('');
-}
-}).catch(function(){t.innerHTML='';});
+var items=Object.keys(byDom).map(function(k){return byDom[k];})
+  .sort(function(a,b){return (b.da+b.dr)-(a.da+a.dr);}).slice(0,40);
+if(items.length>=30){
+  var esc=function(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  var html=items.map(function(x){return '<div class="t-item">\u{1F517} <b>'+esc(x.n)+'</b> <em>DA '+x.da+'</em> \u00B7 $'+x.p+'</div>';}).join('');
+  t.innerHTML=html+html; /* doosra set seamless loop ke liye */
+  t.setAttribute('data-sites',items.length);
+  /* Animation restart taake bhari hui patti off-screen se shuru na ho */
+  t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+}else if(++_tickerTries<3){ _sbHomeSitesP=null; setTimeout(_fillTicker,2500); }
+}).catch(function(){ if(++_tickerTries<3){ _sbHomeSitesP=null; setTimeout(_fillTicker,2500); } });
+};
+_fillTicker();
 }
 // Premium sites loader upar render karta hai — sample showcase hata diya (Bilal 20 Dec 2026)
 // SLIDER
