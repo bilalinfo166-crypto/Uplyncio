@@ -1278,6 +1278,40 @@ div[style*="color:#10b981"],span[style*="color:#10b981"]{color:#047857!important
  .filter-block .filter-row-1 .f-group:last-child{grid-column:1/-1!important}
 }
 </style>
+<style id="upl-home-premium-20261220">/* Home premium buyer sites 20 Dec 2026 (Bilal): details+buyer price+Order Now, kam jaga, mobile card / PC compact table */
+.ticker-wrap+.mp-outer .mp-table-wrap{overflow:hidden}
+.ticker-wrap+.mp-outer table{min-width:0!important;width:100%}
+.ticker-wrap+.mp-outer thead th{padding:10px 10px!important;white-space:nowrap}
+.ticker-wrap+.mp-outer tbody td{padding:10px!important;vertical-align:middle}
+.ticker-wrap+.mp-outer .s-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ticker-wrap+.mp-outer .s-sub{font-size:11px;color:#8fa3c8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ticker-wrap+.mp-outer .bdg{white-space:nowrap}
+.ticker-wrap+.mp-outer .b-kw{background:rgba(245,158,11,.14);color:#fbbf24}
+.ticker-wrap+.mp-outer .ptag{white-space:nowrap}
+.ticker-wrap+.mp-outer .p-sub{font-size:10.5px;color:#8fa3c8;white-space:nowrap;margin-top:2px}
+.ticker-wrap+.mp-outer .btn-ord{white-space:nowrap;padding:9px 14px}
+.ticker-wrap+.mp-outer .mp-loading td{text-align:center;color:#8fa3c8;padding:22px!important;font-size:13px}
+@media(max-width:768px){
+ .ticker-wrap+.mp-outer .mp-table-wrap{overflow:visible!important;border:none!important;background:transparent!important}
+ .ticker-wrap+.mp-outer table,.ticker-wrap+.mp-outer tbody{display:block!important;min-width:0!important;width:100%!important}
+ .ticker-wrap+.mp-outer thead{display:none!important}
+ .ticker-wrap+.mp-outer tbody{display:grid!important;gap:8px!important}
+ .ticker-wrap+.mp-outer tbody tr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 6px;align-items:center;padding:11px 10px;border:1px solid var(--border);border-radius:14px}
+ .ticker-wrap+.mp-outer tbody td{display:block!important;padding:0!important;border:none!important;min-width:0}
+ .ticker-wrap+.mp-outer .c-site{grid-column:1/-1}
+ .ticker-wrap+.mp-outer .s-name{max-width:none;font-size:15px}
+ .ticker-wrap+.mp-outer .s-sub{max-width:none}
+ .ticker-wrap+.mp-outer .bdg{display:flex;justify-content:center;padding:5px 2px;font-size:11px}
+ .ticker-wrap+.mp-outer .c-niche{grid-column:span 2}
+ .ticker-wrap+.mp-outer .c-link{grid-column:span 2;text-align:right}
+ .ticker-wrap+.mp-outer .niche-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ticker-wrap+.mp-outer .c-price{grid-column:span 2}
+ .ticker-wrap+.mp-outer .ptag{font-size:19px}
+ .ticker-wrap+.mp-outer .c-order{grid-column:span 2}
+ .ticker-wrap+.mp-outer .btn-ord{width:100%;height:42px;padding:8px 6px;font-size:13px;border-radius:9px}
+ .ticker-wrap+.mp-outer .mp-footer{flex-direction:column;gap:8px;text-align:center;padding:14px 4px 4px}
+}
+</style>
 </head>
 <body>
 <script>
@@ -1292,12 +1326,12 @@ function _sbSitesReq(path,opts){
  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
  var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
  if(method==='GET'){
-  var qs=['select=domain,url,da,dr,traffic,category,price,write_publish_price,status'];
+  var qs=['select=domain,url,da,dr,traffic,organic_keywords,category,country,language,link_type,price,write_publish_price,link_insertion_price,li_accepted,tat,status'];
   if(q.get('publisher_id'))qs.push('publisher_id=eq.'+encodeURIComponent(q.get('publisher_id')));
   if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
   var st=q.get('status');
   if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
-  if(q.get('min_da'))qs.push('da=gte.'+encodeURIComponent(q.get('min_da'))); if(q.get('min_traffic'))qs.push('traffic=gte.'+encodeURIComponent(q.get('min_traffic'))); qs.push('order=da.desc');
+  if(q.get('min_da'))qs.push('da=gte.'+encodeURIComponent(q.get('min_da'))); if(q.get('min_dr'))qs.push('dr=gte.'+encodeURIComponent(q.get('min_dr'))); if(q.get('min_traffic'))qs.push('traffic=gte.'+encodeURIComponent(q.get('min_traffic'))); if(q.get('min_keywords'))qs.push('organic_keywords=gte.'+encodeURIComponent(q.get('min_keywords'))); qs.push('order=da.desc');
   qs.push('limit='+(q.get('limit')||1000));
   if(q.get('offset'))qs.push('offset='+q.get('offset'));
   return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+qs.join('&'),{headers:headers})
@@ -1344,7 +1378,7 @@ function _sbHomeSites(){
  if(_sbHomeSitesP)return _sbHomeSitesP;
  _sbHomeSitesP=new Promise(function(resolve){
   var started=false;
-  var start=function(){ if(started)return; started=true; _sbSitesReq('/api/sites?status=Live&limit=60&min_da=40&min_traffic=1000').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
+  var start=function(){ if(started)return; started=true; _sbSitesReq('/api/sites?status=Live&limit=120&min_da=50&min_dr=50&min_traffic=20000&min_keywords=50').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
   /* PSI network-tree: call critical chain se bahar - pehla scroll ya load ke 4s baad */
   window.addEventListener('scroll',start,{passive:true,once:true});
   window.addEventListener('pointerdown',start,{passive:true,once:true});
@@ -1594,7 +1628,7 @@ Array.prototype.forEach.call(rows,function(r){
 </div>
 <div class="mp-outer"><div class="sec" style="max-width:1180px;margin:0 auto;padding-top:48px">
 <div class="sec-header">
-<div><div class="sec-eye">Sample Sites</div><div class="sec-title">Browse <span class="grad">Publisher Sites</span></div></div>
+<div><div class="sec-eye">Premium Sites</div><div class="sec-title">Browse <span class="grad">Premium Publisher Sites</span></div></div>
 <button class="view-all" onclick="openBuyerSignup()">View All Sites →</button>
 </div>
 <div class="filter-block">
@@ -1634,12 +1668,12 @@ Array.prototype.forEach.call(rows,function(r){
 </div>
 <div class="mp-table-wrap">
 <table>
-<thead><tr><th>Website</th><th>DA</th><th>DR</th><th>Traffic/mo</th><th>Niche</th><th>Link</th><th>Price</th><th></th></tr></thead>
-<tbody id="mpTable"></tbody>
+<thead><tr><th>Website</th><th>DA</th><th>DR</th><th>Traffic/mo</th><th>Keywords</th><th>Niche</th><th>Link</th><th>Price</th><th></th></tr></thead>
+<tbody id="mpTable"><tr class="mp-loading"><td colspan="9">Loading premium sites…</td></tr></tbody>
 </table>
 </div>
 <div class="mp-footer">
-<div class="mp-ct">Sample sites shown — full catalogue after free sign-up</div>
+<div class="mp-ct">Premium sites from the live catalogue — full catalogue after free sign-up</div>
 <button class="view-all" onclick="openBuyerSignup()">See full catalogue — free sign-up →</button>
 </div>
 </div></div>
@@ -2226,38 +2260,39 @@ var sites=[];
 try{
 var d = await _sbHomeSites();
 if(d.success && Array.isArray(d.sites)){
-// Filter: only sites with real traffic (1000+) and DA 40+
-var good = d.sites.filter(function(s){ return (s.traffic||0) >= 1000 && (s.da||0) >= 40; });
-// Sort by DA first, then traffic
-good.sort(function(a,b){ 
-  if(b.da !== a.da) return b.da - a.da;
-  return (b.traffic||0) - (a.traffic||0);
-});
-var _seenG={}; good=good.filter(function(s){var d=String(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase(); if(!d||_seenG[d]) return false; _seenG[d]=1; return true;});
-sites = good.slice(0,30).map(function(s){
+// Premium only (Bilal rule): DA 50+, DR 50+, traffic 20,000+, keywords 50+ — buyer catalogue wali sites/prices
+var good = d.sites.filter(function(s){ return (s.da||0)>=50 && (s.dr||0)>=50 && (s.traffic||0)>=20000 && (s.organic_keywords||0)>=50 && (s.price||0)>0; });
+// Duplicate domain: buyer page ki tarah sab se kam price wali row rakho
+var _byDom={};
+good.forEach(function(s){var d=String(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase(); if(!d)return; s._dom=d; if(!_byDom[d]||(s.price||0)<(_byDom[d].price||0))_byDom[d]=s;});
+good=Object.keys(_byDom).map(function(k){return _byDom[k];});
+good.sort(function(a,b){ var d=((b.da||0)+(b.dr||0))-((a.da||0)+(a.dr||0)); return d!==0?d:(b.traffic||0)-(a.traffic||0); });
+sites = good.slice(0,10).map(function(s){
 var tr = s.traffic||0;
-var trD = tr>=1000000?(tr/1000000).toFixed(1)+'M' : tr>=1000?(tr/1000).toFixed(0)+'K' : String(tr);
-return {n:s.domain, u:s.domain, da:s.da||0, dr:s.dr||0, tr:tr, trD:trD, niche:s.category?s.category.split(',')[0].trim():'General', price:Math.ceil((s.price||0)*1.3), gP:Math.ceil((s.price||0)*1.3)};
+return {n:s._dom, u:s._dom, da:s.da||0, dr:s.dr||0, tr:tr, trD:formatTraffic(tr), kw:s.organic_keywords||0, kwD:formatTraffic(s.organic_keywords||0), niche:s.category?s.category.split(',')[0].trim():'General', country:s.country||'', link:s.link_type||'Dofollow', tat:s.tat||'', price:Math.ceil((s.price||0)*1.3), gP:Math.ceil((s.price||0)*1.3), wp:s.write_publish_price?Math.ceil(s.write_publish_price*1.3):0, li:(s.li_accepted&&s.link_insertion_price)?Math.ceil(s.link_insertion_price*1.3):0};
 });
-if(sites.length > 0) render(sites);
+render(sites);
 }
-}catch(e){ console.log('Showcase load error:', e); }
+}catch(e){ console.log('Premium load error:', e); render([]); }
 })();
 function render(data){
 var mpEl = document.getElementById('mpTable');
 if(!mpEl) return;
 var _seen={}; data=data.filter(function(s){var d=String(s.u||s.url||s.n||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase(); if(!d||_seen[d]) return false; _seen[d]=1; return true;});
-mpEl.innerHTML=data.map(s=>`
-<tr>
-<td><div class="s-name">${s.n}</div><div class="s-url">${s.u||s.url||''}</div></td>
-<td><span class="bdg b-da">DA ${s.da}</span></td>
-<td><span class="bdg b-dr">DR ${s.dr}</span></td>
-<td><span class="bdg b-tr">${s.trD||formatTraffic(s.tr||0)}</span></td>
-<td><span class="niche-pill">${s.niche||s.cats||'General'}</span></td>
-<td><span class="df-lbl"><span class="df-dot"></span>Dofollow</span></td>
-<td><span class="ptag">$${s.price||s.gP||0}</span></td>
-<td><button class="btn-ord" onclick="handleOrderNow('${s.u||s.url||''}','${s.n||s.url||''}',${s.price||s.gP||0})">Order Now</button></td>
-</tr>`).join('');
+mpEl.innerHTML=data.length?data.map(function(s){
+var sub=[s.niche||s.cats||'General',s.country||''].filter(Boolean).join(' \u00b7 ');
+var psub=[]; if(s.wp)psub.push('Write & Publish $'+s.wp); if(s.li)psub.push('Link Insertion $'+s.li);
+return '<tr>'
++'<td class="c-site"><div class="s-name">'+s.n+'</div><div class="s-sub">'+sub+'</div></td>'
++'<td class="c-da"><span class="bdg b-da">DA '+s.da+'</span></td>'
++'<td class="c-dr"><span class="bdg b-dr">DR '+s.dr+'</span></td>'
++'<td class="c-tr"><span class="bdg b-tr">'+(s.trD||formatTraffic(s.tr||0))+'</span></td>'
++'<td class="c-kw"><span class="bdg b-kw">'+(s.kwD||formatTraffic(s.kw||0))+' KW</span></td>'
++'<td class="c-niche"><span class="niche-pill">'+(s.niche||s.cats||'General')+'</span></td>'
++'<td class="c-link"><span class="df-lbl"><span class="df-dot"></span>'+(s.link||'Dofollow')+'</span></td>'
++'<td class="c-price"><span class="ptag">$'+(s.price||s.gP||0)+'</span>'+(psub.length?'<div class="p-sub">'+psub.join(' \u00b7 ')+'</div>':'')+'</td>'
++'<td class="c-order"><button class="btn-ord" onclick="handleOrderNow(\''+(s.u||s.url||'')+'\',\''+(s.n||s.url||'')+'\','+(s.price||s.gP||0)+')">Order Now</button></td>'
++'</tr>';}).join(''):'<tr class="mp-loading"><td colspan="9">No premium sites match these filters.</td></tr>';
 var mc=document.getElementById('mpCount'); if(mc) mc.textContent=data.length;
 }
 function formatTraffic(n){
@@ -2363,7 +2398,7 @@ const trMin=parseInt(document.getElementById('fTrMin').value)||0;
 const trMax=parseInt(document.getElementById('fTrMax').value)||1e9;
 const prMin=parseInt(document.getElementById('fPrMin').value)||0;
 const prMax=parseInt(document.getElementById('fPrMax').value)||9999;
-render(getMergedSites().filter(s=>
+render(sites.filter(s=>
 (!cat||s.niche===cat)&&
 s.da>=daMin&&s.da<=daMax&&
 s.dr>=drMin&&s.dr<=drMax&&
@@ -2393,68 +2428,13 @@ _sbHomeSites()
 .then(function(res){
 if(res.success && Array.isArray(res.sites) && res.sites.length){
 var items = res.sites.slice(0,10).map(function(s){
-return {n:(s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,''), da:'DA '+(s.da||'N/A'), p:'$'+(s.price||s.write_publish_price||'—')};
+return {n:(s.url||'').replace(/https?:\/\//,'').replace(/\/.*/,''), da:'DA '+(s.da||'N/A'), p:'$'+Math.ceil((s.price||0)*1.3)};
 });
 t.innerHTML=[...items,...items].map(x=>`<div class="t-item">🔗 <b>${x.n}</b> <em>${x.da}</em> · ${x.p}</div>`).join('');
 }
 }).catch(function(){t.innerHTML='';});
 }
-(function(){
-var SHOWCASE = [
-{n:'onlineplaymyworld.com',u:'onlineplaymyworld.com',da:43,dr:43,tr:'2K',niche:'General',price:39},
-];
-try{
-var mpEl = document.getElementById('mpTable');
-if(mpEl){
-mpEl.innerHTML = SHOWCASE.map(function(s){
-return '<tr><td><div class="s-name">'+s.n+'</div><div class="s-url">'+s.u+'</div></td>'
-+'<td><span class="bdg b-da">DA '+s.da+'</span></td>'
-+'<td><span class="bdg b-dr">DR '+s.dr+'</span></td>'
-+'<td><span class="bdg b-tr">'+s.tr+'</span></td>'
-+'<td><span class="niche-pill">'+s.niche+'</span></td>'
-+'<td><span class="df-lbl"><span class="df-dot"></span>Dofollow</span></td>'
-+'<td><span class="ptag">$'+s.price+'</span></td>'
-+'<td><button class="btn-ord" onclick="handleOrderNow(\''+s.u+'\',\''+s.n+'\','+s.price+')">Order Now</button></td>'
-+'</tr>';
-}).join('');
-var mc = document.getElementById('mpCount');
-if(mc) mc.textContent = SHOWCASE.length;
-}
-}catch(e){ console.warn('mpTable render error:', e); }
-
-// Also fetch real sites from Supabase
-_sbHomeSites()
-.then(function(res){
-if(!res.success || !Array.isArray(res.sites) || !res.sites.length) return;
-var mpEl = document.getElementById('mpTable');
-if(!mpEl) return;
-var existingDomains = {};
-SHOWCASE.forEach(function(s){ existingDomains[s.u]=1; });
-var seenDomains = {};
-var newSites = res.sites.filter(function(s){
-var d=(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0].toLowerCase();
-if(!d || existingDomains[d] || seenDomains[d] || !(parseInt(s.da)>0)) return false;
-seenDomains[d]=1; return true;
-}).map(function(s){
-var d=(s.domain||s.url||'').replace(/https?:\/\/(www\.)?/,'').split('/')[0];
-return {n:d,u:d,da:parseInt(s.da)||0,dr:parseInt(s.dr)||0,tr:formatTraffic(parseInt(s.traffic||s.monthly_traffic)||0),niche:s.category||s.cat||'General',price:parseFloat(s.price||s.gp_price||0)||0};
-});
-if(!newSites.length) return;
-var _seenC={}; var combined = SHOWCASE.concat(newSites).filter(function(s){var d=String(s.u||'').toLowerCase(); if(!d||_seenC[d]) return false; _seenC[d]=1; return true;}).sort(function(a,b){ return (b.da+b.dr)-(a.da+a.dr); }).slice(0,50);
-mpEl.innerHTML = combined.map(function(s){
-return '<tr><td><div class="s-name">'+s.n+'</div><div class="s-url">'+s.u+'</div></td>'
-+'<td><span class="bdg b-da">DA '+s.da+'</span></td>'
-+'<td><span class="bdg b-dr">DR '+s.dr+'</span></td>'
-+'<td><span class="bdg b-tr">'+s.tr+'</span></td>'
-+'<td><span class="niche-pill">'+s.niche+'</span></td>'
-+'<td><span class="df-lbl"><span class="df-dot"></span>Dofollow</span></td>'
-+'<td><span class="ptag">$'+s.price+'</span></td>'
-+'<td><button class="btn-ord" onclick="handleOrderNow(\''+s.u+'\',\''+s.n+'\','+s.price+')">Order Now</button></td>'
-+'</tr>';
-}).join('');
-var mc=document.getElementById('mpCount'); if(mc) mc.textContent=combined.length;
-}).catch(function(){});
-})();
+// Premium sites loader upar render karta hai — sample showcase hata diya (Bilal 20 Dec 2026)
 // SLIDER
 const track=document.getElementById('sliderTrack');
 const dotsWrap=document.getElementById('sliderDots');
