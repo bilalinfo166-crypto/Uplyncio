@@ -1141,3 +1141,20 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  #balancePage .upl-bal-cards [id^="balCard"]{font-size:24px!important}
 }
 @media(max-width:360px){#ordersPage .upl-ord-search{grid-template-columns:1fr!important}}
+
+/* Bilal 20Dec: social icons footer ki doosri (right) taraf sab publisher pages mein */
+@media(min-width:769px){
+ html body .main>.pf{grid-template-columns:auto 1fr auto auto!important;column-gap:18px!important}
+ html body .main>.pf .upl-pub-social{grid-column:4!important;grid-row:1!important;justify-content:flex-end!important;flex-wrap:nowrap!important;padding:0!important}
+ html body .main>.pf .upl-pub-social a{width:26px!important;height:26px!important;flex:0 0 26px!important}
+ html body .main>.pf .upl-pub-social svg{width:14px!important;height:14px!important}
+ html body .main>.pf>div:nth-child(2){grid-column:1!important;grid-row:1!important;justify-self:start!important}
+ html body .main>.pf>span{grid-column:2!important;grid-row:1!important;justify-self:center!important}
+ html body .main>.pf .fla{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+}
+@media(max-width:768px){
+ html body .main>.pf{display:flex!important;flex-wrap:wrap!important}
+ html body .pf .upl-pub-social{flex:1 1 100%!important;width:100%!important;justify-content:flex-end!important;padding:2px 2px 6px!important}
+ html body .pf .upl-pub-social a{width:26px!important;height:26px!important;flex:0 0 26px!important}
+ html body .pf .upl-pub-social svg{width:14px!important;height:14px!important}
+}
