@@ -166,7 +166,7 @@
   }
   function warmBuyer() {
     prefetch('buyer.html');
-    prefetch('/buyer-app.js?v=20261220-campaigntabs1', 'script');
+    prefetch('/buyer-app.js?v=20261220-guarantee12', 'script');
     prefetch('/buyer-app.css?v=20261220-campaigntabs1', 'style');
   }
   if (/cart(\.html)?\/?$/.test(location.pathname)) {
