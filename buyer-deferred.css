@@ -39,7 +39,7 @@
 #ordersModal .ord-top{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important}
 #ordersModal .ord-site{font-size:16px!important;font-weight:800!important;line-height:1.3!important;min-width:0;overflow-wrap:anywhere}
 #ordersModal .ord-price{font-size:19px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap}
-#ordersModal .ord-sub{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin-top:6px!important;font-size:12px!important;color:#64748b!important}
+#ordersModal .ord-card .ord-sub{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin-top:6px!important;font-size:12px!important;color:#64748b!important}
 #ordersModal .ord-pill{margin-top:0!important;padding:3px 9px!important;font-size:11px!important;font-weight:700!important}
 #ordersModal .ord-svc{font-weight:600;color:#475569}
 #ordersModal .ord-oid{margin-left:auto!important;font-size:11.5px!important;color:#94a3b8!important;white-space:nowrap}
@@ -119,3 +119,6 @@
  .upl-view-footer .upl-footer-mail{display:none!important}
  .upl-view-footer .upl-licence-in-footer{display:none!important}
 }
+
+/* upl-orders-head-sub-contrast-20261220 (Bilal 20Dec): header subtitle card wale grey rang se alag, dark header par saaf */
+#ordersModal .ord-head .ord-sub{color:#eaf4ff!important;opacity:1!important;font-weight:600!important;display:block!important}
