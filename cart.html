@@ -1346,5 +1346,27 @@ body.upl-embedded-open #ace-launcher,body.upl-embedded-open #ace-btn,body.upl-em
  #buyerMobileFooter .links{flex-wrap:wrap!important;justify-content:center!important;white-space:normal!important}
 }
 </style>
+<style id="upl-saved-same-footer-20261220">/* Bilal 20Dec: Saved/cart mein bhi wahi same chhota footer, social icons right taraf, licence nahi */
+html body .uplh-footer{display:none!important}
+html body #buyerMobileFooter{display:flex!important;flex-wrap:wrap!important;align-items:center!important;background:#fff!important;border-top:1px solid #dbe7f2!important;margin-top:14px!important;padding:0!important;box-sizing:border-box!important}
+html body #buyerMobileFooter>a{display:none!important}
+html body #buyerMobileFooter>div{order:1!important;flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:8px 14px!important}
+html body #buyerMobileFooter .pay{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
+html body #buyerMobileFooter .pay span{padding:2px 5px!important;font-size:9.5px!important}
+html body #buyerMobileFooter .upl-cart-mail{font-size:11px!important;white-space:nowrap!important}
+html body #buyerMobileFooter .links{display:flex!important;flex-wrap:nowrap!important;gap:12px!important;white-space:nowrap!important}
+html body #buyerMobileFooter .links a{font-size:11px!important}
+html body #buyerMobileFooter .upl-cart-licence{display:none!important}
+html body #buyerMobileFooter .upl-social-bar{order:2!important;flex:0 1 232px!important;width:auto!important;max-width:232px!important;margin:0!important;padding:8px 14px 8px 0!important;gap:6px!important;justify-content:flex-end!important;background:#fff!important;border-top:0!important}
+html body #buyerMobileFooter .upl-social-bar a:first-child{margin-left:auto!important}
+html body #buyerMobileFooter .upl-social-bar a{width:26px!important;height:26px!important;flex:0 0 26px!important}
+html body #buyerMobileFooter .upl-social-bar svg{width:14px!important;height:14px!important}
+@media(max-width:820px){
+ html body #buyerMobileFooter>div{flex:1 1 100%!important;flex-wrap:wrap!important;justify-content:center!important;padding:6px 10px 2px!important;text-align:center!important}
+ html body #buyerMobileFooter .upl-cart-mail{display:none!important}
+ html body #buyerMobileFooter .upl-social-bar{flex:1 1 100%!important;max-width:none!important;justify-content:flex-end!important;padding:4px 12px 8px!important}
+}
+</style>
+<script>(function(){var f=document.getElementById('buyerMobileFooter'),s=document.querySelector('body>.upl-social-bar');if(f&&s){s.removeAttribute('style');if(s.parentNode!==f)f.appendChild(s)};})();</script>
 </body>
 </html>
