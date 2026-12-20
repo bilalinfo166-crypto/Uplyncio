@@ -3726,6 +3726,16 @@ document.addEventListener('click',function(e){if(!e.target.closest('.uplh-hasdro
  .who-grid a{padding:13px!important;border-radius:14px!important}
 }
 </style>
+<style id="upl-who-cards-fix">
+/* Bilal 21 Dec: Who cards background se mix ho rahe thay - alag border, shadow, gol kinare */
+.who-sec{background:linear-gradient(180deg,#eaf1ff 0%,#eefaf6 100%)!important;border:1px solid #c9d9f2!important}
+.who-grid>div{background:#ffffff!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 20px 48px rgba(15,23,42,.16),0 3px 10px rgba(15,23,42,.08)!important}
+.who-grid>div:first-child{border:1.5px solid rgba(79,124,255,.55)!important}
+.who-grid>div:last-child{border:1.5px solid rgba(0,180,140,.55)!important}
+.who-grid>div>div:first-child{border-radius:20px 20px 0 0!important}
+.who-grid>div>div:last-child{border-radius:0 0 20px 20px!important;background:#ffffff!important}
+@media(max-width:768px){.who-grid>div{border-radius:18px!important;box-shadow:0 14px 34px rgba(15,23,42,.15),0 2px 8px rgba(15,23,42,.08)!important}.who-grid>div>div:first-child{border-radius:16px 16px 0 0!important}.who-grid>div>div:last-child{border-radius:0 0 16px 16px!important}}
+</style>
 </body>
 </html>
 <div id="publisherModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;" onclick="if(event.target===this)closePublisherModal()">
