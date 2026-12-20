@@ -12,7 +12,7 @@ try {
   }
 } catch(e){}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
 <meta charset="UTF-8"> <meta name="msvalidate.01" content="6C307C933FFC9CAE8B183B66B6F6D905" /> <title>Guest Post Marketplace | Buy Guest Posts – Uplyncio</title> <meta name="description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"> <link rel="canonical" href="https://uplyncio.com/"> <meta property="og:locale" content="en_US"> <meta property="og:type" content="website"> <meta property="og:title" content="Guest Post Marketplace | Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta property="og:url" content="https://uplyncio.com/"> <meta property="og:site_name" content="Uplyncio"> <meta property="og:image" content="https://uplyncio.com/og-image.jpg"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:site" content="@uplyncio"> <meta name="twitter:title" content="Guest Post Marketplace | Buy Guest Posts – Uplyncio"> <meta name="twitter:description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta name="twitter:image" content="https://uplyncio.com/og-image.jpg"> <meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}body{min-height:100dvh}footer{position:sticky;top:100dvh}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script> <meta name="color-scheme" content="dark"> <meta name="theme-color" content="#07090f">
  <script src="/supabase-client.js?v=20261218code8" defer></script><script src="/role-chooser.js?v=20261220psi" defer></script><script src="/google-onetap.js?v=20261220psi" defer></script>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" rel="stylesheet"></noscript>
@@ -1215,6 +1215,19 @@ function _sbSitesReq(path,opts){
  }
  return Promise.resolve(_sbResp({success:false,error:'Unsupported method'},false));
 }
+/* PSI 2026-12-20: homepage showcase/ticker aik hi Supabase call share karte hain,
+   pehle 3 alag calls (60/20/50) critical chain mein 1s+ latency de rahi theen.
+   Call idle par start hoti hai taake LCP/hero block na ho. */
+var _sbHomeSitesP=null;
+function _sbHomeSites(){
+ if(_sbHomeSitesP)return _sbHomeSitesP;
+ _sbHomeSitesP=new Promise(function(resolve){
+  var start=function(){ _sbSitesReq('/api/sites?status=Live&limit=60&min_da=40&min_traffic=1000').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
+  if('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1800});
+  else setTimeout(start,350);
+ });
+ return _sbHomeSitesP;
+}
 </script>
 
 <nav class="nav" role="navigation" aria-label="Main navigation">
@@ -2084,8 +2097,7 @@ uplCalc();
 var sites=[];
 (async function(){
 try{
-var r = await _sbSitesReq('/api/sites?status=Live&limit=60&min_da=40&min_traffic=1000');
-var d = await r.json();
+var d = await _sbHomeSites();
 if(d.success && Array.isArray(d.sites)){
 // Filter: only sites with real traffic (1000+) and DA 40+
 var good = d.sites.filter(function(s){ return (s.traffic||0) >= 1000 && (s.da||0) >= 40; });
@@ -2250,8 +2262,7 @@ function toggleFaq(el){const i=el.parentElement;document.querySelectorAll('.faq-
 // Ticker
 const t=document.getElementById('ticker');
 if(t){
-_sbSitesReq('/api/sites?status=Live&limit=20')
-.then(function(r){return r.json();})
+_sbHomeSites()
 .then(function(res){
 if(res.success && Array.isArray(res.sites) && res.sites.length){
 var items = res.sites.slice(0,10).map(function(s){
@@ -2285,8 +2296,7 @@ if(mc) mc.textContent = SHOWCASE.length;
 }catch(e){ console.warn('mpTable render error:', e); }
 
 // Also fetch real sites from Supabase
-_sbSitesReq('/api/sites?status=Live&limit=50')
-.then(function(r){ return r.json(); })
+_sbHomeSites()
 .then(function(res){
 if(!res.success || !Array.isArray(res.sites) || !res.sites.length) return;
 var mpEl = document.getElementById('mpTable');
