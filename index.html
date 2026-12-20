@@ -2544,7 +2544,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <label style="font-size:12.5px;font-weight:700;color:#374151;display:block;margin-bottom:4px">Email Address</label>
 <input id="forgotEmail" aria-label="Email" type="email" autocomplete="email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')sendForgotCode()" style="width:100%;padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px"></div>
-<button onclick="sendForgotCode()" id="forgotSendBtn" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><a onclick="closeForgotModal();showRolePicker()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+<button onclick="sendForgotCode()" id="forgotSendBtn" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Send Code + Link →</button><div style="text-align:center;margin-top:12px"><a href="/buyer.html" onclick="closeForgotModal();showRolePicker();return false" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 <div id="forgotStep2" style="display:none">
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin-bottom:12px;text-align:center">
@@ -2554,7 +2554,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <input id="forgotCode" aria-label="Verification code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="00000000" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8);this.classList.remove('upl-code-bad');var _e=document.getElementById('forgotError2');if(_e)_e.textContent='';clearTimeout(window._uplCodeT);if(this.value.length===8)verifyForgotCode();else if(this.value.length===6)window._uplCodeT=setTimeout(verifyForgotCode,1200)" onpaste="setTimeout(function(){var i=document.getElementById('forgotCode');i.value=i.value.replace(/[^0-9]/g,'').slice(0,8);if(i.value.length===6||i.value.length===8)verifyForgotCode();},50)" onkeydown="if(event.key==='Enter')verifyForgotCode()" style="width:100%;padding:11px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:22px;font-family:monospace;letter-spacing:8px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:6px" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
 <div id="forgotError2" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px"></div>
 <button id="forgotVerifyBtn" onclick="verifyForgotCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Verify Code →</button>
-<div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(1)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a id="forgotResendLink" onclick="resendForgotCode()" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
+<div style="text-align:center;margin-top:12px"><a href="/buyer.html" onclick="_forgotShowStep(1);return false" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div><div style="text-align:center;margin-top:8px"><a href="/buyer.html" id="forgotResendLink" onclick="resendForgotCode();return false" style="font-size:12px;color:#4f7cff;cursor:pointer;font-weight:600">Didn't receive? Resend code</a></div>
 </div>
 <div id="forgotStep3" style="display:none">
 <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;margin-bottom:12px;text-align:center">
@@ -2572,7 +2572,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <button type="button" onclick="var p=document.getElementById('forgotConfirmPass');if(p.type==='password'){p.type='text';this.textContent='Hide';}else{p.type='password';this.textContent='Show';}" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4f7cff;font-size:12px;font-weight:700;cursor:pointer">Show</button>
 </div>
 <div id="forgotError3" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:8px"></div>
-<button id="forgotResetBtn" onclick="resetForgotPassword()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Change Password ✓</button><div style="text-align:center;margin-top:12px"><a onclick="_forgotShowStep(2)" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+<button id="forgotResetBtn" onclick="resetForgotPassword()" style="width:100%;padding:12px;background:linear-gradient(135deg,#00c27a,#00d4aa);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Change Password ✓</button><div style="text-align:center;margin-top:12px"><a href="/buyer.html" onclick="_forgotShowStep(2);return false" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 </div>
@@ -2624,7 +2624,7 @@ if(nav && !nav.contains(e.target))closeAll();
 <div style="text-align:center;font-size:13px;color:rgba(255,255,255,.35)">
       Didn't receive the code?
       <a href="/buyer.html" id="resendLink" onclick="resendCode();return false" style="color:#4f7cff;font-weight:700;text-decoration:none;transition:opacity .2s">Resend Code</a>
-</div><div style="text-align:center;margin-top:12px"><a onclick="closeVerifyModal()" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
+</div><div style="text-align:center;margin-top:12px"><a href="/buyer.html" onclick="closeVerifyModal();return false" style="font-size:12.5px;color:#64748b;cursor:pointer;font-weight:600;text-decoration:none">&#8592; Back</a></div>
 </div>
 </div>
 </div>
@@ -2840,7 +2840,7 @@ sendForgotCode();
         Send Reset Code &#8594;
       </button>
 <div style="text-align:center">
-<a onclick="closeForgotPassword();showRolePicker()" style="font-family:Plus Jakarta Sans,sans-serif;font-size:12.5px;color:#64748b;cursor:pointer">&#8592; Back to Login</a>
+<a href="/buyer.html" onclick="closeForgotPassword();showRolePicker();return false" style="font-family:Plus Jakarta Sans,sans-serif;font-size:12.5px;color:#64748b;cursor:pointer">&#8592; Back to Login</a>
 </div>
 </div>
 </div>
