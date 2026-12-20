@@ -2643,23 +2643,43 @@ body:has(#uplBuyerChatModal[style*="display: flex"]) #ace-launcher{display:none!
  #uplBuyerChatInputArea{padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
 }
 </style>
-<script id="upl-buyer-chat-input-fix-20261220">(function(){
-/* Masla: order cards database se dikh rahe thay lekin chat local orders
+<script id="upl-buyer-chat-status-fix-20261220">(function(){
+/* Masla 1: order cards database se dikh rahe thay lekin chat local orders
    list khaali honay par Inbox (0) khol deta tha, is liye message box hi
    nahi aata tha. Ab chat khulne se pehle order database se merge hota hai;
    database na mile to card se hi order seed ho jata hai, taake chat aur
-   likhne ki jagah har haal mein khule. */
+   likhne ki jagah har haal mein khule.
+   Masla 2 (20Dec, UPL-2026-10492): seed card ke POORE text se status guess
+   karta tha — card ke timeline mein "Completed" shabd hota hai, is liye
+   Acceptance wala order bhi Completed ban kar chat Closed dikhata tha.
+   Ab status sirf card ke status pill (.ord-pill) se parha jata hai, aur
+   database wala status (Pending/Delivered/...) chat label (Acceptance/
+   Approval/...) mein normalize hota hai. Acceptance/In Progress/Approval/
+   Improvement chat khuli, sirf asal Completed/Rejected/Cancelled band. */
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 var CLOSED=['completed','rejected','cancelled','canceled','archived'];
 function orders(){try{var o=JSON.parse(localStorage.getItem('uplyncio_buyer_orders')||'[]');return Array.isArray(o)?o:[];}catch(e){return[];}}
 function oid(o){return String((o&&(o.tracking_id||o.order_id||o.id))||'');}
 function save(list){try{localStorage.setItem('uplyncio_buyer_orders',JSON.stringify(list.slice(0,200)));}catch(e){}}
+function normStatus(v){
+ var t=String(v||'').toLowerCase();
+ if(t.indexOf('acceptance')>-1||t.indexOf('pending')>-1)return 'Acceptance';
+ if(t.indexOf('in progress')>-1||t.indexOf('accepted')>-1||t.indexOf('processing')>-1)return 'In Progress';
+ if(t.indexOf('improvement')>-1||t.indexOf('revision')>-1)return 'Improvement';
+ if(t.indexOf('approval')>-1||t.indexOf('delivered')>-1)return 'Approval';
+ if(t.indexOf('completed')>-1||t.indexOf('complete')>-1||t==='done')return 'Completed';
+ if(t.indexOf('rejected')>-1||t.indexOf('declined')>-1)return 'Rejected';
+ if(t.indexOf('cancel')>-1)return 'Cancelled';
+ if(t.indexOf('disput')>-1)return 'Disputed';
+ if(t.indexOf('archiv')>-1)return 'Archived';
+ return String(v||'').trim();
+}
 function merge(rows){
  if(!Array.isArray(rows)||!rows.length)return orders();
  var by={},list=orders();
  list.forEach(function(o){if(oid(o))by[oid(o)]=o;});
- rows.forEach(function(o){var id=oid(o);if(id)by[id]=Object.assign({},by[id]||{},o);});
+ rows.forEach(function(o){var id=oid(o);if(!id)return;var row=Object.assign({},o);if(row.status)row.status=normStatus(row.status);by[id]=Object.assign({},by[id]||{},row);});
  list=Object.keys(by).map(function(k){return by[k];});
  list.sort(function(a,b){return new Date(b.created_at||b.date||0)-new Date(a.created_at||a.date||0);});
  save(list);return list;
@@ -2674,8 +2694,9 @@ function seedFromDom(id){
   var text=card?String(card.textContent||'').replace(/\s+/g,' ').trim():'';
   var siteEl=card?card.querySelector('.ord-site'):null;
   var priceEl=card?card.querySelector('.ord-price'):null;
-  var status='Acceptance';
-  ['Acceptance','In Progress','Approval','Improvement','Completed','Rejected','Cancelled'].forEach(function(st){if(text.indexOf(st)>-1)status=st;});
+  var pillEl=card?card.querySelector('.ord-pill'):null;
+  var existing=orders().find(function(x){return oid(x)===m[1];});
+  var status=pillEl?normStatus(pillEl.textContent):(existing?normStatus(existing.status):'Acceptance');
   var anchor='',target='';
   var am=text.match(/ANCHOR\s+(.+?)\s+TARGET\s+/i);if(am)anchor=am[1].trim();
   var tm=text.match(/TARGET\s+(https?:\/\/\S+)/i);if(tm)target=tm[1].trim();
@@ -2720,7 +2741,13 @@ function forceInput(id){
  if(empty)empty.style.display='none';
  if(panel){panel.style.display='flex';panel.style.flexDirection='column';}
  if(area)area.style.display=closed?'none':'block';
- if(locked&&!closed)locked.style.display='none';
+ var stEl=document.getElementById('uplBuyerChatStatus');
+ if(stEl){stEl.textContent=closed?('Closed \u00b7 '+(o.status||'')):(o.status||'Open');
+  stEl.style.background=closed?'#f1f5f9':'#dcfce7';stEl.style.color=closed?'#64748b':'#15803d';}
+ if(locked){locked.style.display=closed?'block':'none';
+  if(closed){locked.classList.add('upl-chat-closed');
+   locked.textContent='\uD83D\uDD12 This chat is closed \u2014 this order is '+o.status+'. You can read the messages, but you cannot send new ones.';}
+  else locked.classList.remove('upl-chat-closed');}
  if(input&&!closed)input.placeholder='Message the publisher about this order...';
  var ace=document.getElementById('ace-launcher');
  if(ace)ace.style.display='none';
@@ -2734,7 +2761,7 @@ if(typeof prevOpen==='function'){
   fetchOrders(id||null).then(function(rows){
    if(rows.length)merge(rows);
    var modal=document.getElementById('uplBuyerChatModal');
-   if(modal&&modal.style.display==='flex'){
+   if(modal&&modal.style.display==='flex'&&(id||!modal.classList.contains('chat-open'))){
     prevOpen(id);
     forceInput(id);
    }
