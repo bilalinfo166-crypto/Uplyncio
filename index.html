@@ -12,7 +12,7 @@ try {
   }
 } catch(e){}
 </script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link rel="preconnect" href="https://ridafwpazwqjhimecyyl.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta charset="UTF-8"> <meta name="msvalidate.01" content="6C307C933FFC9CAE8B183B66B6F6D905" /> <title>Guest Post Marketplace | Buy Guest Posts – Uplyncio</title> <meta name="description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"> <link rel="canonical" href="https://uplyncio.com/"> <meta property="og:locale" content="en_US"> <meta property="og:type" content="website"> <meta property="og:title" content="Guest Post Marketplace | Buy Guest Posts – Uplyncio"> <meta property="og:description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta property="og:url" content="https://uplyncio.com/"> <meta property="og:site_name" content="Uplyncio"> <meta property="og:image" content="https://uplyncio.com/og-image.jpg"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:site" content="@uplyncio"> <meta name="twitter:title" content="Guest Post Marketplace | Buy Guest Posts – Uplyncio"> <meta name="twitter:description" content="Compare publisher sites by DA, DR, organic traffic, niche, country and price. Find guest post placements and place orders through Uplyncio's marketplace."> <meta name="twitter:image" content="https://uplyncio.com/og-image.jpg"> <meta name="viewport" content="width=device-width, initial-scale=1"><style id="upl-noshift">html{scrollbar-gutter:stable;overflow-y:scroll;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:clip;overflow-anchor:none;font-variant-numeric:tabular-nums}img,video,iframe{max-width:100%}img{height:auto}html.upl-noshift-load *,html.upl-noshift-load *::before,html.upl-noshift-load *::after{transition:none!important}body{min-height:100dvh}footer{position:sticky;top:100dvh}</style><script>document.documentElement.classList.add("upl-noshift-load");window.addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},60)});setTimeout(function(){document.documentElement.classList.remove("upl-noshift-load")},3000);</script> <meta name="color-scheme" content="dark"> <meta name="theme-color" content="#07090f">
  <script src="/supabase-client.js?v=20261218code8" defer></script><script src="/role-chooser.js?v=20261220psi" defer></script><script src="/google-onetap.js?v=20261220psi" defer></script>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?display=optional&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=optional" rel="stylesheet"></noscript>
@@ -1156,7 +1156,7 @@ input::placeholder,textarea::placeholder{color:#5b6b82!important;opacity:1!impor
 #signupModal label:has(input[type="checkbox"]),#buyerModal label:has(input[type="checkbox"]),#publisherModal label:has(input[type="checkbox"]){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;font-size:clamp(11px,3.1vw,12.5px)!important;line-height:1.3!important;white-space:nowrap!important}
 #signupModal label:has(input[type="checkbox"])>span,#buyerModal label:has(input[type="checkbox"])>span,#publisherModal label:has(input[type="checkbox"])>span{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
 </style>
-<style id="upl-psi-decor">/* PSI 2026-12-20 desktop CLS: decorative fixed top, hero height badle to shift na ho */@media(min-width:641px){.hero>.upl-bg-ring{top:414px}.hero-bg-glow2{bottom:auto;top:520px}.upl-bg-f3{bottom:auto;top:640px}.upl-bg-f4{bottom:auto;top:600px}.upl-bg-d3{bottom:auto;top:700px}}</style>
+<style id="upl-psi-decor">/* PSI CLS fix: decorative fixed top dono sizes, hero height badle to shift na ho; transition band */.hero>.upl-bg-ring{transition:none!important}.ticker-wrap{min-height:46px}@media(min-width:641px){.hero>.upl-bg-ring{top:414px}.hero-bg-glow2{bottom:auto;top:520px}.upl-bg-f3{bottom:auto;top:640px}.upl-bg-f4{bottom:auto;top:600px}.upl-bg-d3{bottom:auto;top:700px}}@media(max-width:640px){.hero>.upl-bg-ring{top:300px}.hero-bg-glow{top:-150px}.hero-bg-glow2{bottom:auto;top:420px}.upl-bg-f1{top:120px}.upl-bg-f2{top:200px}.upl-bg-f3{bottom:auto;top:520px}.upl-bg-f4{bottom:auto;top:480px}.upl-bg-d1{top:150px}.upl-bg-d2{top:260px}.upl-bg-d3{bottom:auto;top:560px}}</style>
 </head></head>
 <body>
 <script>
@@ -1222,9 +1222,13 @@ var _sbHomeSitesP=null;
 function _sbHomeSites(){
  if(_sbHomeSitesP)return _sbHomeSitesP;
  _sbHomeSitesP=new Promise(function(resolve){
-  var start=function(){ _sbSitesReq('/api/sites?status=Live&limit=60&min_da=40&min_traffic=1000').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
-  if('requestIdleCallback' in window) requestIdleCallback(start,{timeout:1800});
-  else setTimeout(start,350);
+  var started=false;
+  var start=function(){ if(started)return; started=true; _sbSitesReq('/api/sites?status=Live&limit=60&min_da=40&min_traffic=1000').then(function(r){return r.json();}).then(resolve).catch(function(){resolve({success:false,sites:[]});}); };
+  /* PSI network-tree: call critical chain se bahar - pehla scroll ya load ke 4s baad */
+  window.addEventListener('scroll',start,{passive:true,once:true});
+  window.addEventListener('pointerdown',start,{passive:true,once:true});
+  if(document.readyState==='complete') setTimeout(start,4000);
+  else window.addEventListener('load',function(){setTimeout(start,4000)});
  });
  return _sbHomeSitesP;
 }
