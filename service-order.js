@@ -20,7 +20,7 @@
     'google-business-profile-optimization.html': ['Google Business Profile Optimization', ['Profile Setup', 'Profile Optimization', 'Monthly GBP Management', 'Custom Package']],
     'local-citation-building.html': ['Local Citation Building', ['25 Citations', '50 Citations', '100 Citations', 'Custom Package']],
     'multi-location-local-seo.html': ['Multi-Location Local SEO', ['2–5 Locations', '6–20 Locations', '20+ Locations', 'Custom Package']],
-    'guest-posting.html': ['Guest Posting', ['Single Guest Post (from $15)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']],
+    'guest-posting.html': ['Guest Posting', ['Single Guest Post (from $19)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']],
     'guest-posting-packages.html': ['Guest Posting Packages', ['Starter Package', 'Growth Package', 'Authority Package', 'Custom Package']],
     'high-authority-guest-posts.html': ['High Authority Guest Posts', ['Single High Authority Post', '5 High Authority Posts', '10 High Authority Posts', 'Custom Package']],
     'link-building.html': ['Link Building', ['Starter — $449 / month (3 links)', 'Growth — $999 / month (8 links)', 'Authority — $2499 / month (20 links)', 'Custom Package']],
@@ -36,7 +36,7 @@
     'blogger-outreach-service.html': ['Blogger Outreach', ['Single Outreach Placement', '5 Outreach Placements', 'Monthly Outreach Campaign', 'Custom Package']],
     'seo-backlink-service.html': ['SEO Backlink Service', ['Starter Backlink Package', 'Growth Backlink Package', 'Authority Backlink Package', 'Custom Package']],
     'link-insertions.html': ['Link Insertions', ['Single Link Insertion', '5 Link Insertions', '10 Link Insertions', 'Custom Package']],
-    'guest-posting-marketplace.html': ['Guest Posting Marketplace', ['Single Guest Post (from $15)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']]
+    'guest-posting-marketplace.html': ['Guest Posting Marketplace', ['Single Guest Post (from $19)', '5 Guest Posts', '10 Guest Posts', 'Bulk / Agency Order', 'Custom Package']]
   };
 
   var file = (location.pathname.split('/').pop() || '').toLowerCase();
