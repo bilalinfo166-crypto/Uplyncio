@@ -10,7 +10,7 @@
 
   var SERVICES = {
     'on-page-seo.html': ['On-Page SEO', ['On-Page SEO Audit', 'Single Page Optimization', 'Full Website On-Page SEO', 'Monthly On-Page SEO', 'Custom Package']],
-    'off-page-seo.html': ['Off-Page SEO', ['Starter Off-Page Package', 'Growth Off-Page Package', 'Authority Off-Page Package', 'Custom Package']],
+    'off-page-seo.html': ['Off-Page SEO', ['Essential Off-Page SEO', 'Advanced Off-Page SEO', 'Premium Off-Page SEO', 'White Label Off-Page SEO', 'Custom Package']],
     'technical-seo.html': ['Technical SEO', ['Technical SEO Audit', 'Technical Fixes (Implementation)', 'Monthly Technical SEO', 'Custom Package']],
     'technical-seo-audit.html': ['Technical SEO Audit', ['Basic Audit Report', 'Full Audit + Fix Plan', 'Audit + Implementation', 'Custom Package']],
     'local-seo.html': ['Local SEO', ['Local SEO Audit', 'Google Business Profile Optimization', 'Monthly Local SEO', 'Multi-Location Local SEO', 'Custom Package']],
@@ -418,15 +418,18 @@
     });
   });
 
-  // ---------- Audit / pricing / Get Started order popup (Local SEO + On-Page SEO only) ----------
+  // ---------- Audit / pricing / Get Started order popup (Local + On-Page + Off-Page) ----------
   // Every audit, pricing-card and Get Started click on these two pages opens a
   // details popup; submitting emails the request to info@uplyncio.com through
   // the same email_queue system as the order form above.
-  if (file === 'local-seo.html' || file === 'on-page-seo.html') {
+  if (file === 'local-seo.html' || file === 'on-page-seo.html' || file === 'off-page-seo.html') {
     var isLocal = file === 'local-seo.html';
+    var isOff = file === 'off-page-seo.html';
     var popupPackages = isLocal
       ? ['Free Local SEO Audit', 'Essential Local SEO', 'Advanced Local SEO', 'Multi-Location Local SEO', 'White Label Local SEO', 'Custom Package']
-      : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
+      : isOff
+        ? ['Free Off-Page SEO Recommendations', 'Essential Off-Page SEO', 'Advanced Off-Page SEO', 'Premium Off-Page SEO', 'White Label Off-Page SEO', 'Custom Package']
+        : ['On-Page SEO Audit', 'Per-Page Optimization', 'Monthly On-Page SEO', 'White Label On-Page SEO', 'Custom Package'];
     var pStyle = document.createElement('style');
     pStyle.textContent = [
       '#upl-popup{display:none;position:fixed;inset:0;background:rgba(2,6,16,.9);backdrop-filter:blur(10px) saturate(.65);-webkit-backdrop-filter:blur(10px) saturate(.65);z-index:100060;overflow-y:auto;padding:22px 14px;box-sizing:border-box}',
@@ -475,9 +478,11 @@
       (isLocal
         ? '<div><label for="up-city">Business City / Area</label><input id="up-city" type="text" placeholder="e.g. London, UK"></div>' +
           '<div><label for="up-locations">Number of Locations</label><select id="up-locations"><option value="">Select…</option><option>1 location</option><option>2–5 locations</option><option>6–20 locations</option><option>20+ locations</option></select></div>'
-        : '<div class="up-full"><label for="up-pages">Target Pages / Keywords</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
+        : isOff
+          ? '<div class="up-full"><label for="up-pages">Niche / Target Pages</label><input id="up-pages" type="text" placeholder="e.g. SaaS — yoursite.com/features page you want links to"></div>'
+          : '<div class="up-full"><label for="up-pages">Target Pages / Keywords</label><input id="up-pages" type="text" placeholder="e.g. yoursite.com/services — keyword you want to rank for"></div>') +
       '<div class="up-full"><label for="up-msg">Project Details</label><textarea id="up-msg" placeholder="' +
-      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
+      (isLocal ? 'Your services, goals, current Google Maps position — anything we should know…' : isOff ? 'Your niche, competitors, monthly link goals — anything we should know…' : 'Your goals, timeline, current rankings — anything we should know…') +
       '"></textarea></div>' +
       '</div>' +
       '<input type="text" id="up-web" style="display:none" tabindex="-1" autocomplete="off">' +
@@ -531,6 +536,13 @@
         if (probe.indexOf('white label') !== -1) return 'White Label Local SEO';
         return 'Free Local SEO Audit';
       }
+      if (isOff) {
+        if (probe.indexOf('essential') !== -1 || probe.indexOf('start with guest') !== -1) return 'Essential Off-Page SEO';
+        if (probe.indexOf('advanced') !== -1 || probe.indexOf('build my authority') !== -1) return 'Advanced Off-Page SEO';
+        if (probe.indexOf('premium') !== -1) return 'Premium Off-Page SEO';
+        if (probe.indexOf('white label') !== -1 || probe.indexOf('talk to us') !== -1) return 'White Label Off-Page SEO';
+        return 'Free Off-Page SEO Recommendations';
+      }
       if (probe.indexOf('per-page') !== -1 || probe.indexOf('optimize my pages') !== -1) return 'Per-Page Optimization';
       if (probe.indexOf('monthly') !== -1) return 'Monthly On-Page SEO';
       if (probe.indexOf('white label') !== -1 || probe.indexOf('talk to us') !== -1) return 'White Label On-Page SEO';
@@ -542,8 +554,8 @@
       if (!el || popup.contains(el) || modal.contains(el) || section.contains(el)) return;
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
       var href = (el.getAttribute && el.getAttribute('href')) || '';
-      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing'));
-      var isAudit = t.indexOf('audit') !== -1 && (href === 'contact.html' || href === '#upl-order' || inPricing);
+      var inPricing = !!(el.closest && el.closest('#local-pricing,#onpage-pricing,#offpage-pricing'));
+      var isAudit = (t.indexOf('audit') !== -1 || t.indexOf('recommendations') !== -1) && (href === 'contact.html' || href === '#upl-order' || inPricing);
       var isGetStarted = t === 'get started' || t.indexOf('get started') === 0;
       var inCard = !!(el.closest && el.closest('[class*="price-card"]'));
       var isPricingCta = inPricing && inCard && href !== '' && href.indexOf('mailto:') !== 0;
@@ -552,9 +564,9 @@
       e.preventDefault();
       e.stopPropagation();
       var pkg = packageFor(el, t);
-      var title = (isAudit && pkg.toLowerCase().indexOf('audit') !== -1)
-        ? (isLocal ? 'Get Your Free Local SEO Audit' : 'Request an On-Page SEO Audit')
-        : 'Order ' + pkg;
+      var title = (isAudit && (pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1))
+        ? (isLocal ? 'Get Your Free Local SEO Audit' : isOff ? 'Get Off-Page SEO Recommendations' : 'Request an On-Page SEO Audit')
+        : (pkg.indexOf('Free ') === 0 ? pkg : 'Order ' + pkg);
       openPopup(pkg, title);
     }, true);
 
@@ -576,7 +588,7 @@
         if (Date.now() - last < 60000) return err('Please wait a minute before sending another request.');
       } catch (ex) {}
       btn.disabled = true; btn.textContent = 'Sending…';
-      var isAuditPkg = pkg.toLowerCase().indexOf('audit') !== -1;
+      var isAuditPkg = pkg.toLowerCase().indexOf('audit') !== -1 || pkg.toLowerCase().indexOf('recommendations') !== -1;
       var subject = (isAuditPkg ? 'Audit Request — ' : 'Service Order — ') + service + ' — ' + pkg + ' — ' + name + ' (' + email + ')';
       var html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">' +
         '<div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — ' + esc(service) + (isAuditPkg ? ' Audit Request' : ' Order Request') + '</h2></div>' +
