@@ -3119,7 +3119,7 @@ if(provider === 'google'){ googleLogin(window._selectedRole || 'buyer'); }
 else { alert('Facebook login is not available yet. Please use Google or Email/Password.'); }
 }
 </script>
-<div class="sticky-cta" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="#buyer-signup" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
+<div class="sticky-cta" id="stickyCta"><span>Get your first link live in 3-5 days</span><a href="/buyer.html" id="stickyStartFree">Start Free</a><button class="sticky-x" id="stickyDismiss" aria-label="Dismiss" type="button">×</button></div>
 <script>
 (function(){var el=document.getElementById('stickyCta');if(!el)return;function upd(){var hdr=document.querySelector('nav,.nav,header');var hh=hdr?hdr.offsetHeight:66;var dismissed=false;try{dismissed=sessionStorage.getItem('uplStickyDismissed')==='1'}catch(e){}if(dismissed){el.classList.remove('show');return}if(window.scrollY>hh){el.classList.add('show')}else{el.classList.remove('show')}}window.addEventListener('scroll',upd,{passive:true});upd();})();
 document.getElementById('stickyStartFree').addEventListener('click',function(e){e.preventDefault();var bar=document.getElementById('stickyCta');if(bar)bar.style.display='none';if(typeof openBuyerSignup==='function'){openBuyerSignup();}var m=document.getElementById('buyerModal');if(m){m.style.display='flex';m.style.zIndex='100001';}document.body.style.overflow='hidden';});
