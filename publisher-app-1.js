@@ -5117,12 +5117,8 @@ setTimeout(function(){el.remove();},3000);
 
 // ── CHANGE PASSWORD FLOW ──
 function openChangePassword(){
-document.getElementById('changePassModal').style.display='flex';
-document.getElementById('cpStep1').style.display='block';
-document.getElementById('cpStep2').style.display='none';
-document.getElementById('cpOldPass').value='';
-document.getElementById('cpOldErr').textContent='';
-setTimeout(function(){ document.getElementById('cpOldPass').focus(); },200);
+if(window.openPasswordSecurity&&window.__uplPasswordSecurity){window.openPasswordSecurity();return;}
+if(window.showToast)showToast('Secure verification is loading. Please try again in a moment.');
 }
 function closeChangePass(){
 document.getElementById('changePassModal').style.display='none';
@@ -5149,7 +5145,7 @@ bar.style.background=colors[score-1]||'#e5e7eb';
 if(txt){
 var labels=['Too weak','Weak','Fair','Strong','Very strong'];
 var err=null;
-if(pass.length<8) err='Min 8 characters required';
+if(pass.length<10) err='Min 10 characters required';
 else if(!/[A-Z]/.test(pass)) err='Add uppercase letter (A-Z)';
 else if(!/[a-z]/.test(pass)) err='Add lowercase letter (a-z)';
 else if(!/[0-9]/.test(pass)) err='Add a number (0-9)';
@@ -5159,6 +5155,8 @@ else { txt.textContent=labels[score-1]||''; txt.style.color=colors[score-1]; }
 }
 }
 async function verifyOldPassword(){
+/* Strict rule: legacy login-detail change disabled. */
+if(window.showToast)showToast('Please use the secure verification in Settings.');return;
 var oldPass = document.getElementById('cpOldPass').value;
 var errEl = document.getElementById('cpOldErr');
 if(!oldPass){ errEl.textContent='Please enter your current password'; return; }
@@ -5184,6 +5182,8 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 }
 }
 async function submitNewPasswordSecure(){
+/* Strict rule: legacy login-detail change disabled. */
+if(window.showToast)showToast('Please use the secure verification in Settings.');return;
 var newPass = document.getElementById('cpNewPass').value;
 var confPass = document.getElementById('cpConfPass').value;
 var errEl = document.getElementById('cpNewErr');
@@ -5191,7 +5191,7 @@ if(!newPass){ errEl.textContent='Please enter a new password'; return; }
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 var user = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
 // Validate strength
-if(newPass.length<8){ errEl.textContent='Min 8 characters required'; return; }
+if(newPass.length<10){ errEl.textContent='Min 10 characters required'; return; }
 if(!/[A-Z]/.test(newPass)){ errEl.textContent='Add uppercase letter (A-Z)'; return; }
 if(!/[a-z]/.test(newPass)){ errEl.textContent='Add lowercase letter (a-z)'; return; }
 if(!/[0-9]/.test(newPass)){ errEl.textContent='Add a number (0-9)'; return; }
@@ -5214,19 +5214,8 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 }
 function openForgotFromSettings(){
 closeChangePass();
-document.getElementById('settForgotModal').style.display='flex';
-document.getElementById('sfStep1').style.display='block';
-document.getElementById('sfStep2').style.display='none';
-document.getElementById('sfStep3').style.display='none';
-document.getElementById('sfEmail').value='';
-document.getElementById('sfStatus').textContent='';
-// Pre-fill current email
-var uid = localStorage.getItem('uplyncio_currentUid')||'';
-var ud = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
-var sett = JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
-var email = ud.email || sett.settEmail || '';
-var emailEl = document.getElementById('sfEmail');
-if(emailEl && email) emailEl.value = email;
+if(window.openPasswordSecurity&&window.__uplPasswordSecurity){window.openPasswordSecurity();return;}
+if(window.showToast)showToast('Secure verification is loading. Please try again in a moment.');
 }
 function closeSettForgot(){
 document.getElementById('settForgotModal').style.display='none';
@@ -5276,7 +5265,7 @@ async function sfSubmitNewPass(){
 var p1=document.getElementById('sfNewPass').value;
 var p2=document.getElementById('sfConfPass').value;
 var errEl=document.getElementById('sfPassErr');
-if(p1.length<8){errEl.textContent='Min 8 characters';return;}
+if(p1.length<10){errEl.textContent='Min 10 characters';return;}
 if(!/[A-Z]/.test(p1)){errEl.textContent='Add uppercase letter (A-Z)';return;}
 if(!/[a-z]/.test(p1)){errEl.textContent='Add lowercase letter (a-z)';return;}
 if(!/[0-9]/.test(p1)){errEl.textContent='Add a number';return;}
@@ -5296,17 +5285,15 @@ showToast('✅ Password reset successfully!');
 // ── CHANGE EMAIL FLOW ──
 var _ceOtpCode = '';
 function openChangeEmail(){
-document.getElementById('changeEmailModal').style.display='flex';
-document.getElementById('ceStep1').style.display='block';
-document.getElementById('ceStep2').style.display='none';
-document.getElementById('ceStep3').style.display='none';
-document.getElementById('ceStepLabel').textContent='Step 1 of 3 — Verify your identity';
-document.getElementById('ceOtpStatus').textContent='';
+if(window.__uplPasswordSecurity){/* password-security.js replaces this with the verified flow */}
+if(window.showToast)showToast('Secure verification is loading. Please try again in a moment.');
 }
 function closeChangeEmail(){
 document.getElementById('changeEmailModal').style.display='none';
 }
 async function sendEmailChangeOtp(){
+/* Strict rule: legacy login-detail change disabled. */
+if(window.showToast)showToast('Please use the secure verification in Settings.');return;
 var uid = localStorage.getItem('uplyncio_currentUid')||'';
 var userData = JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
 var sett = JSON.parse(localStorage.getItem('uplyncio_settings')||'{}');
@@ -5329,6 +5316,8 @@ document.getElementById('ceOtpStatus').textContent='Error sending code. Try agai
 }
 }
 async function verifyEmailChangeOtp(){
+/* Strict rule: legacy login-detail change disabled. */
+if(window.showToast)showToast('Please use the secure verification in Settings.');return;
 var code = document.getElementById('ceOtpInput').value.trim();
 var errEl = document.getElementById('ceOtpErr');
 if(code.length!==6&&code.length!==8){ errEl.textContent='Please enter the complete code from your email'; return; }
@@ -5355,6 +5344,8 @@ errEl.textContent='Connection error. Try again.'; errEl.style.color='#ef4444';
 }
 }
 async function submitNewEmail(){
+/* Strict rule: legacy login-detail change disabled. */
+if(window.showToast)showToast('Please use the secure verification in Settings.');return;
 var newEmail = document.getElementById('ceNewEmail').value.trim();
 var errEl = document.getElementById('ceNewErr');
 if(!newEmail||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)){
