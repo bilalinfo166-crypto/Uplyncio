@@ -70,3 +70,23 @@ body.upl-home-style .faq-page-wrap .faq-item{border-radius:16px!important}
 /* Bilal 21 Dec: kisi popup ke sath scroll line nahi; scroll smooth rahe. */
 dialog,[role="dialog"],[aria-modal="true"],[id*="modal" i],[class*="modal" i],[id*="popup" i],[class*="popup" i],[id*="popover" i],[class*="popover" i],[id*="drawer" i],[class*="drawer" i],[id*="dropdown" i],[class*="dropdown" i],dialog *,[role="dialog"] *,[aria-modal="true"] *,[id*="modal" i] *,[class*="modal" i] *,[id*="popup" i] *,[class*="popup" i] *,[id*="popover" i] *,[class*="popover" i] *,[id*="drawer" i] *,[class*="drawer" i] *,[id*="dropdown" i] *,[class*="dropdown" i] *{scrollbar-width:none!important;-ms-overflow-style:none!important;scroll-behavior:smooth!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain}
 dialog::-webkit-scrollbar,[role="dialog"]::-webkit-scrollbar,[aria-modal="true"]::-webkit-scrollbar,[id*="modal" i]::-webkit-scrollbar,[class*="modal" i]::-webkit-scrollbar,[id*="popup" i]::-webkit-scrollbar,[class*="popup" i]::-webkit-scrollbar,[id*="popover" i]::-webkit-scrollbar,[class*="popover" i]::-webkit-scrollbar,[id*="drawer" i]::-webkit-scrollbar,[class*="drawer" i]::-webkit-scrollbar,[id*="dropdown" i]::-webkit-scrollbar,[class*="dropdown" i]::-webkit-scrollbar,dialog *::-webkit-scrollbar,[role="dialog"] *::-webkit-scrollbar,[aria-modal="true"] *::-webkit-scrollbar,[id*="modal" i] *::-webkit-scrollbar,[class*="modal" i] *::-webkit-scrollbar,[id*="popup" i] *::-webkit-scrollbar,[class*="popup" i] *::-webkit-scrollbar,[id*="popover" i] *::-webkit-scrollbar,[class*="popover" i] *::-webkit-scrollbar,[id*="drawer" i] *::-webkit-scrollbar,[class*="drawer" i] *::-webkit-scrollbar,[id*="dropdown" i] *::-webkit-scrollbar,[class*="dropdown" i] *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Bilal 21 Dec: Explore More / Related Services mobile friendly compact cards */
+body.upl-home-style section.upl-rel-svc{box-sizing:border-box}
+body.upl-home-style .upl-rel-grid>.upl-rel-card{box-sizing:border-box;border-radius:16px!important}
+@media(max-width:768px){
+ body.upl-home-style section.upl-rel-svc{padding:20px 10px 22px!important;margin-top:26px!important;border-radius:22px!important}
+ body.upl-home-style section.upl-rel-svc>div{padding:0!important}
+ body.upl-home-style .upl-rel-title{font-size:18px!important;margin:0 2px 6px!important;line-height:1.25}
+ body.upl-home-style section.upl-rel-svc p{font-size:12.5px!important;margin:0 2px 14px!important;line-height:1.45}
+ body.upl-home-style .upl-rel-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ body.upl-home-style .upl-rel-grid>.upl-rel-card{display:block!important;padding:13px 12px!important;border-radius:16px!important;min-height:0!important;height:100%}
+ body.upl-home-style .upl-rel-card>div:first-child{font-size:19px!important;margin-bottom:6px!important;line-height:1.1}
+ body.upl-home-style .upl-rel-card>div:nth-child(2){font-size:13px!important;line-height:1.3;margin-bottom:3px!important;overflow-wrap:break-word}
+ body.upl-home-style .upl-rel-card>div:nth-child(3){font-size:11.5px!important;line-height:1.4;color:#5b6b82!important;overflow-wrap:break-word}
+}
+@media(max-width:340px){
+ body.upl-home-style .upl-rel-grid{gap:8px!important}
+ body.upl-home-style .upl-rel-grid>.upl-rel-card{padding:11px 10px!important}
+ body.upl-home-style .upl-rel-card>div:nth-child(2){font-size:12.5px!important}
+}
