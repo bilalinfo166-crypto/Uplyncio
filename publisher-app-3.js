@@ -46,78 +46,7 @@ function addBack(){var panel=document.getElementById('inboxChatPanel');if(!panel
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBack);else addBack();
 })();
 ;
-/* publisher inline block upl-pub-sample-chat-20261219 */
-(function(){
-/* Bilal 19Dec: khali inbox mein sample/demo conversation, saaf SAMPLE label.
-   Asal conversation mojood ho to sample nahi dikhta. Koi asal user ko message nahi jata. */
-var SAMPLES=[
-{id:'sample-guest-post',title:'Sample — Guest Post',sub:'your-site.com · Guest Post',preview:'Sure, I will share the live URL here as soon as it is published.',msgs:[
- {me:false,text:'Hi! I just placed a guest post order. Please confirm you received the article and the anchor text.'},
- {me:true,text:'Hi, received — thank you. I will review it today and publish within the turnaround time.'},
- {me:false,text:'Great. Please keep the link dofollow and let me know once it is live.'},
- {me:true,text:'Sure, I will share the live URL here as soon as it is published.'}]},
-{id:'sample-link-insertion',title:'Sample — Link Insertion',sub:'your-site.com · Link Insertion',preview:'Perfect, thank you. The link looks good.',msgs:[
- {me:false,text:'Hi, please insert my link in the existing article I selected.'},
- {me:true,text:'Done — your link is live in the article now. Please check it.'},
- {me:false,text:'Perfect, thank you. The link looks good.'}]}
-];
-function hasRealChat(){try{return Array.isArray(window.sampleOrders)&&sampleOrders.some(function(o){return o&&o.chat&&o.chat.length>0;});}catch(e){return false;}}
-function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-window.openSampleInboxChat=function(id){
- var s=SAMPLES.filter(function(x){return x.id===id;})[0]||SAMPLES[0];
- try{window.currentInboxOrderId=null;}catch(e){}
- document.getElementById('inboxChatTitle').innerHTML='Buyer <span class="upl-sample-badge">SAMPLE</span>';
- document.getElementById('inboxChatSubtitle').textContent='Sample conversation · Demo only — no real buyer is connected';
- var st=document.getElementById('inboxChatStatus');st.textContent='SAMPLE';st.style.background='#fef3c7';st.style.color='#92400e';
- var tat=document.getElementById('orderTatDeadline');if(tat)tat.innerHTML='';
- var html='<div style="text-align:center"><span class="upl-sample-badge">SAMPLE CONVERSATION</span><div style="font-size:12px;color:#92400e;margin-top:8px;line-height:1.5">This is a demo to show how order chat works.<br>No real buyer is connected and no message can be sent here.</div></div>';
- html+=s.msgs.map(function(m){
-  return '<div style="display:flex;flex-direction:'+(m.me?'row-reverse':'row')+';gap:8px;align-items:flex-end">'
-  +'<div style="width:30px;height:30px;border-radius:50%;background:'+(m.me?'linear-gradient(135deg,#4f7cff,#00d4aa)':'linear-gradient(135deg,#f59e0b,#ef4444)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+'💬'+'</div>'
-  +'<div style="max-width:72%"><div style="background:'+(m.me?'#4f7cff':'#fff')+';color:'+(m.me?'#fff':'#0f172a')+';border-radius:'+(m.me?'16px 16px 4px 16px':'16px 16px 16px 4px')+';padding:10px 14px;font-size:13.5px;line-height:1.55;border:1px solid '+(m.me?'transparent':'#e2e8f0')+'">'+esc(m.text)+'</div>'
-  +'<div style="font-size:10px;color:#94a3b8;margin-top:3px;text-align:'+(m.me?'right':'left')+'">Sample message</div></div></div>';
- }).join('');
- var box=document.getElementById('inboxChatMessages');box.innerHTML=html;
- document.getElementById('inboxChatInputArea').style.display='none';
- var locked=document.getElementById('inboxChatLocked');locked.style.display='block';
- locked.innerHTML='<span class="upl-sample-badge">SAMPLE</span> <span style="margin-left:6px">Demo conversation — replies are disabled here. Real order chats will appear in this inbox.</span>';
- document.getElementById('inboxChatEmpty').style.display='none';
- var panel=document.getElementById('inboxChatPanel');panel.style.display='flex';panel.style.flexDirection='column';panel.style.height='100vh';
- var modal=document.getElementById('inboxModal');if(modal)modal.classList.add('chat-open');
- setTimeout(function(){box.scrollTop=box.scrollHeight;},60);
-};
-var _render=window.renderInboxList;
-if(typeof _render==='function'){
- window.renderInboxList=function(){
-  _render();
-  if(hasRealChat())return;
-  var q='';var inp=document.getElementById('inboxSearch');if(inp)q=(inp.value||'').trim().toLowerCase();
-  if(q&&'sample buyer guest post link insertion demo'.indexOf(q)<0)return;
-  var el=document.getElementById('inboxList');if(!el)return;
-  var count=document.getElementById('inboxCount');if(count)count.textContent='(Sample)';
-  el.innerHTML=SAMPLES.map(function(s){
-   return '<div class="upl-sample-row" onclick="openSampleInboxChat(\''+s.id+'\')">'
-   +'<div style="position:relative;flex-shrink:0"><div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#92400e">💬</div></div>'
-   +'<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">'
-   +'<div style="font-size:13.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.title)+'</div>'
-   +'<span class="upl-sample-badge">SAMPLE</span></div>'
-   +'<div style="font-size:12px;color:#64748b;margin-bottom:3px">'+esc(s.sub)+'</div>'
-   +'<div style="font-size:12.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.preview)+'</div></div></div>';
-  }).join('')
-  +'<div style="text-align:center;padding:18px 24px;color:#94a3b8;font-size:12.5px;line-height:1.6">These are sample conversations.<br>Real buyer messages will appear here when you receive an order.</div>';
- };
-}
-/* Asal chat khule to sample wali locked note wapas asal halat par */
-var _openChat=window.openInboxChat;
-if(typeof _openChat==='function'){
- window.openInboxChat=function(id){
-  var locked=document.getElementById('inboxChatLocked');
-  if(locked)locked.textContent='Chat closed — this order has been completed';
-  _openChat(id);
- };
-}
-})();
-
+/* Bilal 21Dec2026: sample chats removed — new account inbox empty (0) until a real message arrives. */
 ;
 /* publisher inline block upl-chat-guard-20261219 */
 
