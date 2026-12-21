@@ -2538,97 +2538,105 @@ var el = document.createElement('div');
 el.id = 'buyVerifiedModal';
 el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px';
 el.innerHTML = `
-<div style="background:#fff;border-radius:18px;width:480px;max-width:100%;max-height:90vh;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column"> <div style="background:linear-gradient(135deg,#0f1628,#1a2d5a);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
-<div style="display:flex;align-items:center;gap:10px">
-<span style="font-size:22px;animation:crownFloat 2s ease-in-out infinite">👑</span>
-<div>
-<div style="font-size:16px;font-weight:800;color:#fff;font-family:Manrope,sans-serif">Get Verified Badge</div>
-<div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:1px">One-time · Badge never expires</div>
-</div>
-</div>
-<button onclick="document.getElementById('buyVerifiedModal').remove()" style="background:rgba(255,255,255,.1);border:none;color:#fff;font-size:16px;cursor:pointer;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center">✕</button>
-</div> <div style="overflow-y:auto;padding:18px 20px;flex:1"> <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:14px;text-align:center">
-<div style="font-size:20px;margin-bottom:6px">🆓</div>
-<div style="font-size:12.5px;font-weight:800;color:#15803d;margin-bottom:4px">Free Way</div>
-<div style="font-size:11.5px;color:#166534;line-height:1.5">Complete <strong>10 orders</strong> successfully and your badge activates automatically — no payment needed</div>
-</div>
-<div style="background:#fffbeb;border:1.5px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;position:relative">
-<div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap">⚡ INSTANT</div>
-<div style="font-size:20px;margin-bottom:6px">💳</div>
-<div style="font-size:12.5px;font-weight:800;color:#92400e;margin-bottom:4px">Pay $20 Once</div>
-<div style="font-size:11.5px;color:#78350f;line-height:1.5">Skip the wait — pay <strong>$20 one-time</strong> and get verified <strong>right now</strong>, even with 0 orders</div>
-</div>
-</div> <div style="background:#f8faff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px">
-<div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">What you unlock with 👑 Verified</div>
-<div style="display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:flex-start;gap:10px">
-<span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px">👑</span>
-<div><div style="font-size:12.5px;font-weight:700;color:#1a202c">Animated 3D Crown on all your site listings</div><div style="font-size:11.5px;color:#64748b">Floating gold crown above your avatar — catches buyer attention immediately</div></div>
-</div>
-<div style="display:flex;align-items:flex-start;gap:10px">
-<span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px">🏅</span>
-<div><div style="font-size:12.5px;font-weight:700;color:#1a202c">"👑 Verified" yellow badge on every site card</div><div style="font-size:11.5px;color:#64748b">Instantly signals trust — buyers prefer verified publishers for higher-value orders</div></div>
-</div>
-<div style="display:flex;align-items:flex-start;gap:10px">
-<span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px">🚀</span>
-<div><div style="font-size:12.5px;font-weight:700;color:#1a202c">Priority placement above all unverified publishers</div><div style="font-size:11.5px;color:#64748b">Your sites appear first in filtered results — more visibility, more clicks</div></div>
-</div>
-<div style="display:flex;align-items:flex-start;gap:10px">
-<span style="width:20px;height:20px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px">💰</span>
-<div><div style="font-size:12.5px;font-weight:700;color:#1a202c">Higher buyer trust = more orders & better prices</div><div style="font-size:11.5px;color:#64748b">Verified publishers receive 3x more order requests on average</div></div>
-</div>
-</div>
-</div> <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:12px 16px;background:#f8faff;border-radius:10px">
-<div><div style="font-size:12px;color:#64748b;font-weight:600">One-time payment</div><div style="font-size:11px;color:#94a3b8">Never pay again — badge is permanent</div></div>
-<div style="font-size:24px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif">$20.00</div>
-</div> <div style="display:flex;gap:6px;margin-bottom:14px">
-<button onclick="bvTab(this,'bv-card')" id="bv-tab-card" style="flex:1;padding:8px;background:#eff6ff;color:#1d4ed8;border:1.5px solid #4f7cff;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">💳 Card</button>
-<button onclick="bvTab(this,'bv-paypal')" id="bv-tab-paypal" style="flex:1;padding:8px;background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">🅿️ PayPal</button>
-<button onclick="bvTab(this,'bv-usdt')" id="bv-tab-usdt" style="flex:1;padding:8px;background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">💰 USDT</button>
-</div> <div id="bv-card">
-<div style="margin-bottom:10px">
-<label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px">Card Number</label>
-<input id="bvCardNum" type="text" maxlength="19" placeholder="1234 5678 9012 3456" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/(.{4})/g,'$1 ').trim()" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;box-sizing:border-box;outline:none" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-<div>
-<label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px">Expiry</label>
-<input id="bvExpiry" type="text" maxlength="5" placeholder="MM/YY" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/^(.{2})(.)/,'$1/$2')" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;box-sizing:border-box;outline:none" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-</div>
-<div>
-<label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px">CVV</label>
-<input id="bvCvv" type="password" maxlength="4" placeholder="•••" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;box-sizing:border-box;outline:none" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-</div>
-</div>
-<div style="margin-bottom:12px">
-<label style="font-size:11px;font-weight:700;color:#475569;display:block;margin-bottom:4px">Name on Card</label>
-<input id="bvName" type="text" placeholder="John Smith" style="width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;box-sizing:border-box;outline:none" onfocus="this.style.borderColor='#4f7cff'" onblur="this.style.borderColor='#e2e8f0'">
-</div>
-<button onclick="processVerifiedPayment('card')" style="width:100%;padding:13px;background:linear-gradient(135deg,#4f7cff,#6366f1);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(79,124,255,.3)">💳 Pay $20.00 → Get Verified Now</button>
-</div> <div id="bv-paypal" style="display:none">
-<div style="background:#e8f0fe;border-radius:12px;padding:16px;text-align:center;margin-bottom:12px">
-<div style="font-size:12.5px;color:#1a202c;margin-bottom:8px">Send <strong>$20.00 USD</strong> via PayPal to:</div>
-<div style="font-size:15px;font-weight:800;color:#1a202c;background:#fff;padding:10px 16px;border-radius:8px;border:1px solid #c7d7ff;display:inline-block;letter-spacing:.3px">info@uplyncio.com</div>
-<div style="font-size:11.5px;color:#475569;margin-top:10px;line-height:1.6">Add reference: <strong>"Verified Badge - [your email]"</strong><br>We activate your badge within <strong>24 hours</strong> of receiving payment</div>
-</div>
-<button onclick="processVerifiedPayment('paypal')" style="width:100%;padding:13px;background:#0070ba;color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">✅ I've Sent the PayPal Payment</button>
-</div> <div id="bv-usdt" style="display:none">
-<div style="background:#f0fdf4;border-radius:12px;padding:16px;text-align:center;margin-bottom:12px">
-<div style="font-size:12.5px;color:#1a202c;margin-bottom:8px">Send <strong>$20 USDT (TRC20 network)</strong> to:</div>
-<div style="font-size:10.5px;font-weight:700;color:#1a202c;background:#fff;padding:10px 12px;border-radius:8px;border:1px solid #86efac;word-break:break-all;font-family:monospace">TJYtLbRbBuAuTnrR7rQqhGpqJxX6Yb3Rn7</div>
-<div style="font-size:11.5px;color:#475569;margin-top:10px;line-height:1.6">⚠️ Only send on <strong>TRC20 network</strong> — other networks will not arrive<br>Badge activated within <strong>24 hours</strong> after confirmation</div>
-</div>
-<button onclick="processVerifiedPayment('usdt')" style="width:100%;padding:13px;background:#16a34a;color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">✅ I've Sent the USDT</button>
-</div>
-<div style="text-align:center;margin-top:12px;font-size:11px;color:#94a3b8">🔒 Secure · Badge is permanent once activated · Contact info@uplyncio.com for support</div>
-</div>
+<style>
+#buyVerifiedModal *{box-sizing:border-box}
+#buyVerifiedModal .bv-card{background:#fff;border-radius:22px;width:520px;max-width:100%;max-height:92vh;overflow:hidden;box-shadow:0 24px 60px rgba(2,6,23,.38);display:flex;flex-direction:column;font-family:Inter,Manrope,system-ui,sans-serif}
+#buyVerifiedModal .bv-head{background:linear-gradient(135deg,#0b1b2e,#17335f);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-shrink:0}
+#buyVerifiedModal .bv-head-l{display:flex;align-items:center;gap:12px;min-width:0}
+#buyVerifiedModal .bv-crown{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#fef9c3,#fde68a);display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0}
+#buyVerifiedModal .bv-title{font-size:18px;font-weight:800;color:#fff;font-family:Manrope,sans-serif;line-height:1.2}
+#buyVerifiedModal .bv-sub{font-size:12px;color:#c7d5ea;margin-top:3px}
+#buyVerifiedModal .bv-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#buyVerifiedModal .bv-body{overflow-y:auto;padding:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#buyVerifiedModal .bv-body::-webkit-scrollbar{display:none}
+#buyVerifiedModal .bv-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+#buyVerifiedModal .bv-option{border-radius:18px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#buyVerifiedModal .bv-free{background:#f0fdf4;border:1.5px solid #86efac}
+#buyVerifiedModal .bv-paid{background:#fffbeb;border:1.5px solid #fbbf24}
+#buyVerifiedModal .bv-pill{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+#buyVerifiedModal .bv-free .bv-pill{background:#dcfce7;color:#15803d}
+#buyVerifiedModal .bv-paid .bv-pill{background:#fef3c7;color:#92400e}
+#buyVerifiedModal .bv-opt-icon{font-size:24px;line-height:1;margin-bottom:8px}
+#buyVerifiedModal .bv-opt-title{font-size:15px;font-weight:800;margin-bottom:6px}
+#buyVerifiedModal .bv-free .bv-opt-title{color:#15803d}
+#buyVerifiedModal .bv-paid .bv-opt-title{color:#92400e}
+#buyVerifiedModal .bv-opt-text{font-size:12.5px;line-height:1.55}
+#buyVerifiedModal .bv-free .bv-opt-text{color:#166534}
+#buyVerifiedModal .bv-paid .bv-opt-text{color:#78350f}
+#buyVerifiedModal .bv-benefits{background:#f8faff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;margin-bottom:14px}
+#buyVerifiedModal .bv-benefits h3{margin:0 0 12px;font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.6px}
+#buyVerifiedModal .bv-benefit{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-top:1px solid #e8eef7}
+#buyVerifiedModal .bv-benefit:first-of-type{border-top:none;padding-top:0}
+#buyVerifiedModal .bv-benefit:last-child{padding-bottom:0}
+#buyVerifiedModal .bv-b-icon{width:30px;height:30px;background:#fef9c3;border:1px solid #fde68a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+#buyVerifiedModal .bv-b-title{font-size:13.5px;font-weight:750;color:#0f172a;line-height:1.35}
+#buyVerifiedModal .bv-b-text{font-size:12.5px;color:#64748b;line-height:1.45;margin-top:2px}
+#buyVerifiedModal .bv-price{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;background:#f8faff;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:16px}
+#buyVerifiedModal .bv-price-label{font-size:13px;color:#0f172a;font-weight:750}
+#buyVerifiedModal .bv-price-note{font-size:12px;color:#64748b;margin-top:2px}
+#buyVerifiedModal .bv-amount{font-size:26px;font-weight:900;color:#0f172a;font-family:Manrope,sans-serif;white-space:nowrap}
+#buyVerifiedModal .bv-pay-title{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:9px}
+#buyVerifiedModal .bv-tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-bottom:12px}
+#buyVerifiedModal .bv-tab{padding:11px 6px;background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:12px;font-size:12.5px;font-weight:750;cursor:pointer;font-family:inherit;line-height:1.25}
+#buyVerifiedModal .bv-tab small{display:block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin-top:2px}
+#buyVerifiedModal .bv-tab[disabled]{background:#f8fafc;color:#94a3b8;border-style:dashed;cursor:not-allowed}
+#buyVerifiedModal .bv-tab[disabled] small{color:#b45309}
+#buyVerifiedModal .bv-panel{border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
+#buyVerifiedModal .bv-panel p{margin:0 0 9px;font-size:13px;color:#1e293b}
+#buyVerifiedModal .bv-dest{font-size:14px;font-weight:800;color:#0f172a;background:#fff;padding:11px 14px;border-radius:10px;border:1px solid #cbd5e1;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+#buyVerifiedModal .bv-panel .bv-note{font-size:12px;color:#64748b;line-height:1.6;margin:10px 0 0}
+#buyVerifiedModal .bv-action{width:100%;padding:13px;color:#fff;border:none;border-radius:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+#buyVerifiedModal .bv-foot{text-align:center;margin-top:13px;font-size:11.5px;color:#94a3b8;line-height:1.5}
+@media(max-width:430px){#buyVerifiedModal{padding:10px!important}#buyVerifiedModal .bv-body{padding:14px}#buyVerifiedModal .bv-options{gap:9px}#buyVerifiedModal .bv-option{padding:14px 10px}#buyVerifiedModal .bv-opt-text{font-size:12px}#buyVerifiedModal .bv-tabs{grid-template-columns:1fr 1fr}#buyVerifiedModal .bv-tab-card{grid-column:1/-1}}
+</style>
+<div class="bv-card" role="dialog" aria-modal="true" aria-label="Get Verified Badge">
+  <div class="bv-head">
+    <div class="bv-head-l"><span class="bv-crown">👑</span><div><div class="bv-title">Get Verified Badge</div><div class="bv-sub">One-time · Badge never expires</div></div></div>
+    <button class="bv-x" aria-label="Close" onclick="document.getElementById('buyVerifiedModal').remove()">✕</button>
+  </div>
+  <div class="bv-body">
+    <div class="bv-options">
+      <div class="bv-option bv-free"><span class="bv-pill">Free</span><div class="bv-opt-icon">🆓</div><div class="bv-opt-title">Free Way</div><div class="bv-opt-text">Complete <strong>10 orders</strong> successfully and your badge activates automatically — no payment needed.</div></div>
+      <div class="bv-option bv-paid"><span class="bv-pill">One-time</span><div class="bv-opt-icon">👑</div><div class="bv-opt-title">Pay $20 Once</div><div class="bv-opt-text">Skip the wait — pay <strong>$20 one-time</strong> and get verified after payment confirmation, even with 0 orders.</div></div>
+    </div>
+    <div class="bv-benefits">
+      <h3>What you unlock with 👑 Verified</h3>
+      <div class="bv-benefit"><span class="bv-b-icon">👑</span><div><div class="bv-b-title">Animated 3D Crown on all your site listings</div><div class="bv-b-text">Floating gold crown above your avatar — catches buyer attention immediately.</div></div></div>
+      <div class="bv-benefit"><span class="bv-b-icon">🏅</span><div><div class="bv-b-title">“👑 Verified” badge on every site card</div><div class="bv-b-text">Instantly signals trust to buyers comparing publishers.</div></div></div>
+      <div class="bv-benefit"><span class="bv-b-icon">🚀</span><div><div class="bv-b-title">Priority placement above unverified publishers</div><div class="bv-b-text">Your sites appear first in filtered results — more visibility, more clicks.</div></div></div>
+      <div class="bv-benefit"><span class="bv-b-icon">🤝</span><div><div class="bv-b-title">Higher buyer trust</div><div class="bv-b-text">A verified badge helps buyers choose your sites with confidence.</div></div></div>
+    </div>
+    <div class="bv-price"><div><div class="bv-price-label">One-time payment</div><div class="bv-price-note">Never pay again — badge is permanent</div></div><div class="bv-amount">$20.00</div></div>
+    <div class="bv-pay-title">Choose payment method</div>
+    <div class="bv-tabs">
+      <button type="button" onclick="bvTab(this,'bv-usdt')" id="bv-tab-usdt" class="bv-tab" style="background:#eff6ff;color:#1d4ed8;border-color:#4f7cff">💰 USDT</button>
+      <button type="button" onclick="bvTab(this,'bv-paypal')" id="bv-tab-paypal" class="bv-tab">🅿️ PayPal</button>
+      <button type="button" id="bv-tab-card" class="bv-tab bv-tab-card" disabled aria-disabled="true" title="Card payments are coming very soon">💳 Card<small>Very Soon</small></button>
+    </div>
+    <div id="bv-usdt">
+      <div class="bv-panel" style="background:#f0fdf4;border:1px solid #bbf7d0">
+        <p>Send <strong>$20 USDT (TRC20 network)</strong> to:</p>
+        <div class="bv-dest" style="font-size:11px;font-family:monospace;border-color:#86efac">TJYtLbRbBuAuTnrR7rQqhGpqJxX6Yb3Rn7</div>
+        <p class="bv-note">⚠️ Only send on <strong>TRC20 network</strong> — other networks will not arrive.<br>Badge activated within <strong>24 hours</strong> after confirmation.</p>
+      </div>
+      <button class="bv-action" onclick="processVerifiedPayment('usdt')" style="background:#16a34a">✅ I've Sent the USDT</button>
+    </div>
+    <div id="bv-paypal" style="display:none">
+      <div class="bv-panel" style="background:#e8f0fe;border:1px solid #c7d7ff">
+        <p>Send <strong>$20.00 USD</strong> via PayPal to:</p>
+        <div class="bv-dest" style="border-color:#c7d7ff">info@uplyncio.com</div>
+        <p class="bv-note">Add reference: <strong>“Verified Badge - [your email]”</strong><br>We activate your badge within <strong>24 hours</strong> of receiving payment.</p>
+      </div>
+      <button class="bv-action" onclick="processVerifiedPayment('paypal')" style="background:#0070ba">✅ I've Sent the PayPal Payment</button>
+    </div>
+    <div class="bv-foot">🔒 Badge is permanent once activated · Support: info@uplyncio.com</div>
+  </div>
 </div>`;
 document.body.appendChild(el);
 el.addEventListener('click', function(e){ if(e.target===el) el.remove(); });
 }
 function bvTab(btn, tabId){
-['bv-card','bv-paypal','bv-usdt'].forEach(function(id){
+['bv-paypal','bv-usdt'].forEach(function(id){
 var el = document.getElementById(id);
 if(el) el.style.display = id===tabId ? 'block' : 'none';
 var tb = document.getElementById('bv-tab-'+id.replace('bv-',''));
@@ -2667,9 +2675,14 @@ m.innerHTML = '<div style="background:#fff;border-radius:20px;width:460px;max-wi
 +'<button onclick="submitVerifyPayment()" style="width:100%;padding:13px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">👑 Verify My Account</button>'
 +'<div style="text-align:center;font-size:11px;color:#94a3b8;margin-top:10px">Badge activates within 30 minutes after payment verification</div></div>';
 document.body.appendChild(m);
+} else if(method === 'paypal'){
+var ppUser = {};
+try{ ppUser = JSON.parse(localStorage.getItem('uplyncio_user')||'{}'); }catch(e){}
+if(window.UplyncioEmail){UplyncioEmail.queue('admin_payment_alert',UplyncioEmail.adminEmail,{name:'Admin',buyer_email:ppUser.email||'',amount:'$20.00',method:'PayPal — publisher verification',transaction_id:'PayPal reference: Verified Badge - '+(ppUser.email||''),status:'Verification payment submitted — activate badge after checking PayPal',reason:'Publisher says $20 verification fee sent by PayPal',date:new Date().toLocaleString('en-GB')});}
+showToast('✅ Payment submitted! Your verified badge will be activated within 24 hours after confirmation.');
 } else {
-// PayPal/Card coming soon
-showToast('⚠️ Card & PayPal coming soon! Please use USDT TRC20 for now.');
+// Card payments are not live yet
+showToast('💳 Card payments are coming very soon! Please use USDT or PayPal for now.');
 setTimeout(function(){ openBuyVerifiedModal(); }, 1500);
 }
 }
