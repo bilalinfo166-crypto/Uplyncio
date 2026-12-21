@@ -331,3 +331,12 @@ main>*:last-child.cta-outer,main>*:last-child.upl-home-faq,body>*:has(+footer).c
  nav.upl-open .nav-links,nav.upl-open .nl{scrollbar-width:none!important;-ms-overflow-style:none!important}
  nav.upl-open .nav-links::-webkit-scrollbar,nav.upl-open .nl::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 }
+
+/* Bilal 21 Dec: service hero full width, card jaisa nahi, side white nahi */
+body.upl-home-style section.hero,body.upl-home-style header.hero,body.upl-home-style div.hero,
+body.upl-home-style section.ts-hero,body.upl-home-style header.ts-hero,body.upl-home-style section.wl-hero,
+body.upl-home-style .page-hero,body.upl-home-style .faq-hero,body.upl-home-style .hero-sec,body.upl-home-style .hero-section,
+body.upl-home-style>nav+section,body.upl-home-style>nav+header,body.upl-home-style>nav+div.hero,
+body.upl-home-style>nav+script+section,body.upl-home-style>nav+script+header,body.upl-home-style>nav+script+div.hero,
+body.upl-home-style>main>section:first-child,body.upl-home-style>main>header:first-child{
+ margin:0!important;width:100%!important;max-width:none!important;border-radius:0!important;box-sizing:border-box!important}
