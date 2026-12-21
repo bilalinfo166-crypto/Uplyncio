@@ -681,14 +681,61 @@ main table{display:block!important;overflow-x:auto!important;-webkit-overflow-sc
 @media(min-width:769px){.upl-blog-tools{display:none!important}}
 </style>
 
+<style id="upl-blog-pagination-20261221">
+/* Blog pagination: 20 articles per page, laptop 4 cards per row (Bilal 2026-12-21) */
+@media(min-width:1024px){main .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(min-width:769px) and (max-width:1023px){main .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.upl-blog-pagination{display:flex!important;background:transparent!important;position:static!important;height:auto!important;width:auto!important;flex-direction:column!important;align-items:center!important;gap:10px!important;margin:24px 0 34px!important;padding:0 6px!important}
+.upl-blog-page-info{margin:0!important;font-size:13.5px!important;font-weight:700!important;color:#475569!important;text-align:center!important}
+.upl-blog-page-btns{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:8px!important}
+.upl-blog-page-btn{appearance:none!important;min-width:42px!important;height:42px!important;padding:0 13px!important;border:1.5px solid #c9dcfb!important;border-radius:12px!important;background:#fff!important;color:#1e3a6e!important;font:inherit!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important;box-shadow:0 4px 14px rgba(15,42,90,.06)!important}
+.upl-blog-page-btn:hover:not(:disabled){border-color:#4f7cff!important;color:#1d4ed8!important}
+.upl-blog-page-btn.on{background:linear-gradient(135deg,#4f7cff,#00b894)!important;border-color:transparent!important;color:#fff!important}
+.upl-blog-page-btn:disabled{opacity:.42!important;cursor:not-allowed!important;box-shadow:none!important}
+.upl-blog-empty{display:none!important;margin:18px 6px!important;padding:18px!important;border:1px solid #dbe7fb!important;border-radius:16px!important;background:#fff!important;color:#475569!important;text-align:center!important;font-weight:700!important}
+@media(max-width:768px){
+.upl-blog-pagination{margin:20px 0 30px!important;gap:9px!important}
+.upl-blog-page-btns{gap:7px!important}
+.upl-blog-page-btn{min-width:40px!important;height:40px!important;padding:0 11px!important;border-radius:11px!important;font-size:13.5px!important}
+.upl-blog-page-info{font-size:13px!important}
+}
+</style>
 <script id="upl-blog-filter-20261221">
-(function(){var grid=document.querySelector('main .grid');if(!grid)return;var cards=[].slice.call(grid.querySelectorAll('.card'));var cats=['All'];cards.forEach(function(c){var m=c.querySelector('.meta');var t=m?m.textContent.split('\u00b7').pop().trim():'';c.dataset.cat=t;if(t&&cats.indexOf(t)<0)cats.push(t);});
+(function(){
+var grid=document.querySelector('main .grid');if(!grid)return;
+var cards=[].slice.call(grid.querySelectorAll('.card')),cats=['All'],active='All',page=1,perPage=20;
+cards.forEach(function(c){var m=c.querySelector('.meta');var t=m?m.textContent.split('\u00b7').pop().trim():'';c.dataset.cat=t;if(t&&cats.indexOf(t)<0)cats.push(t);});
 var tools=document.createElement('div');tools.className='upl-blog-tools';
 tools.innerHTML='<input class="upl-blog-search" type="search" placeholder="Search articles..." aria-label="Search articles"><div class="upl-blog-chips"></div><p class="upl-blog-count"></p>';
 grid.parentNode.insertBefore(tools,grid);
-var chips=tools.querySelector('.upl-blog-chips'),search=tools.querySelector('.upl-blog-search'),count=tools.querySelector('.upl-blog-count'),active='All';
-function apply(){var q=search.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=(active==='All'||c.dataset.cat===active)&&(!q||c.textContent.toLowerCase().indexOf(q)>-1);c.style.display=ok?'':'none';if(ok)n++;});count.textContent=n+(n===1?' article':' articles')+(active==='All'?'':' in '+active);}
-cats.forEach(function(cat){var b=document.createElement('button');b.type='button';b.className='upl-blog-chip'+(cat==='All'?' on':'');b.textContent=cat;b.onclick=function(){active=cat;[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b);});apply();};chips.appendChild(b);});
-search.addEventListener('input',apply);apply();})();
+var empty=document.createElement('p');empty.className='upl-blog-empty';empty.textContent='No articles found. Try another search or category.';
+grid.parentNode.insertBefore(empty,grid.nextSibling);
+var pager=document.createElement('div');pager.className='upl-blog-pagination';pager.setAttribute('role','navigation');pager.setAttribute('aria-label','Blog pages');
+pager.innerHTML='<p class="upl-blog-page-info" aria-live="polite"></p><div class="upl-blog-page-btns"></div>';
+empty.parentNode.insertBefore(pager,empty.nextSibling);
+var chips=tools.querySelector('.upl-blog-chips'),search=tools.querySelector('.upl-blog-search'),count=tools.querySelector('.upl-blog-count');
+var info=pager.querySelector('.upl-blog-page-info'),btns=pager.querySelector('.upl-blog-page-btns');
+function filtered(){var q=search.value.trim().toLowerCase();return cards.filter(function(c){return (active==='All'||c.dataset.cat===active)&&(!q||c.textContent.toLowerCase().indexOf(q)>-1);});}
+function scrollToGrid(){var target=Math.max(0,grid.getBoundingClientRect().top+window.pageYOffset-92),start=window.pageYOffset,dist=target-start;if(!dist)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo(0,target);return;}var t0=null,cancelled=false;function cancel(){cancelled=true;}window.addEventListener('wheel',cancel,{once:true,passive:true});window.addEventListener('touchstart',cancel,{once:true,passive:true});function step(ts){if(cancelled)return;if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/900),e=1-Math.pow(1-k,3);window.scrollTo(0,start+dist*e);if(k<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+function makeBtn(label,go,opts){opts=opts||{};var b=document.createElement('button');b.type='button';b.className='upl-blog-page-btn'+(opts.on?' on':'');b.textContent=label;b.disabled=!!opts.disabled;if(opts.label)b.setAttribute('aria-label',opts.label);if(opts.on)b.setAttribute('aria-current','page');b.onclick=function(){page=go;apply(false);scrollToGrid();};return b;}
+function apply(reset){
+  if(reset)page=1;
+  var list=filtered(),total=list.length,pages=Math.max(1,Math.ceil(total/perPage));
+  if(page>pages)page=pages;if(page<1)page=1;
+  var start=(page-1)*perPage,end=Math.min(start+perPage,total),visible=list.slice(start,end);
+  cards.forEach(function(c){if(visible.indexOf(c)>-1)c.style.removeProperty('display');else c.style.setProperty('display','none','important');});
+  empty.style.setProperty('display',total?'none':'block','important');
+  count.textContent=total+(total===1?' article':' articles')+(active==='All'?'':' in '+active);
+  info.textContent=total?('Showing '+(start+1)+'\u2013'+end+' of '+total+' articles'):'Showing 0 articles';
+  btns.innerHTML='';
+  btns.appendChild(makeBtn('\u2039 Prev',page-1,{disabled:page<=1,label:'Previous blog page'}));
+  for(var i=1;i<=pages;i++)btns.appendChild(makeBtn(String(i),i,{on:i===page,label:'Blog page '+i}));
+  btns.appendChild(makeBtn('Next \u203a',page+1,{disabled:page>=pages,label:'Next blog page'}));
+  pager.style.setProperty('display',pages>1?'flex':'none','important');
+}
+cats.forEach(function(cat){var b=document.createElement('button');b.type='button';b.className='upl-blog-chip'+(cat==='All'?' on':'');b.textContent=cat;b.onclick=function(){active=cat;[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b);});apply(true);};chips.appendChild(b);});
+search.addEventListener('input',function(){apply(true);});
+apply(true);
+})();
 </script>
 </body></html>
