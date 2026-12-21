@@ -136,6 +136,15 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
   const { action } = body;
+  // Strict security (21 Dec 2026): legacy /api/auth login, signup, OTP,
+  // sync, 2FA and login-detail changes are disabled. They accepted a
+  // userId/email without a verified Supabase session. All account access
+  // now goes through Supabase Auth + email/authenticator verification.
+  const BLOCKED_LEGACY_ACTIONS = new Set(['signup','resend_otp','verify','login','sync_user','update_whatsapp','forgot_password','verify_reset_code','reset_password','enable_2fa','verify_2fa_setup','disable_2fa','check_2fa','change_password','change_email','admin_login']);
+  if (BLOCKED_LEGACY_ACTIONS.has(action)) {
+    return res.status(403).json({ error: 'Please use the secure verified login on Uplyncio.' });
+  }
+
 
   try {
 
@@ -214,7 +223,7 @@ export default async function handler(req, res) {
         return res.status(200).json({
           success: true,
           emailSent: emailResult.ok,
-          code: emailResult.ok ? undefined : code,
+          
           user: { id: user.id, email: user.email, name: user.name, role: user.role, verified: false }
         });
       }
@@ -236,7 +245,7 @@ export default async function handler(req, res) {
       const newCode = Math.floor(100000 + Math.random() * 900000).toString();
       await sbUpdate('users', `email=eq.${encodeURIComponent(emailLow)}`, { verify_code: newCode });
       const emailResult = await sendVerifyEmail({ to: emailLow, name: user.name, code: newCode }).catch(e => ({ ok: false, error: e.message }));
-      return res.status(200).json({ success: true, emailSent: emailResult.ok, code: emailResult.ok ? undefined : newCode });
+      return res.status(200).json({ success: true, emailSent: emailResult.ok });
     }
 
     if (action === 'verify') {
