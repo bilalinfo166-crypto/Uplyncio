@@ -53,7 +53,9 @@ begin
     return jsonb_build_object('ok', true);
   end if;
 
-  v_code := lpad((floor(random()*1000000))::int::text, 6, '0');
+  v_code := lpad(((('x'||substr(encode(gen_random_bytes(4),'hex'),1,6))::bit(24)::int) % 1000000)::text, 6, '0'); -- crypto-secure random
+  update public.account_recovery_codes set used_at = now()
+   where lower(email) = v_email and purpose = p_purpose and used_at is null;
   insert into public.account_recovery_codes(email, role, purpose, code_hash)
   values (v_email, p_role, p_purpose,
           encode(digest(v_email || ':' || p_purpose || ':' || v_code, 'sha256'), 'hex'));
