@@ -55,3 +55,11 @@
  .local-price-card li:before,.op-price-card li:before,.off-price-card li:before,.tech-price-card li:before,.grid3>.card li:before,.upl-price-card li:before{top:6px!important}
  .price-c>a,.price-c>button,.local-plan-btn,.op-plan-btn,.off-plan-btn,.tech-plan-btn,.grid3>.card>a,.price-card>a,.price-card>button,.upl-price-card>a{min-height:42px!important;padding:10px 8px!important}
 }
+
+/* Bilal 21 Dec: footer se upar chhote white kone na ayen — footer se pehle wala section full dark, bottom corners seedhe, footer se chipka hua */
+body footer,body .footer,body .uplh-footer{margin-top:0!important}
+body>*:has(+footer),body>*:has(+.footer),body>*:has(+.uplh-footer),
+*:has(+footer)>*:last-child,*:has(+.footer)>*:last-child,*:has(+.uplh-footer)>*:last-child,
+*:has(+footer)>*:last-child>*:last-child,*:has(+.footer)>*:last-child>*:last-child,*:has(+.uplh-footer)>*:last-child>*:last-child{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0!important}
+main:has(+footer),main:has(+.footer),main:has(+.uplh-footer){margin-bottom:0!important;padding-bottom:0!important}
+main>*:last-child.cta-outer,main>*:last-child.upl-home-faq,body>*:has(+footer).cta-outer,body>*:has(+.uplh-footer).cta-outer,body>*:has(+footer).upl-home-faq,body>*:has(+.uplh-footer).upl-home-faq{margin-left:0!important;margin-right:0!important}
