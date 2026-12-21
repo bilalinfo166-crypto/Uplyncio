@@ -44,6 +44,9 @@ function _sbErr(d,fallback){
   if(/invalid login credentials/i.test(msg)) return 'Invalid email or password';
   if(/email not confirmed/i.test(msg)) return 'Please confirm your email first — check your inbox for the confirmation link, then login.';
   if(/signups not allowed|signup.*disabled/i.test(msg)) return 'Signups are currently disabled. Please contact support.';
+  var rl=msg.match(/only request this after (\d+) seconds/i);
+  if(rl) return 'A code was just sent to your email. Please check your inbox and spam folder and enter that code, or request a new code in '+rl[1]+' seconds.';
+  if(/rate limit|too many requests/i.test(msg)) return 'A code was just sent to your email. Please check your inbox and spam folder and enter that code, or wait a minute and try again.';
   return msg;
 }
 function _sbCountryName(code){
@@ -184,17 +187,50 @@ function _uplWaitMsg(sec,what){
   return 'Too many wrong attempts. Please wait '+sec+' seconds, then try again. '+(what||'');
 }
 function _uplNormCode(code){return String(code||'').replace(/[^0-9]/g,'');}
+// Signup email bhej diya gaya hai: dobara Create dabane par Supabase
+// 60s rate-limit ("only request this after 51 seconds") deta tha aur user
+// signup form par atka rehta tha. Ab recent signup yaad rakho: dobara
+// click par naya request nahi jayega, seedha code-verify step khulega.
+function _uplMarkCodeSent(email,seconds){
+  var until=Date.now()+Math.max(5,seconds||60)*1000;
+  try{
+    localStorage.setItem(_uplGuardKey('signup-sent',email),JSON.stringify({n:5,until:until}));
+    localStorage.setItem(_uplGuardKey('resend',email),JSON.stringify({n:5,until:until}));
+  }catch(e){}
+}
+var _uplSignupInFlight={};
 
 const UplyncioAuth = {
   async signup(email, password, name, role) {
     email=String(email||'').trim().toLowerCase();
+    // Double-click / dobara click: aik hi request jayegi.
+    if(_uplSignupInFlight[email]) return _uplSignupInFlight[email];
+    var job=(async()=>{
     var pwErr=_uplPasswordError(password,email,name);
     if(pwErr) return {success:false,error:pwErr};
+    // Code abhi bheja gaya tha: naya signup request mat bhejo (warna
+    // Supabase 51-seconds wala rate-limit error deta hai) — user ko
+    // seedha code-verify step par le jao, wo atke na.
+    var sentWait=_uplGuardWait('signup-sent',email);
+    if(sentWait) return {success:true,needsEmailConfirm:true,alreadySent:true,waitSeconds:sentWait,
+      user:{email:email,name:name,role:role,verified:false,email_verified:false}};
     var res=await _sbAuth('signup',{email:email,password:password,
       data:{name:name,full_name:name,role:role},
       options:{email_redirect_to:_authRedirectUrl()}});
     var d=res.data;
-    if(!res.ok) return {success:false,error:_sbErr(d,'Failed to create account')};
+    if(!res.ok){
+      // Account ban chuka hai aur confirmation email ja chuka hai, sirf
+      // 60s rate-limit laga hai: ye failure nahi hai, verify step kholo.
+      var rawMsg=(d&&(d.msg||d.message||d.error_description||d.error))||'';
+      var rl=rawMsg.match(/only request this after (\d+) seconds/i);
+      if(res.status===429||rl){
+        var wait=rl?parseInt(rl[1],10):60;
+        _uplMarkCodeSent(email,wait);
+        return {success:true,needsEmailConfirm:true,alreadySent:true,waitSeconds:wait,
+          user:{email:email,name:name,role:role,verified:false,email_verified:false}};
+      }
+      return {success:false,error:_sbErr(d,'Failed to create account')};
+    }
     var user=d.user||d;
     if(user && Array.isArray(user.identities) && user.identities.length===0)
       return {success:false,error:'Email already registered. Please login instead.'};
@@ -203,6 +239,7 @@ const UplyncioAuth = {
     // chahe server session de bhi de. Code/link email par jayega.
     if(d.access_token&&!(user&&user.email_confirmed_at)){
       try{localStorage.removeItem('uplyncio_access_token');localStorage.removeItem('uplyncio_refresh_token');}catch(e){}
+      _uplMarkCodeSent(email,60);
       return {success:true,user:u,needsEmailConfirm:true};
     }
     if(d.access_token){
@@ -210,7 +247,11 @@ const UplyncioAuth = {
       if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
       _sbMarkLogin(u.email,role); return {success:true,user:u,session:true};
     }
+    _uplMarkCodeSent(email,60);
     return {success:true,user:u,needsEmailConfirm:true};
+    })();
+    _uplSignupInFlight[email]=job;
+    try{return await job;}finally{delete _uplSignupInFlight[email];}
   },
   async verify(email, code) {
     email=String(email||'').trim().toLowerCase(); code=_uplNormCode(code);
