@@ -131,8 +131,65 @@ function _authRedirectUrl(){
   if(!/\/(index\.html|buyer\.html|publisher\.html|admin\.html)?$/.test(path)) path='/';
   return 'https://uplyncio.com'+path;
 }
+
+// ── Top-level account security (21 Dec 2026) ──
+// Passwords are NEVER stored by Uplyncio: Supabase Auth keeps only a
+// one-way hash. Nobody (including admin) can see or recover the original;
+// a forgotten password is replaced only after email-code verification.
+var _UPL_COMMON_PW=['password','password123','12345678','123456789','qwerty123','uplyncio','letmein123','admin123','welcome123','pakistan123'];
+function _uplPasswordError(password,email,name){
+  var pw=String(password||'');
+  if(pw.length<10)return 'Password must be at least 10 characters long.';
+  if(pw.length>128)return 'Password is too long. Please use 128 characters or less.';
+  if(!/[A-Z]/.test(pw))return 'Add at least one uppercase letter (A-Z) to your password.';
+  if(!/[a-z]/.test(pw))return 'Add at least one lowercase letter (a-z) to your password.';
+  if(!/[0-9]/.test(pw))return 'Add at least one number (0-9) to your password.';
+  if(!/[^A-Za-z0-9]/.test(pw))return 'Add at least one special character (like @ # $ !) to your password.';
+  var low=pw.toLowerCase();
+  if(_UPL_COMMON_PW.indexOf(low)>=0)return 'This password is too common. Please choose a stronger, unique password.';
+  var local=String(email||'').split('@')[0].toLowerCase();
+  if(local&&local.length>=4&&low.indexOf(local)>=0)return 'Password must not contain your email name.';
+  var nm=String(name||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(nm&&nm.length>=5&&low.replace(/[^a-z]/g,'').indexOf(nm)>=0)return 'Password must not contain your name.';
+  if(/(.)\1\1\1/.test(pw))return 'Password must not repeat the same character 4 times.';
+  return null;
+}
+window.UplyncioPasswordError=_uplPasswordError;
+// Gentle anti-brute-force cooldown: never a permanent lock (user kabhi
+// atke na) — 5 wrong tries = 60s wait, phir har galti par +60s (max 5 min),
+// sahi login/code par counter saaf. Asli rate-limit Supabase server par hai.
+function _uplGuardKey(kind,email){
+  var h=0,str=kind+':'+String(email||'').toLowerCase().trim();
+  for(var i=0;i<str.length;i++){h=((h<<5)-h+str.charCodeAt(i))|0;}
+  return 'upl_guard_'+kind+'_'+(h>>>0).toString(36);
+}
+function _uplGuardWait(kind,email){
+  try{
+    var g=JSON.parse(localStorage.getItem(_uplGuardKey(kind,email))||'null');
+    if(g&&g.until>Date.now())return Math.ceil((g.until-Date.now())/1000);
+  }catch(e){}
+  return 0;
+}
+function _uplGuardFail(kind,email){
+  try{
+    var k=_uplGuardKey(kind,email),g=JSON.parse(localStorage.getItem(k)||'null')||{n:0,until:0};
+    g.n=(g.n||0)+1;
+    if(g.n>=5)g.until=Date.now()+Math.min(300,(g.n-4)*60)*1000;
+    localStorage.setItem(k,JSON.stringify(g));
+    return _uplGuardWait(kind,email);
+  }catch(e){return 0;}
+}
+function _uplGuardClear(kind,email){try{localStorage.removeItem(_uplGuardKey(kind,email));}catch(e){}}
+function _uplWaitMsg(sec,what){
+  return 'Too many wrong attempts. Please wait '+sec+' seconds, then try again. '+(what||'');
+}
+function _uplNormCode(code){return String(code||'').replace(/[^0-9]/g,'');}
+
 const UplyncioAuth = {
   async signup(email, password, name, role) {
+    email=String(email||'').trim().toLowerCase();
+    var pwErr=_uplPasswordError(password,email,name);
+    if(pwErr) return {success:false,error:pwErr};
     var res=await _sbAuth('signup',{email:email,password:password,
       data:{name:name,full_name:name,role:role},
       options:{email_redirect_to:_authRedirectUrl()}});
@@ -142,6 +199,12 @@ const UplyncioAuth = {
     if(user && Array.isArray(user.identities) && user.identities.length===0)
       return {success:false,error:'Email already registered. Please login instead.'};
     var u=_sbUser(user,role,name);
+    // Har banda verify: email confirm hue baghair session nahi milega,
+    // chahe server session de bhi de. Code/link email par jayega.
+    if(d.access_token&&!(user&&user.email_confirmed_at)){
+      try{localStorage.removeItem('uplyncio_access_token');localStorage.removeItem('uplyncio_refresh_token');}catch(e){}
+      return {success:true,user:u,needsEmailConfirm:true};
+    }
     if(d.access_token){
       localStorage.setItem('uplyncio_access_token',d.access_token);
       if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
@@ -150,34 +213,55 @@ const UplyncioAuth = {
     return {success:true,user:u,needsEmailConfirm:true};
   },
   async verify(email, code) {
+    email=String(email||'').trim().toLowerCase(); code=_uplNormCode(code);
+    if(code.length!==6&&code.length!==8) return {success:false,error:'Please enter the complete 6-digit code from your email.'};
+    var wait=_uplGuardWait('code',email);
+    if(wait) return {success:false,error:_uplWaitMsg(wait,'Use the newest code from your email, or resend a fresh code after the wait.')};
     var res=await _sbAuth('verify',{type:'signup',email:email,token:code});
     var d=res.data;
-    if(!res.ok) return {success:false,error:_sbErr(d,'Invalid code. Please try again.')};
+    if(!res.ok){var w=_uplGuardFail('code',email);return {success:false,error:w?_uplWaitMsg(w,'Use the newest code from your email.'):_sbErr(d,'Invalid code. Please try again.')};}
+    _uplGuardClear('code',email);;
     if(d.access_token) localStorage.setItem('uplyncio_access_token',d.access_token);
     var vu=_sbUser(d.user||d); _sbMarkLogin(vu.email,vu.role);
     return {success:true,user:vu};
   },
   async resend(email){
+    email=String(email||'').trim().toLowerCase();
+    var wait=_uplGuardWait('resend',email);
+    if(wait) return {success:false,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
     var res=await _sbAuth('resend',{type:'signup',email:email,
       options:{email_redirect_to:_authRedirectUrl()}});
+    if(res.ok){try{localStorage.setItem(_uplGuardKey('resend',email),JSON.stringify({n:5,until:Date.now()+60000}));}catch(e){}}
     return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not resend')};
   },
   async recover(email){
+    email=String(email||'').trim().toLowerCase();
+    var wait=_uplGuardWait('resend',email);
+    if(wait) return {success:false,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
     var res=await _sbAuth('recover?redirect_to='+encodeURIComponent(_authRedirectUrl()),{email:email},90000);
+    if(res.ok){try{localStorage.setItem(_uplGuardKey('resend',email),JSON.stringify({n:5,until:Date.now()+60000}));}catch(e){}}
     return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset code')};
   },
   async verifyRecovery(email, code){
+    email=String(email||'').trim().toLowerCase(); code=_uplNormCode(code);
+    if(code.length!==6&&code.length!==8) return {success:false,error:'Please enter the complete 6-digit code from your email.'};
+    var wait=_uplGuardWait('code',email);
+    if(wait) return {success:false,error:_uplWaitMsg(wait,'Use the newest code from your email, or resend a fresh code after the wait.')};
     var res=await _sbAuth('verify',{type:'recovery',email:email,token:code},90000);
     var d=res.data||{};
     if(!res.ok || !d.access_token){
       var msg=_sbErr(d,'Invalid code. Please try again.');
       if(/expired|invalid|otp|token/i.test(msg)) msg='Invalid or expired code. Please check the code in your email, or resend a new code.';
-      return {success:false,error:msg};
+      var w=_uplGuardFail('code',email);
+      return {success:false,error:w?_uplWaitMsg(w,'Use the newest code from your email.'):msg};
     }
+    _uplGuardClear('code',email);
     return {success:true,access_token:d.access_token,refresh_token:d.refresh_token||'',
       user:_sbUser(d.user||d)};
   },
   async updatePassword(accessToken, password){
+    var pwErr=_uplPasswordError(password,'','');
+    if(pwErr) return {success:false,error:pwErr};
     var r=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',
       headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
       body:JSON.stringify({password:password})});
@@ -186,13 +270,18 @@ const UplyncioAuth = {
     return {success:true,user:_sbUser(d)};
   },
   async login(email, password) {
+    email=String(email||'').trim().toLowerCase();
+    var wait=_uplGuardWait('login',email);
+    if(wait) return {success:false,error:_uplWaitMsg(wait,'Forgot your password? Use "Forgot password" to get a code by email.')};
     var res=await _sbAuth('token?grant_type=password',{email:email,password:password});
     var d=res.data;
     if(!res.ok){
       var msg=_sbErr(d,'Invalid email or password');
       if(/confirm your email/i.test(msg)) return {success:false,needsEmailConfirm:true,error:msg};
-      return {success:false,error:msg};
+      var w=_uplGuardFail('login',email);
+      return {success:false,error:w?_uplWaitMsg(w,'Forgot your password? Use "Forgot password" to get a code by email.'):msg};
     }
+    _uplGuardClear('login',email);
     if(window.Uplyncio2FA){
       var g=await Uplyncio2FA.gate(d.access_token);
       if(!g.ok) return {success:false,error:g.error||'Two-factor verification failed.'};
@@ -216,7 +305,13 @@ const UplyncioAuth = {
     localStorage.setItem('uplyncio_currentUid', user.id);
   },
   logout() {
+    try{
+      var _tok=localStorage.getItem('uplyncio_access_token');
+      if(_tok)fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+_tok}}).catch(function(){});
+      sessionStorage.removeItem('upl_2fa_gate_done');
+    }catch(e){}
     ['uplyncio_user','uplyncio_loggedIn','uplyncio_currentUid','uplyncio_access_token',
+     'uplyncio_direct_access','uplyncio_direct_buyer_access','uplyncio_cache_owner',
      'uplyncio_refresh_token','uplyncio_data_','uplyncio_settings','uplyncio_last_email'].forEach(k => {
       if (k.endsWith('_')) {
         Object.keys(localStorage).filter(x => x.startsWith(k)).forEach(x => localStorage.removeItem(x));
@@ -374,7 +469,7 @@ window.UplyncioDB = UplyncioDB;
       +'<div style="text-align:center;font-size:24px;font-weight:800;color:#0f172a">Up<span style="color:#00b894">lyncio</span></div>'
       +'<div style="text-align:center;color:#64748b;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;margin:4px 0 6px;font-weight:700">Set new password</div>'
       +'<p style="text-align:center;color:#64748b;font-size:13px;margin:0">Choose a new password for your account.</p>'
-      +'<label style="'+lbl+'">New password</label><input id="recPass1" type="password" placeholder="Min 8 chars, uppercase, number, special" autocomplete="new-password" style="'+inp+'">'
+      +'<label style="'+lbl+'">New password</label><input id="recPass1" type="password" placeholder="Min 10 chars, uppercase, number, special" autocomplete="new-password" style="'+inp+'">'
       +'<label style="'+lbl+'">Confirm password</label><input id="recPass2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="'+inp+'">'
       +'<div id="recErr" style="display:none;margin-top:14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
       +'<div id="recOk" style="display:none;margin-top:14px;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:11px 14px;border-radius:10px;font-size:13px"></div>'
@@ -387,7 +482,7 @@ window.UplyncioDB = UplyncioDB;
     btn.onclick=async function(){
       var a=document.getElementById('recPass1').value,b=document.getElementById('recPass2').value;
       err.style.display='none';
-      if(a.length<8||!/[A-Z]/.test(a)||!/[a-z]/.test(a)||!/[0-9]/.test(a)||!/[^A-Za-z0-9]/.test(a))return fail('Password must be 8+ characters with uppercase, lowercase, number and special character.');
+      var _pe=_uplPasswordError(a,'','');if(_pe)return fail(_pe);
       if(a!==b)return fail('Passwords do not match.');
       btn.disabled=true;btn.textContent='Saving…';
       try{
