@@ -98,7 +98,19 @@ function switchMode(mode){
     mode==='verify'?'Enter the code sent to your email':'Get a secure code by email');
   ['uplPubSignupError','uplPubLoginError','uplPubVerifyError','uplPubResetError'].forEach(function(id){setError(id,'');});
   setText('uplPubLandStatus','');
-  if(signup)renderTurnstile();
+  // Move the single Cloudflare widget into the active form.
+  var captchaBox=document.querySelector('#publisherAuthLanding .upl-pub-captcha');
+  var captchaErr=$('uplPubCaptchaError');
+  var slot=signup?null:mode==='login'?$('uplPubLoginCaptchaSlot'):mode==='reset'?$('uplPubResetCaptchaSlot'):null;
+  if(captchaBox){
+    if(slot){slot.appendChild(captchaBox);if(captchaErr)slot.appendChild(captchaErr);}
+    else if(signup){var sf=$('uplPubSignupForm');var termsLabel=sf.querySelector('.upl-pub-terms');sf.insertBefore(captchaBox,termsLabel);if(captchaErr)sf.insertBefore(captchaErr,termsLabel);}
+  }
+  if(signup||mode==='login'||mode==='reset'){
+    turnstileToken='';turnstileFailed=false;
+    if(window.turnstile&&turnstileWidget!==null){try{window.turnstile.reset(turnstileWidget);}catch(e){}}
+    renderTurnstile();
+  }
   var first=document.querySelector('#publisherAuthLanding .upl-pub-form[style*="block"] input, #uplPubSignupForm input');
   if(first&&window.innerWidth>760)setTimeout(function(){first.focus();},80);
 }
@@ -111,7 +123,7 @@ function renderTurnstile(){
       var script=document.createElement('script');
       script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async=true;
-      script.onerror=function(){turnstileFailed=true;setError('uplPubCaptchaError','');};
+      script.onerror=function(){turnstileFailed=true;setError('uplPubCaptchaError','Cloudflare check could not load. Please check your connection and try again.');};
       document.head.appendChild(script);
     }
     setTimeout(renderTurnstile,300);
@@ -131,24 +143,25 @@ function renderTurnstile(){
       'error-callback':function(){
         turnstileToken='';
         turnstileFailed=true;
-        setError('uplPubCaptchaError','');
+        setError('uplPubCaptchaError','Cloudflare check could not load. Please try again.');
       }
     });
     turnstileReady=true;
   }catch(e){
     turnstileFailed=true;
-    setError('uplPubCaptchaError','');
+    setError('uplPubCaptchaError','Cloudflare check could not load. Please try again.');
   }
 }
 function captchaOk(){
-  if(turnstileToken||turnstileFailed)return true;
+  if(turnstileToken)return true;
   if(window.turnstile&&turnstileWidget!==null){
     try{
       var response=window.turnstile.getResponse(turnstileWidget);
       if(response){turnstileToken=response;return true;}
     }catch(e){}
   }
-  setError('uplPubCaptchaError',turnstileReady?'Please complete the captcha.':'Captcha is loading. Please wait a moment and try again.');
+  setError('uplPubCaptchaError',turnstileFailed?'Cloudflare check could not load. Please check your connection and try again.':turnstileReady?'Please complete the Cloudflare verification first.':'Cloudflare check is loading. Please wait a moment and try again.');
+  renderTurnstile();
   var box=$('uplPubTurnstile');
   if(box)box.scrollIntoView({block:'center',behavior:'smooth'});
   return false;
@@ -243,6 +256,7 @@ async function login(event){
   var pass=passInput.value||'';
   fieldError(passInput,pass?'':'Please fill your password.');
   if(focusFirstInvalid(form))return;
+  if(!captchaOk())return;
   setBusy(true,'Signing in...');
   setError('uplPubLoginError','');
   try{
@@ -310,7 +324,10 @@ async function reset(event){
   var form=$('uplPubResetForm');
   if(!resetToken){
     var email=validEmail($('uplPubResetEmail'));
+    var rTerms=$('uplPubResetTerms');
+    if(rTerms&&!rTerms.checked){setError('uplPubResetError','Please tick the Terms & Conditions first.');rTerms.focus();return;}
     if(focusFirstInvalid(form))return;
+    if(!captchaOk())return;
     setBusy(true,'Sending your reset code...');
     setError('uplPubResetError','');
     try{
@@ -376,6 +393,7 @@ function google(mode){
       return;
     }
   }
+  if(!captchaOk())return;
   try{
     localStorage.setItem('uplyncio_oauth_role','publisher');
     localStorage.setItem('uplyncio_oauth_role_explicit','1');
