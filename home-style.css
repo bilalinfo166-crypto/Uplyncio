@@ -98,3 +98,12 @@ body>*:has(+footer),body>*:has(+.footer),body>*:has(+.uplh-footer),
 *:has(+footer)>*:last-child>*:last-child,*:has(+.footer)>*:last-child>*:last-child,*:has(+.uplh-footer)>*:last-child>*:last-child{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0!important}
 main:has(+footer),main:has(+.footer),main:has(+.uplh-footer){margin-bottom:0!important;padding-bottom:0!important}
 main>*:last-child.cta-outer,main>*:last-child.upl-home-faq,body>*:has(+footer).cta-outer,body>*:has(+.uplh-footer).cta-outer,body>*:has(+footer).upl-home-faq,body>*:has(+.uplh-footer).upl-home-faq{margin-left:0!important;margin-right:0!important}
+
+/* Bilal 21 Dec: service pages ka hero card jaisa nahi — full width, side par white gap/kone nahi, desktop + mobile */
+body.upl-home-style section.hero,body.upl-home-style header.hero,body.upl-home-style div.hero,
+body.upl-home-style section.ts-hero,body.upl-home-style header.ts-hero,body.upl-home-style section.wl-hero,
+body.upl-home-style .page-hero,body.upl-home-style .faq-hero,body.upl-home-style .hero-sec,body.upl-home-style .hero-section,
+body.upl-home-style>nav+section,body.upl-home-style>nav+header,body.upl-home-style>nav+div.hero,
+body.upl-home-style>nav+script+section,body.upl-home-style>nav+script+header,body.upl-home-style>nav+script+div.hero,
+body.upl-home-style>main>section:first-child,body.upl-home-style>main>header:first-child{
+ margin:0!important;width:100%!important;max-width:none!important;border-radius:0!important;box-sizing:border-box!important}
