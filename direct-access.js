@@ -10,7 +10,6 @@
 var ENABLED=true;
 var EPOCH=1;
 var HASH='b5e762407d7b638647137582f11729199661bf835a6ae5767c1fd0f628cd11fd';
-var BUYER_HASH='7fd75dc2e5614b6c03f3674dc1d55bb76e22cf882972c67104caf365d6d835ca';
 var IS_BUYER=/buyer(\.html)?\/?$/.test(location.pathname);
 var IS_PUBLISHER=/publisher(\.html)?\/?$/.test(location.pathname);
 var LS=window.localStorage;
@@ -93,75 +92,41 @@ function startDirectSession(origAt){
  }catch(e){}
 }
 
-function startBuyerDirectSession(origAt){
- try{
-  LS.removeItem('uplyncio_access_token');
-  LS.removeItem('uplyncio_direct_access');
-  for(var i=LS.length-1;i>=0;i--){var key=LS.key(i);if(key&&/auth-token$/.test(key))LS.removeItem(key);}
-  LS.setItem('uplyncio_user',JSON.stringify({
-   id:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',uid:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',
-   email:'sample-buyer@uplyncio.com',name:'Sample Buyer',
-   role:'buyer',verified:true,email_verified:true
-  }));
-  LS.setItem('uplyncio_currentUid','a6fcc9ed-fe1d-44dc-a23c-93185341a99e');
-  LS.setItem('uplyncio_loggedIn','1');
-  LS.setItem('uplyncio_direct_buyer_access',JSON.stringify({epoch:EPOCH,at:origAt||Date.now()}));
-  LS.setItem('uplyncio_cache_owner',JSON.stringify({uid:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',email:'sample-buyer@uplyncio.com'}));
-  LS.setItem('uplyncio_settings',JSON.stringify({settEmail:'sample-buyer@uplyncio.com',settName:'Sample Buyer'}));
- }catch(e){}
-}
+/* Strict rule (21 Dec 2026): Sample Buyer direct access is OFF.
+   Only Bilal's info@ publisher access remains; buyers use normal
+   verified login. Old buyer direct sessions are cleared below. */
 /* Secret link check — token URL hash mein aata hai, server par nahi jata */
 try{
  var m=(location.hash||'').match(/direct=([A-Za-z0-9\-_]+)/)||(location.search||'').match(/[?&]direct=([A-Za-z0-9\-_]+)/);
  if(m){
   if(ENABLED&&IS_PUBLISHER&&sha256(m[1])===HASH)startDirectSession();
-  if(ENABLED&&IS_BUYER&&sha256(m[1])===BUYER_HASH)startBuyerDirectSession();
   try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])direct=[^&]*&?/,'$1').replace(/[?&]$/,''));}catch(e){}
  }
 }catch(e){}
 /* Revoke switch: direct session ho to server switch check karo.
    Bilal kahe to direct-access.json enabled:false — session khatam, login active. */
 try{
- var flag=null;try{flag=JSON.parse(LS.getItem(IS_BUYER?'uplyncio_direct_buyer_access':'uplyncio_direct_access')||'null');}catch(e){}
- if(flag&&(IS_BUYER||IS_PUBLISHER)){
+ try{var _bu=JSON.parse(LS.getItem('uplyncio_user')||'null');if(LS.getItem('uplyncio_direct_buyer_access')){LS.removeItem('uplyncio_direct_buyer_access');if(_bu&&_bu.email==='sample-buyer@uplyncio.com'){LS.removeItem('uplyncio_loggedIn');LS.removeItem('uplyncio_user');LS.removeItem('uplyncio_currentUid');LS.removeItem('uplyncio_cache_owner');LS.removeItem('uplyncio_settings');}}}catch(e){}
+ var flag=null;try{flag=JSON.parse(LS.getItem('uplyncio_direct_access')||'null');}catch(e){}
+ if(flag&&IS_PUBLISHER){
   var MAX_AGE=7*24*60*60*1000;
-  if(!ENABLED||flag.epoch!==EPOCH||!flag.at||(Date.now()-flag.at)>MAX_AGE){clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');return;}
+  if(!ENABLED||flag.epoch!==EPOCH||!flag.at||(Date.now()-flag.at)>MAX_AGE){clearDirectSession();location.replace('/?openPublisher=1');return;}
   /* Bilal mobile fix 19 Dec: direct session har publisher load par
      dobara info@ par set ho — buyer/doosra account session override
      na kare, warna dashboard khul kar bhi sites khali dikhti hain
      (query doosre uid par chalti hai). Account-guard is ke baad
      chalta hai, owner info@ match karega, data mix nahi hoga. */
-  if(IS_BUYER)startBuyerDirectSession(flag.at);else startDirectSession(flag.at);
+  startDirectSession(flag.at);
   fetch('/direct-access.json?t='+Date.now(),{cache:'no-store'})
    .then(function(r){return r.json();})
    .then(function(cfg){
     if(!cfg||cfg.enabled!==true||cfg.epoch!==EPOCH){
-     clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');
+     clearDirectSession();location.replace('/?openPublisher=1');
     }
    }).catch(function(){});
  }
 }catch(e){}
 
-/* Bilal 19 Dec buyer direct fix: session re-assert — koi script login
-   popup khole ya session saaf kare to direct buyer session wapas set ho,
-   login modal band rahe. Sirf direct flag honay par. */
-try{
- if(IS_BUYER&&LS.getItem('uplyncio_direct_buyer_access')){
-  var reassert=function(){
-   try{
-    var u=JSON.parse(LS.getItem('uplyncio_user')||'null');
-    if(LS.getItem('uplyncio_loggedIn')!=='1'||!u||u.email!=='sample-buyer@uplyncio.com'){var _f=null;try{_f=JSON.parse(LS.getItem('uplyncio_direct_buyer_access')||'null');}catch(e){}startBuyerDirectSession(_f&&_f.at);}
-    var lm=document.getElementById('loginModal');
-    if(lm&&lm.style.display&&lm.style.display!=='none'){lm.style.display='none';document.body.style.overflow='';}
-    var gn=document.getElementById('guestNav'),un=document.getElementById('userNav');
-    if(gn&&un&&un.style.display==='none'){gn.style.display='none';un.style.display='flex';}
-   }catch(e){}
-  };
-  document.addEventListener('DOMContentLoaded',reassert);
-  window.addEventListener('load',reassert);
-  var n=0,t=setInterval(function(){reassert();if(++n>20)clearInterval(t);},500);
- }
-}catch(e){}
 /* Bilal 20Dec: signed-in buyer ke menu sections instant khulen —
    buyer-app.js pehle se preload (signed-out PageSpeed par asar nahi),
    taake All Sites / My Orders / Order Content / Campaigns click par
@@ -170,7 +135,7 @@ try{
  if(IS_BUYER&&LS.getItem('uplyncio_loggedIn')==='1'){
   var pl=document.createElement('link');
   pl.rel='preload';pl.as='script';
-  pl.href='/buyer-app.js?v=20261220-guarantee12';try{pl.fetchPriority='high'}catch(e){}
+  pl.href='/buyer-app.js?v=20261221sec2';try{pl.fetchPriority='high'}catch(e){}
   document.head.appendChild(pl);
  }
 }catch(e){}
