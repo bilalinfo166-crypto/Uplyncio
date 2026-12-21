@@ -178,8 +178,8 @@
         context: 'signin'
       });
       gisReady = true;
-      // Gentle auto-prompt shortly after load (Google controls frequency).
-      setTimeout(function () { if (!explicitClick) promptOneTap(); }, 900);
+      // Strict rule: no auto One Tap prompt. Google sign-in starts only
+      // from an explicit button click after Terms + Cloudflare checks.
     }).catch(function () { /* One Tap unavailable — classic flow remains */ });
   }
 
@@ -209,9 +209,7 @@
     wrapGoogleLogin();
     // Perf: GIS sirf pehli interaction par load ho (login/signup khulna bhi
     // interaction hai), page load / PageSpeed audit mein 104KiB nahi aata.
-    ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
-      window.addEventListener(e, function () { loadGis(); }, { once: true, passive: true });
-    });
+    // GIS loads only on an explicit Continue-with-Google click.
   }
 
   if (document.readyState === 'loading') {
