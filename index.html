@@ -2,15 +2,11 @@
 <html lang="en">
 <head>
 <script>
-// Redirect logged-in users to their dashboard (skip if ?home or coming from dashboard)
+// Bilal 21 Dec 2026: domain (uplyncio.com) hamesha home hi khulega —
+// logged-in buyer/publisher ko bhi dashboard par auto-redirect nahi hoga.
+// Buyer inventory /buyer.html par aur publisher login /publisher.html par hai.
 try {
-  var _u = JSON.parse(localStorage.getItem('uplyncio_user')||'null');
-  var _li = localStorage.getItem('uplyncio_loggedIn')==='1';
-  var _skip = window.location.search.indexOf('home')>=0 || document.referrer.indexOf('/publisher')>=0 || document.referrer.indexOf('/buyer')>=0;
   if(window.location.search.indexOf('home')>=0){ try{ sessionStorage.removeItem('uplyncio_home_scroll'); if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){} }
-  if(_u && _li && !_skip) {
-    window.location.replace(_u.role==='publisher' ? '/publisher' : '/buyer');
-  }
 } catch(e){}
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
