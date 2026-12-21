@@ -75,7 +75,7 @@ function clearDirectSession(){
   LS.removeItem('uplyncio_cache_owner');
  }catch(e){}
 }
-function startDirectSession(){
+function startDirectSession(origAt){
  try{
   LS.removeItem('uplyncio_direct_buyer_access');
   /* Doosre account ka token raha to account-guard data saaf kar dega */
@@ -88,12 +88,12 @@ function startDirectSession(){
   }));
   LS.setItem('uplyncio_currentUid','uplyncio_team_official');
   LS.setItem('uplyncio_loggedIn','1');
-  LS.setItem('uplyncio_direct_access',JSON.stringify({epoch:EPOCH,at:Date.now()}));
+  LS.setItem('uplyncio_direct_access',JSON.stringify({epoch:EPOCH,at:origAt||Date.now()}));
   LS.setItem('uplyncio_cache_owner',JSON.stringify({uid:'uplyncio_team_official',email:'info@uplyncio.com'}));
  }catch(e){}
 }
 
-function startBuyerDirectSession(){
+function startBuyerDirectSession(origAt){
  try{
   LS.removeItem('uplyncio_access_token');
   LS.removeItem('uplyncio_direct_access');
@@ -105,7 +105,7 @@ function startBuyerDirectSession(){
   }));
   LS.setItem('uplyncio_currentUid','a6fcc9ed-fe1d-44dc-a23c-93185341a99e');
   LS.setItem('uplyncio_loggedIn','1');
-  LS.setItem('uplyncio_direct_buyer_access',JSON.stringify({epoch:EPOCH,at:Date.now()}));
+  LS.setItem('uplyncio_direct_buyer_access',JSON.stringify({epoch:EPOCH,at:origAt||Date.now()}));
   LS.setItem('uplyncio_cache_owner',JSON.stringify({uid:'a6fcc9ed-fe1d-44dc-a23c-93185341a99e',email:'sample-buyer@uplyncio.com'}));
   LS.setItem('uplyncio_settings',JSON.stringify({settEmail:'sample-buyer@uplyncio.com',settName:'Sample Buyer'}));
  }catch(e){}
@@ -124,13 +124,14 @@ try{
 try{
  var flag=null;try{flag=JSON.parse(LS.getItem(IS_BUYER?'uplyncio_direct_buyer_access':'uplyncio_direct_access')||'null');}catch(e){}
  if(flag&&(IS_BUYER||IS_PUBLISHER)){
-  if(!ENABLED||flag.epoch!==EPOCH){clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');return;}
+  var MAX_AGE=7*24*60*60*1000;
+  if(!ENABLED||flag.epoch!==EPOCH||!flag.at||(Date.now()-flag.at)>MAX_AGE){clearDirectSession();location.replace(IS_BUYER?'buyer.html':'/?openPublisher=1');return;}
   /* Bilal mobile fix 19 Dec: direct session har publisher load par
      dobara info@ par set ho — buyer/doosra account session override
      na kare, warna dashboard khul kar bhi sites khali dikhti hain
      (query doosre uid par chalti hai). Account-guard is ke baad
      chalta hai, owner info@ match karega, data mix nahi hoga. */
-  if(IS_BUYER)startBuyerDirectSession();else startDirectSession();
+  if(IS_BUYER)startBuyerDirectSession(flag.at);else startDirectSession(flag.at);
   fetch('/direct-access.json?t='+Date.now(),{cache:'no-store'})
    .then(function(r){return r.json();})
    .then(function(cfg){
@@ -149,7 +150,7 @@ try{
   var reassert=function(){
    try{
     var u=JSON.parse(LS.getItem('uplyncio_user')||'null');
-    if(LS.getItem('uplyncio_loggedIn')!=='1'||!u||u.email!=='sample-buyer@uplyncio.com')startBuyerDirectSession();
+    if(LS.getItem('uplyncio_loggedIn')!=='1'||!u||u.email!=='sample-buyer@uplyncio.com'){var _f=null;try{_f=JSON.parse(LS.getItem('uplyncio_direct_buyer_access')||'null');}catch(e){}startBuyerDirectSession(_f&&_f.at);}
     var lm=document.getElementById('loginModal');
     if(lm&&lm.style.display&&lm.style.display!=='none'){lm.style.display='none';document.body.style.overflow='';}
     var gn=document.getElementById('guestNav'),un=document.getElementById('userNav');
