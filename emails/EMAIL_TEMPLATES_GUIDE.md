@@ -28,3 +28,17 @@ Variables use `{{name}}`, `{{email}}`, `{{order_id}}`, `{{site_url}}`, `{{amount
 - IMPORTANT: repo files alone do not change the emails Supabase sends. Until the steps below are done in the Supabase Dashboard, auth mail still arrives from "Supabase Auth <noreply@mail.app.supabase.io>" with the default body.
 - Sender name/address (Bilal, Supabase Dashboard): Authentication → SMTP Settings → Enable custom SMTP → Sender name: `Uplyncio`, Sender email: `no-reply@uplyncio.com` (Resend-verified domain), Host: `smtp.resend.com`, Port: `465`, Username: `resend`, Password: the Resend API key (enter it only in the Supabase dashboard, never in chat). Save.
 - Then paste each updated `emails/supabase-auth/*.html` body into Authentication → Email Templates (matching template), set the subject from the file `<title>`, and Save. After that, verification mail comes from Uplyncio with code + link in one email.
+
+## Update 2026-12-21 — 6-digit code setup (Bilal dashboard steps, lazmi)
+Code mail simple/default aa raha tha aur 8-digit tha: is ka matlab hai Supabase Dashboard mein
+(1) OTP length abhi 8 hai, aur (2) branded template paste nahi hua. Repo/code se ye dono nahi badalte.
+Bilal ko Supabase Dashboard mein ye karna hai:
+1. Authentication → Providers/Settings (Email): **OTP length = 6**, **Confirm email ON**.
+   Password minimum length **10** + required characters, leaked-password protection ON (agar option ho).
+2. Authentication → Email Templates: har template ka body repo ki matching file se replace karke Save:
+   Confirm signup ← `emails/supabase-auth/confirm-signup.html` (subject: Confirm your Uplyncio account),
+   Reset Password ← `recovery.html`, Magic Link/OTP ← `magic-link-otp.html`,
+   Change Email ← `email-change.html`, Invite ← `invite.html`, Reauthentication ← `reauthentication.html`.
+3. Us ke baad naya signup test: mail Uplyncio template mein, code **6-digit**, sahi code = dashboard,
+   ghalat code = red error, Resend 1 minute baad naya code (purana code band ho jata hai).
+Frontend (21 Dec) ready hai: 6 boxes, double-verify guard, resend 60s countdown, newest-code message.
