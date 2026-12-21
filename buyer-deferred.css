@@ -122,3 +122,6 @@
 
 /* upl-orders-head-sub-contrast-20261220 (Bilal 20Dec): header subtitle card wale grey rang se alag, dark header par saaf */
 #ordersModal .ord-head .ord-sub{color:#eaf4ff!important;opacity:1!important;font-weight:600!important;display:block!important}
+
+/* Autofill visible-text fix 2026-12-21 */
+#signupModal input:-webkit-autofill,#signupModal input:-webkit-autofill:hover,#signupModal input:-webkit-autofill:focus,#signupModal input:-webkit-autofill:active{-webkit-box-shadow:0 0 0 1000px #ffffff inset!important;box-shadow:0 0 0 1000px #ffffff inset!important;-webkit-text-fill-color:#1a202c!important;color:#1a202c!important;caret-color:#1a202c!important;transition:background-color 9999s ease-in-out 0s}
