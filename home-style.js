@@ -126,6 +126,25 @@
       if(ico)ico.classList.add('upl-faq-ico');
     });
   }
+  function setupRelated(){
+    document.querySelectorAll('section h2,section h3').forEach(function(h){
+      var t=text(h).toLowerCase();
+      if(t!=='explore more services'&&t!=='related services')return;
+      var sec=h.closest('section');if(!sec||sec.classList.contains('upl-rel-svc'))return;
+      sec.classList.add('upl-rel-svc');
+      h.classList.add('upl-rel-title');
+      var grid=null;
+      sec.querySelectorAll('div').forEach(function(d){
+        if(grid)return;
+        var links=d.querySelectorAll(':scope > a');
+        if(links.length>=3)grid=d;
+      });
+      if(grid){
+        grid.classList.add('upl-rel-grid');
+        grid.querySelectorAll(':scope > a').forEach(function(a){a.classList.add('upl-rel-card');});
+      }
+    });
+  }
   function reveal(){
     var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduced||!('IntersectionObserver' in window))return;
@@ -155,6 +174,6 @@
       if(r.top<vh*1.16)show(el,0);else io.observe(el);
     });
   }
-  function init(){setupFaqs();reveal();}
+  function init(){setupRelated();setupFaqs();reveal();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
