@@ -199,6 +199,7 @@ function _uplMarkCodeSent(email,seconds){
   }catch(e){}
 }
 var _uplSignupInFlight={};
+var _uplVerifyInFlight={};
 
 const UplyncioAuth = {
   async signup(email, password, name, role) {
@@ -258,30 +259,52 @@ const UplyncioAuth = {
     if(code.length!==6&&code.length!==8) return {success:false,error:'Please enter the complete 6-digit code from your email.'};
     var wait=_uplGuardWait('code',email);
     if(wait) return {success:false,error:_uplWaitMsg(wait,'Use the newest code from your email, or resend a fresh code after the wait.')};
+    // Double-click / auto-submit + button: aik hi verify request jayegi,
+    // warna pehli request code use kar leti hai aur dusri par
+    // "Token has expired or is invalid" aa jata hai.
+    var key=email+':'+code;
+    if(_uplVerifyInFlight[key]) return _uplVerifyInFlight[key];
+    var job=(async()=>{
     var res=await _sbAuth('verify',{type:'signup',email:email,token:code});
     var d=res.data;
-    if(!res.ok){var w=_uplGuardFail('code',email);return {success:false,error:w?_uplWaitMsg(w,'Use the newest code from your email.'):_sbErr(d,'Invalid code. Please try again.')};}
-    _uplGuardClear('code',email);;
+    if(!res.ok){
+      var raw=(d&&(d.msg||d.message||d.error_description||d.error))||'';
+      var msg=/expired|invalid|otp|token/i.test(raw)
+        ? 'Wrong or expired code. Please enter the newest code from your email. If you asked for a new code, the old code no longer works.'
+        : _sbErr(d,'Invalid code. Please try again.');
+      var w=_uplGuardFail('code',email);
+      return {success:false,error:w?_uplWaitMsg(w,'Use the newest code from your email.'):msg};
+    }
+    _uplGuardClear('code',email);
+    _uplGuardClear('resend',email); _uplGuardClear('signup-sent',email);
     if(d.access_token) localStorage.setItem('uplyncio_access_token',d.access_token);
+    if(d.refresh_token) localStorage.setItem('uplyncio_refresh_token',d.refresh_token);
     var vu=_sbUser(d.user||d); _sbMarkLogin(vu.email,vu.role);
     return {success:true,user:vu};
+    })();
+    _uplVerifyInFlight[key]=job;
+    try{return await job;}finally{delete _uplVerifyInFlight[key];}
   },
   async resend(email){
     email=String(email||'').trim().toLowerCase();
     var wait=_uplGuardWait('resend',email);
-    if(wait) return {success:false,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
+    if(wait) return {success:false,waitSeconds:wait,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
     var res=await _sbAuth('resend',{type:'signup',email:email,
       options:{email_redirect_to:_authRedirectUrl()}});
-    if(res.ok){try{localStorage.setItem(_uplGuardKey('resend',email),JSON.stringify({n:5,until:Date.now()+60000}));}catch(e){}}
-    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not resend')};
+    if(res.ok){_uplMarkCodeSent(email,60);return {success:true,waitSeconds:60};}
+    var rl=String((res.data&&(res.data.msg||res.data.message))||'').match(/only request this after (\d+) seconds/i);
+    if(rl)_uplMarkCodeSent(email,parseInt(rl[1],10));
+    return {success:false,waitSeconds:rl?parseInt(rl[1],10):0,error:_sbErr(res.data,'Could not resend')};
   },
   async recover(email){
     email=String(email||'').trim().toLowerCase();
     var wait=_uplGuardWait('resend',email);
-    if(wait) return {success:false,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
+    if(wait) return {success:false,waitSeconds:wait,error:'A code was just sent. Please check your inbox and spam folder, or resend in '+wait+' seconds.'};
     var res=await _sbAuth('recover?redirect_to='+encodeURIComponent(_authRedirectUrl()),{email:email},90000);
-    if(res.ok){try{localStorage.setItem(_uplGuardKey('resend',email),JSON.stringify({n:5,until:Date.now()+60000}));}catch(e){}}
-    return {success:res.ok,error:res.ok?null:_sbErr(res.data,'Could not send reset code')};
+    if(res.ok){_uplMarkCodeSent(email,60);return {success:true,waitSeconds:60};}
+    var rl2=String((res.data&&(res.data.msg||res.data.message))||'').match(/only request this after (\d+) seconds/i);
+    if(rl2)_uplMarkCodeSent(email,parseInt(rl2[1],10));
+    return {success:false,waitSeconds:rl2?parseInt(rl2[1],10):0,error:_sbErr(res.data,'Could not send reset code')};
   },
   async verifyRecovery(email, code){
     email=String(email||'').trim().toLowerCase(); code=_uplNormCode(code);
@@ -292,7 +315,7 @@ const UplyncioAuth = {
     var d=res.data||{};
     if(!res.ok || !d.access_token){
       var msg=_sbErr(d,'Invalid code. Please try again.');
-      if(/expired|invalid|otp|token/i.test(msg)) msg='Invalid or expired code. Please check the code in your email, or resend a new code.';
+      if(/expired|invalid|otp|token/i.test(msg)) msg='Wrong or expired code. Please enter the newest code from your email. If you asked for a new code, the old code no longer works.';
       var w=_uplGuardFail('code',email);
       return {success:false,error:w?_uplWaitMsg(w,'Use the newest code from your email.'):msg};
     }
