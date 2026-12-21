@@ -87,6 +87,7 @@ function switchMode(mode){
   show('uplPubSignupForm',signup);
   show('uplPubLoginForm',mode==='login');
   show('uplPubVerifyForm',mode==='verify');
+  if(mode==='verify'&&typeof startResendCountdown==='function')startResendCountdown(60);
   show('uplPubResetForm',mode==='reset');
   setText('uplPubLandTitle',
     signup?'Create Publisher Account':
@@ -307,16 +308,37 @@ async function verify(event){
     setError('uplPubVerifyError',e&&e.message?e.message:'Unable to verify. Please try again.');
   }finally{setBusy(false);}
 }
+var resendTimer=null;
+function startResendCountdown(secs){
+  var btn=$('uplPubResendCode'); if(!btn)return;
+  secs=(typeof secs==='number'&&secs>0)?secs:60;
+  if(resendTimer)clearInterval(resendTimer);
+  function paint(){
+    if(secs>0){btn.disabled=true;btn.textContent='Resend in '+secs+'s';}
+    else{btn.disabled=false;btn.textContent='Resend Code';}
+  }
+  paint();
+  resendTimer=setInterval(function(){secs--;if(secs<=0){clearInterval(resendTimer);secs=0;}paint();},1000);
+}
 async function resendCode(){
   if(busy||!verifyEmail)return;
+  var btn=$('uplPubResendCode');
+  if(btn&&btn.disabled)return;
   setBusy(true,'Sending a new code...');
   try{
     var auth=await waitForAuth();
     var result=await auth.resend(verifyEmail);
-    setError('uplPubVerifyError',result&&result.success?'A new code has been sent to '+verifyEmail+'.':((result&&result.error)||'Could not resend the code.'),!!(result&&result.success));
+    if(result&&result.success){
+      var ci=$('uplPubVerifyCode'); if(ci){ci.value='';ci.focus();}
+      setError('uplPubVerifyError','A new code has been sent to '+verifyEmail+'. Enter the newest code — the old code no longer works.',true);
+    }else{
+      setError('uplPubVerifyError',(result&&result.error)||'Could not resend the code.');
+    }
+    startResendCountdown((result&&result.waitSeconds)||60);
   }catch(e){
     setError('uplPubVerifyError',e&&e.message?e.message:'Could not resend the code.');
-  }finally{setBusy(false);}
+    startResendCountdown(60);
+  }finally{setBusy(false);var b=$('uplPubResendCode');if(b&&resendTimer)b.disabled=true;}
 }
 async function reset(event){
   event.preventDefault();
