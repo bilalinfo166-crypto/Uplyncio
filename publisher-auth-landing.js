@@ -55,7 +55,7 @@ function focusFirstInvalid(form){
   return !!first;
 }
 function passwordError(pass){
-  if(!pass||pass.length<8)return 'Password must be at least 8 characters long.';
+  if(!pass||pass.length<10)return 'Password must be at least 10 characters long.';
   if(!/[A-Z]/.test(pass))return 'Add at least one uppercase letter (A-Z).';
   if(!/[a-z]/.test(pass))return 'Add at least one lowercase letter (a-z).';
   if(!/[0-9]/.test(pass))return 'Add at least one number (0-9).';
@@ -277,7 +277,7 @@ async function verify(event){
   var codeInput=$('uplPubVerifyCode');
   var code=(codeInput.value||'').replace(/\D/g,'');
   codeInput.value=code;
-  fieldError(codeInput,(code.length===6||code.length===8)?'':'Please enter the complete 6 or 8 digit code.');
+  fieldError(codeInput,(code.length===6||code.length===8)?'':'Please enter the complete 6-digit code from your email.');
   if(focusFirstInvalid($('uplPubVerifyForm')))return;
   setBusy(true,'Verifying your email...');
   setError('uplPubVerifyError','');
@@ -337,7 +337,7 @@ async function finishReset(){
   var codeInput=$('uplPubResetCode');
   var code=(codeInput.value||'').replace(/\D/g,'');
   codeInput.value=code;
-  fieldError(codeInput,(code.length===6||code.length===8)?'':'Please enter the complete 6 or 8 digit code.');
+  fieldError(codeInput,(code.length===6||code.length===8)?'':'Please enter the complete 6-digit code from your email.');
   var passInput=$('uplPubResetPass');
   var passErr=passwordError(passInput.value||'');
   fieldError(passInput,passErr);
