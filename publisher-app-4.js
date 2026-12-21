@@ -3,20 +3,8 @@
 var CLOSED=['completed','rejected','archived','cancelled','canceled'];
 function isClosed(o){return o&&CLOSED.indexOf(String(o.status||'').toLowerCase())>=0;}
 function findOrder(id){try{return (window.sampleOrders||[]).find(function(x){return x.id===id;});}catch(e){return null;}}
-function sampleRead(){try{return JSON.parse(localStorage.getItem('upl_sample_chat_read')||'[]');}catch(e){return[];}}
-function markSampleRead(id){var r=sampleRead();if(r.indexOf(id)<0){r.push(id);try{localStorage.setItem('upl_sample_chat_read',JSON.stringify(r));}catch(e){}}}
 function applyColors(){
  var el=document.getElementById('inboxList');if(!el)return;
- var srows=el.querySelectorAll('.upl-sample-row');
- if(srows.length){
-  var read=sampleRead(),ids=['sample-guest-post','sample-link-insertion'];
-  srows.forEach(function(row,i){
-   var isRead=read.indexOf(ids[i])>=0;
-   row.classList.toggle('upl-read',isRead);
-   row.style.background=isRead?'#fff':'#fffbeb';
-  });
-  return;
- }
  var orders=[];
  try{orders=(window.sampleOrders||[]).filter(function(o){return o&&o.chat&&o.chat.length>0;});}catch(e){}
  orders.sort(function(a,b){return new Date(b.chat[b.chat.length-1].timestamp)-new Date(a.chat[a.chat.length-1].timestamp);});
@@ -156,11 +144,8 @@ window.renderTrending=function(){
 ;
 /* publisher inline block upl-chat-badge-js-20261219c */
 (function(){
-/* Exact unread MESSAGES count: 10 unread = 10, read honay par utnay hi kam.
-   Sample chats bhi count hoti hain jab tak read na hon. Live poll + storage. */
-var SAMPLE_INCOMING={'sample-guest-post':2,'sample-link-insertion':2};
+/* Exact unread MESSAGES count: 10 unread = 10, read honay par utnay hi kam. Sirf real messages count hotay hain — sample chats removed 21Dec2026. */
 function readMap(){try{return JSON.parse(localStorage.getItem('upl_pub_chat_read')||'{}');}catch(e){return{};}}
-function sampleRead(){try{return JSON.parse(localStorage.getItem('upl_sample_chat_read')||'[]');}catch(e){return[];}}
 function orders(){try{return Array.isArray(window.sampleOrders)?window.sampleOrders:[];}catch(e){return[];}}
 function hasRealChat(){return orders().some(function(o){return o&&o.chat&&o.chat.length>0;});}
 function orderUnread(o,rm){
@@ -181,10 +166,6 @@ function orderUnread(o,rm){
 function totalUnread(){
  var rm=readMap(), total=0;
  orders().forEach(function(o){total+=orderUnread(o,rm);});
- if(!hasRealChat()){
-  var sr=sampleRead();
-  Object.keys(SAMPLE_INCOMING).forEach(function(id){if(sr.indexOf(id)<0)total+=SAMPLE_INCOMING[id];});
- }
  return total;
 }
 function markRead(id){
@@ -217,8 +198,6 @@ window.updateInboxDot=function(){render();try{if(typeof renderNotifDot==='functi
  var orig=window[fn];if(typeof orig!=='function')return;
  window[fn]=function(id){markRead(id);orig(id);markRead(id);render();};
 });
-var _sample=window.openSampleInboxChat;
-if(typeof _sample==='function'){window.openSampleInboxChat=function(id){_sample(id);render();};}
 var _inbox=window.openInbox;
 if(typeof _inbox==='function'){window.openInbox=function(){_inbox();render();};}
 window.addEventListener('storage',render);
