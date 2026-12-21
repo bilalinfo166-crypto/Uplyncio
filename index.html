@@ -1510,6 +1510,16 @@ dialog::-webkit-scrollbar,[role="dialog"]::-webkit-scrollbar,[aria-modal="true"]
  nav.upl-open .nav-links,nav.upl-open .nl{scrollbar-width:none!important;-ms-overflow-style:none!important}
  nav.upl-open .nav-links::-webkit-scrollbar,nav.upl-open .nl::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 }
+</style><style id="upl-menu-scroll-lock">
+/* Bilal 21 Dec: Services menu open ho to background page scroll na ho, sirf menu scroll ho */
+html:has(nav .dropdown.open),html:has(nav.upl-open){overflow:hidden!important}
+body:has(nav .dropdown.open),body:has(nav.upl-open){overflow:hidden!important;overscroll-behavior:none!important}
+nav .dropdown.open .dropdown-inner,nav .sub-drop.open .dropdown-inner{max-height:calc(100dvh - 96px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+nav .dropdown.open .dropdown-inner::-webkit-scrollbar,nav .sub-drop.open .dropdown-inner::-webkit-scrollbar{display:none;width:0;height:0}
+@media(max-width:900px){
+ nav.upl-open .nav-links,nav.upl-open .nl{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+ nav .dropdown.open .dropdown-inner,nav .sub-drop.open .dropdown-inner{max-height:none;overflow:visible}
+}
 </style></head>
 <body>
 <script>
