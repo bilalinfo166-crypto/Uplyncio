@@ -318,6 +318,9 @@ requirements: (s.requirements||s.req||''),
 max_links: (s.maxLinks!==undefined&&s.maxLinks!==''&&s.maxLinks!=='No limit')?(parseInt(s.maxLinks)||null):null,
 sample_url: s.samplePost||s.sample_url||'',
 organic_keywords: parseFloat(s.organicKeywords||s.keywords)||null,
+rejection_reason: s.status==='rejected'?(s.rejectReason||'Did not meet listing criteria'):null,
+review_reason: s.status==='pending'?(s.reviewReason||s.rejectReason||null):null,
+_competeBulk: !!s._competeBulk,
 role: s.role||'Contributor',
 status: s.status==='Live'?'Live':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review')))),
 domain_age: parseInt(s.domainAge)||null,
@@ -1626,7 +1629,7 @@ if(!parsedSites.length){showStatus('error','❌ No valid sites found ('+errors+'
 try{
 var uid=localStorage.getItem('uplyncio_currentUid')||'guest';
 localStorage.setItem('uplyncio_sheet_'+uid, JSON.stringify({fname:fname,uploadedAt:new Date().toISOString(),data:parsedSites.length}));
-saveUploadHistory(fname, parsedSites.length, 'Processing');
+window._uplCurrentUploadFile=fname;saveUploadHistory(fname, parsedSites.length, 'Preview ready');
 }catch(e){}
 showStatus(sampleErrors.length?'error':'success',(sampleErrors.length?'⚠️ ':'✅ ')+'Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+(sampleErrors.length?' — rejected: '+sampleErrors.slice(0,3).join(' | ')+(sampleErrors.length>3?' (+'+(sampleErrors.length-3)+' more sample mismatches)':''):''));
 showPreview();
@@ -1753,7 +1756,7 @@ uploadedAt: new Date().toISOString(),
 data: parsedSites.map(function(s){ return {url:s.url, p1:s.p1, p2:s.p2, liPrice:s.liPrice, da:s.da, dr:s.dr}; })
 }));
 // Save to recent uploads history
-saveUploadHistory(fname, parsedSites.length, 'Added');
+window._uplCurrentUploadFile=fname;saveUploadHistory(fname, parsedSites.length, 'Preview ready');
 }catch(e){}
 showStatus(sampleErrors.length?'error':'success',(sampleErrors.length?'⚠️ ':'✅ ')+'Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+' from '+fname+(sampleErrors.length?' — rejected: '+sampleErrors.slice(0,3).join(' | ')+(sampleErrors.length>3?' (+'+(sampleErrors.length-3)+' more sample mismatches)':''):''));
 showPreview();
@@ -1825,6 +1828,7 @@ var rejectReason = '';
 if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(cleanUrl)) rejectReason = 'Prohibited domain';
 if(rejectReason){ s.status='rejected'; s.rejectReason=rejectReason; rejected++; }
+else if(s._bulkDecision){ s.status=s._bulkDecision; if(s.status==='Live')approved++; else if(s.status==='rejected')rejected++; else pending++; }
 else if(isTeam){ s.status='Live'; approved++; }
 else { s.status='pending'; pending++; }
 newSites.push(s);
@@ -4322,6 +4326,18 @@ function saveUploadHistory(fname, siteCount, status){
   renderRecentUploads();
 }
 
+function updateUploadHistory(status,summary){
+  var uid = localStorage.getItem('uplyncio_currentUid')||'guest';
+  var key = 'uplyncio_upload_history_'+uid;
+  var history=[]; try{history=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+  var fname=window._uplCurrentUploadFile||'';
+  var idx=history.findIndex(function(x){return (!fname||x.fname===fname)&&(x.status==='Processing'||x.status==='Preview ready');});
+  if(idx<0)idx=history.findIndex(function(x){return !fname||x.fname===fname;});
+  if(idx>-1){history[idx].status=status;if(summary)history[idx].summary=summary;history[idx].completedAt=Date.now();}
+  try{localStorage.setItem(key,JSON.stringify(history));}catch(e){}
+  renderRecentUploads();
+}
+window.updateUploadHistory=updateUploadHistory;
 function renderRecentUploads(){
   var list = document.getElementById('recentUploadsList');
   var empty = document.getElementById('recentUploadsEmpty');
@@ -4332,6 +4348,9 @@ function renderRecentUploads(){
   var key = 'uplyncio_upload_history_'+uid;
   var history = [];
   try{ history = JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){}
+  var _staleFixed=false;
+  history.forEach(function(item){if(item.status==='Processing'&&item.ts&&Date.now()-item.ts>120000){item.status='Checked';_staleFixed=true;}});
+  if(_staleFixed){try{localStorage.setItem(key,JSON.stringify(history));}catch(e){}}
 
   if(history.length === 0){
     list.innerHTML = '<div id="recentUploadsEmpty" style="padding:24px;text-align:center;font-size:13px;color:#94a3b8">No files uploaded yet</div>';
@@ -6402,10 +6421,13 @@ window._sbSitesReq=async function(path,opts){
       if(!iAmAdmin())s.status='Pending Review';
       keep.push(s);continue;
     }
-    if(s._competeBulk||String(s.status||'').toLowerCase().indexOf('pending')>-1){
-      /* Bulk flow (Bilal 18 Dec): already platform par hai to compete
-         section (Pending Review) mein jayegi — review/Ahrefs check se
-         pehle transfer/auto-approve bilkul nahi. */
+    if(s._competeBulk){
+      /* Bulk compete (Bilal 22 Dec): criteria check ke baad Live/Pending/
+         Rejected jo decide hua wahi rahega. Existing publisher/admin row
+         transfer/delete nahi hogi; ye alag compete listing hai. */
+      keep.push(s);continue;
+    }
+    if(String(s.status||'').toLowerCase().indexOf('pending')>-1){
       s.status='Pending Review';keep.push(s);continue;
     }
     if(!iAmAdmin()&&low.rows.some(isAdminRow)){
@@ -6529,16 +6551,47 @@ window.importSites=async function(){
     else byDomain[d]=s;});
   var uniq=Object.values(byDomain);
   var existing=await fetchExisting(uniq.map(function(s){return s._domain;}));
-  var compete=[],review=[],ownDupDomains=[];
+  var compete=[],review=[],ownDupDomains=[],approvedSites=[],pendingSites=[],rejectedSites=[];
+  function metric(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?null:n;}
+  function criteria(s){
+    var vals={keywords:metric(s.organicKeywords!=null?s.organicKeywords:s.keywords),traffic:metric(s.traffic),da:metric(s.da),dr:metric(s.dr)};
+    var missing=[];
+    if(!vals.keywords)missing.push('ranked keywords');
+    if(!vals.traffic)missing.push('monthly traffic');
+    if(!vals.da)missing.push('DA');
+    if(!vals.dr)missing.push('DR');
+    if(missing.length)return {status:'pending',reason:'Tool check pending — missing '+missing.join(', ')+' in sheet'};
+    var fails=[];
+    if(vals.keywords<20)fails.push('Ranked keywords '+vals.keywords+' (minimum 20)');
+    if(vals.traffic<100)fails.push('Monthly traffic '+vals.traffic+' (minimum 100)');
+    if(vals.da<10)fails.push('DA '+vals.da+' (minimum 10)');
+    if(vals.dr<10)fails.push('DR '+vals.dr+' (minimum 10)');
+    if(fails.length)return {status:'rejected',reason:fails.join('; ')};
+    return {status:'Live',reason:'Approved — '+vals.keywords+' keywords, '+vals.traffic+' traffic, DA '+vals.da+', DR '+vals.dr};
+  }
   uniq.forEach(function(s){
     var ownDb=existing.some(function(r){return norm(r.domain)===s._domain&&isOwnRow(r,myUid);});
     var ownLocal=typeof window._uplOwnDuplicate==='function'&&window._uplOwnDuplicate(s._domain);
     if(ownDb||ownLocal){ownDupDomains.push(s._domain);return;}
     var price=parseFloat(s.p1||s.price)||0;
     var low=lowestOther(existing,s._domain,myUid);
-    if(low){s._competeBulk=true;s._competeExistingPrice=low.price;s.status='pending';
-      compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow)});}
-    else{s.status='pending';review.push(s);}
+    var decision=criteria(s);
+    if(low){
+      s._competeBulk=true;s._competeExistingPrice=low.price;
+      if(!(price>0&&price<low.price)){
+        decision={status:'rejected',reason:'Already added at '+money(low.price)+'; your price '+money(price)+' is not lower, so it cannot compete'};
+      }
+      compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow),decision:decision});
+    } else {
+      review.push(s);
+    }
+    s._bulkDecision=decision.status;s.status=decision.status;
+    if(decision.status==='rejected')s.rejectReason=decision.reason;
+    else if(decision.status==='pending'){s.reviewReason=decision.reason;s.rejectReason=decision.reason;}
+    else s.rejectReason='';
+    if(decision.status==='Live')approvedSites.push(s);
+    else if(decision.status==='rejected')rejectedSites.push(s);
+    else pendingSites.push(s);
   });
   var parseDupDomains=(window._uplBulkParseDuplicates||[]).slice();
   var parseSampleDomains=(window._uplBulkParseSamples||[]).slice();
@@ -6546,13 +6599,15 @@ window.importSites=async function(){
   var dupRemoved=fileDups+ownDupDomains.length+parseDupDomains.length;
   var total=list.length+parseDupDomains.length+parseSampleDomains.length;
   var keep=review.concat(compete.map(function(c){return c.site;}));
-  keep.forEach(function(s){if(!s.role)s.role='Contributor';s.status='pending';});
+  keep.forEach(function(s){if(!s.role)s.role='Contributor';});
+  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Processing');
   window.parsedSites=keep;
   _origImport();
-  queueEmailSummary('bulk',{added:review.map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:'Sent to review'};})
-    .concat(compete.map(function(c){return {domain:c.domain,price:c.yourPrice,note:'Compete section'};})),
-    notAdded:ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'Duplicate removed — this site is already added in your account.'};})
+  queueEmailSummary('bulk',{added:approvedSites.concat(pendingSites).map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:(s.status==='Live'?'Approved / Live':'Pending — '+(s.reviewReason||'tool check pending'))};}),
+    notAdded:rejectedSites.map(function(s){return {domain:s._domain,reason:s.rejectReason};})
+    .concat(ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'Duplicate removed — this site is already added in your account.'};}))
     .concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample domain rejected — please add your real website domain.'};}))});
+  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Completed',{total:total,approved:approvedSites.length,pending:pendingSites.length,compete:compete.length,rejected:rejectedSites.length+parseSampleDomains.length,duplicates:dupRemoved});
   function listBox(title,items,color,bg,border){
     if(!items.length)return '';
     return '<div style="background:'+bg+';border:1px solid '+border+';border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px;color:'+color+'"><strong>'+title+'</strong>'
@@ -6560,16 +6615,19 @@ window.importSites=async function(){
   }
   var w=modal('<h3 style="margin:0 0 12px;font-size:19px">📊 Bulk upload summary</h3>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin-bottom:14px">'
-  +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+total+'</strong> total uploaded</div>'
-  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+review.length+'</strong> unique sent to review</div>'
-  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+dupRemoved+'</strong> duplicates removed</div>'
-  +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+parseSampleDomains.length+'</strong> sample rejected</div>'
-  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px;grid-column:1/-1"><strong>'+compete.length+'</strong> already on platform — sent to Compete section</div></div>'
-  +'<p style="font-size:13px;color:#475569;line-height:1.6">Unique sites are in <strong>Pending Review</strong>. Our team checks each site on Ahrefs (DR, traffic, keywords) against the listing rules, then approves or rejects it. Approved sites go Live on the buyer page automatically.</p>'
-  +listBox('⏳ Sent to review ('+review.length+')',review.map(function(s){return s._domain;}),'#166534','#f0fdf4','#bbf7d0')
-  +listBox('⚔️ Compete section — already on platform ('+compete.length+')',compete.map(function(c){return c.domain+' (existing '+money(c.existingPrice)+' · yours '+money(c.yourPrice)+')';}),'#9a3412','#fff7ed','#fed7aa')
+  +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+total+'</strong> total in sheet</div>'
+  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approvedSites.length+'</strong> approved / Live</div>'
+  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+pendingSites.length+'</strong> pending tool check</div>'
+  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px"><strong>'+compete.length+'</strong> compete section</div>'
+  +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+(rejectedSites.length+parseSampleDomains.length)+'</strong> rejected with reason</div>'
+  +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px"><strong>'+dupRemoved+'</strong> duplicates removed</div></div>'
+  +'<p style="font-size:13px;color:#475569;line-height:1.6">Approval rule: <strong>20+ ranked keywords, 100+ monthly traffic, DA 10+ and DR 10+</strong>. Pass = Live, fail = Rejected with the exact reason, missing metrics = Pending tool check.</p>'
+  +listBox('✅ Approved / Live ('+approvedSites.length+')',approvedSites.map(function(s){return s._domain;}),'#166534','#f0fdf4','#bbf7d0')
+  +listBox('⏳ Pending tool check ('+pendingSites.length+')',pendingSites.map(function(s){return s._domain+' — '+(s.reviewReason||'metrics missing');}),'#92400e','#fffbeb','#fde68a')
+  +listBox('⚔️ Compete section — already added ('+compete.length+')',compete.map(function(c){return c.domain+' (existing '+money(c.existingPrice)+' · yours '+money(c.yourPrice)+' · '+c.decision.status+')';}),'#9a3412','#fff7ed','#fed7aa')
+  +listBox('❌ Rejected — reason ('+rejectedSites.length+')',rejectedSites.map(function(s){return s._domain+' — '+s.rejectReason;}),'#991b1b','#fef2f2','#fecaca')
   +listBox('❌ Duplicates removed ('+dupRemoved+')',ownDupDomains.concat(fileDupDomains).concat(parseDupDomains),'#991b1b','#fef2f2','#fecaca')
-  +listBox('❌ Sample domains rejected — add your real website ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
+  +listBox('❌ Sample domains rejected ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
   +'<div style="margin-top:14px">'+closeBtn()+'</div>');
 };
 }
@@ -6581,11 +6639,11 @@ function queueEmailSummary(kind,summary){
     if(!user.email)return;
     var F='Segoe UI,Helvetica,Arial,sans-serif';
     var rows='';
-    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#0b1b2e;font:800 14px '+F+'">✅ '+esc(s.domain)+'</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#047857;font:700 13px '+F+';text-align:right">Sent to review at '+money(s.price)+'</td></tr>';});
+    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#0b1b2e;font:800 14px '+F+'">✅ '+esc(s.domain)+'</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#047857;font:700 13px '+F+';text-align:right">'+esc(s.note||'Sent to review')+' at '+money(s.price)+'</td></tr>';});
     (summary.notAdded||[]).forEach(function(s){rows+='<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#0b1b2e;font:800 14px '+F+'">❌ '+esc(s.domain)+'</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#b91c1c;font:700 13px '+F+';text-align:right">'+esc(s.reason)+(s.existingPrice?' (already added at '+money(s.existingPrice)+', your price '+money(s.yourPrice)+')':'')+'</td></tr>';});
     var body='<p style="color:#334155;font:400 15px/1.65 '+F+';margin:0 0 18px">Hi '+esc(user.name||'Publisher')+', here is the result of your '+(kind==='bulk'?'bulk upload':'site submission')+':</p>'
       +'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>'
-      +'<td width="48%" style="background:#ecfdf8;border:1.5px solid #14d8b5;border-radius:14px;padding:16px;text-align:center"><div style="color:#047857;font:900 30px '+F+'">'+(summary.added||[]).length+'</div><div style="color:#334155;font:800 11px '+F+';letter-spacing:1.2px;text-transform:uppercase;margin-top:4px">Sent to review / compete</div></td>'
+      +'<td width="48%" style="background:#ecfdf8;border:1.5px solid #14d8b5;border-radius:14px;padding:16px;text-align:center"><div style="color:#047857;font:900 30px '+F+'">'+(summary.added||[]).length+'</div><div style="color:#334155;font:800 11px '+F+';letter-spacing:1.2px;text-transform:uppercase;margin-top:4px">Approved / pending / compete</div></td>'
       +'<td width="4%"></td>'
       +'<td width="48%" style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:14px;padding:16px;text-align:center"><div style="color:#b91c1c;font:900 30px '+F+'">'+(summary.notAdded||[]).length+'</div><div style="color:#334155;font:800 11px '+F+';letter-spacing:1.2px;text-transform:uppercase;margin-top:4px">Not added</div></td>'
       +'</tr></table>'
