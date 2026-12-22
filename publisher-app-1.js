@@ -1,4 +1,21 @@
 /* publisher inline block 221186 */
+/* Branded email wrapper (Bilal 22 Dec 2026): sites notifications bhi confirm-email
+   template jaisi — logo header, teal accent, icon circle, branded footer. */
+window._uplBrandedEmail=function(title,icon,label,bodyHtml){
+var F='Segoe UI,Helvetica,Arial,sans-serif';
+var social=[['linkedin','https://www.linkedin.com/company/uplyncio','LinkedIn'],['x','https://x.com/uplyncio','X'],['facebook','https://www.facebook.com/profile.php?id=61579091653953','Facebook'],['instagram','https://www.instagram.com/uplyncio','Instagram'],['youtube','https://www.youtube.com/@uplyncio','YouTube'],['pinterest','https://www.pinterest.com/uplyncio/','Pinterest'],['tiktok','https://www.tiktok.com/@uplyncio1','TikTok']].map(function(x){return '<a href="'+x[1]+'" title="'+x[2]+'" style="display:inline-block;margin-left:6px;text-decoration:none"><img src="https://uplyncio.com/emails/icons/'+x[0]+'.png" width="34" height="34" alt="'+x[2]+'" style="display:block;width:34px;height:34px;border:0"></a>';}).join('');
+return '<div style="margin:0;background:#e8eef7;padding:24px 12px;font-family:'+F+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">'
++'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border:1px solid #cbd9ec;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(11,27,46,.12)">'
++'<tr><td style="background:#06121f;padding:22px 28px;border-bottom:4px solid #2ee6c8"><table cellpadding="0" cellspacing="0"><tr><td valign="middle"><img src="https://uplyncio.com/emails/logo-email-old.png" width="52" height="52" alt="Uplyncio logo" style="display:block;width:52px;height:52px;border:0"></td><td valign="middle" style="padding-left:10px;color:#fff;font:900 26px '+F+'">Uply<span style="color:#2ee6c8">ncio</span><div style="color:#c7d5ea;font:600 11px '+F+';letter-spacing:1.6px;text-transform:uppercase;margin-top:3px">Guest posting marketplace</div></td></tr></table></td></tr>'
++'<tr><td style="padding:30px 28px"><h1 style="color:#0b1b2e;font:800 26px/1.25 '+F+';margin:0 0 12px">'+title+'</h1>'
++'<div style="text-align:center;margin:6px 0 18px"><span style="display:inline-block;width:64px;height:64px;line-height:64px;border-radius:50%;background:#ecfdf8;border:2px solid #0ea5a4;font-size:30px">'+icon+'</span><div style="margin-top:8px;color:#0ea5a4;font:800 11px '+F+';letter-spacing:1.8px;text-transform:uppercase">'+label+'</div></div>'
++bodyHtml
++'<p style="margin:24px 0 6px"><a href="https://uplyncio.com/publisher.html" style="display:inline-block;background:#14d8b5;color:#03231b;text-decoration:none;font:800 15px '+F+';padding:14px 22px;border-radius:10px">Open your dashboard \u2192</a></p>'
++'<p style="color:#64748b;font:400 13px/1.6 '+F+'">Need help? Contact <a href="mailto:info@uplyncio.com" style="color:#047857;font-weight:700">info@uplyncio.com</a>.</p></td></tr>'
++'<tr><td style="background:#06121f;padding:20px 28px;color:#c7d5ea;font:400 12px/1.6 '+F+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:12px"><tr><td valign="middle"><table cellpadding="0" cellspacing="0" role="presentation"><tr><td valign="middle"><img src="https://uplyncio.com/emails/logo-email-old.png" width="46" height="46" alt="Uplyncio logo" style="display:block;width:46px;height:46px;border:0"></td><td valign="middle" style="padding-left:9px;color:#fff;font:900 23px '+F+'">Uply<span style="color:#2ee6c8">ncio</span><div style="color:#c7d5ea;font:600 10px '+F+';letter-spacing:1.5px;text-transform:uppercase;margin-top:2px">Guest posting marketplace</div></td></tr></table></td><td valign="middle" align="right">'+social+'</td></tr></table>Premium guest posting and link building marketplace.<br><a href="https://uplyncio.com/?home" style="color:#2ee6c8">Home</a> \u00b7 <a href="https://uplyncio.com/buyer.html" style="color:#2ee6c8">Marketplace</a> \u00b7 <a href="https://uplyncio.com/publisher.html" style="color:#2ee6c8">Publisher</a> \u00b7 <a href="https://uplyncio.com/blog.html" style="color:#2ee6c8">Blog</a><br>\u00a9 2026 Uplyncio \u00b7 <a href="mailto:info@uplyncio.com" style="color:#2ee6c8">info@uplyncio.com</a></td></tr>'
++'</table></td></tr></table></div>';
+};
+
 
 // Auto-save sites whenever user navigates
 document.addEventListener('visibilitychange', function(){
@@ -1857,23 +1874,18 @@ headers:{'Content-Type':'application/json'},
 body:JSON.stringify({
 to: userEmail,
 subject: '📊 Sheet Upload Complete — Uplyncio',
-html: '<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto">'
-+'<div style="background:#0f1628;padding:24px;border-radius:12px 12px 0 0;text-align:center">'
-+'<h2 style="color:#fff;margin:0;font-size:20px">📊 Sheet Upload Complete</h2></div>'
-+'<div style="background:#fff;padding:28px;border:1px solid #e2e8f0;border-radius:0 0 12px 12px">'
-+'<p style="font-size:15px;color:#374151">Hi <strong>'+userName+'</strong>,</p>'
-+'<p style="font-size:14px;color:#64748b">Your sites sheet has been processed. Here is the summary:</p>'
-+'<table style="width:100%;border-collapse:collapse;margin:16px 0">'
-+(approved?'<tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:14px">✅ Sites Approved (Live)</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;color:#16a34a">'+approved+'</td></tr>':'')
-+(priceUpdated?'<tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:14px">💰 Sites Updated (prices changed)</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;color:#4f7cff">'+priceUpdated+'</td></tr>':'')
-+((duplicates-priceUpdated>0)?'<tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:14px">🔁 Sites Unchanged (already listed)</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;color:#94a3b8">'+(duplicates-priceUpdated)+'</td></tr>':'')
-+(held?'<tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:14px">⏸ Sites On Hold (DA too low)</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;color:#d97706">'+held+'</td></tr>':'')
-+(rejected?'<tr><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-size:14px">❌ Sites Rejected</td><td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;font-weight:700;text-align:right;color:#ef4444">'+rejected+'</td></tr>':'')
-+'<tr style="background:#f8faff"><td style="padding:10px 14px;font-size:14px;font-weight:700">📦 Total Sites in Dashboard</td><td style="padding:10px 14px;font-weight:800;text-align:right;color:#0f172a">'+mySites.length+'</td></tr>'
+html: window._uplBrandedEmail('Sheet upload complete','📊','Sites summary',
+'<p style="color:#334155;font:400 15px/1.65 Segoe UI,Helvetica,Arial,sans-serif;margin:0 0 6px">Hi <strong>'+userName+'</strong>,</p>'
++'<p style="color:#334155;font:400 15px/1.65 Segoe UI,Helvetica,Arial,sans-serif;margin:0 0 18px">Your sites sheet has been processed. Here is the summary:</p>'
++'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fbff;border:1px solid #d3dfee;border-radius:14px;margin:0 0 18px">'
++(approved?'<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:700 13px Segoe UI,Helvetica,Arial,sans-serif">✅ Sites approved (live)</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#16a34a;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+approved+'</td></tr>':'')
++(priceUpdated?'<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:700 13px Segoe UI,Helvetica,Arial,sans-serif">💰 Sites updated (prices changed)</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#4f7cff;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+priceUpdated+'</td></tr>':'')
++((duplicates-priceUpdated>0)?'<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:700 13px Segoe UI,Helvetica,Arial,sans-serif">🔁 Sites unchanged (already listed)</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+(duplicates-priceUpdated)+'</td></tr>':'')
++(held?'<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:700 13px Segoe UI,Helvetica,Arial,sans-serif">⏸ Sites on hold (DA too low)</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#d97706;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+held+'</td></tr>':'')
++(rejected?'<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#64748b;font:700 13px Segoe UI,Helvetica,Arial,sans-serif">❌ Sites rejected</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#dc2626;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+rejected+'</td></tr>':'')
++'<tr><td style="padding:13px 16px;color:#0b1b2e;font:800 13px Segoe UI,Helvetica,Arial,sans-serif">📦 Total sites in dashboard</td><td style="padding:13px 16px;color:#0b1b2e;font:900 18px Segoe UI,Helvetica,Arial,sans-serif;text-align:right">'+mySites.length+'</td></tr>'
 +'</table>'
-+'<p style="font-size:13px;color:#94a3b8">Set competitive pricing to attract more buyers!</p>'
-+'<a href="https://uplyncio.com/publisher" style="display:inline-block;margin-top:10px;padding:12px 24px;background:#4f7cff;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">Go to Dashboard →</a>'
-+'</div></div>'
++'<p style="color:#64748b;font:400 13px/1.6 Segoe UI,Helvetica,Arial,sans-serif;margin:0">Set competitive pricing to attract more buyers!</p>')
 })
 }).catch(function(){});
 }
@@ -6567,14 +6579,19 @@ function queueEmailSummary(kind,summary){
   try{
     var user=JSON.parse(localStorage.getItem('uplyncio_user')||'{}');
     if(!user.email)return;
+    var F='Segoe UI,Helvetica,Arial,sans-serif';
     var rows='';
-    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:8px;border-bottom:1px solid #eee">✅ '+esc(s.domain)+'</td><td style="padding:8px;border-bottom:1px solid #eee">Sent to review at '+money(s.price)+'</td></tr>';});
-    (summary.notAdded||[]).forEach(function(s){rows+='<tr><td style="padding:8px;border-bottom:1px solid #eee">❌ '+esc(s.domain)+'</td><td style="padding:8px;border-bottom:1px solid #eee">'+esc(s.reason)+(s.existingPrice?' (already added at '+money(s.existingPrice)+', your price '+money(s.yourPrice)+')':'')+'</td></tr>';});
-    var html='<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto"><div style="background:#06121f;padding:22px;text-align:center"><h2 style="color:#fff;margin:0">Uplyncio — Sites Summary</h2></div>'
-      +'<div style="padding:24px;border:1px solid #e2e8f0"><p>Hi '+esc(user.name||'Publisher')+',</p>'
-      +'<p><strong>'+(summary.added||[]).length+' site(s) sent to review / compete</strong> · <strong>'+(summary.notAdded||[]).length+' site(s) not added</strong></p>'
-      +'<table style="width:100%;border-collapse:collapse">'+rows+'</table>'
-      +'<p style="color:#64748b;font-size:13px">Duplicate sites can be won by offering a lower price than the existing publisher. <a href="https://uplyncio.com/publisher.html">Open your dashboard</a></p></div></div>';
+    (summary.added||[]).forEach(function(s){rows+='<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#0b1b2e;font:800 14px '+F+'">✅ '+esc(s.domain)+'</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#047857;font:700 13px '+F+';text-align:right">Sent to review at '+money(s.price)+'</td></tr>';});
+    (summary.notAdded||[]).forEach(function(s){rows+='<tr><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#0b1b2e;font:800 14px '+F+'">❌ '+esc(s.domain)+'</td><td style="padding:13px 16px;border-bottom:1px solid #e2e8f0;color:#b91c1c;font:700 13px '+F+';text-align:right">'+esc(s.reason)+(s.existingPrice?' (already added at '+money(s.existingPrice)+', your price '+money(s.yourPrice)+')':'')+'</td></tr>';});
+    var body='<p style="color:#334155;font:400 15px/1.65 '+F+';margin:0 0 18px">Hi '+esc(user.name||'Publisher')+', here is the result of your '+(kind==='bulk'?'bulk upload':'site submission')+':</p>'
+      +'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr>'
+      +'<td width="48%" style="background:#ecfdf8;border:1.5px solid #14d8b5;border-radius:14px;padding:16px;text-align:center"><div style="color:#047857;font:900 30px '+F+'">'+(summary.added||[]).length+'</div><div style="color:#334155;font:800 11px '+F+';letter-spacing:1.2px;text-transform:uppercase;margin-top:4px">Sent to review / compete</div></td>'
+      +'<td width="4%"></td>'
+      +'<td width="48%" style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:14px;padding:16px;text-align:center"><div style="color:#b91c1c;font:900 30px '+F+'">'+(summary.notAdded||[]).length+'</div><div style="color:#334155;font:800 11px '+F+';letter-spacing:1.2px;text-transform:uppercase;margin-top:4px">Not added</div></td>'
+      +'</tr></table>'
+      +(rows?'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fbff;border:1px solid #d3dfee;border-radius:14px;margin:0 0 18px">'+rows+'</table>':'')
+      +'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px"><tr><td style="padding:14px 16px;color:#92400e;font:400 13.5px/1.65 '+F+'">⚔️ <strong>Duplicate sites can be won</strong> by offering a lower price than the existing publisher — open your dashboard and compete.</td></tr></table>';
+    var html=window._uplBrandedEmail('Your sites summary','🌐','Sites summary',body);
     var rec={to_email:user.email,publisher_id:uid(),subject:'Uplyncio — '+(kind==='bulk'?'Bulk upload':'Site submission')+' summary: '+(summary.added||[]).length+' added, '+(summary.notAdded||[]).length+' not added',html:html,summary:summary,status:'pending'};
     try{var q=JSON.parse(localStorage.getItem('uplyncio_email_queue')||'[]');q.push(Object.assign({queuedAt:new Date().toISOString()},rec));localStorage.setItem('uplyncio_email_queue',JSON.stringify(q.slice(-50)));}catch(e){}
     var eh=headers();eh['Prefer']='return=minimal';fetch(SB+'/rest/v1/email_queue',{method:'POST',headers:eh,body:JSON.stringify(rec)}).catch(function(){});
