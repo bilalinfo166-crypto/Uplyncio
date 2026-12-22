@@ -209,8 +209,8 @@ window._openCompetePopup=async function(sid){
   var adminExisting=others.some(function(r){return window.UplDup&&window.UplDup.isAdminRow(r);});
   var old=document.getElementById('uplCompeteModal');if(old)old.remove();
   var w=document.createElement('div');w.id='uplCompeteModal';
-  w.style.cssText='position:fixed;inset:0;background:rgba(6,18,31,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-  w.innerHTML='<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:24px;font-family:inherit;color:#0f172a;box-shadow:0 24px 60px rgba(0,0,0,.35)">'
+  w.style.cssText='position:fixed;inset:0;background:rgba(6,18,31,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+  w.innerHTML='<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;box-sizing:border-box;max-height:88vh;overflow:auto;overflow-x:hidden;padding:20px;font-family:inherit;color:#0f172a;box-shadow:0 24px 60px rgba(0,0,0,.35);word-wrap:break-word;overflow-wrap:anywhere">'
     +'<h3 style="margin:0 0 10px;font-size:19px">⚔️ Compete — '+esc(domain)+'</h3>'
     +'<p style="font-size:14px;color:#475569;line-height:1.65">This site is already listed at <strong>$'+existing+'</strong>. Your price is <strong>$'+myPrice+'</strong>. '
     +'To compete, set your price to <strong>$'+need+'</strong> or lower — you must reduce <strong id="uplCompReduce">$'+Math.max(0,myPrice-need)+'</strong>.</p>'
