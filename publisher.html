@@ -392,7 +392,7 @@ function _sbSitesReq(path,opts){
   var _insert=function(rr){
    rr=rr.map(function(o){var c=Object.assign({},o);delete c._competeBulk;
     /* Bilal 22 Dec: compete site direct Live nahi, Pending Review jayegi */
-    if(o._competeBulk&&c.status==='Live'){c.status='Pending Review';c.review_reason=c.review_reason||'Compete listing — pending admin review';}
+    /* compete jeet = Live rehti hai (Bilal 22 Dec flow) */
     return c;});
    if(!rr.length)return Promise.resolve([]);
    /* Aik aik karke insert: aik kharab row poori batch ko nahi rokegi,
@@ -2631,7 +2631,7 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 </div>
 </div>
-<script src="/publisher-app-1.js?v=20261222-pending-compete" defer></script>
+<script src="/publisher-app-1.js?v=20261222-pending0" defer></script>
 <div id="inboxModal" style="display:none;position:fixed;inset:0;background:#fff;z-index:10000;flex-direction:row;overflow:hidden">
 <div style="width:340px;flex-shrink:0;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100vh">
 <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff">
@@ -3073,7 +3073,7 @@ document.documentElement.classList.add('upl-sett-ready');
 <script src="/emails/notifications.js?v=20261216-bulk" defer></script>
 <script src="/ownership-claim.js?v=20261218-auto-verify" defer></script>
 
-<script src="/publisher-app-2.js?v=20261222-compete-popup-mobile" defer></script>
+<script src="/publisher-app-2.js?v=20261222-pending0" defer></script>
 
 
 
