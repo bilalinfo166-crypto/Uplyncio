@@ -48,7 +48,9 @@ async function refresh(force){
       s._compete=uniq.length>0||!!s.competeWonAt;
       s._competeOthers=uniq;
       s._competeLowest=lowest;
-      s._competeWinning=uniq.length?myPrice<=lowest:true;
+      /* jeet sirf strictly kam price par — barabar price par existing publisher jeetta hai */
+      s._competeWinning=uniq.length?myPrice<lowest:true;
+      s._competeTie=uniq.length?myPrice===lowest:false;
     });
     _sig=sig;_last=Date.now();
     if(typeof window.updateTabCounts==='function')window.updateTabCounts();
@@ -103,7 +105,7 @@ window._siteOrderStats=function(s){
 window._siteExtraHtml=function(s){
   var o=window._siteOrderStats(s);
   var comp='—';
-  if(s._competeOthers&&s._competeOthers.length)comp='⚔️ '+s._competeOthers.length+' competing · lowest $'+s._competeLowest+' · '+(s._competeWinning?'🏆 winning':'lower price to win');
+  if(s._competeOthers&&s._competeOthers.length)comp='⚔️ '+s._competeOthers.length+' competing · lowest $'+s._competeLowest+' · '+(s._competeWinning?'🏆 winning':(s._competeTie?'same price — lower price to win':'lower price to win'));
   else if(s.competeWonAt)comp='🏆 Won by compete'+(s.competePrevPrice?' (was $'+s.competePrevPrice+')':'');
   var sample=s.samplePost?'<a href="'+esc(s.samplePost)+'" target="_blank" rel="noopener" style="color:#4f7cff;font-weight:700;text-decoration:none">View sample ↗</a>':'—';
   var cells=[
