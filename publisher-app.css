@@ -1229,3 +1229,16 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  html body .tb #pubNavGetVerifiedBtn,html body .tb #pubNavVerifiedBadge{font-size:8.5px!important;padding:4px 6px!important}
  html body .tb>div:last-of-type{gap:4px!important}
 }
+
+/* upl-pub-mobile-prices-together-20261222 */
+/* Bilal 22Dec: teeno prices (Balance/Reserved/Bonus) saath saath aik group mein, phaili hui nahi, Balance cut nahi. Sirf publisher mobile. */
+@media(max-width:768px){
+ html body .tb{padding-left:50px!important;justify-content:flex-start!important;gap:8px!important}
+ html body .tb>div:nth-of-type(2){flex:0 1 auto!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:12px!important;min-width:0!important}
+ html body .tb-b{flex:none!important}
+ html body .tb>div:last-of-type{margin-left:auto!important}
+}
+@media(max-width:380px){
+ html body .tb{padding-left:46px!important;gap:6px!important}
+ html body .tb>div:nth-of-type(2){gap:9px!important}
+}
