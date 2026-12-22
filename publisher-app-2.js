@@ -243,7 +243,7 @@ window._openCompetePopup=async function(sid){
         var o=others[i];
         try{var h=headers();h['Prefer']='return=minimal';
           await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(o.id),
-            {method:'PATCH',headers:h,body:JSON.stringify({status:'Compete',review_reason:'Competed by another publisher at $'+v+' — lower your price to win it back',updated_at:new Date().toISOString()})});
+            {method:'PATCH',headers:h,body:JSON.stringify({status:'Pending Review',review_reason:'Compete — competed by another publisher at $'+v+' — lower your price to win it back',updated_at:new Date().toISOString()})});
         }catch(e){}
         try{
           if(window.UplyncioEmail&&o.publisher_email){
