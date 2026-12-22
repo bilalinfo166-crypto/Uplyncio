@@ -203,7 +203,7 @@ dialog::-webkit-scrollbar,[role="dialog"]::-webkit-scrollbar,[aria-modal="true"]
 /* Direct Supabase REST replacement for dead /api/sites (Hostinger static) */
 var _SB_URL2='https://ridafwpazwqjhimecyyl.supabase.co';
 var _SB_KEY2='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
-var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','organic_keywords','tat_min','tat_max','updated_at'];
+var _SB_COLS=['publisher_id','publisher_name','publisher_email','url','domain','da','dr','traffic','category','country','language','price','write_publish_price','link_insertion_price','li_accepted','link_type','max_links','min_words','tat','sample_url','requirements','status','role','domain_age','site_id_local','rejection_reason','review_reason','organic_keywords','tat_min','tat_max','updated_at'];
 
 /* upl-fake-domain-block 2026-12-16: example/placeholder domains can never be added */
 function _uplFakeDomainReason(v){
@@ -308,7 +308,7 @@ function _sbSitesReq(path,opts){
    rows=body.sites;
   } else if(body.domain||body.url){ rows=[body]; }
   if(!rows)return Promise.resolve(_sbResp({success:false,error:'No site rows'},false));
-  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o.domain=_uplDomainKey(o.domain||o.url);o.updated_at=new Date().toISOString();return o;}).filter(function(o){return o.domain;});
+  rows=rows.map(function(s){var o={};_SB_COLS.forEach(function(c){if(s[c]!==undefined&&s[c]!==null&&s[c]!=='')o[c]=s[c];});o._competeBulk=!!s._competeBulk;o.domain=_uplDomainKey(o.domain||o.url);o.updated_at=new Date().toISOString();return o;}).filter(function(o){return o.domain;});
   var _signedEmail=_uplSignedEmail();
   if(rows.some(_uplIsTeamRow)&&_signedEmail!==_UPL_TEAM_EMAIL)
    return Promise.resolve(_sbResp({success:false,error:'Team sites can only be added from info@uplyncio.com.'},false));
@@ -363,6 +363,7 @@ function _sbSitesReq(path,opts){
   };
   var _compat=function(o){var c=Object.assign({},o);delete c.tat_min;delete c.tat_max;if(c.da!==undefined)c.da=Math.round(parseFloat(c.da)||0);if(c.dr!==undefined)c.dr=Math.round(parseFloat(c.dr)||0);return c;};
   var _insert=function(rr){
+   rr=rr.map(function(o){var c=Object.assign({},o);delete c._competeBulk;return c;});
    if(!rr.length)return Promise.resolve([]);
    return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr)})
     .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
@@ -381,7 +382,7 @@ function _sbSitesReq(path,opts){
     });});
   };
   var _patch=function(id,o){
-   var body=Object.assign({},o);delete body.id;
+   var body=Object.assign({},o);delete body.id;delete body._competeBulk;
    return fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:headers,body:JSON.stringify(body)})
     .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
      if(r.ok&&Array.isArray(d)&&d.length)return d[0];
@@ -407,7 +408,7 @@ function _sbSitesReq(path,opts){
      else duplicates.push({domain:o.domain,reason:_uplAlreadyAddedReason()});
      return;
     }
-    if(same.length){blockedOther.push({domain:o.domain,reason:'Already added by another publisher'});return;}
+    if(same.length&&!o._competeBulk){blockedOther.push({domain:o.domain,reason:'Already added by another publisher'});return;}
     toInsert.push(o);
    });
    var done=[];
@@ -2601,7 +2602,7 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 </div>
 </div>
-<script src="/publisher-app-1.js?v=20261222-brandedmail" defer></script>
+<script src="/publisher-app-1.js?v=20261222-bulkflow" defer></script>
 <div id="inboxModal" style="display:none;position:fixed;inset:0;background:#fff;z-index:10000;flex-direction:row;overflow:hidden">
 <div style="width:340px;flex-shrink:0;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100vh">
 <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff">
