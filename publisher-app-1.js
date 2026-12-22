@@ -889,7 +889,14 @@ if(s.status==='duplicate')return 'duplicate';
 if(s.status==='Inactive'||s.status==='Deactivated')return 'inactive';
 if(s.status==='Live')return 'live';
 if(s.status==='compete')return 'compete';
-if(s.status==='pending'&&s._competeOthers&&s._competeOthers.length)return 'compete';
+if(s.status==='pending'){
+/* Purani compete sites DB mein 'Pending Review' status par pari hain —
+   sirf async _competeOthers par depend karne se woh Pending mein ginni
+   jati thi (123 pending wala masla). Reason marker / bulk flag se bhi
+   pehchano: Pending Review mein SIRF nayi sites dikhengi (Bilal 22 Dec). */
+var _rs=String(s.reviewReason||s.rejectReason||'').toLowerCase();
+if(s._competeBulk||s._compete||(s._competeOthers&&s._competeOthers.length)||_rs.indexOf('compete')>-1||_rs.indexOf('already added')>-1)return 'compete';
+}
 return 'pending';
 };
 var currentTab = 'all';
