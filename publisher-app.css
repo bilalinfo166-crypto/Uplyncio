@@ -1242,3 +1242,23 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  html body .tb{padding-left:46px!important;gap:6px!important}
  html body .tb>div:nth-of-type(2){gap:9px!important}
 }
+
+/* upl-pub-mobile-balance-cut-fix-20261222 */
+/* Bilal 22Dec: Balance menu button ke neeche cut ho raha tha. Hamburger chota, header padding zyada, prices group menu se door — sirf publisher mobile, 1 line barqarar. */
+@media(max-width:768px){
+ html body #mobMenuBtn.mob-menu-btn{top:9px!important;left:6px!important;width:32px!important;height:32px!important;font-size:15px!important;border-radius:9px!important}
+ html body .tb.tb{left:0!important;width:100%!important;box-sizing:border-box!important;padding:6px 6px 6px 52px!important;gap:6px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important}
+ html body .tb>div:first-of-type{display:none!important}
+ html body .tb>div:nth-of-type(2){flex:0 1 auto!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;min-width:0!important;margin:0!important}
+ html body .tb-b{flex:none!important;font-size:9px!important;line-height:1.15!important;white-space:nowrap!important}
+ html body .tb-b strong{font-size:11px!important}
+ html body .tb>div:last-of-type{flex:none!important;margin-left:auto!important;gap:4px!important;align-items:center!important}
+ html body .tb-ic,html body .tb-av{width:25px!important;height:25px!important;font-size:10.5px!important;flex:none!important}
+ html body .tb #pubNavGetVerifiedBtn,html body .tb #pubNavVerifiedBadge{font-size:9px!important;padding:5px 7px!important;white-space:nowrap!important}
+}
+@media(max-width:380px){
+ html body .tb.tb{padding-left:48px!important;gap:4px!important}
+ html body .tb>div:nth-of-type(2){gap:6px!important}
+ html body .tb-b{font-size:8.5px!important}
+ html body .tb-b strong{font-size:10.5px!important}
+}
