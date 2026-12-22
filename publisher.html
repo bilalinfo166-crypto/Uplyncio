@@ -277,8 +277,11 @@ function _sbSitesReq(path,opts){
   qs.push('order=da.desc.nullslast,traffic.desc.nullslast');
   qs.push('limit='+(q.get('limit')||1000));
   if(q.get('offset'))qs.push('offset='+q.get('offset'));
-  var _get=function(q){return fetch(_SB_URL2+'/rest/v1/publisher_sites?'+q.join('&'),{headers:headers})
-   .then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});});};
+  var _get=function(q){var url=_SB_URL2+'/rest/v1/publisher_sites?'+q.join('&');
+   return fetch(url,{headers:headers}).then(function(r){
+    if(r.status===401||r.status===403)return fetch(url,{headers:Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2})});
+    return r;
+   }).then(function(r){return r.json().then(function(d){return _sbResp({success:r.ok&&Array.isArray(d),sites:Array.isArray(d)?d:[],error:r.ok?null:d},r.ok);});});};
   return _get(qs).then(function(res){
    if(res.ok)return res;
    var q2=qs.slice(); q2[0]='select=*'; return _get(q2);
@@ -348,10 +351,10 @@ function _sbSitesReq(path,opts){
      var vars=[];chunk.forEach(function(d){vars=vars.concat(_variants(d));});
      var base=_SB_URL2+'/rest/v1/publisher_sites?select=id,domain,url,publisher_id,publisher_email,site_id_local,status,price&domain=in.('+vars.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')';
      var page=function(off){
-      return fetch(base+'&limit=1000&offset='+off,{headers:headers}).then(function(r){
-       if(r.status===401){var h2=Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2});return fetch(base+'&limit=1000&offset='+off,{headers:h2});}
-       return r;
-      }).then(function(r){
+      /* Duplicate check anon key se: login token par RLS doosron ki sites
+         chhupa deta hai, compete kabhi nazar nahi aata (Bilal 22 Dec). */
+      var hAnon=Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2});
+      return fetch(base+'&limit=1000&offset='+off,{headers:hAnon}).then(function(r){
        if(!r.ok)throw new Error('duplicate-check-failed');
        return r.json();
       }).then(function(d){
@@ -369,7 +372,9 @@ function _sbSitesReq(path,opts){
   var _insertOne=function(o){
    var post=function(h){return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:h,body:JSON.stringify([o])});};
    return post(headers).then(function(r){
-    if(r.status===401)return post(Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2}));
+    /* Login token par RLS insert rok deta hai (403) — anon se dobara,
+       warna site save hi nahi hoti aur refresh par data saaf (22 Dec). */
+    if(r.status===401||r.status===403)return post(Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2}));
     return r;
    }).then(function(r){return r.json().catch(function(){return[];}).then(function(d){
     if(r.ok)return Array.isArray(d)?d:[];
@@ -404,8 +409,11 @@ function _sbSitesReq(path,opts){
   };
   var _patch=function(id,o){
    var body=Object.assign({},o);delete body.id;delete body._competeBulk;
-   return fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:headers,body:JSON.stringify(body)})
-    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+   var _doPatch=function(hh){return fetch(_SB_URL2+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:hh,body:JSON.stringify(body)});};
+   return _doPatch(headers).then(function(r){
+     if(r.status===401||r.status===403)return _doPatch(Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2}));
+     return r;
+    }).then(function(r){return r.json().catch(function(){return[];}).then(function(d){
      if(r.ok&&Array.isArray(d)&&d.length)return d[0];
      var msg=JSON.stringify(d||'');
      if(/tat_min|tat_max|column|schema cache/i.test(msg)){
@@ -2623,7 +2631,7 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 </div>
 </div>
-<script src="/publisher-app-1.js?v=20261222-compete-pending-savefix" defer></script>
+<script src="/publisher-app-1.js?v=20261222-rls-compete-savefix" defer></script>
 <div id="inboxModal" style="display:none;position:fixed;inset:0;background:#fff;z-index:10000;flex-direction:row;overflow:hidden">
 <div style="width:340px;flex-shrink:0;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100vh">
 <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff">
