@@ -1158,3 +1158,47 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  html body .pf .upl-pub-social a{width:26px!important;height:26px!important;flex:0 0 26px!important}
  html body .pf .upl-pub-social svg{width:14px!important;height:14px!important}
 }
+
+/* upl-pub-mobile-header-footer-verified-20261222 */
+/* Bilal 22Dec: publisher mobile header theek, footer full neeche (full width, square, content ke aakhir mein), social center chota size, verified banner upgrade. Sirf publisher, sirf mobile (banner polish halki si desktop par bhi). */
+#mainVerifNudge{box-shadow:0 6px 18px rgba(217,119,6,.14)!important}
+@media(max-width:768px){
+ /* header: saaf 2-row — upar balances, neeche actions right */
+ html body .mob-menu-btn{top:7px!important;left:8px!important;width:38px!important;height:38px!important;border-radius:10px!important}
+ html body .tb{padding:7px 10px 7px 54px!important;gap:4px 8px!important;align-items:center!important;min-height:0!important}
+ html body .tb>div:nth-of-type(2){flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(3,auto)!important;justify-content:space-between!important;gap:4px 10px!important;order:1!important;min-width:0!important}
+ html body .tb-b{display:flex!important;flex-direction:column!important;font-size:10px!important;line-height:1.2!important;white-space:nowrap!important}
+ html body .tb-b strong{font-size:12.5px!important}
+ html body .tb>div:last-of-type{flex:1 1 100%!important;order:2!important;margin-left:0!important;justify-content:flex-end!important;gap:6px!important;align-items:center!important}
+ html body .tb-ic,html body .tb-av{width:30px!important;height:30px!important;font-size:12px!important;flex:none!important}
+ html body .tb #pubNavGetVerifiedBtn,html body .tb #pubNavVerifiedBadge{font-size:10.5px!important;padding:5px 10px!important;white-space:nowrap!important}
+ html body #notifPanel{top:96px!important;right:8px!important;left:8px!important;width:auto!important}
+ /* verified ticker mobile par full width, header ke neeche */
+ html body #verifiedTicker{position:static!important;left:auto!important;right:auto!important;top:auto!important;width:100%!important;box-sizing:border-box!important}
+ html body #verifiedTicker>div{padding:8px 12px!important;gap:8px!important}
+ html body #verifiedTicker span{white-space:normal!important;font-size:11.5px!important;line-height:1.35!important}
+ html body #verifiedTicker button{padding:6px 10px!important;font-size:11px!important;border-radius:8px!important}
+ /* verified banner upgrade */
+ html body #mainVerifNudge{padding:14px!important;border-radius:16px!important;gap:10px!important;flex-direction:column!important;align-items:stretch!important}
+ html body #mainVerifNudge>div{gap:10px!important;align-items:flex-start!important;padding-right:22px!important}
+ html body #mainVerifNudge>div>span{width:38px!important;height:38px!important;flex:0 0 38px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:20px!important;background:rgba(245,158,11,.16)!important;border:1px solid #fde68a!important;border-radius:12px!important}
+ html body #mainVerifNudge>div>div>div:first-child{font-size:13.5px!important}
+ html body #mainVerifNudge>div>div>div:last-child{font-size:11.5px!important;line-height:1.5!important}
+ html body #mainVerifNudge>button{width:100%!important;padding:10px 14px!important;font-size:12.5px!important;border-radius:10px!important}
+ /* footer: full neeche, full width, square sides, sab center, chota size */
+ html body #mainContainer.main{padding-bottom:0!important}
+ html body .main>.pf,html body .pf{position:static!important;width:calc(100% + 24px)!important;max-width:none!important;margin:24px -12px 0!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:8px!important;background:var(--wh)!important;border:none!important;border-top:1px solid var(--br)!important;border-radius:0!important}
+ html body .pf .upl-pub-social{flex:none!important;width:100%!important;justify-content:center!important;align-items:center!important;gap:7px!important;padding:0!important}
+ html body .pf .upl-pub-social a{width:28px!important;height:28px!important;flex:0 0 28px!important}
+ html body .pf .upl-pub-social svg{width:15px!important;height:15px!important}
+ html body .pf>div:nth-child(2){justify-content:center!important;flex-wrap:wrap!important;gap:6px!important}
+ html body .pf .pl{font-size:10px!important;padding:3px 8px!important}
+ html body .pf>span{font-size:11.5px!important;text-align:center!important}
+ html body .pf .fla{justify-content:center!important;flex-wrap:wrap!important;gap:6px 14px!important}
+ html body .pf .fla a{font-size:11.5px!important}
+}
+@media(max-width:400px){
+ html body .tb-b:nth-child(3){display:flex!important}
+ html body .tb-b{font-size:9.5px!important}
+ html body .tb-b strong{font-size:12px!important}
+}
