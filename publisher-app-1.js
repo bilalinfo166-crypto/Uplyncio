@@ -6696,12 +6696,20 @@ window.importSites=async function(){
     var decision=criteria(s);
     if(low){
       s._competeBulk=true;s._competeExistingPrice=low.price;
-      if(!(price>0&&price<low.price)){
-        decision={status:'rejected',reason:'Already added at '+money(low.price)+'; your price '+money(price)+' is not lower, so it cannot compete'};
-      }else if(decision.status==='Live'){
-        /* Bilal 22 Dec: compete sites direct Live nahi, Pending jayengi */
-        decision={status:'pending',reason:'Compete listing — pending admin review (criteria pass)'};
+      /* Bilal 22 Dec: Reject SIRF criteria fail par (keywords<20,
+         traffic<100, DA/DR<10). Already-added site price ki wajah se
+         kabhi reject nahi hogi — woh Compete section mein Pending
+         Review jayegi; price kam ho to compete, warna price kam
+         karne ka note. Compete sites direct Live bhi nahi jayengi. */
+      if(decision.status==='Live'){
+        decision={status:'pending',reason:(price>0&&price<low.price)
+          ?'Compete listing — pending admin review (criteria pass, your price '+money(price)+' is lower than existing '+money(low.price)+')'
+          :'Compete section — already added at '+money(low.price)+'; your price '+money(price)+' is not lower. Lower your price below '+money(low.price)+' to compete (pending review, not rejected)'};
+      }else if(decision.status==='pending'){
+        decision={status:'pending',reason:decision.reason+'; compete — already added at '+money(low.price)+', your price '+money(price)+((price>0&&price<low.price)?' is lower':' is not lower, lower it to compete')};
       }
+      /* decision.status==='rejected' sirf criteria fail se aata hai,
+         woh waisa hi rahega — price usay nahi badalti. */
       compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow),decision:decision});
     } else {
       review.push(s);
@@ -6727,8 +6735,8 @@ window.importSites=async function(){
   queueEmailSummary('bulk',{added:approvedSites.concat(pendingSites).map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:(s.status==='Live'?'Approved / Live':'Pending — '+(s.reviewReason||'tool check pending'))};}),
     notAdded:rejectedSites.map(function(s){return {domain:s._domain,reason:s.rejectReason};})
     .concat(ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'Duplicate removed — this site is already added in your account.'};}))
-    .concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample domain rejected — please add your real website domain.'};}))});
-  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Completed',{total:total,approved:approvedSites.length,pending:pendingSites.length,compete:compete.length,rejected:rejectedSites.length+parseSampleDomains.length,duplicates:dupRemoved});
+    .concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample row skipped — please add your real website domain.'};}))});
+  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Completed',{total:total,approved:approvedSites.length,pending:pendingSites.length,compete:compete.length,rejected:rejectedSites.length,samplesSkipped:parseSampleDomains.length,duplicates:dupRemoved});
   function listBox(title,items,color,bg,border){
     if(!items.length)return '';
     return '<div style="background:'+bg+';border:1px solid '+border+';border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px;color:'+color+'"><strong>'+title+'</strong>'
@@ -6738,17 +6746,18 @@ window.importSites=async function(){
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin-bottom:14px">'
   +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+total+'</strong> total in sheet</div>'
   +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approvedSites.length+'</strong> approved / Live</div>'
-  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+pendingSites.length+'</strong> pending tool check</div>'
-  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px"><strong>'+compete.length+'</strong> compete section</div>'
-  +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+(rejectedSites.length+parseSampleDomains.length)+'</strong> rejected with reason</div>'
+  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+pendingSites.length+'</strong> pending review (tool check + compete)</div>'
+  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px"><strong>'+compete.length+'</strong> compete section (already added)</div>'
+  +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+rejectedSites.length+'</strong> rejected — sirf criteria fail</div>'
   +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px"><strong>'+dupRemoved+'</strong> duplicates removed</div></div>'
-  +'<p style="font-size:13px;color:#475569;line-height:1.6">Approval rule: <strong>20+ ranked keywords, 100+ monthly traffic, DA 10+ and DR 10+</strong>. Pass = Live, fail = Rejected with the exact reason, missing metrics = Pending tool check.</p>'
+   +' <p style="font-size:13px;color:#475569;line-height:1.6">Approval rule: <strong>20+ ranked keywords, 100+ monthly traffic, DA 10+ and DR 10+</strong>. New site pass = Live, missing metrics = Pending tool check. <strong>Rejected sirf criteria fail par hota hai</strong> (keywords &lt;20, traffic &lt;100, DA/DR &lt;10) exact reason ke saath. Already-added sites price ki wajah se reject nahi hoti — woh <strong>Compete section mein Pending Review</strong> jati hain.</p>'
+  +'<p style="font-size:13px;color:#475569;line-height:1.6">Count check: '+approvedSites.length+' Live + '+pendingSites.length+' Pending (jis mein '+compete.filter(function(c){return c.decision.status==='pending';}).length+' compete) + '+rejectedSites.length+' Rejected + '+dupRemoved+' duplicates removed'+(parseSampleDomains.length?' + '+parseSampleDomains.length+' sample rows skipped':'')+' = <strong>'+total+' total</strong>.</p>'
   +listBox('✅ Approved / Live ('+approvedSites.length+')',approvedSites.map(function(s){return s._domain;}),'#166534','#f0fdf4','#bbf7d0')
-  +listBox('⏳ Pending tool check ('+pendingSites.length+')',pendingSites.map(function(s){return s._domain+' — '+(s.reviewReason||'metrics missing');}),'#92400e','#fffbeb','#fde68a')
+  +listBox('⏳ Pending review — tool check + compete ('+pendingSites.length+')',pendingSites.map(function(s){return s._domain+' — '+(s.reviewReason||'metrics missing');}),'#92400e','#fffbeb','#fde68a')
   +listBox('⚔️ Compete section — already added ('+compete.length+')',compete.map(function(c){return c.domain+' (existing '+money(c.existingPrice)+' · yours '+money(c.yourPrice)+' · '+c.decision.status+')';}),'#9a3412','#fff7ed','#fed7aa')
-  +listBox('❌ Rejected — reason ('+rejectedSites.length+')',rejectedSites.map(function(s){return s._domain+' — '+s.rejectReason;}),'#991b1b','#fef2f2','#fecaca')
+  +listBox('❌ Rejected — sirf criteria fail, reason ('+rejectedSites.length+')',rejectedSites.map(function(s){return s._domain+' — '+s.rejectReason;}),'#991b1b','#fef2f2','#fecaca')
   +listBox('❌ Duplicates removed ('+dupRemoved+')',ownDupDomains.concat(fileDupDomains).concat(parseDupDomains),'#991b1b','#fef2f2','#fecaca')
-  +listBox('❌ Sample domains rejected ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
+  +listBox('⏭️ Sample rows skipped ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
   +'<div style="margin-top:14px">'+closeBtn()+'</div>');
 };
 }
