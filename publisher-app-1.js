@@ -1761,8 +1761,16 @@ window._uplCurrentUploadFile=fname;saveUploadHistory(fname, parsedSites.length, 
 showStatus(sampleErrors.length?'error':'success',(sampleErrors.length?'⚠️ ':'✅ ')+'Found '+parsedSites.length+' sites'+(errors?' ('+errors+' rows skipped)':'')+' from '+fname+(sampleErrors.length?' — rejected: '+sampleErrors.slice(0,3).join(' | ')+(sampleErrors.length>3?' (+'+(sampleErrors.length-3)+' more sample mismatches)':''):''));
 showPreview();
 }
+function toggleBulkPreview(){
+var pw=document.getElementById('previewWrap');if(!pw)return;
+if(!parsedSites||!parsedSites.length){if(window.toast)toast('Preview ke liye file dobara upload karein','#d97706');return;}
+var open=pw.style.display!=='none'&&pw.style.display!=='';
+pw.style.display=open?'none':'block';
+if(!open)pw.scrollIntoView({behavior:'smooth',block:'start'});
+}
+window.toggleBulkPreview=toggleBulkPreview;
 function showPreview(){
-document.getElementById('previewWrap').style.display='block';
+document.getElementById('previewWrap').style.display='none';
 document.getElementById('previewCount').textContent='('+parsedSites.length+' sites)';
 var tbody=document.getElementById('previewTbody');
 tbody.innerHTML=parsedSites.slice(0,50).map(function(s){
@@ -4368,7 +4376,7 @@ function renderRecentUploads(){
         +'<span style="font-size:13px;color:#1a202c;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+item.fname+'</span>'
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:14px;flex-shrink:0">'
-        +'<span style="font-size:12.5px;font-weight:700;color:'+statusColor+'">'+statusIcon+item.status+'</span>'
+        +(item.status==='Preview ready'?'<button type="button" onclick="toggleBulkPreview()" title="Preview dekhein" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#16a34a;cursor:pointer;font-family:inherit">👁 Preview ready</button>':'<span style="font-size:12.5px;font-weight:700;color:'+statusColor+'">'+statusIcon+item.status+'</span>')
         +'<span style="font-size:12px;color:#94a3b8;min-width:72px;text-align:right">'+item.date+'</span>'
         +'<button onclick="deleteUpload('+idx+')" title="Delete" style="background:none;border:none;cursor:pointer;padding:4px;color:#cbd5e1;display:flex;align-items:center;transition:color .2s" onmouseover="this.style.color=\'#ef4444\'" onmouseout="this.style.color=\'#cbd5e1\'">'
           +'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
