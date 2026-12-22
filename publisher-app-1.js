@@ -1476,12 +1476,64 @@ return '<span style="background:'+c2.split(':')[0]+';color:'+c2.split(':')[1]+';
 }
 // ── CSV/EXCEL BULK UPLOAD ──
 var parsedSites=[];
+// Bilal 22 Dec 2026: file select/drag par auto-upload NAHI hoga.
+// File pehle stage hogi, Upload button click par hi processing start hogi.
+var _uplPendingUploadFile=null;
+function _uplEscHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function _uplPendingBox(){
+var box=document.getElementById('uplPendingUpload');
+if(box) return box;
+var dz=document.getElementById('dropZone');
+if(!dz||!dz.parentNode) return null;
+box=document.createElement('div');
+box.id='uplPendingUpload';
+box.style.display='none';
+dz.parentNode.insertBefore(box,dz.nextSibling);
+return box;
+}
+function stageUploadFile(file){
+if(!file) return;
+var name=String(file.name||'').toLowerCase();
+if(!(name.endsWith('.csv')||name.endsWith('.xlsx')||name.endsWith('.xls'))){
+_uplPendingUploadFile=null;
+var b0=_uplPendingBox(); if(b0){b0.style.display='none';b0.innerHTML='';}
+var fi0=document.getElementById('fileInput'); if(fi0) fi0.value='';
+showStatus('error','❌ Please upload .csv, .xlsx or .xls file');
+return;
+}
+_uplPendingUploadFile=file;
+var us=document.getElementById('uploadStatus'); if(us) us.style.display='none';
+var pw=document.getElementById('previewWrap'); if(pw) pw.style.display='none';
+var size=file.size>=1048576?(file.size/1048576).toFixed(2)+' MB':Math.max(1,Math.round(file.size/1024))+' KB';
+var box=_uplPendingBox(); if(!box) return;
+box.setAttribute('style','display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#f0f4ff;border:1.5px solid #c7d7ff;border-radius:12px;padding:14px 16px;margin-top:14px');
+box.innerHTML='<div style="flex:1;min-width:min(240px,100%)">'
++'<div style="font-size:13.5px;font-weight:800;color:#0f172a;word-break:break-all">📄 '+_uplEscHtml(file.name)+'</div>'
++'<div style="font-size:12px;color:#64748b;margin-top:2px">'+size+' · File selected — uploading abhi start nahi hui. Upload dabane par start hogi.</div></div>'
++'<button type="button" onclick="cancelPendingUpload()" style="padding:11px 20px;background:#fff;color:#475569;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">✕ Cancel</button>'
++'<button type="button" id="uplStartUploadBtn" onclick="startPendingUpload()" style="padding:11px 30px;background:linear-gradient(135deg,#00d4aa,#00b894);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,212,170,.35)">⬆️ Upload</button>';
+try{box.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}
+}
+function startPendingUpload(){
+if(!_uplPendingUploadFile) return;
+var file=_uplPendingUploadFile;
+_uplPendingUploadFile=null;
+var box=_uplPendingBox(); if(box){box.style.display='none';box.innerHTML='';}
+var fi=document.getElementById('fileInput'); if(fi) fi.value='';
+handleFile(file);
+}
+function cancelPendingUpload(){
+_uplPendingUploadFile=null;
+var box=_uplPendingBox(); if(box){box.style.display='none';box.innerHTML='';}
+var fi=document.getElementById('fileInput'); if(fi) fi.value='';
+var us=document.getElementById('uploadStatus'); if(us) us.style.display='none';
+}
 function handleDrop(e){
 e.preventDefault();
 document.getElementById('dropZone').style.background='#fafbff';
 document.getElementById('dropZone').style.borderColor='#c7d7ff';
 var file=e.dataTransfer.files[0];
-if(file) handleFile(file);
+if(file) stageUploadFile(file);
 }
 function handleFile(file){
 if(!file) return;
@@ -1904,6 +1956,8 @@ html: window._uplBrandedEmail('Sheet upload complete','📊','Sites summary',
 }, 300);
 }
 function clearUpload(){
+_uplPendingUploadFile=null;
+var _pb=document.getElementById('uplPendingUpload'); if(_pb){_pb.style.display='none';_pb.innerHTML='';}
 parsedSites=[];
 var pw=document.getElementById('previewWrap');
 var us=document.getElementById('uploadStatus');
@@ -6121,11 +6175,11 @@ document.getElementById('siteRejectClose').addEventListener('click', function(){
 document.addEventListener('DOMContentLoaded', function(){
   var fi = document.getElementById('fileInput');
   var dz = document.getElementById('dropZone');
-  if(fi) fi.addEventListener('change', function(){ if(this.files && this.files[0]) handleFile(this.files[0]); });
+  if(fi) fi.addEventListener('change', function(){ if(this.files && this.files[0]) stageUploadFile(this.files[0]); });
   if(dz){
     dz.addEventListener('dragover', function(e){ e.preventDefault(); e.stopPropagation(); dz.style.background='#eff6ff'; dz.style.borderColor='#4f7cff'; });
     dz.addEventListener('dragleave', function(e){ e.preventDefault(); dz.style.background='#f8faff'; dz.style.borderColor='#c7d7ff'; });
-    dz.addEventListener('drop', function(e){ e.preventDefault(); e.stopPropagation(); dz.style.background='#f8faff'; dz.style.borderColor='#c7d7ff'; if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    dz.addEventListener('drop', function(e){ e.preventDefault(); e.stopPropagation(); dz.style.background='#f8faff'; dz.style.borderColor='#c7d7ff'; if(e.dataTransfer.files && e.dataTransfer.files[0]) stageUploadFile(e.dataTransfer.files[0]); });
   }
 });
 
