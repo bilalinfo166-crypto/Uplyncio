@@ -255,7 +255,7 @@ var lite = {};
 ['id','url','da','dr','traffic','cat','lt','price','p1','p2','p3',
 'liAccepted','liPrice','liOk','liP','lang','country','maxLinks',
 'wordCount','status','samplePost','guestPostPrice','writePublishPrice',
-'publisherUid','isTeamSite','role','priceIssues','rejectReason','organicKeywords','keywords','domainAge','samplePost','updatedAt','createdAt','tat','tatMin','tatMax','tatLabel','requirements','_prevStatus'].forEach(function(k){
+'publisherUid','isTeamSite','role','_syncPending','_competeBulk','reviewReason','priceIssues','rejectReason','organicKeywords','keywords','domainAge','samplePost','updatedAt','createdAt','tat','tatMin','tatMax','tatLabel','requirements','_prevStatus'].forEach(function(k){
 if(s[k] !== undefined && s[k] !== '') lite[k] = s[k];
 });
 // Trim long text fields to 150 chars max
@@ -281,7 +281,14 @@ localStorage.setItem('uplyncio_pub_lastchange', Date.now().toString());
 // ── Database write SIRF explicit action par (add/edit/bulk/compete) ──
 // Page load, login, tab counts, unload waghera par saveSites() sirf local
 // cache likhta hai, database mein kuch add/upsert nahi karta.
-if(Array.isArray(explicitSites)&&explicitSites.length)syncSitesToSupabase(uid, explicitSites);
+if(Array.isArray(explicitSites)&&explicitSites.length){
+ explicitSites.forEach(function(es){var d=_uplDomainKey(es.url||es.domain);
+  mySites.forEach(function(x){if(_uplDomainKey(x.url||x.domain)===d)x._syncPending=1;});});
+ try{var ud2=JSON.parse(localStorage.getItem('uplyncio_data_'+uid)||'{}');
+  if(Array.isArray(ud2.sites)){ud2.sites.forEach(function(x){var d=_uplDomainKey(x.url||x.domain);
+   if(explicitSites.some(function(es){return _uplDomainKey(es.url||es.domain)===d;}))x._syncPending=1;});
+  localStorage.setItem('uplyncio_data_'+uid,JSON.stringify(ud2));}}catch(e){}
+ syncSitesToSupabase(uid, explicitSites);}
 }catch(e){ console.warn('saveSites error:', e); }
 }
 function syncSitesToSupabase(uid, sites){
@@ -353,7 +360,23 @@ method:'POST',
 headers:{'Content-Type':'application/json'},
 body: JSON.stringify({sites: chunk})
 }).then(function(r){ return r.json(); })
-.then(function(){ setTimeout(sendBatch, 200); })
+.then(function(res){
+ /* Save confirm lazmi: fail ho to sites local mein _syncPending reh kar
+    refresh par bhi dikhengi aur dobara sync hongi, chup-chaap gayab nahi. */
+ var savedDomains={};
+ ((res&&res.sites)||[]).forEach(function(x){savedDomains[_uplDomainKey(x.domain||x.url)]=1;});
+ var failed=chunk.filter(function(c){return !savedDomains[_uplDomainKey(c.domain||c.url)];});
+ if(failed.length){
+  failed.forEach(function(c){var d=_uplDomainKey(c.domain||c.url);
+   mySites.forEach(function(x){if(_uplDomainKey(x.url||x.domain)===d)x._syncPending=1;});});
+  saveSites();
+  if(typeof toast==='function')toast('⚠️ '+failed.length+' site(s) database mein save nahi huin — dashboard mein rakhi hain, refresh par dobara try hoga. Dobara upload na karein.','#d97706');
+ }else{
+  chunk.forEach(function(c){var d=_uplDomainKey(c.domain||c.url);
+   mySites.forEach(function(x){if(_uplDomainKey(x.url||x.domain)===d)delete x._syncPending;});});
+  saveSites();
+ }
+ setTimeout(sendBatch, 200); })
 .catch(function(){ setTimeout(sendBatch, 500); });
 }
 sendBatch();
@@ -523,6 +546,18 @@ if(retry===null){if(mySites.length){applyFilters();updateTabCounts();}else{var e
 _allSupabaseSites=retry.slice();_mergeSBSites(_allSupabaseSites,retry.length>=1000);
 if(retry.length>=1000)loadSitesFromSupabase();
 });},1200);return;}
+if(!first.length){
+ var _em='';try{_em=(JSON.parse(localStorage.getItem('uplyncio_user')||'{}').email||'').toLowerCase();}catch(e){}
+ if(_em&&_em!=='info@uplyncio.com'){
+  _sbSitesReq('/api/sites?publisher_email='+encodeURIComponent(_em)+'&limit=1000&offset=0')
+  .then(function(r){return r.json();})
+  .then(function(res){
+   var byEmail=(res&&res.success&&Array.isArray(res.sites))?res.sites:[];
+   _allSupabaseSites=byEmail.slice();_mergeSBSites(_allSupabaseSites);
+  }).catch(function(){_mergeSBSites([]);});
+  return;
+ }
+}
 _allSupabaseSites=first.slice();
 if(first.length)_mergeSBSites(_allSupabaseSites,true);
 if(first.length<1000){_mergeSBSites(_allSupabaseSites);return;}
@@ -544,8 +579,15 @@ var li = document.getElementById('loadingIndicator');
 if(li) li.remove();
 
 if(!sbSites.length){
-  // Database khaali hai to dashboard bhi khaali — purana local cache
-  // delete hui sites ko wapas nahi layega.
+  /* Database khaali lekin local mein save-pending sites hain to woh
+     refresh par saaf nahi hongi — dikhao aur dobara sync karo. */
+  var _pend=(mySites||[]).filter(function(x){return x._syncPending;});
+  if(_pend.length){
+   mySites=_pend;saveSites();applyFilters();updateTabCounts();
+   var _uid2=localStorage.getItem('uplyncio_currentUid')||'';
+   if(_uid2&&!window._uplResyncTried){window._uplResyncTried=1;syncSitesToSupabase(_uid2,_pend);}
+   return;
+  }
   mySites = [];
   saveSites();
   applyFilters();
@@ -596,7 +638,11 @@ competePrevPrice: sb.compete_prev_price||''
 
 // LocalStorage-only sites database mein wapas add NAHI hoti.
 // Database hi source of truth hai (18 Dec 2026 auto-sync band).
-mySites = supaList;
+var _localPend=(mySites||[]).filter(function(x){return x._syncPending&&!supaMap[_uplDomainKey(x.url||x.domain)];});
+mySites = supaList.concat(_localPend);
+if(_localPend.length&&!window._uplResyncTried){window._uplResyncTried=1;
+ var _uid3=localStorage.getItem('uplyncio_currentUid')||'';
+ if(_uid3)syncSitesToSupabase(_uid3,_localPend);}
 if(!_partial)saveSites();
 applyFilters();
 updateTabCounts();
@@ -6494,9 +6540,9 @@ window._sbSitesReq=async function(path,opts){
       keep.push(s);continue;
     }
     if(s._competeBulk){
-      /* Bulk compete (Bilal 22 Dec): criteria check ke baad Live/Pending/
-         Rejected jo decide hua wahi rahega. Existing publisher/admin row
-         transfer/delete nahi hogi; ye alag compete listing hai. */
+      /* Bulk compete (Bilal 22 Dec): direct Live nahi, Pending Review.
+         Existing publisher/admin row transfer/delete nahi hogi. */
+      if(String(s.status||'').toLowerCase()==='live')s.status='Pending Review';
       keep.push(s);continue;
     }
     if(String(s.status||'').toLowerCase().indexOf('pending')>-1){
@@ -6652,6 +6698,9 @@ window.importSites=async function(){
       s._competeBulk=true;s._competeExistingPrice=low.price;
       if(!(price>0&&price<low.price)){
         decision={status:'rejected',reason:'Already added at '+money(low.price)+'; your price '+money(price)+' is not lower, so it cannot compete'};
+      }else if(decision.status==='Live'){
+        /* Bilal 22 Dec: compete sites direct Live nahi, Pending jayengi */
+        decision={status:'pending',reason:'Compete listing — pending admin review (criteria pass)'};
       }
       compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow),decision:decision});
     } else {
