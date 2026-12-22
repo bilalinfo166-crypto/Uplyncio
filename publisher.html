@@ -261,7 +261,7 @@ function _sbSitesReq(path,opts){
  var token=''; try{token=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}
  var headers={'apikey':_SB_KEY2,'Authorization':'Bearer '+(token||_SB_KEY2),'Content-Type':'application/json'};
  if(method==='GET'){
-  var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,li_links_allowed,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
+  var _cols='id,domain,url,da,dr,traffic,category,link_type,price,write_publish_price,link_insertion_price,li_accepted,language,country,max_links,tat,tat_min,tat_max,requirements,status,publisher_name,role,review_reason,rejection_reason,organic_keywords,domain_age,sample_url,site_id_local,publisher_id,publisher_email,updated_at,created_at,min_words,compete_won_at,compete_prev_publisher,compete_prev_price';
   var qs=['select='+_cols];
   if(q.get('publisher_id')){
    var _pid=q.get('publisher_id');
@@ -271,6 +271,7 @@ function _sbSitesReq(path,opts){
    else qs.push('publisher_id=eq.'+encodeURIComponent(_pid));
   }
   if(q.get('domain'))qs.push('domain=eq.'+encodeURIComponent(q.get('domain')));
+  if(q.get('publisher_email'))qs.push('publisher_email=eq.'+encodeURIComponent(q.get('publisher_email')));
   var st=q.get('status');
   if(st){ if(st.toLowerCase()==='live')qs.push('status=in.(Live,live,Approved,approved,Active,active)'); else qs.push('status=eq.'+encodeURIComponent(st)); }
   qs.push('order=da.desc.nullslast,traffic.desc.nullslast');
@@ -348,6 +349,9 @@ function _sbSitesReq(path,opts){
      var base=_SB_URL2+'/rest/v1/publisher_sites?select=id,domain,url,publisher_id,publisher_email,site_id_local,status,price&domain=in.('+vars.map(function(d){return '"'+d.replace(/"/g,'')+'"';}).join(',')+')';
      var page=function(off){
       return fetch(base+'&limit=1000&offset='+off,{headers:headers}).then(function(r){
+       if(r.status===401){var h2=Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2});return fetch(base+'&limit=1000&offset='+off,{headers:h2});}
+       return r;
+      }).then(function(r){
        if(!r.ok)throw new Error('duplicate-check-failed');
        return r.json();
       }).then(function(d){
@@ -362,24 +366,41 @@ function _sbSitesReq(path,opts){
    return chain.then(function(){return out;});
   };
   var _compat=function(o){var c=Object.assign({},o);delete c.tat_min;delete c.tat_max;if(c.da!==undefined)c.da=Math.round(parseFloat(c.da)||0);if(c.dr!==undefined)c.dr=Math.round(parseFloat(c.dr)||0);return c;};
+  var _insertOne=function(o){
+   var post=function(h){return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:h,body:JSON.stringify([o])});};
+   return post(headers).then(function(r){
+    if(r.status===401)return post(Object.assign({},headers,{Authorization:'Bearer '+_SB_KEY2}));
+    return r;
+   }).then(function(r){return r.json().catch(function(){return[];}).then(function(d){
+    if(r.ok)return Array.isArray(d)?d:[];
+    var msg=JSON.stringify(d||'');
+    if(/tat_min|tat_max|column|schema cache/i.test(msg)){
+     return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify([_compat(o)])})
+      .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){
+       if(r2.ok)return Array.isArray(d2)?d2:[];
+       throw new Error(o.domain+': '+msg);
+      });});
+    }
+    throw new Error(o.domain+': '+msg);
+   });});
+  };
   var _insert=function(rr){
-   rr=rr.map(function(o){var c=Object.assign({},o);delete c._competeBulk;return c;});
+   rr=rr.map(function(o){var c=Object.assign({},o);delete c._competeBulk;
+    /* Bilal 22 Dec: compete site direct Live nahi, Pending Review jayegi */
+    if(o._competeBulk&&c.status==='Live'){c.status='Pending Review';c.review_reason=c.review_reason||'Compete listing — pending admin review';}
+    return c;});
    if(!rr.length)return Promise.resolve([]);
-   return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr)})
-    .then(function(r){return r.json().catch(function(){return[];}).then(function(d){
-     if(r.ok)return Array.isArray(d)?d:[];
-     /* Sirf column-shape masla ho to compat shape se aik retry; duplicate
-        par retry nahi, warna wahi row dobara insert ho jayegi. */
-     var msg=JSON.stringify(d||'');
-     if(/tat_min|tat_max|column|schema cache/i.test(msg)){
-      return fetch(_SB_URL2+'/rest/v1/publisher_sites',{method:'POST',headers:headers,body:JSON.stringify(rr.map(_compat))})
-       .then(function(r2){return r2.json().catch(function(){return[];}).then(function(d2){
-        if(r2.ok)return Array.isArray(d2)?d2:[];
-        throw new Error(msg);
-       });});
-     }
-     throw new Error(msg);
-    });});
+   /* Aik aik karke insert: aik kharab row poori batch ko nahi rokegi,
+      aur har site ka save confirm hoga (refresh par data saaf nahi hoga). */
+   var out=[],errs=[],chain=Promise.resolve();
+   rr.forEach(function(o){chain=chain.then(function(){
+    return _insertOne(o).then(function(d){out=out.concat(d);}).catch(function(e){errs.push(String(e&&e.message||e));});
+   });});
+   return chain.then(function(){
+    if(errs.length)window._uplLastInsertErrors=errs;
+    if(!out.length&&errs.length)throw new Error(errs[0]);
+    return out;
+   });
   };
   var _patch=function(id,o){
    var body=Object.assign({},o);delete body.id;delete body._competeBulk;
@@ -2602,7 +2623,7 @@ document.documentElement.classList.add('upl-sett-ready');
 </div>
 </div>
 </div>
-<script src="/publisher-app-1.js?v=20261222-templateskip" defer></script>
+<script src="/publisher-app-1.js?v=20261222-compete-pending-savefix" defer></script>
 <div id="inboxModal" style="display:none;position:fixed;inset:0;background:#fff;z-index:10000;flex-direction:row;overflow:hidden">
 <div style="width:340px;flex-shrink:0;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;height:100vh">
 <div style="padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff">
