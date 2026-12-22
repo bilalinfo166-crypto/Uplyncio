@@ -329,7 +329,7 @@ rejection_reason: s.status==='rejected'?(s.rejectReason||'Did not meet listing c
 review_reason: (s.status==='pending'||s.status==='compete')?(s.reviewReason||s.rejectReason||null):null,
 _competeBulk: !!s._competeBulk,
 role: s.role||'Contributor',
-status: s.status==='Live'?'Live':(s.status==='compete'?'Compete':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review'))))),
+status: s.status==='Live'?'Live':(s.status==='compete'?'Pending Review':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review'))))),
 domain_age: parseInt(s.domainAge)||null,
 min_words: parseInt(s.wordCount)||null,
 site_id_local: s.id ? s.id.toString() : ''
@@ -1462,7 +1462,7 @@ if(isActive){ s._prevStatus=(prev==='Live'||prev==='pending'||prev==='hold')?pre
 else { s.status=s._prevStatus||'Live'; }
 s.updatedAt=new Date().toISOString();
 applyFilters(); /* foran UI */
-var dbStatus=s.status==='Live'?'Live':s.status==='compete'?'Compete':s.status==='pending'?'Pending Review':s.status==='hold'?'On Hold':s.status==='rejected'?'Rejected':'Inactive';
+var dbStatus=s.status==='Live'?'Live':s.status==='compete'?'Pending Review':s.status==='pending'?'Pending Review':s.status==='hold'?'On Hold':s.status==='rejected'?'Rejected':'Inactive';
 var ok=await window._patchSiteStatus(s,dbStatus);
 if(!ok){ s.status=prev; applyFilters(); showToast('⚠️ Could not update — please try again'); return; }
 saveSites(); applyFilters();
@@ -6523,7 +6523,7 @@ async function demoteCompeted(row,existing){
   for(var i=0;i<others.length;i++){
     try{var h=headers();h['Prefer']='return=minimal';
       await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(others[i].id),
-        {method:'PATCH',headers:h,body:JSON.stringify({status:'Compete',review_reason:'Competed by another publisher at '+money(row.price)+' — lower your price to win it back',updated_at:new Date().toISOString()})});
+        {method:'PATCH',headers:h,body:JSON.stringify({status:'Pending Review',review_reason:'Compete — competed by another publisher at '+money(row.price)+' — lower your price to win it back',updated_at:new Date().toISOString()})});
     }catch(e){}
   }
   notifyCompeteLost(row,existing);
@@ -6597,17 +6597,17 @@ window._sbSitesReq=async function(path,opts){
       if(String(s.status||'').toLowerCase()==='live'&&(parseFloat(s.price)||0)<low.price&&!low.rows.some(isAdminRow)){
         await demoteCompeted(s,low);transferred++;
       }else if(String(s.status||'').toLowerCase()==='live'){
-        s.status='Compete';
+        s.status='compete';
       }
       keep.push(s);continue;
     }
     if(String(s.status||'').toLowerCase().indexOf('pending')>-1||String(s.status||'').toLowerCase()==='compete'){
-      s.status='Compete';keep.push(s);continue;
+      s.status='compete';keep.push(s);continue;
     }
     if(!iAmAdmin()&&low.rows.some(isAdminRow)){
       /* Official Uplyncio listing pehle rahegi; publisher ki site Compete
          bucket mein jayegi, admin row waisi hi rahegi. */
-      s.status='Compete';s._competeAdmin=true;keep.push(s);continue;
+      s.status='compete';s._competeAdmin=true;keep.push(s);continue;
     }
     if((parseFloat(s.price)||0)<low.price){
       /* Compete jeet: winner Live, pehle publisher Compete + notification */
