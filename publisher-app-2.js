@@ -10,7 +10,7 @@
 var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
-function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY)};}
+function headers(){return {'apikey':KEY,'Authorization':'Bearer '+KEY};}
 var _sig='',_busy=false,_last=0,_timer=null;
 function sigOf(domains){var h=domains.length;for(var i=0;i<domains.length;i++){var d=domains[i];for(var j=0;j<d.length;j++)h=(h*31+d.charCodeAt(j))>>>0;}return h+'_'+domains.length;}
 async function refresh(force){
@@ -86,7 +86,7 @@ var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
+function headers(){return {'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};}
 function uid(){try{return localStorage.getItem('uplyncio_currentUid')||'';}catch(e){return '';}}
 function fmtNum(n){if(n===null||n===undefined||n==='')return '—';var v=parseFloat(String(n).replace(/,/g,''));if(isNaN(v))return '—';return v.toLocaleString('en-US',{maximumFractionDigits:2});}
 function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
@@ -184,6 +184,86 @@ async function loadOpp(){
   _oppBusy=false;
   return _opp;
 }
+
+/* ── Compete button popup (Bilal 22 Dec) ──
+   Har compete site par Compete option: click par popup mein existing
+   price, tumhari price, compete price (default existing-1) aur kitna
+   kam karna hai (maslan $65 -> $39 = $26 kam). Submit par price update,
+   site Live, pehle publisher Compete status + email/bell notification.
+   Official admin listing demote nahi hogi — wahan site Compete rahegi. */
+window._openCompetePopup=async function(sid){
+  var s=(window.mySites||[]).find(function(x){return String(x.id)===String(sid);});
+  if(!s)return;
+  var domain=norm(s.url);
+  var myPrice=parseFloat(String(s.p1||s.price||'0').replace('$',''))||0;
+  var existing=s._competeLowest||0, others=s._competeOthers||[];
+  if(window.UplDup&&window.UplDup.fetchExisting){
+    try{
+      var rows=await window.UplDup.fetchExisting([domain]);
+      var low=window.UplDup.lowestOther(rows,domain,uid());
+      if(low){existing=low.price;others=low.rows;}
+    }catch(e){}
+  }
+  if(!existing){alert('Compete price check nahi ho saka — page refresh karke dobara try karein.');return;}
+  var need=Math.max(1,Math.floor(existing-1));
+  var adminExisting=others.some(function(r){return window.UplDup&&window.UplDup.isAdminRow(r);});
+  var old=document.getElementById('uplCompeteModal');if(old)old.remove();
+  var w=document.createElement('div');w.id='uplCompeteModal';
+  w.style.cssText='position:fixed;inset:0;background:rgba(6,18,31,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  w.innerHTML='<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:24px;font-family:inherit;color:#0f172a;box-shadow:0 24px 60px rgba(0,0,0,.35)">'
+    +'<h3 style="margin:0 0 10px;font-size:19px">⚔️ Compete — '+esc(domain)+'</h3>'
+    +'<p style="font-size:14px;color:#475569;line-height:1.65">This site is already listed at <strong>$'+existing+'</strong>. Your price is <strong>$'+myPrice+'</strong>. '
+    +'To compete, set your price to <strong>$'+need+'</strong> or lower — you must reduce <strong id="uplCompReduce">$'+Math.max(0,myPrice-need)+'</strong>.</p>'
+    +(adminExisting?'<p style="font-size:13px;color:#92400e;line-height:1.6">This is an official Uplyncio listing and stays first; your listing will stay in the Compete section.</p>'
+      :'<p style="font-size:13px;color:#475569;line-height:1.6">On compete, your site goes <strong>Live</strong> and the previous publisher gets a notification so they can compete back.</p>')
+    +'<label style="font-size:13px;font-weight:700">Your compete price ($)</label>'
+    +'<input id="uplCompPrice" type="number" min="1" step="1" value="'+need+'" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 14px;font-size:15px;box-sizing:border-box">'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplCompGo" style="background:#ea580c;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">⚔️ Compete</button>'
+    +'<button id="uplCompClose" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">Close</button></div></div>';
+  w.addEventListener('click',function(e){if(e.target===w)w.remove();});
+  document.body.appendChild(w);
+  var inp=w.querySelector('#uplCompPrice');
+  inp.addEventListener('input',function(){
+    var v=parseFloat(inp.value)||0;
+    w.querySelector('#uplCompReduce').textContent='$'+Math.max(0,myPrice-v);
+  });
+  w.querySelector('#uplCompClose').onclick=function(){w.remove();};
+  w.querySelector('#uplCompGo').onclick=async function(){
+    var v=parseFloat(inp.value)||0;
+    if(!(v>0&&v<existing)){alert('Your compete price must be lower than $'+existing+' (for example $'+need+').');return;}
+    var btn=this;btn.disabled=true;btn.textContent='Competing…';
+    s.p1=String(v);s.price='$'+v;s.guestPostPrice=String(v);
+    if(adminExisting){
+      s.status='compete';
+      s.reviewReason='Compete — official listing at $'+existing+'; your price $'+v+'.';
+    }else{
+      s.status='Live';s.reviewReason='';s.rejectReason='';
+      /* Pehle publisher: Compete status + email/bell notification */
+      for(var i=0;i<others.length;i++){
+        var o=others[i];
+        try{var h=headers();h['Prefer']='return=minimal';
+          await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(o.id),
+            {method:'PATCH',headers:h,body:JSON.stringify({status:'Compete',review_reason:'Competed by another publisher at $'+v+' — lower your price to win it back',updated_at:new Date().toISOString()})});
+        }catch(e){}
+        try{
+          if(window.UplyncioEmail&&o.publisher_email){
+            UplyncioEmail.queue('compete_lost',o.publisher_email,{name:o.publisher_name||'Publisher',site_url:domain,your_price:'$'+o.price,winning_price:'$'+v});
+          }
+          if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(o.publisher_id||''))){
+            var nh=headers();nh['Prefer']='return=minimal';
+            fetch(SB+'/rest/v1/notifications',{method:'POST',headers:nh,body:JSON.stringify({user_id:o.publisher_id,title:'⚔️ Your site was competed',message:domain+' was listed by another publisher at $'+v+' (your price $'+o.price+') and is now live under them. Lower your price below $'+v+' in the Compete tab to win it back.',icon:'⚔️'})}).catch(function(){});
+          }
+        }catch(e){}
+      }
+    }
+    if(typeof saveSites==='function')saveSites([s]);
+    w.remove();
+    if(typeof showToast==='function')showToast(adminExisting?('⚔️ Compete price $'+v+' set — official listing stays first.'):('🏆 You won '+domain+' at $'+v+' — site is Live, previous publisher notified.'),'#0f766e');
+    if(typeof applyFilters==='function')applyFilters();
+    setTimeout(function(){if(window.UplCompeteTab)window.UplCompeteTab.refresh(true);},800);
+  };
+};
+
 window._renderCompeteOpp=function(){
   var el=document.getElementById('competeOpp');if(!el)return;
   if(typeof currentTab==='undefined'||currentTab!=='compete'){el.style.display='none';return;}
