@@ -1573,6 +1573,16 @@ parseJSON(json, file.name);
 };
 r.readAsArrayBuffer(file);
 }
+
+/* Bilal 22 Dec: template sample/rules rows kabhi data nahi - sirf asal sites uthao */
+function _uplValidDomain(u){u=String(u||'').trim().toLowerCase().replace(/^www\./,'');return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(u)&&/\.[a-z]{2,}$/.test(u);}
+function _uplTemplateSkip(url,allText,da,price){
+ var t=String(allText||'');
+ if(/sample data showing|delete the sample rows|add your websites in the same format|^\s*rules\s*:|ranked keywords[^\n]*site age|data updated every 15 days|example\s*-\s*delete this row|sites with organic keywords/i.test(t))return true;
+ var fp={'google.com':'100|2500','forbes.com':'95|2200','bbc.com':'96|2000','cnn.com':'94|1900','techcrunch.com':'93|1500','entrepreneur.com':'92|1400','hubspot.com':'93|1300','mashable.com':'92|1200','wired.com':'94|1450','businessinsider.com':'93|1700','theguardian.com':'95|1800','wikipedia.org':'100|2000'};
+ var k=(typeof _uplDomainKey==='function')?_uplDomainKey(url):String(url||'').toLowerCase();
+ return !!(fp[k]&&fp[k]===(String(Math.round(parseFloat(da)||0))+'|'+String(Math.round(parseFloat(price)||0))));
+}
 function parseJSON(rows, fname){
 parsedSites=[];window._uplBulkParseDuplicates=[];window._uplBulkParseSamples=[];
 var errors=0;
@@ -1601,7 +1611,7 @@ break;
 }
 }
 }
-if(!url||/sample data|rules:/i.test(url)){errors++;return;}
+var _allText=Object.keys(row).map(function(k){return row[k];}).join(' ');var _rawDa=row['DA']||row['da']||'';var _rawPrice=row['Guest Post Price ($)']||row['GP Price ($)']||row['Guest Post Price']||row['Price']||row['price']||'';if(_uplTemplateSkip(url,_allText,_rawDa,_rawPrice))return;if(!url||!_uplValidDomain(url)){errors++;return;}
 var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);(window._uplBulkParseSamples=window._uplBulkParseSamples||[]).push(_uplDomainKey(url));return;}
 var _domainKey=_uplDomainKey(url);
 if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());(window._uplBulkParseDuplicates=window._uplBulkParseDuplicates||[]).push(_domainKey);return;}
@@ -1746,7 +1756,7 @@ for(var i=_hdrIdx+1;i<lines.length;i++){
 var row=csvSplit(lines[i]);
 if(!row[urlIdx]||!row[urlIdx].trim()){errors++;continue;}
 var url=row[urlIdx].trim().replace(/https?:\/\//,'').replace(/\/.*$/,'').replace(/['"]/g,'');
-if(!url||/sample data|rules:/i.test(url)){errors++;continue;}
+if(_uplTemplateSkip(url,row.join(' '),daIdx>-1?row[daIdx]:'',prIdx>-1?row[prIdx]:''))continue;if(!url||!_uplValidDomain(url)){errors++;continue;}
 var _fakeR=_uplFakeDomainReason(url);if(_fakeR){errors++;sampleErrors.push(_fakeR);(window._uplBulkParseSamples=window._uplBulkParseSamples||[]).push(_uplDomainKey(url));continue;}
 var _domainKey=_uplDomainKey(url);
 if(_seenDomains[_domainKey]||_uplOwnDuplicate(_domainKey)){errors++;sampleErrors.push(_domainKey+': '+_uplAlreadyAddedReason());(window._uplBulkParseDuplicates=window._uplBulkParseDuplicates||[]).push(_domainKey);continue;}
