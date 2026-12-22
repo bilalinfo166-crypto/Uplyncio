@@ -1274,3 +1274,18 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
 @media(max-width:380px){
  html body .tb>div:nth-of-type(2){gap:7px!important}
 }
+
+/* upl-pub-footer-fullbottom-20261222 */
+/* Bilal 22Dec: publisher footer full bottom par chipka ho, oper/samne na aye — refresh par content load hote waqt bhi footer screen ke bilkul neeche rahe, beech mein na dikhe. Desktop + mobile, sirf publisher. */
+html body #mainContainer.main{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding-bottom:0!important}
+html body #mainContainer.main>*{flex:none!important}
+html body #mainContainer.main::after{content:""!important;order:998!important;flex:0 0 28px!important}
+html body #mainContainer.main>.pf{position:static!important;order:999!important;margin-top:auto!important;margin-bottom:0!important}
+@media(min-width:769px){
+ html body #mainContainer.main{min-height:calc(100dvh - 66px)!important}
+ html body #mainContainer.main>.pf{width:calc(100% + 64px)!important;max-width:none!important;margin-left:-32px!important;margin-right:-32px!important;border-radius:0!important;border-left:none!important;border-right:none!important;border-bottom:none!important}
+}
+@media(max-width:768px){
+ html body #mainContainer.main{min-height:calc(100dvh - 52px)!important}
+ html body #mainContainer.main::after{flex-basis:24px!important}
+}
