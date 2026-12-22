@@ -1262,3 +1262,15 @@ div[onclick^="toggleS1Help"]>div>span:first-child{background:#2f5fe8!important}
  html body .tb-b{font-size:8.5px!important}
  html body .tb-b strong{font-size:10.5px!important}
 }
+
+/* upl-pub-mobile-balance-mid-20261222 */
+/* Bilal 22Dec: Balance/Reserved/Bonus group header ke mid mein — menu aur right icons ke darmiyan center, teeno saath saath, 1 line. Sirf publisher mobile. */
+@media(max-width:768px){
+ html body .tb.tb{justify-content:flex-start!important}
+ html body .tb>div:nth-of-type(2){flex:1 1 auto!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:10px!important;min-width:0!important;margin:0!important}
+ html body .tb-b{flex:none!important;text-align:center!important}
+ html body .tb>div:last-of-type{flex:none!important;margin-left:0!important}
+}
+@media(max-width:380px){
+ html body .tb>div:nth-of-type(2){gap:7px!important}
+}
