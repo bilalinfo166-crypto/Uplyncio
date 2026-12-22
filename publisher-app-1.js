@@ -326,10 +326,10 @@ max_links: (s.maxLinks!==undefined&&s.maxLinks!==''&&s.maxLinks!=='No limit')?(p
 sample_url: s.samplePost||s.sample_url||'',
 organic_keywords: parseFloat(s.organicKeywords||s.keywords)||null,
 rejection_reason: s.status==='rejected'?(s.rejectReason||'Did not meet listing criteria'):null,
-review_reason: s.status==='pending'?(s.reviewReason||s.rejectReason||null):null,
+review_reason: (s.status==='pending'||s.status==='compete')?(s.reviewReason||s.rejectReason||null):null,
 _competeBulk: !!s._competeBulk,
 role: s.role||'Contributor',
-status: s.status==='Live'?'Live':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review')))),
+status: s.status==='Live'?'Live':(s.status==='compete'?'Compete':(s.status==='pending'?'Pending Review':(s.status==='hold'?'On Hold':(s.status==='rejected'?'Rejected':(s.status==='Inactive'||s.status==='Deactivated'?'Inactive':'Pending Review'))))),
 domain_age: parseInt(s.domainAge)||null,
 min_words: parseInt(s.wordCount)||null,
 site_id_local: s.id ? s.id.toString() : ''
@@ -622,7 +622,7 @@ maxLinks: (sb.max_links==null?'':String(sb.max_links)),
 tat: sb.tat_max||sb.tat||'', tatMin: sb.tat_min||'', tatMax: sb.tat_max||sb.tat||'',
 tatLabel: (sb.tat_min&&sb.tat_max&&sb.tat_min!==sb.tat_max)?(sb.tat_min+'\u2013'+sb.tat_max+' days'):((sb.tat_max||sb.tat)?((sb.tat_max||sb.tat)+' days'):''),
 req: (sb.requirements||''),
-status: sb.status==='Live'?'Live':(sb.status==='On Hold'?'hold':(sb.status==='Rejected'?'rejected':(sb.status==='Inactive'||sb.status==='Deactivated'?'Inactive':'pending'))),
+status: sb.status==='Live'?'Live':(sb.status==='Compete'?'compete':(sb.status==='On Hold'?'hold':(sb.status==='Rejected'?'rejected':(sb.status==='Inactive'||sb.status==='Deactivated'?'Inactive':'pending')))),
 publisherName: sb.publisher_name||'',
 role: sb.role||'Contributor',
 rejectReason: sb.review_reason||sb.rejection_reason||'',
@@ -877,6 +877,21 @@ window._uplOwnershipResolved='';window._uplOwnershipSubmitted=false;
 setSingleSiteFormMode(false);
 if(_wasEditing&&typeof showMain==='function')showMain();else go(1);
 }
+/* Bilal 22 Dec flow: ek site EK hi bucket mein — Live / Compete /
+   Pending Review (sirf nayi sites) / Rejected (sirf criteria fail).
+   Compete sites Pending mein dobara nahi ginni jayengi, warna
+   125 total par 123 pending + 125 compete jaisay counts aatay hain. */
+window._uplSiteBucket=function(s){
+if(!s)return 'pending';
+if(s.status==='rejected')return 'rejected';
+if(s.status==='hold')return 'hold';
+if(s.status==='duplicate')return 'duplicate';
+if(s.status==='Inactive'||s.status==='Deactivated')return 'inactive';
+if(s.status==='Live')return 'live';
+if(s.status==='compete')return 'compete';
+if(s.status==='pending'&&s._competeOthers&&s._competeOthers.length)return 'compete';
+return 'pending';
+};
 var currentTab = 'all';
 function filterTab(el, tab){
 document.querySelectorAll('.stab').forEach(function(t){
@@ -957,13 +972,14 @@ var traffic = parseInt(s.traffic)||0;
 if(traffic < tMin || traffic > tMax) return false;
 if(country && (s.country||'').toLowerCase().indexOf(country)<0) return false;
 if(lang && (s.lang||s.language||'').toLowerCase().indexOf(lang)<0) return false;
-if(currentTab==='live' && s.status!=='Live') return false;
-if(currentTab==='pending' && s.status!=='pending') return false;
-if(currentTab==='hold' && s.status!=='hold') return false;
-if(currentTab==='rejected' && s.status!=='rejected') return false;
+var _bk=window._uplSiteBucket(s);
+if(currentTab==='live' && _bk!=='live') return false;
+if(currentTab==='pending' && _bk!=='pending') return false;
+if(currentTab==='hold' && _bk!=='hold') return false;
+if(currentTab==='rejected' && _bk!=='rejected') return false;
 if(currentTab==='issues' && s.status!=='Issues') return false;
-if(currentTab==='duplicate' && s.status!=='duplicate') return false;
-if(currentTab==='compete' && !s._compete) return false;
+if(currentTab==='duplicate' && _bk!=='duplicate') return false;
+if(currentTab==='compete' && _bk!=='compete') return false;
 return true;
 });
 renderSites(filtered);
@@ -1019,17 +1035,17 @@ if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function updateTabCounts(){
 document.getElementById('tabAllCount').textContent = mySites.length;
-document.getElementById('tabLiveCount').textContent = mySites.filter(function(s){return s.status==='Live';}).length;
-document.getElementById('tabPendCount').textContent = mySites.filter(function(s){return s.status==='pending';}).length;
+document.getElementById('tabLiveCount').textContent = mySites.filter(function(s){return window._uplSiteBucket(s)==='live';}).length;
+document.getElementById('tabPendCount').textContent = mySites.filter(function(s){return window._uplSiteBucket(s)==='pending';}).length;
 var holdEl = document.getElementById('tabHoldCount');
 var rejEl = document.getElementById('tabRejCount');
 var dupEl = document.getElementById('tabDupCount');
 if(holdEl) holdEl.textContent = mySites.filter(function(s){return s.status==='hold';}).length;
-if(rejEl) rejEl.textContent = mySites.filter(function(s){return s.status==='rejected';}).length;
+if(rejEl) rejEl.textContent = mySites.filter(function(s){return window._uplSiteBucket(s)==='rejected';}).length;
 if(dupEl) dupEl.textContent = mySites.filter(function(s){return s.status==='duplicate';}).length;
 try{renderPubCategories();}catch(e){}
 var compEl = document.getElementById('tabCompeteCount');
-if(compEl) compEl.textContent = mySites.filter(function(s){return s._compete;}).length;
+if(compEl) compEl.textContent = mySites.filter(function(s){return window._uplSiteBucket(s)==='compete';}).length;
 // saveSites yahan nahi: har render par poori list localStorage mein
 // likhna load slow karta tha. Cache explicit actions/merge par banta hai.
 }
@@ -1063,7 +1079,9 @@ try{ var tc=document.getElementById('totalSiteCount'); if(tc) tc.textContent=myS
 tbody.innerHTML = pageList.map(function(s){
 
 var statusColor, statusBg, statusText;
-if(s.status==='pending'){
+if(window._uplSiteBucket(s)==='compete'){
+statusColor='#ea580c'; statusBg='#ea580c'; statusText='⚔️ Compete';
+} else if(s.status==='pending'){
 statusColor='#d97706'; statusBg='#d97706'; statusText='Pending Review';
 } else if(s.status==='hold'){
 statusColor='#7c3aed'; statusBg='#7c3aed'; statusText='On Hold';
@@ -1088,6 +1106,7 @@ return "<tr style='border-bottom:1px solid #e2e8f0' onmouseover=\"this.style.bac
 "<td style='padding:12px 16px;white-space:nowrap'>" +
 "<div style='display:flex;align-items:center;gap:6px'>" +
 "<button data-action='edit' data-sid='" + s.id + "' style=\"display:inline-flex;align-items:center;gap:4px;background:#4f7cff;border:none;color:#fff;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"/></svg> Edit</button>" +
+(window._uplSiteBucket(s)==='compete'?"<button onclick=\"window._openCompetePopup('" + s.id + "')\" style=\"display:inline-flex;align-items:center;gap:4px;background:#ea580c;border:none;color:#fff;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit\">⚔️ Compete</button>" : "") +
 "<button data-action='toggle' data-sid='" + s.id + "' style=\"background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px\">···</button>" +
 "</div>" +
 "</td></tr>" +
@@ -1436,7 +1455,7 @@ if(isActive){ s._prevStatus=(prev==='Live'||prev==='pending'||prev==='hold')?pre
 else { s.status=s._prevStatus||'Live'; }
 s.updatedAt=new Date().toISOString();
 applyFilters(); /* foran UI */
-var dbStatus=s.status==='Live'?'Live':s.status==='pending'?'Pending Review':s.status==='hold'?'On Hold':s.status==='rejected'?'Rejected':'Inactive';
+var dbStatus=s.status==='Live'?'Live':s.status==='compete'?'Compete':s.status==='pending'?'Pending Review':s.status==='hold'?'On Hold':s.status==='rejected'?'Rejected':'Inactive';
 var ok=await window._patchSiteStatus(s,dbStatus);
 if(!ok){ s.status=prev; applyFilters(); showToast('⚠️ Could not update — please try again'); return; }
 saveSites(); applyFilters();
@@ -1944,7 +1963,7 @@ var rejectReason = '';
 if(/\.(blogspot|wordpress|wix|weebly|tumblr|squarespace)\.(com|co)/.test(cleanUrl)) rejectReason = 'Free hosting not accepted';
 else if(/casino|gambl|porn|xxx|adult|escort|viagra|cialis/i.test(cleanUrl)) rejectReason = 'Prohibited domain';
 if(rejectReason){ s.status='rejected'; s.rejectReason=rejectReason; rejected++; }
-else if(s._bulkDecision){ s.status=s._bulkDecision; if(s.status==='Live')approved++; else if(s.status==='rejected')rejected++; else pending++; }
+else if(s._bulkDecision){ s.status=s._bulkDecision; if(s.status==='Live')approved++; else if(s.status==='rejected')rejected++; else if(s.status==='compete')held++; else pending++; }
 else if(isTeam){ s.status='Live'; approved++; }
 else { s.status='pending'; pending++; }
 newSites.push(s);
@@ -5864,6 +5883,8 @@ async function bellPoll(){
           var recentFirst = firstRun && bellRecent(s.reviewed_at, 7);
           if((changed || recentFirst) && /^live$/i.test(st)){
             addNotification('site_approved','Site Approved! 🎉', d+' is now live on the marketplace. Buyers can place orders.','sites','site:'+d+':Live:'+(s.reviewed_at||''));
+          } else if(changed && /^compete$/i.test(st)){
+            addNotification('system','⚔️ Your site was competed', d+' — another publisher listed it at a lower price and it is now live under them. Open Compete tab and lower your price to win it back.','sites','site:'+d+':Compete:'+Date.now());
           } else if((changed || recentFirst) && /^rejected$/i.test(st)){
             addNotification('site_rejected','Site Not Approved', d+' — '+((s.review_reason||s.rejection_reason)||'Please check the requirements and resubmit.'),'sites','site:'+d+':Rejected:'+(s.reviewed_at||''));
           }
@@ -6468,6 +6489,12 @@ function notifyCompeteLost(row,existing){
       if(!em||em.toLowerCase()===myEmail||seen[em.toLowerCase()])return;
       seen[em.toLowerCase()]=1;
       UplyncioEmail.queue('compete_lost',em,{name:old.publisher_name||'Publisher',site_url:norm(row.domain||row.url),your_price:money(old.price),winning_price:money(row.price)});
+      /* Bell notification pehle publisher ko: site compete ho gayi,
+         wapas jeetne ke liye price kam kare (Bilal 22 Dec) */
+      if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(old.publisher_id||''))){
+        var nh=headers();nh['Prefer']='return=minimal';
+        fetch(SB+'/rest/v1/notifications',{method:'POST',headers:nh,body:JSON.stringify({user_id:old.publisher_id,title:'⚔️ Your site was competed',message:norm(row.domain||row.url)+' was listed by another publisher at '+money(row.price)+' (your price '+money(old.price)+') and is now live under them. Lower your price below '+money(row.price)+' in the Compete tab to win it back.',icon:'⚔️'})}).catch(function(){});
+      }
     });
   }catch(e){}
 }
@@ -6479,6 +6506,21 @@ function markCompeteWon(row,existing){
     fetch(SB+'/rest/v1/publisher_sites?domain=eq.'+encodeURIComponent(norm(row.domain||row.url))+'&publisher_id=eq.'+encodeURIComponent(row.publisher_id||uid()),
       {method:'PATCH',headers:headers(),body:JSON.stringify({compete_won_at:new Date().toISOString(),compete_prev_publisher:prev.publisher_name||prev.publisher_email||'',compete_prev_price:parseFloat(prev.price)||null})}).catch(function(){});
   }catch(e){}
+}
+async function demoteCompeted(row,existing){
+  /* Compete jeet: winner Live, pehle publisher ki row Compete status mein
+     (delete nahi — woh Compete button se price kam karke wapas jeet sakta
+     hai). Admin/info@ row kabhi demote nahi hogi. Pehle publisher ko
+     email + bell notification jayegi. */
+  var others=(existing.rows||[]).filter(function(r){return !isAdminRow(r);});
+  for(var i=0;i<others.length;i++){
+    try{var h=headers();h['Prefer']='return=minimal';
+      await fetch(SB+'/rest/v1/publisher_sites?id=eq.'+encodeURIComponent(others[i].id),
+        {method:'PATCH',headers:h,body:JSON.stringify({status:'Compete',review_reason:'Competed by another publisher at '+money(row.price)+' — lower your price to win it back',updated_at:new Date().toISOString()})});
+    }catch(e){}
+  }
+  notifyCompeteLost(row,existing);
+  markCompeteWon(row,existing);
 }
 async function transfer(row,existing){
   /* Admin/info@ row kabhi transfer/delete nahi — admin sites first hain */
@@ -6540,27 +6582,31 @@ window._sbSitesReq=async function(path,opts){
       keep.push(s);continue;
     }
     if(s._competeBulk){
-      /* Bulk compete (Bilal 22 Dec): direct Live nahi, Pending Review.
-         Existing publisher/admin row transfer/delete nahi hogi. */
-      if(String(s.status||'').toLowerCase()==='live')s.status='Pending Review';
+      /* Bulk flow (Bilal 22 Dec): already-added site Compete bucket mein.
+         Price existing se kam + criteria pass = Live (jeet), pehle
+         publisher Compete status + notification. Price kam nahi =
+         Compete status, Compete button se price kam karke jeet sakta hai.
+         Admin/info@ row kabhi demote/delete nahi hogi. */
+      if(String(s.status||'').toLowerCase()==='live'&&(parseFloat(s.price)||0)<low.price&&!low.rows.some(isAdminRow)){
+        await demoteCompeted(s,low);transferred++;
+      }else if(String(s.status||'').toLowerCase()==='live'){
+        s.status='Compete';
+      }
       keep.push(s);continue;
     }
-    if(String(s.status||'').toLowerCase().indexOf('pending')>-1){
-      s.status='Pending Review';keep.push(s);continue;
+    if(String(s.status||'').toLowerCase().indexOf('pending')>-1||String(s.status||'').toLowerCase()==='compete'){
+      s.status='Compete';keep.push(s);continue;
     }
     if(!iAmAdmin()&&low.rows.some(isAdminRow)){
-      /* Admin site pehle se hai: publisher ki site compete section mein
-         jayegi (Pending Review), admin row waisi hi rahegi, buyer par
-         admin wali hi pehle dikhegi. Kam price par compete entry milegi. */
-      if((parseFloat(s.price)||0)<low.price){
-        s.status='Pending Review';s._competeAdmin=true;keep.push(s);continue;
-      }
-      blocked.push({domain:s.domain,existingPrice:low.price,yourPrice:parseFloat(s.price)||0,adminFirst:true});continue;
+      /* Official Uplyncio listing pehle rahegi; publisher ki site Compete
+         bucket mein jayegi, admin row waisi hi rahegi. */
+      s.status='Compete';s._competeAdmin=true;keep.push(s);continue;
     }
     if((parseFloat(s.price)||0)<low.price){
-      var ok=await transfer(s,low);
-      if(ok){transferred++;_cache[k]=Date.now();continue;}
-      blocked.push({domain:s.domain,existingPrice:low.price,yourPrice:parseFloat(s.price)||0,reason:'transfer-failed'});continue;
+      /* Compete jeet: winner Live, pehle publisher Compete + notification */
+      s.status='Live';
+      await demoteCompeted(s,low);
+      transferred++;_cache[k]=Date.now();keep.push(s);continue;
     }
     blocked.push({domain:s.domain,existingPrice:low.price,yourPrice:parseFloat(s.price)||0});
   }
@@ -6627,6 +6673,7 @@ window.submit=async function(){
         +(low.rows.some(isAdminRow)
           ?'<p style="font-size:14px;color:#475569;line-height:1.6">This is an official Uplyncio listing. To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). Your listing will go to the <strong>Compete section</strong> for review; the official listing stays first.</p>'
           :'<p style="font-size:14px;color:#475569;line-height:1.6">To compete, offer a <strong>lower price</strong> than '+money(low.price)+' (for example '+money(Math.max(1,low.price-1))+'). If your price is lower, the site will be added under your account; otherwise it cannot be added.</p>')
+        +'<p style="font-size:14px;color:#475569;line-height:1.6">Example: to compete at <strong>'+money(Math.max(1,Math.floor(low.price-1)))+'</strong> you must reduce your price by <strong>'+money(Math.max(0,price-Math.max(1,Math.floor(low.price-1))))+'</strong> (from '+money(price)+' to '+money(Math.max(1,Math.floor(low.price-1)))+').</p>'
         +'<label style="font-size:13px;font-weight:700">Your competing price ($)</label>'
         +'<input id="uplDupPrice" type="number" min="1" step="1" value="'+Math.max(1,Math.floor(low.price-1))+'" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin:6px 0 14px;font-size:15px;box-sizing:border-box">'
         +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="uplDupCompete" style="background:#0f766e;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">Compete &amp; Add Site</button><button id="uplDupOwner" style="background:#b45309;color:#fff;border:none;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit">👑 I am the owner — verify ownership</button>'+closeBtn()+'</div>');
@@ -6640,6 +6687,7 @@ window.submit=async function(){
           var v=parseFloat(document.getElementById('uplDupPrice').value)||0;
           if(!(v>0&&v<low.price)){alert('Your price must be lower than '+money(low.price)+' to compete.');return;}
           if(priceInps[0])priceInps[0].value=v;
+          if(typeof toast==='function')toast('⚔️ Competing at '+money(v)+' — you reduced '+money(Math.max(0,price-v))+'. Site will go Live and the previous publisher will be notified.','#0f766e');
           w.remove();window.submit();
         };
         queueEmailSummary('single',{added:[],notAdded:[{domain:domain,reason:'Already added by another publisher',existingPrice:low.price,yourPrice:price}]});
@@ -6669,7 +6717,7 @@ window.importSites=async function(){
     else byDomain[d]=s;});
   var uniq=Object.values(byDomain);
   var existing=await fetchExisting(uniq.map(function(s){return s._domain;}));
-  var compete=[],review=[],ownDupDomains=[],approvedSites=[],pendingSites=[],rejectedSites=[];
+  var compete=[],review=[],ownDupDomains=[],approvedSites=[],pendingSites=[],rejectedSites=[],competeSites=[];
   function metric(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?null:n;}
   function criteria(s){
     var vals={keywords:metric(s.organicKeywords!=null?s.organicKeywords:s.keywords),traffic:metric(s.traffic),da:metric(s.da),dr:metric(s.dr)};
@@ -6685,7 +6733,7 @@ window.importSites=async function(){
     if(vals.da<10)fails.push('DA '+vals.da+' (minimum 10)');
     if(vals.dr<10)fails.push('DR '+vals.dr+' (minimum 10)');
     if(fails.length)return {status:'rejected',reason:fails.join('; ')};
-    return {status:'Live',reason:'Approved — '+vals.keywords+' keywords, '+vals.traffic+' traffic, DA '+vals.da+', DR '+vals.dr};
+    return {status:'pass',reason:'Criteria pass — '+vals.keywords+' keywords, '+vals.traffic+' traffic, DA '+vals.da+', DR '+vals.dr};
   }
   uniq.forEach(function(s){
     var ownDb=existing.some(function(r){return norm(r.domain)===s._domain&&isOwnRow(r,myUid);});
@@ -6693,33 +6741,46 @@ window.importSites=async function(){
     if(ownDb||ownLocal){ownDupDomains.push(s._domain);return;}
     var price=parseFloat(s.p1||s.price)||0;
     var low=lowestOther(existing,s._domain,myUid);
-    var decision=criteria(s);
-    if(low){
+    var crit=criteria(s);
+    /* Bilal flow 22 Dec — ek site EK bucket:
+       1) Criteria fail (keywords<20 / traffic<100 / DA<10 / DR<10)
+          = Rejected, exact reason. Reject sirf isi par hoga.
+       2) Already added by another publisher = Compete.
+          Price kam + criteria pass = Live (jeet), pehle publisher ko
+          notification. Price kam nahi = Compete bucket, wahan Compete
+          button/popup se price kam karke jeet sakta hai.
+       3) New site = Pending Review. Bilal check karke Live karega —
+          bulk se direct Live nahi. Missing metrics bhi Pending. */
+    var decision;
+    if(crit.status==='rejected'){
+      decision=crit;
+      if(low)compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow),decision:decision});
+    }else if(low){
       s._competeBulk=true;s._competeExistingPrice=low.price;
-      /* Bilal 22 Dec: Reject SIRF criteria fail par (keywords<20,
-         traffic<100, DA/DR<10). Already-added site price ki wajah se
-         kabhi reject nahi hogi — woh Compete section mein Pending
-         Review jayegi; price kam ho to compete, warna price kam
-         karne ka note. Compete sites direct Live bhi nahi jayengi. */
-      if(decision.status==='Live'){
-        decision={status:'pending',reason:(price>0&&price<low.price)
-          ?'Compete listing — pending admin review (criteria pass, your price '+money(price)+' is lower than existing '+money(low.price)+')'
-          :'Compete section — already added at '+money(low.price)+'; your price '+money(price)+' is not lower. Lower your price below '+money(low.price)+' to compete (pending review, not rejected)'};
-      }else if(decision.status==='pending'){
-        decision={status:'pending',reason:decision.reason+'; compete — already added at '+money(low.price)+', your price '+money(price)+((price>0&&price<low.price)?' is lower':' is not lower, lower it to compete')};
+      var adminExisting=low.rows.some(isAdminRow);
+      if(crit.status==='pass'&&price>0&&price<low.price&&!adminExisting){
+        decision={status:'Live',reason:'Compete won — your price '+money(price)+' is lower than existing '+money(low.price)+'. Site is Live; previous publisher notified.'};
+      }else{
+        var need=Math.max(1,Math.floor(low.price-1));
+        decision={status:'compete',reason:(crit.status==='pending'?crit.reason+'; ':'')
+          +'Compete — already added at '+money(low.price)+', your price '+money(price)+'. '
+          +(adminExisting?'Official Uplyncio listing stays first. ':'')
+          +'To win, compete at '+money(need)+' or lower — reduce '+money(Math.max(0,price-need))+' using the Compete button.'};
       }
-      /* decision.status==='rejected' sirf criteria fail se aata hai,
-         woh waisa hi rahega — price usay nahi badalti. */
-      compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:low.rows.some(isAdminRow),decision:decision});
-    } else {
+      compete.push({site:s,domain:s._domain,existingPrice:low.price,yourPrice:price,admin:adminExisting,decision:decision});
+    }else{
       review.push(s);
+      decision={status:'pending',reason:crit.status==='pass'
+        ?'New site — Pending Review. '+crit.reason+'. Admin check ke baad Live hogi.'
+        :crit.reason};
     }
     s._bulkDecision=decision.status;s.status=decision.status;
     if(decision.status==='rejected')s.rejectReason=decision.reason;
-    else if(decision.status==='pending'){s.reviewReason=decision.reason;s.rejectReason=decision.reason;}
+    else if(decision.status==='pending'||decision.status==='compete'){s.reviewReason=decision.reason;s.rejectReason=decision.reason;}
     else s.rejectReason='';
     if(decision.status==='Live')approvedSites.push(s);
     else if(decision.status==='rejected')rejectedSites.push(s);
+    else if(decision.status==='compete')competeSites.push(s);
     else pendingSites.push(s);
   });
   var parseDupDomains=(window._uplBulkParseDuplicates||[]).slice();
@@ -6732,11 +6793,11 @@ window.importSites=async function(){
   if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Processing');
   window.parsedSites=keep;
   _origImport();
-  queueEmailSummary('bulk',{added:approvedSites.concat(pendingSites).map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:(s.status==='Live'?'Approved / Live':'Pending — '+(s.reviewReason||'tool check pending'))};}),
+  queueEmailSummary('bulk',{added:approvedSites.concat(pendingSites).concat(competeSites).map(function(s){return {domain:s._domain,price:parseFloat(s.p1||s.price)||0,note:(s.status==='Live'?'Compete won / Live':(s.status==='compete'?'Compete — '+(s.reviewReason||'lower price to win'):'Pending Review — '+(s.reviewReason||'tool check pending')))};}),
     notAdded:rejectedSites.map(function(s){return {domain:s._domain,reason:s.rejectReason};})
     .concat(ownDupDomains.concat(fileDupDomains).concat(parseDupDomains).map(function(d){return {domain:d,reason:'Duplicate removed — this site is already added in your account.'};}))
     .concat(parseSampleDomains.map(function(d){return {domain:d,reason:'Sample row skipped — please add your real website domain.'};}))});
-  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Completed',{total:total,approved:approvedSites.length,pending:pendingSites.length,compete:compete.length,rejected:rejectedSites.length,samplesSkipped:parseSampleDomains.length,duplicates:dupRemoved});
+  if(typeof window.updateUploadHistory==='function')window.updateUploadHistory('Completed',{total:total,approved:approvedSites.length,pending:pendingSites.length,compete:competeSites.length,rejected:rejectedSites.length,samplesSkipped:parseSampleDomains.length,duplicates:dupRemoved});
   function listBox(title,items,color,bg,border){
     if(!items.length)return '';
     return '<div style="background:'+bg+';border:1px solid '+border+';border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px;color:'+color+'"><strong>'+title+'</strong>'
@@ -6745,16 +6806,16 @@ window.importSites=async function(){
   var w=modal('<h3 style="margin:0 0 12px;font-size:19px">📊 Bulk upload summary</h3>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin-bottom:14px">'
   +'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px"><strong>'+total+'</strong> total in sheet</div>'
-  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approvedSites.length+'</strong> approved / Live</div>'
-  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+pendingSites.length+'</strong> pending review (tool check + compete)</div>'
-  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px"><strong>'+compete.length+'</strong> compete section (already added)</div>'
+  +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px"><strong>'+approvedSites.length+'</strong> compete won / Live</div>'
+  +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px"><strong>'+pendingSites.length+'</strong> pending review (new sites)</div>'
+  +'<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px"><strong>'+competeSites.length+'</strong> compete (already added)</div>'
   +'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px"><strong>'+rejectedSites.length+'</strong> rejected — sirf criteria fail</div>'
   +'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px"><strong>'+dupRemoved+'</strong> duplicates removed</div></div>'
-   +' <p style="font-size:13px;color:#475569;line-height:1.6">Approval rule: <strong>20+ ranked keywords, 100+ monthly traffic, DA 10+ and DR 10+</strong>. New site pass = Live, missing metrics = Pending tool check. <strong>Rejected sirf criteria fail par hota hai</strong> (keywords &lt;20, traffic &lt;100, DA/DR &lt;10) exact reason ke saath. Already-added sites price ki wajah se reject nahi hoti — woh <strong>Compete section mein Pending Review</strong> jati hain.</p>'
-  +'<p style="font-size:13px;color:#475569;line-height:1.6">Count check: '+approvedSites.length+' Live + '+pendingSites.length+' Pending (jis mein '+compete.filter(function(c){return c.decision.status==='pending';}).length+' compete) + '+rejectedSites.length+' Rejected + '+dupRemoved+' duplicates removed'+(parseSampleDomains.length?' + '+parseSampleDomains.length+' sample rows skipped':'')+' = <strong>'+total+' total</strong>.</p>'
-  +listBox('✅ Approved / Live ('+approvedSites.length+')',approvedSites.map(function(s){return s._domain;}),'#166534','#f0fdf4','#bbf7d0')
-  +listBox('⏳ Pending review — tool check + compete ('+pendingSites.length+')',pendingSites.map(function(s){return s._domain+' — '+(s.reviewReason||'metrics missing');}),'#92400e','#fffbeb','#fde68a')
-  +listBox('⚔️ Compete section — already added ('+compete.length+')',compete.map(function(c){return c.domain+' (existing '+money(c.existingPrice)+' · yours '+money(c.yourPrice)+' · '+c.decision.status+')';}),'#9a3412','#fff7ed','#fed7aa')
+   +' <p style="font-size:13px;color:#475569;line-height:1.6">Flow: <strong>already added = Compete</strong> (price kam ho to Live + pehle publisher ko notification, warna Compete button se price kam karo) · <strong>criteria fail = Rejected</strong> (keywords &lt;20, traffic &lt;100, DA/DR &lt;10, exact reason) · <strong>new site = Pending Review</strong> (admin check ke baad Live).</p>'
+  +'<p style="font-size:13px;color:#475569;line-height:1.6">Count check: '+approvedSites.length+' Live + '+competeSites.length+' Compete + '+pendingSites.length+' Pending Review + '+rejectedSites.length+' Rejected + '+dupRemoved+' duplicates removed'+(parseSampleDomains.length?' + '+parseSampleDomains.length+' sample rows skipped':'')+' = <strong>'+total+' total</strong>.</p>'
+  +listBox('🏆 Compete won / Live ('+approvedSites.length+')',approvedSites.map(function(s){return s._domain+' — '+(s.reviewReason||'Live');}),'#166534','#f0fdf4','#bbf7d0')
+  +listBox('⚔️ Compete — already added ('+competeSites.length+')',competeSites.map(function(s){return s._domain+' — '+(s.reviewReason||'lower price to win');}),'#9a3412','#fff7ed','#fed7aa')
+  +listBox('⏳ Pending Review — new sites ('+pendingSites.length+')',pendingSites.map(function(s){return s._domain+' — '+(s.reviewReason||'admin review');}),'#92400e','#fffbeb','#fde68a')
   +listBox('❌ Rejected — sirf criteria fail, reason ('+rejectedSites.length+')',rejectedSites.map(function(s){return s._domain+' — '+s.rejectReason;}),'#991b1b','#fef2f2','#fecaca')
   +listBox('❌ Duplicates removed ('+dupRemoved+')',ownDupDomains.concat(fileDupDomains).concat(parseDupDomains),'#991b1b','#fef2f2','#fecaca')
   +listBox('⏭️ Sample rows skipped ('+parseSampleDomains.length+')',parseSampleDomains,'#92400e','#fffbeb','#fde68a')
