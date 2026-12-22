@@ -6414,7 +6414,7 @@ var SB='https://ridafwpazwqjhimecyyl.supabase.co';
 var KEY='sb_publishable_WU1giuRq6nM-GbGhZZGJxg_dnWSwYS3';
 function norm(v){return String(v||'').trim().toLowerCase().replace(/['"\s]/g,'').replace(/^https?:\/\//,'').replace(/^[^@]*@/,'').split('/')[0].split('?')[0].split('#')[0].split(':')[0].replace(/^www\./,'').replace(/\.+$/,'');}
 function uid(){return localStorage.getItem('uplyncio_currentUid')||'';}
-function headers(){var t='';try{t=localStorage.getItem('uplyncio_access_token')||'';}catch(e){}return {'apikey':KEY,'Authorization':'Bearer '+(t||KEY),'Content-Type':'application/json'};}
+function headers(){/* Duplicate/compete check anon key se: login token par database doosre publishers ki sites nahi dikhata, is liye compete 0 aa raha tha (Bilal 22 Dec). Inventory public hai, anon read verified hai. */return {'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function money(n){n=parseFloat(n)||0;return '$'+(Math.round(n*100)/100);}
 var _cache={};
